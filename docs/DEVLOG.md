@@ -1,5 +1,69 @@
 # Development log
 
+## 2026-12-28 · Phase 3: living world
+
+Version 0.3.0. Written after the [plan](PHASE_3_PLAN.md), one feature at a time, each with its tests before the next: sound,
+day and night, winter. No existing system was replaced. The reasons behind the new parts are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+### Decisions
+
+- **One call for sound and noise.** Phase 2 emitted noises that nobody could hear. Now a sound event carries both ranges.
+- **Generated sounds** like the art: original, no licences, replaceable one file at a time.
+- **Zombies see less in the dark, but a light gives you away.** Otherwise night would only be a disadvantage or only an advantage.
+- **The body is cold in real time, rooms and fuel in game time.** With short days nobody should freeze in half the time, but a log
+  should still last for part of a night.
+- **Rooms, not tiles, have a temperature.** It is enough to make doors and windows matter, and costs nothing on a phone.
+- **A new world begins with nine calm hours,** and the survivor carries a lighter and a flashlight.
+- **The gers became buildings.** A Mongolian stove needs a home, and a yard full of closed tents had been a pity since Phase 1.
+- **Save format 2.** It was changed several times during this phase, but only the final form was ever released.
+
+Different from the plan: overcast weather was added, and the lighter is the only way to light a fire. There are no matches.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Windows could not be broken | `a if x is WindowPane else b as Door`: the cast applied to the whole expression and gave `null` | Written as `if` and `return` |
+| One could walk through the wall of a ger | `shape.polygon[i] = ...` in a loop did not reach the shape, so the walls stayed 5 pixels wide | Points are built first and assigned once. A test walks against the wall and asks for paths |
+| Stoves heated a kitchen to 50 °C | Warmth and heat loss were guessed separately | A test prints the temperature hour by hour and sets limits |
+| Furniture showed through a closed ger | Sorting by position cannot know that the tent covers it | Not drawn while the ger is closed |
+| The chest in a ger could not be reached | The beds left too little room beside the stove | Beds moved. The test that walks to every container found it |
+| Empty time display after loading | A loaded game starts paused, where the screen is not updated | It is refreshed once after loading |
+| Godot reported leaked objects at the end | The sound thread still held what was playing | Everything is stopped a moment before the end |
+
+### Testing
+
+`tests/run.sh`: 15165 checks in 17 suites, all passing, no engine errors or warnings. Run on 4.8 and 4.7.2.
+
+| New suite | Covers |
+| --- | --- |
+| sound | every event has its files, loops and numbers, every event reaches the `NoiseBus`, zombies react to it, muffling, limits, volumes, windows |
+| day_night | clock, day length, light over a day, lamps, what zombies see, flashlight, saving |
+| winter | weather and seeds, clothes in minutes outside, stages of cold, rooms, doors, windows, stoves and fuel, gers, saving |
+
+Changed in existing tests: the item and combat tests now allow a hand-held item that is not a weapon (the flashlight), and the save
+tests cover the new sections. Nothing was removed. `tests/data/save_v1.json`, a game from 0.2.0, still loads; `save_v2.json` is new.
+
+The suites that depend on chance or timing (sound, day_night, winter, save, combat) were also repeated three times on both versions.
+
+Measured by the winter suite, at the normal setting:
+
+| Clear night, standing still outside | Minutes until shivering |
+| --- | --- |
+| No winter clothes | 3.3 |
+| Leather jacket | 4.4 |
+| Deel and fur hat | 17.5 |
+
+Performance on the test machine (desktop CPU, no graphics card), script and physics per frame: 200 zombies calm 1.7 ms, all alerted 2.4 ms, as in
+Phase 2. A frame needs 86 to 228 draw calls. A snowstorm adds up to seven screen-sized transparent layers, which is what a weak phone would feel first.
+
+Exports:
+
+- **Windows** and **Android** packages build, and the Android signature verifies. They have **not been run on Windows or on a phone**.
+- The game data of both was run in Godot's Linux release build: start, walk with real key events, close the window,
+  start again, continue. Place, world, bag, time and weather were kept.
+- **Frame rate on real graphics hardware is unknown,** and **the sounds have not been judged by ear.**
+
 ## 2026-12-28 · Phase 2: a survival sandbox
 
 Version 0.2.0. Built on Phase 1 in this order, each step tested before the next: items and inventory, looting, combat, saving.

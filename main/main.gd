@@ -128,6 +128,8 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	debug.player = player
 	debug.camera = camera
 	hud.bind(player)
+	player.body_temperature.feel()
+	hud.refresh()
 	notices.bind(player)
 	inventory_screen.bind(player)
 	touch_controls.set_armed(player.melee.get_weapon() != null)

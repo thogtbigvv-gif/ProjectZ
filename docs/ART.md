@@ -25,7 +25,7 @@ E, SE, S, SW, W, NW, N, NE. The feet stand on pixel (32, 54) of every cell.
 | death | 6 | 9 | | death | 6 | 10 |
 | swing | 6 | 12 | | | | |
 
-`characters/held/*.png` holds the weapon in the survivor's hand: one sheet per look (blade, hammer, club, axe) with
+`characters/held/*.png` holds the weapon in the survivor's hand: one sheet per look (blade, hammer, club, axe, flashlight) with
 all actions side by side in the order given in `sheet.json`. It contains only the pixels that the body does not cover,
 so a new survivor needs new sheets too.
 
@@ -37,12 +37,19 @@ If you change a frame count, edit `sheet.json` beside the PNGs and re-bake.
 - `tiles/walls.png`: the layout is in `tiles.json`.
 - `props/*.png`: `props.json` holds each anchor and footprint; `*_shadow.png` is drawn on the ground below.
 
+- `props/ger_*.png`: a ger consists of the closed tent (`ger_a`, `ger_b`), the far wall from inside, the near wall cut low, and the floor.
+- `fx/flame_*.png`, `embers.png`: frames side by side; the widths are in `FLAMES` in `tools/bake/art_baker.gd`.
+- `fx/snow_*.png`: tiles whose edges match. `fx/frost.png` covers the screen when the survivor freezes.
+- `fx/light_*.png`: white with stepped alpha, the shape of a light.
+- `audio/*.wav`: `<event>_<number>.wav`. A `.tres` in `data/sounds/` lists the variants of an event.
+
 - `items/*.png`: 32x32 px per grid cell, so a 1x3 weapon is 32x96. The file name is the item ID.
 
 ## Commands
 
 ```sh
 python3 tools/art/build.py                          # regenerate all prototype art (numpy, Pillow)
+python3 tools/audio/build.py                        # regenerate all prototype sounds (numpy)
 godot --headless --path . --import
 godot --headless --path . tools/bake/bake.tscn      # rebuild the scenes made from it
 ```

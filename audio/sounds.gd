@@ -16,6 +16,7 @@ const INTERFACE_VOICES := 3
 const MUFFLED_BUS := &"Muffled"
 ## Sounds fall silent faster than in a straight line, but not as fast as in reality.
 const FALLOFF := 1.7
+const EXIT_MS := 120
 const MUFFLE_CHECK_SECONDS := 0.25
 ## A closed door must not muffle the knocking on itself.
 const WALL_TOLERANCE_M := 0.6
@@ -54,6 +55,14 @@ func _ready() -> void:
 		player.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(player)
 		_interface.append(player)
+
+
+## The sound thread needs a moment to let go of what is still playing when the game ends.
+func _exit_tree() -> void:
+	stop_all()
+	for player in _interface:
+		player.stop()
+	OS.delay_msec(EXIT_MS)
 
 
 func _physics_process(delta: float) -> void:

@@ -1,0 +1,407 @@
+{
+	"containers": {
+		"apartment_block@3.00,4.00/fridge@0.35,0.35": {
+			"items": [
+				{
+					"count": 2,
+					"id": "canned_beef",
+					"x": 0,
+					"y": 0
+				}
+			]
+		},
+		"pile#1": {
+			"items": [
+				{
+					"count": 1,
+					"durability": 35.0,
+					"id": "hammer",
+					"x": 0,
+					"y": 0
+				}
+			]
+		}
+	},
+	"corpses": {
+		"corpse:walker@14.50,20.60": {
+			"facing": 6,
+			"position": [
+				14.5,
+				14.0
+			],
+			"type": "walker"
+		}
+	},
+	"doors": {
+		"apartment_block@3.00,4.00/door@1.00,3.00": {
+			"health": 0.0,
+			"open": false
+		},
+		"apartment_block@3.00,4.00/door@6.00,4.00": {
+			"health": 120.0,
+			"open": false
+		},
+		"apartment_block@3.00,4.00/door@6.00,6.00": {
+			"health": 600.0,
+			"open": true
+		},
+		"apartment_block@3.00,4.00/door@8.00,4.00": {
+			"health": 120.0,
+			"open": false
+		},
+		"apartment_block@3.00,4.00/door@9.00,3.00": {
+			"health": 120.0,
+			"open": false
+		},
+		"corner_shop@27.00,10.00/door@2.00,2.00": {
+			"health": 120.0,
+			"open": false
+		},
+		"corner_shop@27.00,10.00/door@3.00,5.00": {
+			"health": 600.0,
+			"open": false
+		},
+		"corner_shop@27.00,10.00/door@5.00,0.00": {
+			"health": 600.0,
+			"open": false
+		},
+		"ger_a@35.40,30.00/door": {
+			"health": 90.0,
+			"open": false
+		},
+		"ger_a@5.60,32.40/door": {
+			"health": 90.0,
+			"open": false
+		},
+		"ger_b@14.60,33.00/door": {
+			"health": 90.0,
+			"open": false
+		},
+		"ger_b@33.80,35.40/door": {
+			"health": 90.0,
+			"open": false
+		}
+	},
+	"fires": {
+		"fire_barrel@12.90,17.40": {
+			"fuel": 45.0,
+			"is_burning": false
+		},
+		"ger_a@5.60,32.40/ger_stove@0.00,0.00": {
+			"fuel": 164.0,
+			"is_burning": true
+		}
+	},
+	"game": "0.3.0",
+	"next_id": 3,
+	"piles": {
+		"pile#1": {
+			"position": [
+				12.0,
+				14.0
+			]
+		}
+	},
+	"player": {
+		"body_temperature": 34.5,
+		"facing": 2,
+		"health": 65.0,
+		"hydration": 42.25,
+		"inventory": {
+			"equipment": {
+				"BACK": {
+					"count": 1,
+					"id": "rucksack",
+					"x": 0,
+					"y": 0
+				},
+				"BODY": {
+					"count": 1,
+					"id": "winter_deel",
+					"x": 0,
+					"y": 0
+				},
+				"HAND": {
+					"count": 1,
+					"durability": 48.0,
+					"id": "axe",
+					"x": 0,
+					"y": 0
+				}
+			},
+			"items": [
+				{
+					"count": 3,
+					"id": "bandage",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"count": 1,
+					"durability": 42.0,
+					"id": "crowbar",
+					"x": 1,
+					"y": 0
+				}
+			]
+		},
+		"is_exhausted": false,
+		"position": [
+			9.5,
+			10.8
+		],
+		"satiety": 61.5,
+		"stamina": 60.0
+	},
+	"rooms": {
+		"apartment_block@3.00,4.00": {
+			"temperatures": [
+				-20.84,
+				-13.34,
+				-12.63,
+				-12.63,
+				-10.03,
+				-10.03,
+				-10.03
+			]
+		},
+		"corner_shop@27.00,10.00": {
+			"temperatures": [
+				-10.51,
+				-10.51,
+				-10.51
+			]
+		},
+		"ger_a@35.40,30.00": {
+			"temperatures": [
+				-10.29
+			]
+		},
+		"ger_a@5.60,32.40": {
+			"temperatures": [
+				0.36
+			]
+		},
+		"ger_b@14.60,33.00": {
+			"temperatures": [
+				-10.29
+			]
+		},
+		"ger_b@33.80,35.40": {
+			"temperatures": [
+				-10.29
+			]
+		}
+	},
+	"saved_at": 1798462661,
+	"settings": {
+		"cold": 1.0,
+		"day_minutes": 60.0,
+		"loot_amount": 1.0,
+		"needs_rate": 1.0,
+		"world_seed": 1990,
+		"zombie_amount": 1.0,
+		"zombie_toughness": 1.0
+	},
+	"version": 2,
+	"windows": {
+		"apartment_block@3.00,4.00/window_n@3.00,6.00": {
+			"broken": true
+		}
+	},
+	"world": {
+		"clock": {
+			"minutes": 735.09
+		},
+		"weather": {
+			"minutes_left": 260.0,
+			"spell": 0,
+			"type": "snowstorm"
+		}
+	},
+	"zombies": {
+		"walker@15.60,30.50": {
+			"health": 100.0,
+			"home": [
+				15.6,
+				30.5
+			],
+			"look": 1.571,
+			"position": [
+				15.6,
+				30.5
+			],
+			"senses": {
+				"awareness": 0.0,
+				"is_sure": false,
+				"lead": [],
+				"time_since_seen": 9999.0
+			},
+			"state": "idle",
+			"type": "walker"
+		},
+		"walker@23.50,4.50": {
+			"health": 100.0,
+			"home": [
+				23.5,
+				4.5
+			],
+			"look": 1.571,
+			"position": [
+				23.5,
+				4.5
+			],
+			"senses": {
+				"awareness": 0.0,
+				"is_sure": false,
+				"lead": [],
+				"time_since_seen": 9999.0
+			},
+			"state": "idle",
+			"type": "walker"
+		},
+		"walker@24.60,33.00": {
+			"health": 100.0,
+			"home": [
+				24.6,
+				33.0
+			],
+			"look": 2.722,
+			"position": [
+				25.0,
+				30.001
+			],
+			"senses": {
+				"awareness": 0.0,
+				"is_sure": false,
+				"lead": [],
+				"time_since_seen": 9999.0
+			},
+			"state": "roam",
+			"type": "walker"
+		},
+		"walker@3.00,22.50": {
+			"health": 100.0,
+			"home": [
+				3.0,
+				22.5
+			],
+			"look": 1.571,
+			"position": [
+				3.0,
+				22.5
+			],
+			"senses": {
+				"awareness": 0.0,
+				"is_sure": false,
+				"lead": [],
+				"time_since_seen": 9999.0
+			},
+			"state": "idle",
+			"type": "walker"
+		},
+		"walker@31.80,32.60": {
+			"health": 100.0,
+			"home": [
+				31.8,
+				32.6
+			],
+			"look": 1.571,
+			"position": [
+				31.8,
+				32.6
+			],
+			"senses": {
+				"awareness": 0.0,
+				"is_sure": false,
+				"lead": [],
+				"time_since_seen": 9999.0
+			},
+			"state": "idle",
+			"type": "walker"
+		},
+		"walker@33.50,7.80": {
+			"health": 100.0,
+			"home": [
+				33.5,
+				7.8
+			],
+			"look": 1.571,
+			"position": [
+				33.5,
+				7.8
+			],
+			"senses": {
+				"awareness": 0.0,
+				"is_sure": false,
+				"lead": [],
+				"time_since_seen": 9999.0
+			},
+			"state": "idle",
+			"type": "walker"
+		},
+		"walker@36.50,21.00": {
+			"health": 100.0,
+			"home": [
+				36.5,
+				21.0
+			],
+			"look": 1.571,
+			"position": [
+				36.5,
+				21.0
+			],
+			"senses": {
+				"awareness": 0.0,
+				"is_sure": false,
+				"lead": [],
+				"time_since_seen": 9999.0
+			},
+			"state": "idle",
+			"type": "walker"
+		},
+		"walker@8.20,34.60": {
+			"health": 100.0,
+			"home": [
+				8.2,
+				34.6
+			],
+			"look": 1.571,
+			"position": [
+				8.2,
+				34.6
+			],
+			"senses": {
+				"awareness": 0.0,
+				"is_sure": false,
+				"lead": [],
+				"time_since_seen": 9999.0
+			},
+			"state": "idle",
+			"type": "walker"
+		},
+		"zombie#2": {
+			"health": 67.0,
+			"home": [
+				16.0,
+				13.0
+			],
+			"look": 1.639,
+			"position": [
+				15.999,
+				13.0
+			],
+			"senses": {
+				"awareness": 1.0,
+				"is_sure": true,
+				"lead": [
+					9.5,
+					10.8
+				],
+				"time_since_seen": 0.0
+			},
+			"state": "chase",
+			"type": "walker"
+		}
+	}
+}

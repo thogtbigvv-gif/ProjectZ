@@ -286,6 +286,7 @@ func test_wind_and_running_count() -> void:
 func test_cold_is_a_setting() -> void:
 	var main := await _start_outside(&"snowstorm")
 	SandboxSettings.active.cold = 0.0
+	main.player.body_temperature.set_value(BodyTemperatureComponent.NORMAL)     # may have cooled while the map was built
 	_expose(main.player, 30.0)
 	check(main.player.body_temperature.value == BodyTemperatureComponent.NORMAL, "switched off")
 	var values: Array[float] = []
@@ -572,6 +573,17 @@ func test_zombies_find_the_way_into_every_ger() -> void:
 
 
 # --- saving -----------------------------------------------------------------------------------------
+
+func test_the_screen_is_right_before_time_goes_on() -> void:
+	var main := await _start_outside(&"snowstorm", 14.0)
+	main.player.body_temperature.set_value(33.5)
+	var state := SessionState.capture(main)
+	main.start_session(SandboxSettings.new(), state)
+	main.set_paused(true)                         # as when the game is opened again
+	check("\n".join(_texts(main)).contains("14:00   %d°" % roundi(main.weather.outdoor_temperature)), "hour and temperature: %s" % " | ".join(_texts(main)))
+	check((main.hud.get_node(^"Frost") as CanvasItem).visible, "and ice for a freezing survivor")
+	main.set_paused(false)
+
 
 func test_an_old_player_state_is_warm() -> void:
 	var player := add_player()

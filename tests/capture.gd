@@ -84,6 +84,7 @@ func _ready() -> void:
 		await _stage(main, info.get("stage", ""))
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, shot])
+		print("%s: %d draw calls" % [shot, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 		main.camera.step_zoom(-info.get("zoom_steps", 0))
 	get_tree().quit()
 

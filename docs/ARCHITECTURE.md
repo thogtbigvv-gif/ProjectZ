@@ -64,6 +64,46 @@ A `LootContainer` is filled when it is opened for the first time, from the world
 An untouched container costs no memory and need not be saved, and it holds the same things after loading.
 Each `LootContainerType` points to a `LootTable`; tables are data files.
 
+## Sound
+
+```
+Sounds.play(id, where, source) ──┬─> a free voice, if the player can hear it
+  data/sounds/<id>.tres          └─> NoiseBus.emit_noise() ─> ZombiePerception
+```
+
+- `SoundEvent` holds the variants, volume and range for the player **and** the radius in which zombies hear it. Because
+  one call does both, they cannot drift apart. The noise does not depend on volume, free voices or a sound card.
+- `Sounds` measures distance in ground metres, so it sets the position of every voice itself. Walls between the sound and the player
+  move it to a muffled bus.
+- `Ambience` mixes wind and room loops and plays distant events. Volumes belong to the device (`DeviceSettings`), not to a save.
+
+## Time, weather and light
+
+- `GameClock` counts game minutes and emits `ticked` every half game minute, whatever the frame rate. Slow things such as rooms,
+  weather and fires run on that signal and cost next to nothing per frame.
+- `Daylight` is one `CanvasModulate`. It multiplies whole pixels, so the art stays sharp. Colours by hour are in `data/daylight/`.
+- `WorldLight` marks what a lamp or fire lights. Light masks separate indoors from outdoors, so a lamp in a flat does not
+  light the snow in front of it.
+- `ExposureComponent` answers how well the survivor can be seen: light, and falling snow. Zombies multiply their range with it.
+- `Weather` decides the next spell from the world seed and its number. Its values glide; use `weather.wind`, not `weather.type.wind`.
+  In a storm `NoiseBus.carry` shrinks the radius of every noise.
+
+## Winter
+
+```
+Weather ─> outdoor temperature ─┐
+HeatSource ─> RoomClimate ──────┴─> Air.temperature_at() ─> BodyTemperatureComponent ─> stamina, speed, health, hunger
+Door, WindowPane ─┘                 wind, fire close by, exertion, clothes ─┘
+```
+
+- `RoomClimate` holds one number per room. Each tick a room loses warmth through its walls, exchanges some through open doors and
+  broken windows, and gains some from its fires. The bakers write the rooms from the blueprint; which rooms a door
+  connects is found out at the start.
+- `HeatSource` is an `Interactable` with fuel. Its numbers are in `data/heat/`. `FuelProperties` and `IgniterProperties` make an item burn or light.
+- The body runs in **real time** like hunger: what counts is how long the player stays out, not how short the days are.
+- Several systems slow down stamina. Each sets its own factor with `StaminaComponent.set_regen_factor()`.
+- A `Ger` is a `Building` with pictures instead of tiles and a ring of walls. Views, doors, rooms and saving are the same.
+
 ## Combat
 
 - `Damage` holds every formula as a pure function without dice, so each number can be tested.
@@ -132,8 +172,8 @@ save_state() / load_state()   each entity describes itself
   gives it a new ID** and old saves forget its state. `tests/data/entity_ids.txt` makes that visible: the test fails until
   the list is updated on purpose.
 - Positions are saved in tiles, so new artwork or another zoom does not matter.
-- **Changing the format:** raise `SaveFile.VERSION`, add a step to `_steps()`, and keep `tests/data/save_v1.json`,
-  a real save that every later version must load.
+- **Changing the format:** raise `SaveFile.VERSION`, add a step to `_steps()`, and keep `tests/data/save_v*.json`,
+  real saves of every version that all later ones must load. Version 2 added windows, world, rooms and fires.
 - A save is written to a temporary file and then renamed; the previous one stays as a backup. Damaged files and files from a newer version
   are moved aside, never overwritten.
 - `Main` rebuilds the session in place instead of reloading the scene, so new game, loading and restarting are one code path.
@@ -148,6 +188,7 @@ The UI keeps clear of notches and rounded corners (`ui/screen_area.gd`).
 
 ```
 tools/art (Python)  ──> assets/prototype/*.png
+tools/audio (Python) ─> assets/prototype/audio/*.wav
 tools/bake (Godot)  ──> TileSets, SpriteFrames, prop, building and district scenes
 ```
 
@@ -166,6 +207,10 @@ Re-baking **overwrites** the baked scenes. Before editing one by hand, move it o
 | A zombie type | New `ZombieConfig` `.tres`, then set it on a `SpawnPoint` |
 | Something usable | Add an `Interactable` child, connect `interacted` |
 | Something breakable | Add a `HealthComponent` |
-| Something audible | `NoiseBus.emit_noise(position, radius_in_metres, self)` |
+| A sound | New `SoundEvent` `.tres` in `data/sounds/`, then `Sounds.play(id, position, self)`. Zombies hear it if `noise_m` is above 0 |
+| Warm clothes | `insulation` in the item's `WearableProperties` |
+| Fuel, a lighter, a lamp | `FuelProperties`, `IgniterProperties`, `LightProperties` on the item |
+| A stove or fire | New `HeatSourceType` in `data/heat/`, then list the prop in `FIRES` in `tools/bake/prop_baker.gd` |
+| Weather | New `WeatherType` `.tres` in `data/weather/` |
 | A text | New row in `locale/ui.csv` or `items.csv` |
 | A building | New plan in `tools/bake/blueprints.gd`, or build it by hand in the editor |

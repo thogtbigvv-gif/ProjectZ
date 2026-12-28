@@ -79,3 +79,13 @@ ger_b@33.80,35.40/cabinet_y@-1.42,0.00
 woodpile@9.30,27.40
 woodpile@13.00,27.40
 woodpile@36.80,33.20
+apartment_block@3.00,4.00/stove@2.55,0.40
+apartment_block@3.00,4.00/stove@11.50,0.40
+corner_shop@27.00,10.00/fireplace@3.58,2.33
+ger_a@5.60,32.40/ger_stove@0.00,0.00
+ger_b@14.60,33.00/ger_stove@0.00,0.00
+ger_a@35.40,30.00/ger_stove@0.00,0.00
+ger_b@33.80,35.40/ger_stove@0.00,0.00
+fire_barrel@12.90,17.40
+fire_barrel@28.40,24.40
+fire_barrel@32.60,32.60

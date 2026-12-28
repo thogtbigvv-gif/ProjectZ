@@ -113,6 +113,11 @@ func _on_focus_changed(target: Interactable) -> void:
 
 
 func _process(_delta: float) -> void:
+	refresh()
+
+
+## Also needed once when a game is loaded into the pause menu, where nothing is processed.
+func refresh() -> void:
 	_time.text = tr("HUD_TIME") % [clock.day, clock.get_time_text(), roundi(_body.air)] if is_instance_valid(_body) else ""
 	_update_prompt()
 	_update_warmth()

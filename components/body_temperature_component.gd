@@ -64,8 +64,7 @@ func _physics_process(delta: float) -> void:
 func advance(seconds: float) -> void:
 	if health.is_dead:
 		return
-	felt = _measure()
-	deficit = (comfortable_at - inventory.get_insulation() - felt) * SandboxSettings.active.cold
+	feel()
 	var minutes := seconds / 60.0
 	var target := maxf(NORMAL - maxf(deficit, 0.0) * loss_per_degree, LOWEST)
 	var time := minutes_to_cool if target < value else minutes_to_warm
@@ -76,6 +75,12 @@ func advance(seconds: float) -> void:
 			health.take_damage(floorf(_pending_damage))
 			_pending_damage -= floorf(_pending_damage)
 	_apply()
+
+
+## Looks up what the place is like, without letting time pass.
+func feel() -> void:
+	felt = _measure()
+	deficit = (comfortable_at - inventory.get_insulation() - felt) * SandboxSettings.active.cold
 
 
 func set_value(new_value: float) -> void:

@@ -2,6 +2,7 @@ extends TestSuite
 ## Saving and loading: the file itself, the session in it, the rules and the menu.
 
 const FIXTURE := "res://tests/data/save_v1.json"
+const FIXTURE_2 := "res://tests/data/save_v2.json"
 const IDS := "res://tests/data/entity_ids.txt"
 const WALKER := "res://entities/zombie/walker.tres"
 
@@ -198,7 +199,7 @@ func test_every_persistent_thing_has_its_known_id() -> void:
 	SandboxSettings.active.zombie_amount = 2.0
 	var main := await start_game()
 	var found := {}
-	for group: StringName in [&"doors", &"windows", &"containers", &"zombies"]:
+	for group: StringName in [&"doors", &"windows", &"containers", &"zombies", &"heat_sources"]:
 		for node in get_tree().get_nodes_in_group(group):
 			var id := EntityId.of(node)
 			check(not id.is_empty() and not found.has(id), "%s has an ID of its own: '%s'" % [node.get_path(), id])
@@ -349,6 +350,29 @@ func test_a_real_save_from_version_1_loads() -> void:
 	check(get_tree().get_node_count_in_group(&"zombies") == 9 and _zombie(&"walker@14.50,20.60") == null, "zombies")
 	var fridges := get_tree().get_nodes_in_group(&"containers").filter(func(node: LootContainer) -> bool: return node.is_opened() and "fridge" in EntityId.of(node))
 	check(fridges.size() == 1 and (fridges[0] as LootContainer).get_grid().count_of(&"canned_beef") == 2, "fridge")
+	# What version 1 knew nothing about
+	check(main.clock.day == 1 and main.clock.hour < 10.1, "the first morning: day %d %s" % [main.clock.day, main.clock.get_time_text()])
+	check(player.body_temperature.stage == BodyTemperatureComponent.Stage.WARM, "warm")
+	check(main.weather.type.wind < 0.5, "calm weather")
+	check(get_tree().get_nodes_in_group(&"heat_sources").all(func(fire: HeatSource) -> bool: return not fire.is_burning), "no fires")
+	check(get_tree().get_nodes_in_group(&"windows").all(func(window: WindowPane) -> bool: return not window.is_broken), "whole windows")
+
+
+func test_a_real_save_from_version_2_loads() -> void:
+	_overwrite(FileAccess.get_file_as_string(FIXTURE_2))
+	var main := await start_game()
+	check(main.weather.type.id == &"snowstorm" and main.weather.wind == 1.0, "a storm")
+	check(main.clock.day == 1 and main.clock.get_time_text() == "12:15", "a quarter past twelve: %s" % main.clock.get_time_text())
+	check_near(main.player.body_temperature.value, 34.5, 0.1, "a cold survivor")
+	var stove := _fire("ger_a@5.60,32.40/ger_stove")
+	check_near(stove.fuel_minutes, 164.0, 1.0, "fuel in the stove")
+	check(stove.is_burning and Sounds.has_loop(stove), "it burns")
+	var barrel := _fire("fire_barrel@12.90,17.40")
+	check(not barrel.is_burning and barrel.fuel_minutes == 45.0, "the barrel waits for a flame")
+	var ger := District.building_at(stove).get_climate()
+	check(ger.temperatures[0] > main.weather.outdoor_temperature + 15.0, "warm in the ger: %.1f" % ger.temperatures[0])
+	check(_window(&"window_n@3.00,6.00").is_broken, "a broken window")
+	check(main.player.inventory.get_equipped(ItemDefinition.Slot.BODY).item.id == &"winter_deel", "a deel")
 
 
 # --- rules ------------------------------------------------------------------------------------------------------

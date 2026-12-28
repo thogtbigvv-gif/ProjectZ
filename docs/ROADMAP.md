@@ -28,17 +28,40 @@ Everything under "done" is covered by the automated tests unless noted.
   ground, zombies, corpses, doors and settings are kept.
 - **Sandbox settings** for a new game: number and health of zombies, amount of loot, speed of hunger.
 
+## Phase 3: done
+
+- **Sound:** 54 generated sound events: footsteps by floor, doors, blows, items, breaking glass, zombie voices,
+  wind and rooms, dogs, ravens and shots far away. Walls muffle them. Volumes for four groups are kept on the device.
+- **What you hear is what zombies hear.** One call plays a sound and reports it to the `NoiseBus`.
+- **Windows can be broken,** which is loud and lets the cold in.
+- **Day and night:** 24-hour clock with a day of 30, 60 or 120 minutes, daylight that changes with the hour, time and
+  temperature on the screen, a flashlight. Zombies see less far in the dark, unless you carry a light or stand at a fire.
+- **Weather:** clear, overcast, snowfall and snowstorm, different in every world. Storms cut sight by half and noise by half.
+- **Temperature:** outside by hour and weather, and one for every room. Fires warm rooms; open doors share the warmth, broken windows lose it.
+- **Body temperature:** cold costs stamina, then speed, then health. Wind makes it worse, moving and fires help.
+- **Clothes insulate:** winter deel 16 degrees, leather jacket 7, fur hat 7.
+- **Iron stoves, Mongolian ger stoves, a brick fireplace and fire barrels** burn firewood and planks and are lit with a lighter.
+- **The four gers can be entered,** with stove, beds and chest.
+- **Saving:** format 2 with time, weather, rooms, fires, windows and body temperature. Games from version 0.2.0 still load.
+
 ## Known gaps
 
 - **Not tested on a real phone or a real Windows PC.** See the testing section of the [log](DEVLOG.md).
-- **The balance is a first guess.** Damage, loot and hunger have been calculated and tested, not played for hours.
+- **Nobody has listened to the sounds yet.** Their length and level were checked by a program (none is clipped), not by ear.
+- **The balance is a first guess.** Damage, loot, hunger and cold have been calculated and tested, not played for hours.
 - The Mongolian texts need a check by a native speaker.
+- One cannot sleep or wait, so a night has to be played through. The day length setting is the only way to shorten it.
+- Only the deel, the leather jacket and the fur hat keep warm. There are no gloves, boots or wet clothes.
+- The flashlight needs no batteries. Lights cast no shadows and shine through the walls between rooms.
+- Nobody can climb through a broken window, and it cannot be repaired or boarded up.
+- Cold does nothing to zombies, and a fire alone does not attract them.
+- A game saved while the weather is changing continues with the new weather fully there.
+- Quitting in the middle of a sound sometimes writes a "resources still in use" line to the log. It has no effect.
 - Zombies and loot do not come back. A cleared district stays empty.
-- Worn clothes and bags are not drawn on the survivor. Weapons are.
-- Zombies cannot open doors, only break them, and windows cannot be opened or broken by anybody.
+- Worn clothes and bags are not drawn on the survivor. Weapons and the flashlight are.
+- Zombies cannot open doors, only break them.
 - There is one save slot. After death the last save can be loaded, so death is not final.
-- No firearms, crafting, sound, day and night, weather, temperature, or settings for sound and graphics.
-  Winter clothes protect against bites only.
+- No firearms, crafting, NPCs, electricity or graphics settings.
 - Upper storeys cannot be entered. Vehicles cannot be used or searched.
 - Only the walker exists. There is one player look.
 - Phones have no pause button on screen, only the system Back action.
@@ -46,9 +69,10 @@ Everything under "done" is covered by the automated tests unless noted.
 
 ## Recommended next
 
-1. **Play it on two or three real Android phones** and tune button sizes, fight timing and frame rate.
-2. **Sound.** Zombies react to noise the player cannot hear. This is now the largest hole.
-3. **Day and night, and cold.** Winter in Mongolia should be an enemy of its own; the clothes are already there.
-4. **Crafting and barricades,** using the materials, the doors and the save format that exist now.
-5. **Respawning or wandering zombies,** so that a cleared area does not stay safe forever.
-6. Later: map streaming, firearms, more zombie types, character creation.
+1. **Play it on two or three real Android phones and a Windows PC,** with sound. Tune volumes, button sizes, fight timing,
+   the speed of the cold and the frame rate, above all in a snowstorm.
+2. **Sleeping and waiting,** by a fire or in a bed. Cold nights now ask for it.
+3. **Crafting and barricades:** board up broken windows and doors, chop furniture for firewood, sew warmer clothes.
+   Materials, windows, doors and the save format are there.
+4. **Wandering zombies,** so that a cleared area does not stay safe forever, and so that noise and firelight matter for longer.
+5. Later: map streaming, firearms, more zombie types, character creation, NPCs.
