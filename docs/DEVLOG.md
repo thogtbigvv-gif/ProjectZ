@@ -55,7 +55,7 @@ Measured by the winter suite, at the normal setting:
 | Deel and fur hat | 17.5 |
 
 Performance on the test machine (desktop CPU, no graphics card), script and physics per frame: 200 zombies calm 1.7 ms, all alerted 2.4 ms, as in
-Phase 2. A frame needs 86 to 228 draw calls. A snowstorm adds up to seven screen-sized transparent layers, which is what a weak phone would feel first.
+Phase 2. A frame needs 86 to 228 draw calls. A snowstorm adds up to eight screen-sized transparent layers, which is what a weak phone would feel first.
 
 Exports:
 
