@@ -55,6 +55,7 @@ const SHOTS := {
 	asleep = {tile = Vector2(5.0, 32.9), hour = 21.0, stage = "asleep"},
 	splinters = {tile = Vector2(4.9, 5.9), stage = "splinters"},
 	downed = {tile = Vector2(12.0, 13.4), stage = "downed"},
+	trouble = {tile = Vector2(20.0, 20.5), hour = 16.4, stage = "trouble"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
@@ -108,6 +109,16 @@ func _stage(main: Main, stage: String) -> void:
 	var at := main.player.global_position
 	var config := load("res://entities/zombie/walker.tres") as ZombieConfig
 	match stage:
+		"trouble":                              # everything is running low at once
+			_arm(main.player, &"axe")
+			main.player.inventory.get_equipped(ItemDefinition.Slot.HAND).durability *= 0.12
+			main.player.health.current = 27.0
+			main.player.health.changed.emit(27.0, 100.0)
+			main.player.needs.set_values(18.0, 0.0)
+			main.player.body_temperature.set_value(33.6)
+			main.player.rest.set_value(9.0)
+			main.player.stamina.restore(12.0, true)
+			await _frames(40)
 		"splinters":
 			for piece: Breakable in get_tree().get_nodes_in_group(&"furniture"):
 				if Iso.distance((piece.get_parent() as Node2D).global_position, at) < 2.5:
