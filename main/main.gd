@@ -42,6 +42,7 @@ func _ready() -> void:
 	inventory_screen.notice.connect(notices.show_toast)
 	inventory_screen.visibility_toggled.connect(func(is_open: bool) -> void:
 		notices.show_progress = not is_open
+		notices.set_raised(is_open)
 		if is_open:
 			player.sleep.wake()
 			rest_panel.close()
@@ -241,6 +242,7 @@ func _make_room() -> void:
 	var is_busy := inventory_screen.visible or rest_panel.is_open() or note_panel.visible or player.sleep.is_active()
 	touch_controls.visible = _touch_mode and player.is_alive() and not get_tree().paused and not is_busy
 	hud.visible = not menu.visible
+	hud.set_covered(inventory_screen.visible)
 	hud.hold_prompt(is_busy or not player.is_alive())
 
 

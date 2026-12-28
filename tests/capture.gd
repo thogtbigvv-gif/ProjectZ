@@ -21,6 +21,8 @@ const SHOTS := {
 	chase = {tile = Vector2(20.0, 20.0), stage = "chase"},
 	shove = {tile = Vector2(20.0, 20.0), stage = "shove"},
 	fight = {tile = Vector2(20.0, 20.0), stage = "fight"},
+	miss = {tile = Vector2(20.0, 20.0), stage = "miss"},
+	night_street = {tile = Vector2(20.0, 20.5), hour = 22.0, stage = "strollers"},
 	door = {tile = Vector2(4.6, 8.3), stage = "door"},
 	windows = {tile = Vector2(6.6, 10.9), stage = "windows"},
 	windows_inside = {tile = Vector2(4.6, 5.6)},
@@ -58,6 +60,7 @@ const SHOTS := {
 	trouble = {tile = Vector2(20.0, 20.5), hour = 16.4, stage = "trouble"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
+	summary = {tile = Vector2(20.0, 20.0), hour = 15.2, stage = "summary"},
 	title = {tile = Vector2(20.0, 20.0), stage = "title"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
 	rules = {tile = Vector2(20.0, 20.0), stage = "rules"},
@@ -165,6 +168,15 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(3)
 			main.player.try_attack(Vector2(0.9, 0.4))
 			await _frames(24)
+		"miss":
+			_arm(main.player, &"crowbar")
+			await _frames(20)
+			main.player.try_attack(Vector2(0.9, 0.4))
+			await _frames(roundi(main.player.melee.get_weapon().hit_time * 60.0) + 1)
+		"strollers":
+			for offset: Vector2 in [Vector2(-3.4, 1.2), Vector2(3.9, 1.7), Vector2(0.2, -4.2), Vector2(-1.0, 4.0)]:
+				main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
+			await _frames(6)
 		"downed":
 			_arm(main.player, &"frying_pan")
 			for offset: Vector2 in [Vector2(0.8, 0.5), Vector2(-0.4, 1.0), Vector2(2.6, 0.2)]:
@@ -214,6 +226,12 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.needs.set_values(30.0, 65.0)
 			main.player.item_use.start(main.player.inventory.grid.stacks[0], main.player.inventory.grid)
 			await _frames(30)
+		"summary":                              # nothing selected, an empty box, everything a bit low
+			_fill_bag(main.player.inventory)
+			main.player.needs.set_values(30.0, 8.0)
+			main.player.rest.set_value(30.0)
+			main.inventory_screen.open(InventoryGrid.new(4, 4, 60.0), "CONTAINER_DESK")
+			await _frames(90)
 		"note":
 			for note: Note in main.district.find_children("*", "Note", true, false):
 				if note.text_key == "NOTE_FAMILY":

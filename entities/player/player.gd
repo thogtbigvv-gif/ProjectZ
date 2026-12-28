@@ -328,7 +328,9 @@ func _follow_up() -> void:
 
 func _land_shove() -> void:
 	Sounds.play(&"shove", global_position, self, config.shove_noise)
-	for zombie in melee.zombies_in_front(_strike_direction, config.shove_reach, config.shove_half_angle_deg):
+	var pushed := melee.zombies_in_front(_strike_direction, config.shove_reach, config.shove_half_angle_deg)
+	melee.swept.emit(_strike_direction, config.shove_reach, config.shove_half_angle_deg, not pushed.is_empty())
+	for zombie in pushed:
 		zombie.receive_shove(Iso.direction(global_position, zombie.global_position) * config.shove_knockback_speed, config.shove_impact)
 
 

@@ -5,6 +5,9 @@ extends CanvasLayer
 
 const SHOW_SECONDS := 3.2
 const MOST_TOASTS := 3
+## Distance from the lower edge, where the hands and the controls are.
+const FROM_BELOW := -46.0
+const LOOK_SECONDS := 0.3
 ## Longer texts are broken into lines.
 const TOAST_WIDTH := 300.0
 const TOAST_WIDTH_TOUCH := 380.0
@@ -16,9 +19,13 @@ var _satiety_level := 2
 var _hydration_level := 2
 var _rest_stage := RestComponent.Stage.RESTED
 var _was_limping := false
+var _is_raised := false
+var _threat := Shelter.Threat.NONE
+var _look_left := 0.0
 var _cold_stage := BodyTemperatureComponent.Stage.WARM
 
 @onready var _safe: Control = $Safe
+@onready var _stack: Control = $Safe/Stack
 @onready var _toasts: Control = %Toasts
 @onready var _progress: PanelContainer = %Progress
 @onready var _progress_label: Label = %Progress/Box/Label
@@ -57,7 +64,8 @@ func show_toast(text: String, level := Condition.Level.FINE) -> void:
 		if toast.get_meta(&"text") == text:
 			_toasts.remove_child(toast)
 			toast.queue_free()
-	while _toasts.get_child_count() >= MOST_TOASTS:
+	var most := 1 if _is_raised else MOST_TOASTS
+	while _toasts.get_child_count() >= most:
 		var oldest := _toasts.get_child(0)
 		_toasts.remove_child(oldest)
 		oldest.queue_free()
@@ -72,6 +80,21 @@ func show_toast(text: String, level := Condition.Level.FINE) -> void:
 ## The newest message, if it is still on show.
 func get_toast() -> String:
 	return _toasts.get_child(-1).get_meta(&"text") if _toasts.get_child_count() > 0 else ""
+
+
+## While the bag fills the screen, messages use the strip above it, one at a time.
+## Danger is then told as well, because the HUD is covered.
+func set_raised(is_raised: bool) -> void:
+	_is_raised = is_raised
+	if is_raised:
+		clear()                              # the bag itself says how things stand
+	_stack.anchor_top = 0.0 if is_raised else 1.0
+	_stack.anchor_bottom = _stack.anchor_top
+	_stack.offset_top = 0.0 if is_raised else FROM_BELOW
+	_stack.offset_bottom = _stack.offset_top
+	_stack.grow_vertical = Control.GROW_DIRECTION_END if is_raised else Control.GROW_DIRECTION_BEGIN
+	_threat = Shelter.Threat.HUNTED if is_raised else Shelter.Threat.NONE     # what one saw before is no news
+	_look_left = LOOK_SECONDS
 
 
 func clear() -> void:
@@ -119,7 +142,7 @@ func _on_needs_changed(satiety: float, hydration: float) -> void:
 func _on_cold_stage_changed(stage: BodyTemperatureComponent.Stage) -> void:
 	if stage > _cold_stage:
 		var text := tr("NOTICE_" + BodyTemperatureComponent.Stage.find_key(stage))
-		if _player.body_temperature.deficit > 0.0:
+		if _player.body_temperature.deficit > 0.0 and not _is_raised:
 			text += "\n" + Condition.get_warmth_line(_player).text
 		show_toast(text, Condition.of_warmth(_player))
 	_cold_stage = stage
@@ -146,7 +169,20 @@ func _level(value: float) -> int:
 	return 0 if value <= 0.0 else 1 if value < _player.needs.weak_below else 2
 
 
-func _process(_delta: float) -> void:
+func _look_for_danger(delta: float) -> void:
+	_look_left -= delta
+	if _look_left > 0.0:
+		return
+	_look_left = LOOK_SECONDS
+	var threat := Condition.get_threat(_player)
+	if threat == Shelter.Threat.HUNTED and _threat != threat:
+		show_toast(tr("NOTICE_HUNTED"), Condition.Level.DANGER)
+	_threat = threat
+
+
+func _process(delta: float) -> void:
+	if _is_raised and is_instance_valid(_player):
+		_look_for_danger(delta)
 	_progress.visible = show_progress and is_instance_valid(_player) and _player.get_work_progress() >= 0.0
 	if _progress.visible:
 		_progress_bar.reset(_player.get_work_progress())

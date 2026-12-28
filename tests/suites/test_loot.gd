@@ -320,3 +320,20 @@ func test_a_new_survivor_has_a_few_things() -> void:
 	var main := await start_game()
 	check(main.player.inventory.grid.count_of(&"water_bottle") == 1 and main.player.inventory.grid.count_of(&"boortsog") == 2, "starting kit")
 	check(main.player.inventory.equipment.is_empty(), "but no weapon")
+
+
+func test_no_signs_over_a_fight() -> void:
+	var main := await start_game()
+	await remove_zombies(main)
+	put(main.player, Vector2(20.0, 20.0))
+	main.item_drops.drop(ItemDatabase.make(&"bandage"), main.player.global_position + Iso.to_screen(Vector2(0.4, 0.0)))
+	var prompt := main.hud.get_node(^"%Prompt") as InteractionPrompt
+	check(await wait_for(func() -> bool: return prompt.visible, 2.0) >= 0.0, "something to pick up")
+	var zombie := main.spawn_zombie(main.player.global_position + Iso.to_screen(Vector2(-2.0, 0.0)), ZombieConfig.find(&"walker"))
+	zombie.change_state(&"chase")
+	zombie.set_physics_process(false)
+	await seconds(0.5)
+	check(not prompt.visible, "not with somebody at one's throat")
+	zombie.queue_free()
+	await seconds(0.5)
+	check(prompt.visible, "but afterwards")

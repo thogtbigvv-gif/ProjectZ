@@ -58,6 +58,12 @@ func bind(player: Player) -> void:
 func set_touch(enabled: bool) -> void:
 	_touch = enabled
 	_text.custom_minimum_size.x = 330.0 if enabled else 220.0
+	# On a phone it is almost as high as the screen: at the lower edge it leaves the clock free.
+	_panel.anchor_top = 1.0 if enabled else 0.53
+	_panel.anchor_bottom = _panel.anchor_top
+	_panel.offset_bottom = -4.0 if enabled else 0.0
+	_panel.offset_top = _panel.offset_bottom
+	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN if enabled else Control.GROW_DIRECTION_BOTH
 
 
 func is_open() -> bool:

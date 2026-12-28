@@ -280,6 +280,63 @@ func test_eating_takes_time_and_uses_one() -> void:
 	check_near(main.player.needs.hydration, 52.0, 0.3, "hydration")
 
 
+func test_the_gauges_say_what_an_item_would_do() -> void:
+	main.player.needs.set_values(40.0, 50.0)
+	carried.grid.add(ItemDatabase.make(&"canned_beef"))
+	carried.grid.add(ItemDatabase.make(&"kitchen_knife"))
+	screen.open()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var satiety := _part("Gauges").get_node(^"Satiety") as StatBar
+	check_near(satiety.get_ratio(), 0.4, 0.01, "as hungry as one is")
+	await _click(_own(), get_centre(&"canned_beef"))
+	check_near(satiety.preview, 0.75, 0.01, "and after the can")
+	await _click(_own(), get_centre(&"kitchen_knife"))
+	check(satiety.preview < 0.0, "a knife is no meal")
+	await _click(_own(), Vector2(250, 50))
+	var lines := _part("Summary").get_children().filter(func(label: Label) -> bool: return label.visible).map(func(label: Label) -> String: return label.text)
+	check(_part("Summary").visible and lines.size() == 4, "with nothing selected it says how things stand: %s" % [lines])
+	check(not main.hud.get_node(^"Safe").visible, "the HUD does not show it a second time")
+	screen.close()
+	check(main.hud.get_node(^"Safe").visible, "and is back afterwards")
+
+
+func test_what_cannot_be_used_says_why() -> void:
+	carried.grid.add(ItemDatabase.make(&"duct_tape"))
+	carried.grid.add(ItemDatabase.make(&"firewood"))
+	screen.open()
+	await get_tree().process_frame
+	await _click(_own(), get_centre(&"duct_tape"))
+	check(_part("Obstacle").visible and (_part("Obstacle") as Label).text == tr("NOTICE_NOTHING_TO_REPAIR"), "nothing in hand: " + (_part("Obstacle") as Label).text)
+	carried.grid.add(ItemDatabase.make(&"hammer", 1, 0.2))
+	carried.equip(carried.grid.stacks[-1])
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not _part("Obstacle").visible, "with a worn hammer it can")
+	await _click(_part("Hand"))
+	check(_part("Obstacle").visible and "%" in (_part("Obstacle") as Label).text, "and the hammer says what wear does: " + (_part("Obstacle") as Label).text)
+	await _click(_own(), get_centre(&"firewood"))
+	check(not _part("Use").visible and _part("Drop").visible, "wood is only good for a fire")
+
+
+func test_an_empty_container_says_so() -> void:
+	screen.open(box, "INVENTORY_TITLE")
+	check(_part("Nothing").visible and (_part("TakeAll") as Button).disabled, "empty")
+	box.add(ItemDatabase.make(&"bandage"))
+	check(not _part("Nothing").visible and not (_part("TakeAll") as Button).disabled, "not any more")
+
+
+func test_danger_is_told_with_the_bag_open() -> void:
+	screen.open()
+	await seconds(0.5)
+	check(main.notices.get_toast() == "", "all is quiet")
+	var zombie := main.spawn_zombie(main.player.global_position + Iso.to_screen(Vector2(6.0, 0.0)), ZombieConfig.find(&"walker"))
+	zombie.change_state(&"chase")
+	zombie.set_physics_process(false)
+	await seconds(0.5)
+	check(main.notices.get_toast() == tr("NOTICE_HUNTED"), "somebody is coming: " + main.notices.get_toast())
+
+
 func test_a_hit_interrupts_bandaging() -> void:
 	main.player.health.take_damage(50.0)
 	carried.grid.add(ItemDatabase.make(&"first_aid_kit"))

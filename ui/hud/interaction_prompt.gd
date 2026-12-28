@@ -6,6 +6,9 @@ const GAP := 5.0
 
 ## Set while nothing can be used: asleep, or with a panel open.
 var is_held_back := false
+## Set while somebody is at the survivor's throat. A way out is still worth a word then, but
+## a sign over a corpse would only hide the fight.
+var is_fighting := false
 
 var _target: Interactable
 var _shows_key := true
@@ -27,7 +30,7 @@ func set_touch(enabled: bool) -> void:
 
 ## What it says changes while it is on show: doors open, fires burn down.
 func refresh() -> void:
-	visible = is_instance_valid(_target) and not is_held_back
+	visible = is_instance_valid(_target) and not is_held_back and not (is_fighting and _target is LootContainer)
 	if not visible:
 		return
 	_action.text = _target.get_action()

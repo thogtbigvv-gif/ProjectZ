@@ -23,6 +23,9 @@
 [ext_resource type="Script" path="res://components/task_component.gd" id="21"]
 [ext_resource type="Script" path="res://components/rest_component.gd" id="22"]
 [ext_resource type="Script" path="res://components/sleep_component.gd" id="23"]
+[ext_resource type="Script" path="res://fx/swing_arc.gd" id="24"]
+[ext_resource type="Script" path="res://fx/breath.gd" id="25"]
+[ext_resource type="Material" path="res://fx/moonlit.tres" id="26"]
 
 [sub_resource type="ConvexPolygonShape2D" id="feet"]
 points = PackedVector2Array(8.000, 0.000, 6.928, 2.000, 4.000, 3.464, 0.000, 4.000, -4.000, 3.464, -6.928, 2.000, -8.000, 0.000, -6.928, -2.000, -4.000, -3.464, -0.000, -4.000, 4.000, -3.464, 6.928, -2.000)
@@ -40,6 +43,7 @@ z_index = -9
 texture = ExtResource("9")
 
 [node name="Animator" type="AnimatedSprite2D" parent="."]
+material = ExtResource("26")
 light_mask = 3
 sprite_frames = ExtResource("8")
 animation = &"idle_s"
@@ -106,11 +110,20 @@ script = ExtResource("13")
 inventory = NodePath("../Inventory")
 stamina = NodePath("../Stamina")
 
-[node name="Sounds" type="Node" parent="." node_paths=PackedStringArray("health", "item_use", "body_temperature")]
+[node name="SwingArc" type="Node2D" parent="." node_paths=PackedStringArray("melee")]
+script = ExtResource("24")
+melee = NodePath("../Melee")
+
+[node name="Breath" type="Node2D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("25")
+player = NodePath("..")
+
+[node name="Sounds" type="Node" parent="." node_paths=PackedStringArray("health", "item_use", "body_temperature", "stamina")]
 script = ExtResource("15")
 health = NodePath("../Health")
 item_use = NodePath("../ItemUse")
 body_temperature = NodePath("../BodyTemperature")
+stamina = NodePath("../Stamina")
 
 [node name="NightEyes" type="PointLight2D" parent="."]
 texture = ExtResource("19")

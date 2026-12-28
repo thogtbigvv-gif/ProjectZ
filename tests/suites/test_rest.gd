@@ -115,10 +115,12 @@ func test_the_hungry_freeze_sooner() -> void:
 func test_the_screen_tells() -> void:
 	var main := await start_game()
 	await remove_zombies(main)
-	var bar := main.hud.get_node(^"%Rest") as StatBar
+	var bar := main.hud.get_node(^"%Needs/Rest") as StatBar
 	main.player.rest.set_value(34.0)
 	check(main.notices.get_toast() == tr("NOTICE_TIRED"), "tired: " + main.notices.get_toast())
-	check_near(bar.get(&"_ratio"), 0.34, 0.001, "bar")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check_near(bar.get_ratio(), 0.34, 0.001, "bar")
 	main.player.rest.set_value(5.0)
 	check(main.notices.get_toast() == tr("NOTICE_WORN_OUT"), "worn out: " + main.notices.get_toast())
 	main.player.health.take_damage(80.0)

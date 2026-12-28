@@ -7,6 +7,11 @@ func show_state(player: Player) -> void:
 	show_lines(Condition.get_report(player))
 
 
+## For places with little room.
+func show_summary(player: Player) -> void:
+	show_lines(Condition.get_summary(player))
+
+
 func show_lines(lines: Array[Condition.Line]) -> void:
 	while get_child_count() < lines.size():
 		var label := Label.new()

@@ -124,6 +124,7 @@ func is_ready_to_choose() -> bool:
 func set_touch(enabled: bool) -> void:
 	_touch = enabled
 	_column.custom_minimum_size.x = COLUMN_TOUCH if enabled else COLUMN_PC
+	_column.add_theme_constant_override(&"separation", 3 if enabled else 8)     # six buttons for fingers fill the height
 	_sound.set_touch(enabled)
 	_controls.visible = not enabled
 	_rules.custom_minimum_size.x = 540.0 if enabled else 380.0
@@ -221,7 +222,7 @@ func _focus(button: Button) -> void:
 func _fit() -> void:
 	ScreenArea.apply(_safe)
 	_fit_title()
-	var width := roundf(_safe.position.x + _column.custom_minimum_size.x + 2.0 * (%Margin as Control).get_theme_constant(&"margin_left"))
+	var width := roundf(_safe.position.x + _column.get_combined_minimum_size().x + 2.0 * (%Margin as Control).get_theme_constant(&"margin_left"))
 	_side.size = Vector2(width, get_viewport().get_visible_rect().size.y)
 
 

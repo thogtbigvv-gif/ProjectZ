@@ -5,10 +5,13 @@ extends RefCounted
 ## Zombie.call_others().
 
 const STEP_RANGE_M := 10.0
+## Seconds between two groans at the sight of something it cannot make out.
+const WONDER_GAP := 8.0
 
 var _zombie: Zombie
 var _next_groan := 0.0
 var _walked := 0.0
+var _until_wonder := 0.0
 
 
 func _init(zombie: Zombie) -> void:
@@ -22,10 +25,18 @@ func say(sound: StringName) -> void:
 
 func think(elapsed: float) -> void:
 	_next_groan -= elapsed
+	_until_wonder -= elapsed
 	if _next_groan <= 0.0:
 		var hunting := _zombie.state_id in Zombie.HUNTING
 		_next_groan = _zombie.rng.randf_range(_zombie.config.groan_gap_min, _zombie.config.groan_gap_max) * (0.33 if hunting else 1.0)
 		say(_zombie.config.growl_sound if hunting else _zombie.config.groan_sound)
+
+
+## A groan the moment somebody catches its eye, before it is sure.
+func wonder() -> void:
+	if _until_wonder <= 0.0:
+		_until_wonder = WONDER_GAP
+		say(_zombie.config.groan_sound)
 
 
 func on_state_changed(from: StringName, to: StringName) -> void:

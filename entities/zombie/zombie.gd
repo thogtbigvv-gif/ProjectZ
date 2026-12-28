@@ -22,6 +22,10 @@ const FAR_STEP := 4
 const TINTS: Array[Color] = [Color.WHITE, Color(0.86, 0.9, 1.0), Color(1.0, 0.92, 0.82), Color(0.82, 0.84, 0.82), Color(0.94, 1.0, 0.88)]
 
 const FLASH := Color(2.6, 2.2, 2.2)
+## The arms go up: the moment to step back or to strike first.
+const WIND_UP := Color(1.7, 1.5, 1.4)
+## From this much awareness on it visibly wonders what it is looking at.
+const CURIOUS := 0.15
 ## How far ahead a closed door counts as being in the way.
 const DOOR_AHEAD_M := 0.9
 
@@ -54,6 +58,7 @@ var _since_blow := INF
 var _step_offset := randi() % FAR_STEP
 var _velocity := Vector2.ZERO
 var _separation := Vector2.ZERO
+var _flash: Tween
 var _separation_query := PhysicsShapeQueryParameters2D.new()
 
 @onready var animator: DirectionalAnimator = $Animator
@@ -192,9 +197,21 @@ func receive_hit(amount: float, velocity_m: Vector2, stagger_time: float, source
 	if health.is_dead:
 		return
 	voice.say(config.hurt_sound)
-	animator.modulate = FLASH
-	create_tween().tween_property(animator, "modulate", Color.WHITE, 0.14)
+	flash(FLASH, 0.14)
 	_lose_balance(impact, velocity_m, stagger_time)
+
+
+func flash(colour: Color, seconds: float) -> void:
+	if _flash != null:
+		_flash.kill()
+	animator.modulate = colour
+	_flash = create_tween()
+	_flash.tween_property(animator, "modulate", Color.WHITE, seconds)
+
+
+## It sees somebody, but is not sure yet.
+func is_curious() -> bool:
+	return perception.sees_target and perception.awareness >= CURIOUS and state_id not in HUNTING
 
 
 func is_down() -> bool:
@@ -290,6 +307,8 @@ func _think(elapsed: float) -> void:
 	else:
 		perception.think(elapsed, null, look)
 	voice.think(elapsed)
+	if is_curious():
+		voice.wonder()
 	_since_blow += elapsed
 	if _since_blow > config.balance_delay:
 		balance = minf(balance + config.balance_per_second * elapsed, config.balance)
@@ -341,9 +360,19 @@ func _animate() -> void:
 	if not state.animation.is_empty():
 		return                          # the state is playing a one-shot
 	var speed := ground_velocity.length()
+	var shown := _get_shown_facing(speed >= 0.12)
 	if speed < 0.12:
-		animator.show_action(&"idle", facing)
+		animator.show_action(&"idle", shown)
 	elif wanted_speed >= config.chase_speed:
-		animator.show_action(&"chase", facing, clampf(speed / config.chase_speed, 0.5, 1.5))
+		animator.show_action(&"chase", shown, clampf(speed / config.chase_speed, 0.5, 1.5))
 	else:
-		animator.show_action(&"walk", facing, clampf(speed / config.roam_speed, 0.5, 1.8))
+		animator.show_action(&"walk", shown, clampf(speed / config.roam_speed, 0.5, 1.8))
+
+
+## A curious one turns towards what it sees, as far as its legs allow. Only the picture turns:
+## what it can see still follows from `look`.
+func _get_shown_facing(is_walking: bool) -> int:
+	if not is_curious():
+		return facing
+	var towards := Facing.from_ground(Iso.direction(global_position, perception.lead))
+	return posmod(facing + signi(wrapi(towards - facing, -4, 4)), Facing.COUNT) if is_walking else towards

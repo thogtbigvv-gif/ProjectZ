@@ -1,0 +1,58 @@
+class_name Breath
+extends Node2D
+## Breath that shows in cold air: slowly at rest, in quick clouds when out of breath. A room
+## in which it no longer shows is a warm one.
+
+const VISIBLE_BELOW := 4.0
+const GAP_CALM := 3.2
+const GAP_RUNNING := 1.5
+const GAP_EXHAUSTED := 0.85
+const SECONDS := 1.1
+const HEAD_PX := 41.0
+const MOUTH_PX := 5.0
+const RISE_PX := 7.0
+const DRIFT_PX := 6.0
+## Where the squares of a cloud are, and how large they are.
+const CLOUD: Array[Vector3] = [Vector3(0, 0, 2), Vector3(2, -1, 2), Vector3(-2, -2, 1), Vector3(1, -3, 1)]
+
+@export var player: Player
+
+var _until_next := GAP_CALM
+var _time := INF
+var _from := Vector2.ZERO
+var _towards := Vector2.ZERO
+
+
+func _ready() -> void:
+	z_index = 1
+
+
+func is_visible_in_air() -> bool:
+	return player.is_alive() and player.body_temperature.air < VISIBLE_BELOW
+
+
+func _process(delta: float) -> void:
+	_until_next -= delta
+	if _until_next <= 0.0:
+		_until_next = GAP_EXHAUSTED if player.stamina.is_exhausted else GAP_RUNNING if player.is_running else GAP_CALM
+		if is_visible_in_air():
+			_begin()
+	if _time < SECONDS:
+		_time += delta
+		queue_redraw()
+
+
+func _begin() -> void:
+	_towards = Iso.to_screen(Facing.to_ground(player.facing)).normalized()
+	_from = player.global_position + Vector2(0, -HEAD_PX) + _towards * MOUTH_PX
+	_time = 0.0
+
+
+func _draw() -> void:
+	if _time >= SECONDS:
+		return
+	var age := _time / SECONDS
+	var at := _from - global_position + _towards * DRIFT_PX * age - Vector2(0, RISE_PX * age)
+	for part in CLOUD:
+		var spread := 1.0 + age
+		draw_rect(Rect2((at + Vector2(part.x, part.y) * spread).round(), Vector2(part.z, part.z)), Color(0.93, 0.95, 1.0, 0.5 * (1.0 - age)))

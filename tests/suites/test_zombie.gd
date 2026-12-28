@@ -443,3 +443,26 @@ func test_an_attacked_zombie_does_not_lose_the_attacker_at_once() -> void:
 		await seconds(0.3)
 		check(zombie.state_id == &"chase", "after %d frames it is in %s" % [i, zombie.state_id])
 		zombie.free()
+
+
+## Before it is sure, it turns its head and groans. Its senses do not change by that.
+func test_one_sees_that_it_is_wondering() -> void:
+	add_player(Iso.to_screen(Vector2(6.0, 6.0)))
+	var zombie := add_zombie(Vector2.ZERO, Vector2.RIGHT)
+	zombie.config = zombie.config.duplicate()
+	zombie.perception = ZombiePerception.new(zombie, zombie.config)
+	zombie.config.notice_time_near = 3.0
+	zombie.config.notice_time_far = 3.0
+	var groans: Array[StringName] = []
+	var listen := func(event: SoundEvent, _at: Vector2) -> void: groans.append(event.id)
+	Sounds.listener = zombie
+	Sounds.played.connect(listen)
+	check(not zombie.is_curious(), "nothing yet")
+	await wait_for(func() -> bool: return zombie.is_curious(), 2.0)
+	await seconds(0.1)
+	check(zombie.state_id != &"chase" and zombie.animator.facing == Facing.SE, "looks across: %s" % Facing.SUFFIXES[zombie.animator.facing])
+	check(zombie.facing == Facing.E and zombie.look.is_equal_approx(Vector2.RIGHT), "but sees as before")
+	check(zombie.config.groan_sound in groans, "groans: %s" % [groans])
+	Sounds.played.disconnect(listen)
+	await wait_for(func() -> bool: return zombie.state_id == &"chase", 4.0)
+	check(zombie.state_id == &"chase" and not zombie.is_curious(), "then it is sure")

@@ -60,8 +60,8 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), ItemGridView.BACK)
-	draw_rect(Rect2(Vector2(0.5, 0.5), size - Vector2.ONE), ItemPainter.TEXT if is_selected else ItemGridView.LINE, false, 1.0)
+	draw_rect(Rect2(Vector2.ZERO, size), UiStyle.WELL)
+	draw_rect(Rect2(Vector2(0.5, 0.5), size - Vector2.ONE), UiStyle.TEXT if is_selected else UiStyle.LINE, false, 1.0)
 	if _hover:
 		draw_rect(Rect2(Vector2.ZERO, size), ItemGridView.GOOD)
 	var stack := get_worn()
@@ -72,7 +72,7 @@ func _draw() -> void:
 		stack.rotated = was
 		return
 	var font := get_theme_font(&"font", &"Label")
-	draw_string(font, Vector2(0, roundf(size.y * 0.5) + 3), tr(label_key), HORIZONTAL_ALIGNMENT_CENTER, size.x, ItemPainter.text_size, Color(1, 1, 1, 0.28))
+	draw_string(font, Vector2(0, roundf(size.y * 0.5) + 3), tr(label_key), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiStyle.get_text_size(), UiStyle.FAINT)
 
 
 func _place(stack: ItemStack) -> Vector2:

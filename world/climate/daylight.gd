@@ -16,6 +16,8 @@ const SOON_DARK_HOURS := 1.5
 @export var colours: Gradient
 @export var clock: GameClock
 @export var weather: Weather
+## Shared by everybody who walks around, see fx/moonlit.gdshader.
+@export var figures: ShaderMaterial
 
 ## 0 on a dark night, 1 by day.
 var brightness := 1.0
@@ -67,6 +69,7 @@ func _find_dawn_and_dusk() -> void:
 func _apply() -> void:
 	color = colours.sample(clock.hour / 24.0) * weather.tint
 	brightness = _get_brightness(color)
+	figures.set_shader_parameter(&"strength", snappedf(1.0 - brightness, 0.02))
 
 
 func _get_brightness(tint: Color) -> float:

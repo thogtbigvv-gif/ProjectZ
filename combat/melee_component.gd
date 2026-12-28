@@ -8,6 +8,8 @@ signal weapon_broke(item: ItemDefinition)
 signal weapon_worn(item: ItemDefinition)
 ## `targets` is the number of zombies hit; doors, windows and furniture count as none.
 signal struck(targets: int, is_critical: bool)
+## A blow or a shove went through the air, `has_hit` tells whether anything was in the way.
+signal swept(direction: Vector2, reach_m: float, half_angle_deg: float, has_hit: bool)
 
 ## Condition below which the owner should be told.
 const WORN_AT := 0.2
@@ -54,15 +56,15 @@ func strike(direction: Vector2) -> void:
 		if stack.durability <= 0.0:
 			break
 	struck.emit(mini(targets.size(), weapon.max_targets), any_critical)
+	var thing := _breakable_in_front(direction, weapon) if targets.is_empty() else null
+	swept.emit(direction, weapon.reach, weapon.half_angle_deg, thing != null or not targets.is_empty())
 	if not targets.is_empty():
 		Sounds.play(weapon.hit_sound, targets[0].global_position, _body, weapon.noise)
-	else:
-		var thing := _breakable_in_front(direction, weapon)
-		if thing != null:
-			thing.call(&"receive_hit", weapon.door_damage * Damage.condition_factor(stack.get_condition()) * Damage.energy_factor(energy), _body)
-			if thing is Door:
-				Burst.spawn(_body.get_parent(), _body.global_position + Iso.to_screen(direction * 0.5), -Iso.to_screen(direction).normalized(), SPLINTERS, 6)
-			wear()
+	elif thing != null:
+		thing.call(&"receive_hit", weapon.door_damage * Damage.condition_factor(stack.get_condition()) * Damage.energy_factor(energy), _body)
+		if thing is Door:
+			Burst.spawn(_body.get_parent(), _body.global_position + Iso.to_screen(direction * 0.5), -Iso.to_screen(direction).normalized(), SPLINTERS, 6)
+		wear()
 
 
 ## Uses up the weapon in hand by as much as `blows` would. It may break.

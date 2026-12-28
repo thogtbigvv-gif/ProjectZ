@@ -6,12 +6,9 @@
 [ext_resource type="Script" path="res://ui/hud/interaction_prompt.gd" id="3"]
 [ext_resource type="Script" path="res://ui/controls_list.gd" id="4"]
 [ext_resource type="Texture2D" path="res://assets/prototype/fx/frost.png" id="frost"]
+[ext_resource type="PackedScene" path="res://ui/hud/need_gauges.tscn" id="gauges"]
 [ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_health.png" id="health"]
 [ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_stamina.png" id="stamina"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_food.png" id="food"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_water.png" id="water"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_warmth.png" id="warmth"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_rest.png" id="rest"]
 
 [sub_resource type="Gradient" id="edge"]
 interpolation_mode = 1
@@ -95,54 +92,9 @@ icon = ExtResource("stamina")
 bar_size = Vector2(92, 5)
 bar_size_touch = Vector2(118, 8)
 
-[node name="Needs" type="HBoxContainer" parent="Safe/Self/Bars/Rows"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 7
-
-[node name="Satiety" type="Control" parent="Safe/Self/Bars/Rows/Needs"]
+[node name="Needs" parent="Safe/Self/Bars/Rows" instance=ExtResource("gauges")]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 0
-mouse_filter = 2
-script = ExtResource("2")
-icon = ExtResource("food")
-is_stacked = true
-bar_size = Vector2(20, 4)
-bar_size_touch = Vector2(29, 6)
-
-[node name="Hydration" type="Control" parent="Safe/Self/Bars/Rows/Needs"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 0
-mouse_filter = 2
-script = ExtResource("2")
-icon = ExtResource("water")
-is_stacked = true
-bar_size = Vector2(20, 4)
-bar_size_touch = Vector2(29, 6)
-
-[node name="Warmth" type="Control" parent="Safe/Self/Bars/Rows/Needs"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 0
-mouse_filter = 2
-script = ExtResource("2")
-icon = ExtResource("warmth")
-is_stacked = true
-bar_size = Vector2(20, 4)
-bar_size_touch = Vector2(29, 6)
-
-[node name="Rest" type="Control" parent="Safe/Self/Bars/Rows/Needs"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 0
-mouse_filter = 2
-script = ExtResource("2")
-icon = ExtResource("rest")
-is_stacked = true
-bar_size = Vector2(20, 4)
-bar_size_touch = Vector2(29, 6)
 
 [node name="Weapon" type="PanelContainer" parent="Safe/Self"]
 unique_name_in_owner = true

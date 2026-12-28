@@ -173,3 +173,28 @@ func test_layout_on_real_device_shapes() -> void:
 				check(millimetres >= 6.8, "%s: %s is only %.1f mm wide" % [device, names[a], millimetres])
 		var bars := (main.hud.get_node(^"%Bars") as Control).get_global_rect()
 		check(safe.grow(0.5).encloses(bars), "%s: health bar leaves the safe area" % device)
+
+
+## In both languages: the longer texts must not push a button off a phone.
+func test_the_menus_fit_on_real_device_shapes() -> void:
+	check(main.save_game(), "there is something to load, so that every button shows")
+	main.player.needs.set_values(5.0, 5.0)
+	main.player.rest.set_value(5.0)
+	for locale: String in ["en", "mn"]:
+		TranslationServer.set_locale(locale)
+		for device: String in DEVICES:
+			get_window().size = DEVICES[device][0]
+			ScreenArea.override_safe_px = DEVICES[device][1]
+			await get_tree().process_frame
+			for mode: GameMenu.Mode in [GameMenu.Mode.START, GameMenu.Mode.PAUSED, GameMenu.Mode.DEAD]:
+				main.set_paused(true, mode)
+				get_viewport().size_changed.emit()
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var safe := (main.menu.get_node(^"Safe") as Control).get_global_rect().grow(0.5)
+				for part: Control in [main.menu.get_node(^"%Column"), main.menu.get_node(^"%State")]:
+					var needed := Rect2(part.global_position, part.get_combined_minimum_size())
+					check(not part.is_visible_in_tree() or safe.encloses(needed) and safe.encloses(part.get_global_rect()),
+							"%s, %s, %s: %s does not fit (%s in %s)" % [locale, device, GameMenu.Mode.find_key(mode), part.name, part.get_global_rect(), safe])
+				main.set_paused(false)
+	TranslationServer.set_locale("en")

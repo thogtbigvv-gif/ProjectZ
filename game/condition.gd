@@ -58,12 +58,17 @@ static func of_rest(player: Player) -> Level:
 	return [Level.FINE, Level.WARN, Level.DANGER][player.rest.stage]
 
 
+## Nobody is told about a zombie they could not hear.
+static func get_threat(player: Player) -> Shelter.Threat:
+	return Shelter.get_threat(player, SoundBank.get_event(&"zombie_growl").range_m)
+
+
 # --- words ------------------------------------------------------------------------------------
 
 ## A word or two for everything that is wrong, the worst first.
 static func get_alerts(player: Player) -> Array[Line]:
 	var lines: Array[Line] = []
-	match Shelter.get_threat(player, _get_hearing_range()):
+	match get_threat(player):
 		Shelter.Threat.HUNTED:
 			lines.append(Line.new(_tr("STATE_HUNTED"), Level.DANGER))
 		Shelter.Threat.SEARCHED:
@@ -83,6 +88,20 @@ static func get_report(player: Player) -> Array[Line]:
 	lines = _worst_first(lines)
 	if lines.is_empty():
 		lines.append(Line.new(_tr("REPORT_WELL")))
+	return lines + _get_situation(player)
+
+
+## The same in as few lines as possible: all troubles by name in the first.
+static func get_summary(player: Player) -> Array[Line]:
+	var alerts := get_alerts(player)
+	var first := Line.new(_tr("REPORT_WELL"))
+	if not alerts.is_empty():
+		first = Line.new(", ".join(PackedStringArray(alerts.map(func(line: Line) -> String: return line.text))), alerts[0].level)
+	return [first] as Array[Line] + _get_situation(player)
+
+
+static func _get_situation(player: Player) -> Array[Line]:
+	var lines: Array[Line] = []
 	if SandboxSettings.active.cold > 0.0:
 		lines.append(get_warmth_line(player))
 	var supplies := get_supplies_line(player)
@@ -90,6 +109,7 @@ static func get_report(player: Player) -> Array[Line]:
 		lines.append(supplies)
 	var light := get_daylight_line(player)
 	if light != null:
+		light.text = "%s   %s" % [_tr("REPORT_TIME") % GameClock.find(player).get_time_text(), light.text]
 		lines.append(light)
 	return lines
 
@@ -141,9 +161,8 @@ static func get_daylight_line(player: Player) -> Line:
 	if daylight == null:
 		return null
 	var hours := daylight.get_hours_left()
-	if daylight.is_day():
-		return Line.new(_tr("REPORT_DARK_IN") % get_time_text(hours), Level.WARN if hours < Daylight.SOON_DARK_HOURS else Level.FINE)
-	return Line.new(_tr("REPORT_LIGHT_IN") % get_time_text(hours))
+	var is_late := daylight.is_day() and hours < Daylight.SOON_DARK_HOURS
+	return Line.new(_tr("REPORT_DARK_IN" if daylight.is_day() else "REPORT_LIGHT_IN") % get_time_text(hours), Level.WARN if is_late else Level.FINE)
 
 
 ## The fire that warms this place, or null.
@@ -200,11 +219,6 @@ static func _worst_first(lines: Array[Line]) -> Array[Line]:
 	for level: Level in [Level.DANGER, Level.WARN, Level.COLD, Level.FINE]:
 		sorted.append_array(lines.filter(func(line: Line) -> bool: return line.level == level))
 	return sorted
-
-
-## Nobody is told about a zombie they could not hear.
-static func _get_hearing_range() -> float:
-	return SoundBank.get_event(&"zombie_growl").range_m
 
 
 static func _tr(key: String) -> String:

@@ -16,6 +16,8 @@ const HIT_SECONDS := 0.7
 ## So many troubles are named at most.
 const MOST_ALERTS := 4
 const ALERT_SECONDS := 0.25
+## A hunter closer than this means a fight.
+const FIGHT_M := 3.0
 ## Daylight below this is worth a word.
 const LIGHT_HOURS := 3.0
 
@@ -29,10 +31,7 @@ var _alert_left := 0.0
 @onready var _safe: Control = $Safe
 @onready var _health: StatBar = %Health
 @onready var _stamina: StatBar = %Stamina
-@onready var _satiety: StatBar = %Satiety
-@onready var _hydration: StatBar = %Hydration
-@onready var _warmth: StatBar = %Warmth
-@onready var _rest: StatBar = %Rest
+@onready var _needs: NeedGauges = %Needs
 @onready var _frost: TextureRect = $Frost
 @onready var _hurt: TextureRect = $Hurt
 @onready var _weapon: Control = %Weapon
@@ -59,18 +58,11 @@ func bind(player: Player) -> void:
 	_hit = 0.0
 	_health.reset(player.health.current / player.health.maximum)
 	_stamina.reset(player.stamina.current / player.stamina.maximum)
-	_satiety.reset(player.needs.satiety / NeedsComponent.MAXIMUM)
-	_hydration.reset(player.needs.hydration / NeedsComponent.MAXIMUM)
-	_rest.reset(player.rest.value / RestComponent.MAXIMUM)
-	_warmth.reset(player.body_temperature.get_ratio())
+	_needs.reset(player)
 	player.health.changed.connect(_health.set_value)
 	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: _hit = 1.0)
 	player.stamina.changed.connect(_stamina.set_value)
 	player.stamina.refused.connect(_stamina.blink)
-	player.needs.changed.connect(func(satiety: float, hydration: float) -> void:
-		_satiety.set_value(satiety, NeedsComponent.MAXIMUM)
-		_hydration.set_value(hydration, NeedsComponent.MAXIMUM))
-	player.rest.changed.connect(func(value: float) -> void: _rest.set_value(value, RestComponent.MAXIMUM))
 	player.inventory.equipment_changed.connect(func(slot: ItemDefinition.Slot) -> void:
 		if slot == ItemDefinition.Slot.HAND:
 			_show_weapon(player.inventory.get_equipped(slot)))
@@ -97,6 +89,11 @@ func _show_weapon(stack: ItemStack) -> void:
 	_weapon_bar.reset(stack.get_condition())
 
 
+## Leaves only the edges of the picture, for a screen that shows the rest itself.
+func set_covered(is_covered: bool) -> void:
+	_safe.visible = not is_covered
+
+
 ## While the hands are busy with something else, nothing in the world is offered.
 func hold_prompt(is_held_back: bool) -> void:
 	_prompt.is_held_back = is_held_back
@@ -119,6 +116,7 @@ func refresh() -> void:
 	_prompt.refresh()
 	if _alert_left <= 0.0:
 		_alert_left = ALERT_SECONDS
+		_prompt.is_fighting = Shelter.get_threat(_player, FIGHT_M) == Shelter.Threat.HUNTED
 		_show_alerts()
 
 
@@ -135,17 +133,10 @@ func _show_time() -> void:
 
 
 func _show_levels() -> void:
-	var body := _player.body_temperature
 	_health.level = Condition.of_health(_player)
 	_stamina.level = Condition.of_stamina(_player)
 	_stamina.limit = _player.stamina.limit
-	_satiety.level = Condition.of_need(_player, _player.needs.satiety)
-	_hydration.level = Condition.of_need(_player, _player.needs.hydration)
-	_rest.level = Condition.of_rest(_player)
-	# Turns blue as soon as the body loses warmth, long before that does any harm.
-	_warmth.level = maxi(Condition.of_warmth(_player), Condition.Level.COLD if body.deficit > 0.0 else Condition.Level.FINE) as Condition.Level
-	_warmth.trend = -1 if body.deficit > 0.0 else 1 if body.get_ratio() < 1.0 else 0
-	_warmth.set_value(body.get_ratio(), 1.0)
+	_needs.show_state(_player)
 
 
 ## Ice for the cold, red for wounds. A blow shows for a moment, and never covers the middle.
