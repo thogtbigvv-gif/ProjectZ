@@ -1,5 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
+[ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/debug/debug_overlay.gd" id="1"]
 
 [node name="Debug" type="Node2D"]
@@ -9,6 +10,7 @@ script = ExtResource("1")
 layer = 20
 
 [node name="Label" type="Label" parent="Layer"]
+theme = ExtResource("theme")
 offset_left = 8.0
 offset_top = 28.0
 offset_right = 200.0

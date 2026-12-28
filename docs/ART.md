@@ -1,0 +1,44 @@
+# Replacing the prototype art
+
+Everything in `assets/prototype/` is temporary. Keep the file name and layout and the game picks
+up the new image without code changes.
+
+## Rules
+
+- 64x32 px isometric tiles, light from the upper left, 1 m = 32 px across.
+- An adult is about 48 px tall, one storey is 72 px.
+- Hard pixels only: no anti-aliasing, no scaling.
+- The palette is in `tools/art/palette.py`: muted, cold, with rust, blood and signs as accents.
+
+## Characters
+
+One PNG per action, 64x64 px cells. Each **column** is a frame and each **row** a direction, top to bottom:
+E, SE, S, SW, W, NW, N, NE. The feet stand on pixel (32, 54) of every cell.
+
+| Survivor | Frames | fps | | Walker | Frames | fps |
+| --- | --- | --- | --- | --- | --- | --- |
+| idle | 4 | 4 | | idle | 4 | 3 |
+| walk | 8 | 10 | | walk | 8 | 6 |
+| run | 8 | 13 | | chase | 8 | 9 |
+| shove | 5 | 14 | | attack | 6 | 9 |
+| hurt | 3 | 10 | | stagger | 4 | 8 |
+| death | 6 | 9 | | | | |
+
+If you change a frame count, edit `sheet.json` beside the PNGs and re-bake.
+
+## Tiles and props
+
+- `tiles/ground.png`, `snow_overlay.png`, `decals.png`: 64x32 cells.
+- `tiles/walls.png`: the layout is in `tiles.json`.
+- `props/*.png`: `props.json` holds each anchor and footprint; `*_shadow.png` is drawn on the ground below.
+
+## Commands
+
+```sh
+python3 tools/art/build.py                          # regenerate all prototype art (numpy, Pillow)
+godot --headless --path . --import
+godot --headless --path . tools/bake/bake.tscn      # rebuild the scenes made from it
+```
+
+`build.py` overwrites everything in `assets/prototype/`. Put final art in another folder, such as
+`assets/art/`, and point the resource or the baker at it.

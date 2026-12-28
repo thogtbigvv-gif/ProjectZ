@@ -1,5 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
+[ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1"]
 [ext_resource type="Script" path="res://ui/hud/stat_bar.gd" id="2"]
 
@@ -15,6 +16,7 @@ mouse_filter = 2
 color = Color(0.4, 0.05, 0.07, 0)
 
 [node name="Safe" type="Control" parent="."]
+theme = ExtResource("theme")
 layout_mode = 3
 anchors_preset = 0
 offset_right = 640.0
@@ -74,6 +76,7 @@ mouse_filter = 2
 layout_mode = 2
 
 [node name="Message" type="ColorRect" parent="."]
+theme = ExtResource("theme")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

@@ -18,7 +18,8 @@ func set_value(current: float, maximum: float) -> void:
 
 func _process(delta: float) -> void:
 	if _shown_loss > _ratio:
-		_shown_loss = maxf(_shown_loss - delta * 0.35, _ratio)
+		var speed := maxf(0.35, (_shown_loss - _ratio) * 3.0)     # big hits drain faster
+		_shown_loss = maxf(_shown_loss - delta * speed, _ratio)
 		queue_redraw()
 
 

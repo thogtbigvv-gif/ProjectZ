@@ -17,6 +17,7 @@ for suite in "${suites[@]}"; do
 	[ "$suite" = performance ] && "$godot" --headless --fixed-fps 60 --path . tests/run_tests.tscn -- performance >"$logs/performance" 2>&1
 done
 status=0
+grep -E 'ERROR|WARNING' "$logs/import" && status=1
 for suite in "${suites[@]}"; do
 	echo "== $suite"
 	grep -vE '^$|^Godot Engine' "$logs/$suite"
