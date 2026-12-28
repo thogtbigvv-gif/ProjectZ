@@ -54,11 +54,16 @@ worked on, she had visitors in about half of ten simulated days, and one of them
 
 ### Testing
 
-TESTING
+All 24 suites pass on Godot 4.8 and on 4.7.2, 31,660 checks on each. New are `sister` (needs, choices, fear, care, saving, the panels on several screens in both languages), `home`
+(cooking, repairs, every upgrade, heat, visitors, traps) and `story` (every condition and effect, every chapter, talks to the end, the radio, the neighbour, the letter). They
+involve chance, so they were repeated four times.
 
 **Old saves.** Recorded games of versions 1, 2 and 3 load, and get a sister and the prologue. A game recorded with 0.6.0 is now among them. No old item or entity ID changed.
 
-BUILDS
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key) were exported. The game data of both was started on Linux: the prologue was clicked through, he walked, the game was closed
+and started again; the position, bag, clock, weather and Nomin's needs were kept.
+
+**Performance.** With 200 zombies and Nomin: calm 2.3 ms of script and physics per frame, all hunting 2.9 ms, on the same machine as before. Not measured on a phone.
 
 **What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. Nobody has listened to the six new sounds. The Mongolian of the story was written without a native
 speaker, and dialogue is where that shows most. Nobody has played the story from the prologue to the letter in one go: the tests reach every chapter, every line and every ending of a thought, but

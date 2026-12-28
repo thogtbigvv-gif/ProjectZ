@@ -111,7 +111,7 @@ The parents' fate is open on purpose. There are no survivors to meet face to fac
 - Nobody can climb through a broken window. Only the windows and doors of the family house can be repaired or boarded up.
 - Cold does nothing to zombies. A fire attracts them only at the family house.
 - A game saved while the weather is changing continues with the new weather fully there.
-- Quitting in the middle of a sound sometimes writes a "resources still in use" line to the log. It has no effect.
+- Quitting in the middle of a sound, such as a burning stove, writes a "resources still in use" line to the log. It has no effect.
 - Zombies and loot do not come back. Zombies drift through the district, but a cleared one stays empty, and then every night is safe.
 - Worn clothes and bags are not drawn on the survivor. Weapons and the flashlight are.
 - Zombies cannot open doors, only break them.
