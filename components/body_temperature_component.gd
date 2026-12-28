@@ -28,6 +28,8 @@ const LOWEST := 25.0
 @export var wind_chill := 12.0
 @export var walking_warms := 3.0
 @export var running_warms := 10.0
+## An empty stomach burns nothing: this many degrees more are missing.
+@export var hungry_chills := 4.0
 @export_group("Speed")
 ## Degrees of body temperature lost in the long run per degree that is missing.
 @export var loss_per_degree := 0.25
@@ -80,7 +82,8 @@ func advance(seconds: float) -> void:
 ## Looks up what the place is like, without letting time pass.
 func feel() -> void:
 	felt = _measure()
-	deficit = (comfortable_at - inventory.get_insulation() - felt) * SandboxSettings.active.cold
+	var hunger := 1.0 - clampf(needs.satiety / needs.weak_below, 0.0, 1.0)
+	deficit = (comfortable_at + hungry_chills * hunger - inventory.get_insulation() - felt) * SandboxSettings.active.cold
 
 
 func set_value(new_value: float) -> void:

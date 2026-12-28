@@ -13,6 +13,13 @@ extends Resource
 @export_range(0, 1) var light_load := 0.6
 ## Speed factor when carrying all you can.
 @export_range(0, 1) var full_load_speed := 0.6
+## How much more stamina running costs with all you can carry.
+@export var full_load_effort := 1.8
+
+@export_group("Wounds")
+## Health below which one begins to limp, and the speed with hardly any left.
+@export var limp_below := 30.0
+@export_range(0, 1) var limp_speed := 0.75
 
 @export_group("Shove")
 @export var shove_reach := 1.35

@@ -11,6 +11,8 @@ var _player: Player
 var _tween: Tween
 var _satiety_level := 2
 var _hydration_level := 2
+var _rest_stage := RestComponent.Stage.RESTED
+var _was_limping := false
 var _cold_stage := BodyTemperatureComponent.Stage.WARM
 
 @onready var _safe: Control = $Safe
@@ -43,6 +45,10 @@ func bind(player: Player) -> void:
 	player.needs.changed.connect(_on_needs_changed)
 	_cold_stage = player.body_temperature.stage
 	player.body_temperature.stage_changed.connect(_on_cold_stage_changed)
+	_rest_stage = player.rest.stage
+	player.rest.stage_changed.connect(_on_rest_stage_changed)
+	_was_limping = player.is_limping()
+	player.health.changed.connect(func(_current: float, _maximum: float) -> void: _on_health_changed())
 
 
 func set_touch(enabled: bool) -> void:
@@ -83,6 +89,18 @@ func _on_cold_stage_changed(stage: BodyTemperatureComponent.Stage) -> void:
 	if stage > _cold_stage:
 		show_toast(tr("NOTICE_" + BodyTemperatureComponent.Stage.find_key(stage)))
 	_cold_stage = stage
+
+
+func _on_rest_stage_changed(stage: RestComponent.Stage) -> void:
+	if stage > _rest_stage:
+		show_toast(tr("NOTICE_" + RestComponent.Stage.find_key(stage)))
+	_rest_stage = stage
+
+
+func _on_health_changed() -> void:
+	if _player.is_limping() and not _was_limping and _player.is_alive():
+		show_toast(tr("NOTICE_LIMPING"))
+	_was_limping = _player.is_limping()
 
 
 ## 0 = empty, 1 = low, 2 = fine.

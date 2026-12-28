@@ -9,6 +9,7 @@ signal ended(completed: bool)
 signal left_over(stack: ItemStack)
 
 @export var needs: NeedsComponent
+@export var rest: RestComponent
 @export var inventory: InventoryComponent
 
 var stack: ItemStack
@@ -76,6 +77,7 @@ func _apply(usable: UsableProperties) -> void:
 	if usable is ConsumableProperties:
 		var food := usable as ConsumableProperties
 		needs.consume(food)
+		rest.refresh_by(food.rest)
 		if not food.leaves.is_empty():
 			_hand_over(food.leaves)
 	elif usable is TransformProperties:

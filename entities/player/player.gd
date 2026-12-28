@@ -49,6 +49,7 @@ var _footing_left := 0.0
 @onready var animator: DirectionalAnimator = $Animator
 @onready var inventory: InventoryComponent = $Inventory
 @onready var needs: NeedsComponent = $Needs
+@onready var rest: RestComponent = $Rest
 @onready var item_use: ItemUseComponent = $ItemUse
 @onready var task: TaskComponent = $Task
 @onready var melee: MeleeComponent = $Melee
@@ -171,7 +172,7 @@ func save_state() -> Dictionary:
 	return {position = SaveFile.pack_point(global_position), facing = facing, health = snappedf(health.current, 0.01),
 		stamina = snappedf(stamina.current, 0.01), is_exhausted = stamina.is_exhausted,
 		satiety = snappedf(needs.satiety, 0.01), hydration = snappedf(needs.hydration, 0.01),
-		body_temperature = snappedf(body_temperature.value, 0.001), inventory = inventory.to_dict()}
+		rest = snappedf(rest.value, 0.01), body_temperature = snappedf(body_temperature.value, 0.001), inventory = inventory.to_dict()}
 
 
 ## Returns items that no longer fit into the bag.
@@ -180,8 +181,9 @@ func load_state(data: Dictionary) -> Array[ItemStack]:
 	reset_physics_interpolation()
 	_set_facing(Facing.to_ground(posmod(int(data.get("facing", facing)), Facing.COUNT)))
 	health.restore(maxf(data.get("health", health.maximum), 1.0))
-	stamina.restore(data.get("stamina", stamina.maximum), data.get("is_exhausted", false))
 	needs.set_values(data.get("satiety", NeedsComponent.MAXIMUM), data.get("hydration", NeedsComponent.MAXIMUM))
+	rest.set_value(data.get("rest", RestComponent.MAXIMUM))
+	stamina.restore(data.get("stamina", stamina.maximum), data.get("is_exhausted", false))
 	body_temperature.set_value(data.get("body_temperature", BodyTemperatureComponent.NORMAL))
 	return inventory.load_dict(data.get("inventory", {}))
 
@@ -195,16 +197,31 @@ func get_load_factor() -> float:
 	return remap(clampf(inventory.get_load_ratio(), config.light_load, 1.0), config.light_load, 1.0, 1.0, config.full_load_speed)
 
 
+## What running costs with this load, as a factor.
+func get_load_effort() -> float:
+	return remap(clampf(inventory.get_load_ratio(), config.light_load, 1.0), config.light_load, 1.0, 1.0, config.full_load_effort)
+
+
+func is_limping() -> bool:
+	return health.current < config.limp_below
+
+
+## Everything about the body that slows it down: load, cold, tiredness, wounds.
+func get_speed_factor() -> float:
+	return get_load_factor() * body_temperature.get_speed_factor() * rest.get_speed_factor() \
+			* lerpf(config.limp_speed, 1.0, clampf(health.current / config.limp_below, 0.0, 1.0))
+
+
 func _process_move(delta: float, speed_factor: float) -> void:
 	var move := input.get_move()
 	is_running = input.wants_run() and not stamina.is_exhausted and move.length() > 0.5 and state == State.MOVE
 	if is_running:
 		stop_work()
-	var speed := (config.run_speed if is_running else config.walk_speed) * speed_factor * get_load_factor() * body_temperature.get_speed_factor() * footing
+	var speed := (config.run_speed if is_running else config.walk_speed) * speed_factor * get_speed_factor() * footing
 	_velocity = _velocity.move_toward(move.limit_length() * speed, config.acceleration * delta)
 	move_on_ground(_velocity, delta)
 	if is_running and ground_velocity.length() > 0.5:
-		stamina.spend(config.run_stamina_per_second * delta / footing)
+		stamina.spend(config.run_stamina_per_second * get_load_effort() * delta / footing)
 	if not move.is_zero_approx():
 		_set_facing(move)
 	_emit_steps(delta)

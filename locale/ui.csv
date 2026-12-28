@@ -51,6 +51,9 @@ CONTAINER_CORPSE,Corpse,Цогцос
 CONTAINER_GROUND,On the ground,Газар дээр
 CONTAINER_EMPTY,empty,хоосон
 NOTICE_BAG_IN_USE,Empty the bag first,Эхлээд цүнхээ хоосло
+NOTICE_TIRED,You are getting tired,Ядарч байна
+NOTICE_WORN_OUT,You can hardly keep your eyes open,Нүд чинь анилдаж байна
+NOTICE_LIMPING,You are badly wounded and slow,Хүнд шархадсан тул удаан алхана
 NOTICE_WORN,%s is about to break,%s хугарах дөхлөө
 NOTICE_BROKE,%s broke,%s хугарлаа
 GAME_TITLE,LAST DAWN,СҮҮЛЧИЙН ҮҮР
@@ -73,7 +76,7 @@ MENU_REPLACES_SAVE,Your current save will be replaced.,Одоогийн хадг
 SETTING_ZOMBIE_AMOUNT,Zombies,Зомбины тоо
 SETTING_ZOMBIE_TOUGHNESS,Zombie health,Зомбины тэсвэр
 SETTING_LOOT_AMOUNT,Loot,Олдоц
-SETTING_NEEDS_RATE,Hunger and thirst,Өлсөх ба цангах
+SETTING_NEEDS_RATE,"Hunger, thirst, tiredness","Өлсөх, цангах, ядрах"
 LEVEL_FEW,Few,Цөөн
 LEVEL_NORMAL,Normal,Дунд
 LEVEL_MANY,Many,Олон

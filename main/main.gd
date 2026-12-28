@@ -227,6 +227,7 @@ func _spawn_player() -> void:
 	player.container_opened.connect(inventory_screen.open_container)
 	district.sorted.add_child(player)
 	player.needs.rate = SandboxSettings.active.needs_rate
+	player.rest.rate = SandboxSettings.active.needs_rate
 	player.inventory.equipment_changed.connect(func(_slot: ItemDefinition.Slot) -> void:
 		touch_controls.set_armed(player.melee.get_weapon() != null))
 	player.item_use.left_over.connect(_put_down)

@@ -65,6 +65,7 @@ STAT_SATIETY,Food,Цатгалан
 STAT_HYDRATION,Water,Ус
 STAT_HEALTH,Health,Эрүүл мэнд
 STAT_DAMAGE,Damage,Хохирол
+STAT_REST,Rest,Амралт
 STAT_IMPACT,Knock-down,Унагаах хүч
 STAT_REACH,Reach,Зай
 STAT_SPEED,Swing,Савалт

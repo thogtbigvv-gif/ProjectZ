@@ -63,6 +63,14 @@ The map is as large as before (40x40 tiles). What was added has to be useful:
   The knife had been the best weapon against groups and was made weaker.
 - A downed zombie twitches. Without that it looked like a corpse, which one can search.
 
+### Stage 5: the body
+
+- **Tiredness lowers the ceiling of stamina.** Slower blows, less running and longer rests all follow from that, without rules of their own.
+- **It runs in game time,** unlike hunger and cold: whoever sets days of 30 minutes should also be tired in the evening. 14 quiet hours or
+  about 11 busy ones, so that the first evening ends with looking for a bed.
+- **It never wounds.** Somebody who cannot find a safe place shall be weak, not dead.
+- **Save format 3.** Games from 0.2 and 0.3 load with a rested survivor and unlocked doors.
+
 ## 2026-12-28 · Phase 3: living world
 
 Version 0.3.0. Written after the [plan](PHASE_3_PLAN.md), one feature at a time, each with its tests before the next: sound,

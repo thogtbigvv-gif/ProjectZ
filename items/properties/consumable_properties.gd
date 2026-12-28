@@ -5,6 +5,8 @@ extends UsableProperties
 @export var satiety := 0.0
 @export var hydration := 0.0
 @export var health := 0.0
+## Keeps awake for a while.
+@export var rest := 0.0
 ## ID of what is left in the hand afterwards, such as an empty bottle. Not the item itself:
 ## a bottle that is emptied and filled again would make files load each other in a circle.
 @export var leaves: StringName
@@ -17,7 +19,7 @@ func _init() -> void:
 
 func describe() -> PackedStringArray:
 	var lines := PackedStringArray()
-	for pair: Array in [["STAT_SATIETY", satiety], ["STAT_HYDRATION", hydration], ["STAT_HEALTH", health]]:
+	for pair: Array in [["STAT_SATIETY", satiety], ["STAT_HYDRATION", hydration], ["STAT_HEALTH", health], ["STAT_REST", rest]]:
 		if pair[1] != 0.0:
 			lines.append("%s %s" % [TranslationServer.translate(pair[0]), signed(pair[1])])
 	return lines

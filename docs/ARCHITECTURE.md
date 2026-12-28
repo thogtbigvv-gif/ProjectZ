@@ -119,6 +119,19 @@ Door, WindowPane ─┘                 wind, fire close by, exertion, clothes �
 - Several systems slow down stamina. Each sets its own factor with `StaminaComponent.set_regen_factor()`.
 - A `Ger` is a `Building` with pictures instead of tiles and a ring of walls. Views, doors, rooms and saving are the same.
 
+## The body
+
+Small components on the player, each with one concern. They meet in two places only: factors on `StaminaComponent`
+(`set_regen_factor()`, `set_limit()`) and `Player.get_speed_factor()`.
+
+| Component | Runs in | Costs |
+| --- | --- | --- |
+| Needs (food, water) | real time | recovery of stamina, then health; an empty stomach also chills |
+| BodyTemperature | real time | recovery, speed, then health; keeping warm uses up food |
+| Rest (tiredness) | game time, plus every point of stamina spent | the upper limit of stamina and its recovery, blows, in the end speed |
+| Load | - | speed, and stamina while running |
+| Wounds (health below 30) | - | speed |
+
 ## Combat
 
 - `Damage` holds every formula as a pure function without dice, so each number can be tested.
@@ -205,7 +218,7 @@ save_state() / load_state()   each entity describes itself
   the list is updated on purpose.
 - Positions are saved in tiles, so new artwork or another zoom does not matter.
 - **Changing the format:** raise `SaveFile.VERSION`, add a step to `_steps()`, and keep `tests/data/save_v*.json`,
-  real saves of every version that all later ones must load. Version 2 added windows, world, rooms and fires.
+  real saves of every version that all later ones must load. Version 2 added windows, world, rooms and fires, version 3 tiredness and locked doors.
 - A save is written to a temporary file and then renamed; the previous one stays as a backup. Damaged files and files from a newer version
   are moved aside, never overwritten.
 - After loading a save from another version, whoever stands inside new furniture is moved to the nearest free spot (`SessionState.free_the_stuck`).

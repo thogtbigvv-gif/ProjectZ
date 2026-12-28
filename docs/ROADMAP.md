@@ -59,7 +59,10 @@ After the [plan](PHASE_4_PLAN.md). Done so far:
 - **Combat:** zombies lose their balance and fall, weapons differ in weight and not only in damage, blows follow each other in rhythm,
   tired arms are slow, hits can be felt, and a worn weapon gives a warning.
 
-Still to come: fatigue, sleeping and waiting, wood from furniture.
+- **Tiredness** builds up over the day and with exertion, and limits stamina. A heavy load makes running expensive, the badly wounded limp,
+  the hungry freeze sooner. Tea keeps awake for a while.
+
+Still to come: sleeping and waiting, wood from furniture.
 
 ## Known gaps
 

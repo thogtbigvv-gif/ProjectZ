@@ -7,7 +7,7 @@ extends RefCounted
 ## Older versions are brought up to date step by step; newer ones are left alone.
 
 ## Raise this whenever the meaning of saved data changes, and add a step to _steps().
-const VERSION := 2
+const VERSION := 3
 const NAME := "session.json"
 const SECTIONS: Array[String] = ["settings", "player", "zombies", "corpses", "piles", "doors", "windows", "containers", "world", "rooms", "fires"]
 
@@ -111,7 +111,7 @@ static func unpack_point(value: Variant, fallback := Vector2.ZERO) -> Vector2:
 
 ## Version n -> n + 1.
 static func _steps() -> Dictionary[int, Callable]:
-	return {1: _from_1_to_2}
+	return {1: _from_1_to_2, 2: _from_2_to_3}
 
 
 ## 2 (game 0.3) added windows that can break, time and weather, room temperatures and fires.
@@ -121,6 +121,13 @@ static func _from_1_to_2(data: Dictionary) -> void:
 	data.world = {}
 	data.rooms = {}
 	data.fires = {}
+
+
+## 3 (game 0.4) added tiredness and doors that are locked. Doors from before stay unlocked:
+## nobody shall find themselves locked in.
+static func _from_2_to_3(data: Dictionary) -> void:
+	if data.get("player") is Dictionary:
+		data.player.rest = RestComponent.MAXIMUM
 
 
 static func _read_one(path: String) -> Result:
