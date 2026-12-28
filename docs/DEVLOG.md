@@ -41,6 +41,17 @@ The map is as large as before (40x40 tiles). What was added has to be useful:
   somebody in it made it show.
 - The art of the props moved into three files with a common kit. `props.py` had become too long.
 
+### Stage 3: zombies
+
+- **Individuals without a new type and without new save data.** A varied copy of the config is made from the world seed and the ID, so all
+  existing code goes on reading `config`. Zombies without an ID (tests) are the plain type.
+- **Measured first.** Per zombie and frame: 6.6 µs for walking, 1 µs for animation, 3 µs for a decision, and those happen only 8 times a second.
+  So the saving had to come from movement. Far away and off the screen they now take every fourth step, four times as long.
+- **They were too easy to shake off:** a search went to one point and then poked around it. Now it follows the direction of flight.
+  In return, noises give them only a rough idea of the place.
+- **Drifting was simulated** for 24 minutes in three worlds with 17 zombies: groups of 3 to 5, homes up to 35 m away from
+  where they began, no crowd that swallows everybody.
+
 ## 2026-12-28 · Phase 3: living world
 
 Version 0.3.0. Written after the [plan](PHASE_3_PLAN.md), one feature at a time, each with its tests before the next: sound,

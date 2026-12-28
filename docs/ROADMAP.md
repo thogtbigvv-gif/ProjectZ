@@ -53,7 +53,10 @@ After the [plan](PHASE_4_PLAN.md). Done so far:
   searchable vehicles and bins, shortcuts through fences, deep snow, notes.
 - **Locked and boarded-up doors:** a crowbar opens them quietly, blows loudly, a hand from the side with the bolt.
 
-Still to come: zombies that differ and search, combat, fatigue, sleeping and waiting, wood from furniture.
+- **Zombies differ** in speed, senses, patience, strength and restlessness. They follow the way their prey went, search in wider
+  circles, call their neighbours, form small groups and slowly drift through the district.
+
+Still to come: combat, fatigue, sleeping and waiting, wood from furniture.
 
 ## Known gaps
 

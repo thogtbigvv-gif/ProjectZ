@@ -24,7 +24,7 @@ func think(elapsed: float) -> void:
 		if senses.time_since_seen > zombie.config.pursuit_memory:
 			zombie.change_state(&"search")
 			return
-		senses.set_lead(target.global_position)
+		senses.track(target)
 	var distance := Iso.distance(zombie.global_position, target.global_position)
 	if senses.sees_target and distance <= zombie.config.attack_range:
 		zombie.halt()

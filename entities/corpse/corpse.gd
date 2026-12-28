@@ -2,6 +2,7 @@ class_name Corpse
 extends Node2D
 ## What is left of a zombie. Can be searched like any container.
 
+const PREFIX := "corpse:"
 const SCENE := "res://entities/corpse/corpse.tscn"
 
 var entity_id: StringName
@@ -22,7 +23,7 @@ static func replace(zombie: Zombie) -> Corpse:
 
 
 static func id_for(zombie_id: StringName) -> StringName:
-	return StringName("corpse:" + zombie_id)
+	return StringName(PREFIX + zombie_id)
 
 
 static func create(of_config: ZombieConfig, towards: int, id: StringName) -> Corpse:
@@ -36,6 +37,7 @@ static func create(of_config: ZombieConfig, towards: int, id: StringName) -> Cor
 func _ready() -> void:
 	add_to_group(&"corpses")
 	animator.sprite_frames = config.frames
+	animator.self_modulate = Zombie.tint_of(entity_id.trim_prefix(PREFIX))
 	animator.show_action(&"death", facing)
 
 

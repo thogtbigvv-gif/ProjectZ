@@ -130,7 +130,9 @@ Door, WindowPane ─┘                 wind, fire close by, exertion, clothes �
 
 ## Zombies
 
-One scene, one script, one `ZombieConfig` resource per type.
+One scene, one script, one `ZombieConfig` resource per type. Every zombie with an ID gets a varied copy of it
+(`ZombieConfig.individual()`), calculated from the world seed and its ID: speed, sight, hearing, patience, strength, health, restlessness.
+Nothing about it is saved, and nothing else needs to know. How far they may differ is part of the config. None is faster than a survivor who walks away.
 
 ```
 Idle <-> Roam ──sees or hears──> Chase <-> Attack
@@ -144,12 +146,19 @@ hammers on the closed door in its way, for 25 seconds at most.
 - Each state is a small object in `entities/zombie/states/`.
 - `ZombiePerception` holds what the zombie *believes*: a cone of vision with line of sight,
   awareness that builds up faster at close range, and the last place it saw or heard something.
-- Hearing goes through the `NoiseBus` autoload. Walls and closed doors muffle a noise.
+- Hearing goes through the `NoiseBus` autoload. Walls and closed doors muffle a noise. The further away it was, the less exactly
+  they know where it came from.
+- **Search** has three steps: the last place it knows, then the direction in which the prey disappeared, then ever wider circles. It looks
+  left and right at every stop.
+- **Together:** the growl at the sight of prey sends neighbours within 6 m to the same place. They pass it on only when they see
+  the prey themselves. Sociable ones trail after a neighbour, up to four of them.
+- **Areas move:** a third are wanderers whose `home` moves along when they roam, and everybody stays closer to where they last searched.
+  So a cleared street does not stay empty for ever.
 
 What keeps large groups cheap:
 
 - A zombie decides 8 times a second, or twice a second when it is more than 24 m away.
-  Decisions are staggered. Only movement runs every physics frame.
+  Decisions are staggered. Only movement runs every physics frame, and far away and off the screen only every fourth.
 - Path queries share one queue: 6 per frame for everybody. Before that, 200 zombies hearing
   the same noise froze the game for 194 ms.
 

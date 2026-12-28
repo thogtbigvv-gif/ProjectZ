@@ -257,7 +257,7 @@ func test_the_loaded_world_looks_and_works_the_same() -> void:
 	check(zombies.size() == ZOMBIES and _zombie(&"walker@14.50,20.60") == null, "the dead stay dead")
 	check(Iso.distance(_zombie(&"walker@24.60,33.00").global_position, Iso.tile_to_screen(Vector2(25.0, 30.0))) < 0.1, "the others are where they were")
 	var hunter := zombies.filter(func(zombie: Zombie) -> bool: return zombie.entity_id.begins_with("zombie#"))[0] as Zombie
-	check_near(hunter.health.current, 67.0, 0.01, "the wounded stay wounded")
+	check_near(hunter.health.current, hunter.health.maximum - 33.0, 0.02, "the wounded stay wounded")
 	check(hunter.state_id == &"chase", "the hunter still hunts: %s" % hunter.state_id)
 	var corpses := get_tree().get_nodes_in_group(&"corpses")
 	check(corpses.size() == 1 and (corpses[0] as Corpse).animator.frame == 5, "one corpse, lying down")
@@ -413,7 +413,8 @@ func test_the_rules_shape_the_world() -> void:
 		counts.append(get_tree().get_node_count_in_group(&"zombies"))
 		check(main.player.needs.rate == amount, "hunger runs at %.1f" % amount)
 	check(counts == [0, 5, ZOMBIES, ZOMBIES_MANY], "zombies: %s" % [counts])
-	check((get_tree().get_first_node_in_group(&"zombies") as Zombie).health.current == 150.0, "tougher")
+	var zombie := get_tree().get_first_node_in_group(&"zombies") as Zombie
+	check_near(zombie.health.current, zombie.config.max_health * 1.5, 0.01, "tougher")
 	main.player.needs.rate = 0.0
 	main.player.needs.advance(600.0)
 	check(main.player.needs.satiety == 100.0, "hunger can be switched off")

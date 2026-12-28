@@ -8,6 +8,8 @@ var sees_target := false
 ## Last place the target was seen or a noise came from.
 var lead := Vector2.ZERO
 var has_lead := false
+## Ground direction in which the target was moving when it was last seen, or zero.
+var heading := Vector2.ZERO
 var time_since_seen := INF
 ## True if the lead comes from having clearly seen the target, not from a mere noise.
 ## Only then is it worth breaking down a door.
@@ -24,7 +26,7 @@ func _init(body: Node2D, config: ZombieConfig) -> void:
 
 ## `light` is how well the target is lit, `clarity` how well one sees through the air, both
 ## from 0 to 1.
-func think(delta: float, target: Node2D, look: Vector2, light := 1.0, clarity := 1.0) -> void:
+func think(delta: float, target: IsoBody, look: Vector2, light := 1.0, clarity := 1.0) -> void:
 	sees_target = target != null and can_see(target.global_position, look, light, clarity)
 	if sees_target:
 		time_since_seen = 0.0
@@ -32,7 +34,7 @@ func think(delta: float, target: Node2D, look: Vector2, light := 1.0, clarity :=
 		var notice_time := lerpf(_config.notice_time_near, _config.notice_time_far, clampf(closeness, 0.0, 1.0))
 		awareness = minf(awareness + delta / notice_time, 1.0)
 		is_sure = is_sure or awareness >= 1.0
-		set_lead(target.global_position)
+		track(target)
 	else:
 		time_since_seen += delta
 		awareness = maxf(awareness - delta * 0.35, 0.0)
@@ -61,16 +63,22 @@ func has_clear_line(point: Vector2) -> bool:
 	return _body.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 
-## Returns true if the noise was loud enough to give the zombie a lead.
+## Returns true if the noise was loud enough to give the zombie a lead. The further away it
+## was, the vaguer the idea of where it came from.
 func hear(position: Vector2, radius_m: float) -> bool:
+	if sees_target or not can_hear(position, radius_m):
+		return false
+	var error := Iso.distance(_body.global_position, position) * _config.hearing_error * randf()
+	set_lead(position + Iso.to_screen(Vector2.from_angle(randf() * TAU) * error))
+	return true
+
+
+func can_hear(position: Vector2, radius_m: float) -> bool:
 	var reach := radius_m * _config.hearing_multiplier
 	var distance := Iso.distance(_body.global_position, position)
 	if distance > reach:
 		return false
-	if distance > reach * _config.hearing_through_walls and not has_clear_line(position):
-		return false
-	set_lead(position)
-	return true
+	return distance <= reach * _config.hearing_through_walls or has_clear_line(position)
 
 
 ## It has just been attacked and knows exactly by whom.
@@ -81,13 +89,20 @@ func alert(position: Vector2) -> void:
 	set_lead(position)
 
 
-func set_lead(position: Vector2) -> void:
+func set_lead(position: Vector2, towards := Vector2.ZERO) -> void:
 	lead = position
+	heading = towards
 	has_lead = true
+
+
+## Remembers where the target is and where it is going.
+func track(target: IsoBody) -> void:
+	set_lead(target.global_position, target.ground_velocity.normalized() if target.ground_velocity.length() > 0.3 else Vector2.ZERO)
 
 
 func save_state() -> Dictionary:
 	return {awareness = snappedf(awareness, 0.01), lead = SaveFile.pack_point(lead) if has_lead else [], is_sure = is_sure,
+		heading = snappedf(heading.angle(), 0.01) if has_lead and not heading.is_zero_approx() else null,
 		time_since_seen = snappedf(minf(time_since_seen, 9999.0), 0.01)}
 
 
@@ -97,10 +112,12 @@ func load_state(state: Dictionary) -> void:
 	time_since_seen = state.get("time_since_seen", INF)
 	has_lead = not (state.get("lead", []) as Array).is_empty()
 	lead = SaveFile.unpack_point(state.get("lead"))
+	heading = Vector2.from_angle(state.heading) if state.get("heading") != null else Vector2.ZERO
 
 
 func forget() -> void:
 	awareness = 0.0
 	has_lead = false
+	heading = Vector2.ZERO
 	is_sure = false
 	time_since_seen = INF

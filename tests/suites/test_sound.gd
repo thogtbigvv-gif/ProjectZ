@@ -96,7 +96,7 @@ func test_zombies_come_to_look_at_a_breaking_window() -> void:
 	await seconds(0.1)
 	Sounds.play(&"glass_break", Vector2.ZERO)
 	await seconds(0.1)
-	check(near.state_id == &"search" and near.perception.lead == Vector2.ZERO, "12 m away: %s" % near.state_id)
+	check(near.state_id == &"search" and Iso.distance(near.perception.lead, Vector2.ZERO) <= 12.0 * near.config.hearing_error, "12 m away: %s" % near.state_id)
 	check(far.state_id in [&"idle", &"roam"], "17 m away: %s" % far.state_id)
 
 
