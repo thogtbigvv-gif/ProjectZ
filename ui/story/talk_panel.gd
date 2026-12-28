@@ -1,0 +1,126 @@
+class_name TalkPanel
+extends WorldPanel
+## Somebody speaks, or he looks at something and thinks. One text after the other, and
+## sometimes a choice of answers at the end.
+
+## The last text has been read.
+signal finished(line: DialogueLine)
+
+const WIDTH_PC := 330.0
+const WIDTH_TOUCH := 520.0
+
+var line: DialogueLine
+
+var _texts: Array[String] = []
+var _index := 0
+var _has_answered := false
+var _heading := ""
+var _from := Vector2.ZERO
+var _story: Story
+
+@onready var _speaker: Label = %Speaker
+@onready var _text: Label = %Text
+@onready var _next: Button = %Next
+@onready var _choices: VBoxContainer = %Choices
+
+
+func _ready() -> void:
+	super()
+	_next.pressed.connect(go_on)
+
+
+func bind_story(story: Story) -> void:
+	_story = story
+	story.told.connect(show_line)
+
+
+func set_touch(enabled: bool) -> void:
+	_text.custom_minimum_size.x = WIDTH_TOUCH if enabled else WIDTH_PC
+	super(enabled)
+
+
+## `title` is said above texts in which nobody speaks, as a translation key.
+func show_line(new_line: DialogueLine, title: String) -> void:
+	line = new_line
+	_texts = line.texts.duplicate()
+	_index = 0
+	_has_answered = line.choices.is_empty()
+	_heading = title
+	_from = _player.global_position
+	_thing = null
+	_open_at(_player)
+	_show_text()
+
+
+## The next text, or the end.
+func go_on() -> void:
+	if not is_open():
+		return
+	if _index < _texts.size() - 1:
+		_index += 1
+		_show_text()
+	elif _has_answered:
+		var done := line
+		close()
+		finished.emit(done)
+
+
+func answer(number: int) -> void:
+	var choice := line.choices[number]
+	_has_answered = true
+	_texts = [choice.text] as Array[String] + choice.then
+	_index = 0
+	_story.run(choice.does)
+	if is_open():
+		_show_text()
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if is_open() and Iso.distance(_player.global_position, _from) > CLOSE_DISTANCE_M:
+		close()
+
+
+func _show_text() -> void:
+	var key := _texts[_index]
+	var speaker := DialogueLine.get_speaker(key)
+	_speaker.text = tr(speaker if not speaker.is_empty() and not _heading.begins_with("MEMENTO_") or speaker == "SPEAKER_RADIO" else _heading)
+	_speaker.visible = not _speaker.text.is_empty()
+	_text.text = tr(key)
+	var is_question := _index == _texts.size() - 1 and not _has_answered
+	_next.visible = not is_question
+	_next.text = tr("TALK_NEXT" if _index < _texts.size() - 1 else "TALK_END")
+	_choices.visible = is_question
+	if is_question:
+		_show_choices()
+	_shrink()
+
+
+func _show_choices() -> void:
+	for button in _choices.get_children():
+		_choices.remove_child(button)
+		button.queue_free()
+	for i in line.choices.size():
+		var button := Button.new()
+		button.theme_type_variation = &"ListButton"
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.focus_mode = Control.FOCUS_NONE
+		button.text = "%d.  %s" % [i + 1, tr(line.choices[i].text)] if not _touch else tr(line.choices[i].text)
+		button.pressed.connect(answer.bind(i))
+		button.pressed.connect(Sounds.play_interface.bind(&"ui_click"))
+		_choices.add_child(button)
+
+
+## Before the survivor gets it: "E" is the next text as long as somebody speaks.
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_open() or not event.is_pressed() or event.is_echo():
+		return
+	if event.is_action_pressed(&"interact"):
+		get_viewport().set_input_as_handled()
+		go_on()
+	elif event is InputEventKey and _choices.visible:
+		var number := (event as InputEventKey).keycode - KEY_1
+		if number >= 0 and number < line.choices.size():
+			get_viewport().set_input_as_handled()
+			answer(number)

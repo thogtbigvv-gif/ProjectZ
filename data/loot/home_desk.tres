@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/battery.tres" id="battery"]
+[ext_resource type="Resource" path="res://data/items/chocolate.tres" id="chocolate"]
+[ext_resource type="Resource" path="res://data/items/painkillers.tres" id="painkillers"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+
+[sub_resource type="Resource" id="entry_battery"]
+script = ExtResource("entry")
+item = ExtResource("battery")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_chocolate"]
+script = ExtResource("entry")
+item = ExtResource("chocolate")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_painkillers"]
+script = ExtResource("entry")
+item = ExtResource("painkillers")
+weight = 0.6
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 1.0
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.0
+rolls_min = 1
+rolls_max = 2
+entries = Array[ExtResource("entry")]([SubResource("entry_battery"), SubResource("entry_chocolate"), SubResource("entry_painkillers"), SubResource("entry_rag")])

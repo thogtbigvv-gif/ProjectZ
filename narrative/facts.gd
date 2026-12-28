@@ -1,0 +1,162 @@
+class_name Facts
+extends RefCounted
+## What is true in the world at this moment, by name, for everything that is told: dialogue,
+## objectives, events, the radio, what she does. This is the only place where the story looks
+## at the rest of the game. A snapshot is cheap: nothing is computed before it is asked for.
+##
+##   hour, day, part (morning, afternoon, evening, night), chapter, storm, outside (°C)
+##   home, away (is he in the house), alone_hours, house (°C), fire, fire_hours, zombies_near
+##   her_food, her_warmth, her_health, her_joy, her_fear, her_energy, her_illness, bond, doing, asleep
+##   his_food, his_water, his_health, his_rest
+##   food_days, firewood, drawings
+##   flag.<id>, count.<id>       what the story remembers, see Story
+##   has.<item>                  how many are in the bag and the cupboards
+##   built.<upgrade>, door.<name key>  levels; share of its strength a door has left
+##   note.<text key>             he has read it
+##   days.<mark>                 how many days ago the story made a mark, -1 if it did not
+##   gift.<item>, moment.<id>, since.<id>  what she got, how often and how many hours ago
+
+const PARTS: Array[Array] = [[5.0, "morning"], [11.5, "afternoon"], [17.0, "evening"], [21.5, "night"]]
+
+var _node: Node
+
+
+static func of(node: Node) -> Facts:
+	var facts := Facts.new()
+	facts._node = node
+	return facts
+
+
+static func get_part(hour: float) -> String:
+	var part := "night"
+	for entry in PARTS:
+		if hour >= entry[0]:
+			part = entry[1]
+	return part
+
+
+func get_value(name: String) -> Variant:
+	var dot := name.find(".")
+	if dot > 0:
+		return _get_from_list(name.left(dot), StringName(name.substr(dot + 1)))
+	var clock := GameClock.find(_node)
+	var hour := clock.hour if clock != null else 12.0
+	var home := Home.find(_node)
+	var sister := Sister.find(_node)
+	var player := _node.get_tree().get_first_node_in_group(&"player") as Player
+	var story := Story.find(_node)
+	match name:
+		"hour": return hour
+		"day": return clock.day if clock != null else 1
+		"part": return get_part(hour)
+		"chapter": return story.chapter if story != null else 0
+		"storm":
+			var weather := Weather.find(_node)
+			return weather != null and weather.wind > 0.6
+		"outside":
+			var weather := Weather.find(_node)
+			return weather.outdoor_temperature if weather != null else 0.0
+	if player != null:
+		match name:
+			"his_food": return player.needs.satiety
+			"his_water": return player.needs.hydration
+			"his_health": return player.health.current
+			"his_rest": return player.rest.value
+	if home != null:
+		match name:
+			"home": return player != null and home.is_inside(player.global_position)
+			"away": return player != null and not home.is_inside(player.global_position)
+			"house": return home.get_temperature()
+			"fire": return home.get_stove() != null and home.get_stove().is_burning
+			"fire_hours": return home.get_stove().get_minutes_left() / 60.0 if home.get_stove() != null else 0.0
+			"drawings": return home.drawings
+			"firewood": return _count(&"firewood")
+			"food_days": return _get_food_days(home, player)
+	if sister != null:
+		match name:
+			"her_food": return sister.needs.satiety
+			"her_warmth": return sister.needs.warmth
+			"her_health": return sister.needs.health
+			"her_joy": return sister.needs.joy
+			"her_fear": return sister.needs.fear
+			"her_energy": return sister.needs.energy
+			"her_illness": return sister.needs.illness
+			"bond": return sister.needs.bond
+			"alone_hours": return sister.needs.hours_alone
+			"zombies_near": return sister.senses.zombies_near
+			"asleep": return sister.needs.is_asleep
+			"doing": return String(sister.mind.activity.id) if sister.mind.activity != null else ""
+	return 0
+
+
+## True if get_value() knows the name. For the tests.
+static func is_known(name: String) -> bool:
+	const NAMES: Array[String] = ["hour", "day", "part", "chapter", "storm", "outside", "home", "away", "alone_hours", "house", "fire", "fire_hours", "zombies_near",
+		"her_food", "her_warmth", "her_health", "her_joy", "her_fear", "her_energy", "her_illness", "bond", "doing", "asleep",
+		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings"]
+	const LISTS: Array[String] = ["flag", "count", "has", "built", "door", "gift", "moment", "since", "note", "days"]
+	return name in NAMES or name.get_slice(".", 0) in LISTS and name.contains(".")
+
+
+func _get_from_list(list: String, id: StringName) -> Variant:
+	match list:
+		"flag":
+			var story := Story.find(_node)
+			return story != null and story.has_flag(id)
+		"count":
+			var story := Story.find(_node)
+			return story.get_count(id) if story != null else 0
+		"has":
+			return _count(id)
+		"note":
+			var player := _node.get_tree().get_first_node_in_group(&"player") as Player
+			return player != null and String(id) in player.notes_read
+		"days":
+			var story := Story.find(_node)
+			var clock := GameClock.find(_node)
+			return clock.day - story.marks[id] if story != null and clock != null and story.marks.has(id) else -1
+		"built":
+			var home := Home.find(_node)
+			return home.get_level(id) if home != null else 0
+		"door":
+			var home := Home.find(_node)
+			for door in home.get_doors() if home != null else [] as Array[Door]:
+				if home.get_door_name(door) == String(id):
+					return door.health.current / door.health.maximum
+			return 0.0
+	var sister := Sister.find(_node)
+	if sister == null:
+		return 0
+	match list:
+		"gift": return id in sister.gifts
+		"moment": return sister.moments.get(id, 0)
+		"since": return minf(sister.get_hours_since(id), 9999.0)
+	return 0
+
+
+## In the bag, and in all cupboards wherever he is: one knows what one has at home.
+func _count(id: StringName) -> int:
+	var player := _node.get_tree().get_first_node_in_group(&"player") as Player
+	var home := Home.find(_node)
+	return (player.inventory.grid.count_of(id) if player != null else 0) + (home.get_stores().count(id) if home != null else 0)
+
+
+## How many days the food in the house and in the bag lasts for both of them.
+func _get_food_days(home: Home, player: Player) -> float:
+	var stores := home.get_stores()
+	if player != null:
+		stores.grids.append(player.inventory.grid)
+	return get_food_days(stores)
+
+
+static func get_food_days(stores: Stores) -> float:
+	var sum := 0.0
+	for grid in stores.grids:
+		for stack in grid.stacks:
+			var food := stack.item.find(ConsumableProperties) as ConsumableProperties
+			if food != null:
+				sum += maxf(food.satiety, 0.0) * stack.count
+	var settings := SandboxSettings.active
+	if settings.needs_rate <= 0.0:
+		return 99.0
+	return sum / (settings.day_minutes * settings.needs_rate * SisterNeeds.MAXIMUM * (1.0 / 40.0 + 1.0 / 58.0))

@@ -287,6 +287,48 @@ def skin_wallpaper(seed):
     return f
 
 
+def skin_lime(seed):
+    """Outside of the family's house: whitewash over brick, renewed every spring but the last."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        r = np.full(len(q), I["white"])
+        b = (noise.fbm(k, z / 2.6, 3, 1, seed, 3) - 0.5) * 1.6 - 0.35
+        b -= (noise.value(k, z / 2.6, 2, 1, seed + 4) > 0.66) * 0.5
+        bare = noise.fbm(k, z / 2.6, 4, 1, seed + 5, 3) + (z < 0.7) * 0.06 > 0.665
+        r[bare], b[bare] = I["brick"], np.where((z / 0.13) % 1 < 0.24, -0.6, 0.2)[bare]
+        trim = (z > WALL_H - 0.16) & (z < WALL_H - 0.06)
+        r[trim], b[trim] = I["blue"], 0.5
+        base = z < 0.36
+        r[base], b[base] = I["concrete"], -0.7
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["concrete"], -1.8
+        return r, b
+    return f
+
+
+def skin_cosy(seed):
+    """Inside of it: boards below, wallpaper with small flowers above."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        r = np.full(len(q), I["straw"])
+        i, m = (k * 5) % 1, ((z * 3.3 + np.floor(k * 5) * 0.5) % 1)
+        b = (noise.fbm(k, z / 2.6, 3, 1, seed, 3) - 0.5) * 0.9 + 0.55
+        flower = np.hypot(i - 0.5, (m - 0.5) * 0.8) < 0.17
+        r[flower], b[flower] = I["deel"], 1.3
+        panel = z < 0.92
+        r[panel] = I["wood"]
+        b[panel] = ((noise.cells(np.floor(k * 9) / 9 + 0.01, k * 0 + 0.5, 9, 1, seed + 1) - 0.5) * 0.9 + 0.75 - (((k * 9) % 1) < 0.14) * 1.2)[panel]
+        rail = np.abs(z - 0.92) < 0.04
+        r[rail], b[rail] = I["pack"], 0.8
+        b[z < 0.12] -= 0.8
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["concrete"], -2.2
+        return r, b
+    return f
+
+
 def skin_brick(seed, paint=None):
     def f(q, n):
         s, z = _face(q)
@@ -515,6 +557,17 @@ def wall_set() -> dict:
     add("garage_stub_door", wall_parts(brick, "door", height=STUB_H), door=True, sight=False)
     add("garage_gate", wall_parts(skin_gate(87)))
     add("garage_window_broken", wall_parts(brick, "window", z=(1.35, 2.05), s=(0.30, TILE - 0.30), broken=True), sight=False)
+    # The family's house. Its windows can be boarded up, seen from outside and from inside.
+    lime, cosy = skin_lime(93), skin_cosy(97)
+    for name, skin in (("home", lime), ("cosy", cosy)):
+        add(f"{name}_solid", wall_parts(skin))
+        add(f"{name}_window", wall_parts(skin, "window", frame="ornament"), sight=False)
+        add(f"{name}_door", wall_parts(skin, "door"), door=True, sight=False)
+        add(f"{name}_stub", wall_parts(skin, height=STUB_H))
+        add(f"{name}_stub_door", wall_parts(skin, "door", height=STUB_H), door=True, sight=False)
+        add(f"{name}_window_broken", wall_parts(skin, "window", frame="ornament", broken=True), sight=False)
+    for name, skin in (("home", lime), ("cosy", cosy), ("store", store)):
+        add(f"{name}_window_boarded", wall_parts(skin, "window", boarded=True))
     return sets
 
 

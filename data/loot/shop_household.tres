@@ -10,6 +10,9 @@
 [ext_resource type="Resource" path="res://data/items/flashlight.tres" id="flashlight"]
 [ext_resource type="Resource" path="res://data/items/bandage.tres" id="bandage"]
 [ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
+[ext_resource type="Resource" path="res://data/items/battery.tres" id="battery"]
+[ext_resource type="Resource" path="res://data/items/crayons.tres" id="crayons"]
+[ext_resource type="Resource" path="res://data/items/nails.tres" id="nails"]
 
 [sub_resource type="Resource" id="entry_rag"]
 script = ExtResource("entry")
@@ -52,9 +55,26 @@ script = ExtResource("entry")
 item = ExtResource("empty_bottle")
 weight = 1.0
 
+[sub_resource type="Resource" id="entry_battery"]
+script = ExtResource("entry")
+item = ExtResource("battery")
+weight = 3.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_crayons"]
+script = ExtResource("entry")
+item = ExtResource("crayons")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_nails"]
+script = ExtResource("entry")
+item = ExtResource("nails")
+weight = 2.0
+count_max = 2
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.25
 rolls_min = 1
 rolls_max = 2
-entries = Array[ExtResource("entry")]([SubResource("entry_rag"), SubResource("entry_lighter"), SubResource("entry_duct_tape"), SubResource("entry_hammer"), SubResource("entry_frying_pan"), SubResource("entry_flashlight"), SubResource("entry_bandage"), SubResource("entry_empty_bottle")])
+entries = Array[ExtResource("entry")]([SubResource("entry_rag"), SubResource("entry_lighter"), SubResource("entry_duct_tape"), SubResource("entry_hammer"), SubResource("entry_frying_pan"), SubResource("entry_flashlight"), SubResource("entry_bandage"), SubResource("entry_empty_bottle"), SubResource("entry_battery"), SubResource("entry_crayons"), SubResource("entry_nails")])

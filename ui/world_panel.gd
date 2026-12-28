@@ -1,0 +1,88 @@
+class_name WorldPanel
+extends CanvasLayer
+## A panel about something in the world: a bed, a stove, a person. The world does not wait
+## meanwhile. Walking away, being hit, using the thing again or "back" closes it.
+
+signal toggled(is_open: bool)
+
+const CLOSE_DISTANCE_M := 2.4
+const REFRESH_SECONDS := 0.5
+
+var _player: Player
+## What it is about.
+var _thing: Node2D
+var _touch := false
+var _refresh_left := 0.0
+
+@onready var _safe: Control = $Safe
+@onready var _panel: PanelContainer = $Safe/Panel
+
+
+func _ready() -> void:
+	_panel.hide()
+	UiStyle.add_sounds(self)
+	get_viewport().size_changed.connect(_fit)
+	_fit()
+
+
+func bind(player: Player) -> void:
+	close()
+	_player = player
+	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: close())
+
+
+func set_touch(enabled: bool) -> void:
+	_touch = enabled
+	_shrink()
+
+
+func is_open() -> bool:
+	return _panel.visible
+
+
+func close() -> void:
+	var was_open := is_open()
+	_panel.hide()
+	_thing = null
+	if was_open:
+		toggled.emit(false)
+
+
+## The same thing a second time closes it.
+func _open_at(thing: Node2D) -> void:
+	if is_open() and thing == _thing:
+		close()
+		return
+	_thing = thing
+	_refresh_left = REFRESH_SECONDS
+	_refresh()
+	if _thing == null:                       # there was nothing to show after all
+		return
+	_panel.show()
+	_shrink()
+	toggled.emit(true)
+
+
+func _process(delta: float) -> void:
+	if not is_open():
+		return
+	if not is_instance_valid(_thing) or not is_instance_valid(_player) or Iso.distance(_player.global_position, _thing.global_position) > CLOSE_DISTANCE_M:
+		close()
+		return
+	_refresh_left -= delta
+	if _refresh_left <= 0.0:                 # things go on while one is thinking
+		_refresh_left = REFRESH_SECONDS
+		_refresh()
+
+
+## Shows how things are now.
+func _refresh() -> void:
+	pass
+
+
+func _shrink() -> void:
+	ScreenArea.shrink(_panel, -4.0 if _touch else 0.0)
+
+
+func _fit() -> void:
+	ScreenArea.apply(_safe)

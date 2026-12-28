@@ -10,6 +10,8 @@ extends Node2D
 ##   Upper       every storey above ground level plus the roof
 ##   Floor       the ground floor's tiles;  Doors, Windows, Furniture  what stands in it
 ##   Climate     the temperature of every room
+##   Hangings    what hangs on the far walls, seen only from inside
+##   Spots       where people can do something, see ActivitySpot
 
 signal view_changed(view: View)
 
@@ -18,12 +20,17 @@ enum View { OUTSIDE, INSIDE, BEHIND }
 const CHECK_SECONDS := 0.1
 const FADE_SECONDS := 0.22
 const BEHIND_BACK_WALL_ALPHA := 0.35
+const CLOSED_ALPHA := 0.45
 
 ## Stable ID, written by the bakers. See EntityId.
 @export var entity_id: StringName
 ## Ground area in tiles, from this node's position.
 @export var footprint := Vector2i(4, 4)
 @export var storeys := 1
+## How far a roof that is not flat rises above the top storey.
+@export var roof_height_px := 0
+## Nobody gets in: whoever lives there keeps the door shut. One does not see inside either.
+@export var is_closed := false
 
 var view := View.OUTSIDE
 
@@ -33,7 +40,7 @@ var _tween: Tween
 
 func _ready() -> void:
 	add_to_group(&"buildings")
-	for path: NodePath in [^"Floor", ^"BackWalls", ^"PartitionStubs", ^"Furniture"]:
+	for path: NodePath in [^"Floor", ^"BackWalls", ^"Hangings", ^"PartitionStubs", ^"Furniture"]:
 		if has_node(path):
 			WorldLight.set_place(get_node(path), WorldLight.INDOORS)
 	for path: NodePath in [^"FrontStubs", ^"Doors"]:
@@ -100,7 +107,7 @@ func view_for(point: Vector2) -> View:
 	var area := get_tile_rect()
 	var enter := maxf(area.position.x - tile.x, area.position.y - tile.y)
 	var leave := minf(area.end.x - tile.x, area.end.y - tile.y)
-	var height_tiles := (storeys * Iso.STOREY_PX) / float(Iso.TILE_SIZE.y)
+	var height_tiles := (storeys * Iso.STOREY_PX + roof_height_px) / float(Iso.TILE_SIZE.y)
 	if enter > 0.0 and enter < leave and enter < height_tiles:
 		return View.BEHIND
 	return View.OUTSIDE
@@ -114,10 +121,15 @@ func set_view(new_view: View) -> void:
 		_tween.kill()
 	_tween = create_tween().set_parallel()
 	var open := view != View.OUTSIDE
+	if is_closed:
+		_fade(^"Upper", CLOSED_ALPHA if open else 1.0)
+		view_changed.emit(view)
+		return
 	_fade(^"Upper", 0.0 if open else 1.0)
 	_fade(^"FrontWalls", 0.0 if open else 1.0)
 	_fade(^"Fixtures", 0.0 if open else 1.0)
-	_fade(^"BackWalls", [0.0, 1.0, BEHIND_BACK_WALL_ALPHA][view])
+	for path: NodePath in [^"BackWalls", ^"Hangings"]:
+		_fade(path, [0.0, 1.0, BEHIND_BACK_WALL_ALPHA][view])
 	view_changed.emit(view)
 
 

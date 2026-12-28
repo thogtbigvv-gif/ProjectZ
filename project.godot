@@ -474,7 +474,7 @@ debug_overlay={
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://locale/ui.en.translation", "res://locale/ui.mn.translation", "res://locale/items.en.translation", "res://locale/items.mn.translation")
+locale/translations=PackedStringArray("res://locale/ui.en.translation", "res://locale/ui.mn.translation", "res://locale/items.en.translation", "res://locale/items.mn.translation", "res://locale/story.en.translation", "res://locale/story.mn.translation")
 
 [layer_names]
 

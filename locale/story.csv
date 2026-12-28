@@ -1,0 +1,490 @@
+keys,en,mn
+HIM_TALK_FIRST_A,"It was Thursday a while ago, Nomin.","Пүрэв гараг аль хэдийн өнгөрсөн шүү дээ, Номин."
+HER_TALK_FIRST_A,I know. I counted. I just wanted you to say something else.,Мэдэж байна. Би тоолсон. Зүгээр л ахыгаа өөр юм хэлээсэй гэж бодсон юм.
+HIM_TALK_FIRST_B,Almost. They must be held up on the road.,Удахгүй. Тэд замдаа саатаж байгаа байх.
+HER_TALK_FIRST_B,Then I'll leave the light on for them.,Тэгвэл би тэдэнд зориулж гэрлээ асаалттай үлдээе.
+HIM_TALK_FIRST_C,I won't let anything happen to you. We'll get through this together.,Би чамд юу ч тохиолдуулахгүй. Бид хамтдаа үүнийг давна.
+HER_TALK_FIRST_C,Pinky swear.,Чигчий хуруугаараа тангарагла.
+HER_TALK_FIRST,Is it Thursday yet?,Өнөөдөр пүрэв гараг мөн үү?
+HIM_TALK_BUUZ_A,How many did you eat in the dream?,Зүүдэндээ хэдийг идсэн бэ?
+HER_TALK_BUUZ_A,Eleven. And one that I hid in my sleeve.,Арван нэг. Бас нэгийг нь ханцуйндаа нуусан.
+HIM_TALK_BUUZ_B,One day we'll make them ourselves.,Нэг өдөр бид өөрсдөө хийнэ ээ.
+HER_TALK_BUUZ_B,"I pinch them shut, you do the onions. That's fair.","Би чимхэж хаана, ах сонгинотой нь ноцолдоно. Тэгвэл шударга."
+HER_TALK_BUUZ,I dreamed that mother was making buuz. I woke up and could still smell them.,Ээж бууз хийж байна гэж зүүдэллээ. Сэрсэн чинь үнэр нь гарсаар байсан.
+HIM_TALK_TOOTH_A,Keep it. We'll do it when the dogs come back.,Хадгалж бай. Ноход буцаж ирэхээр хийнэ.
+HER_TALK_TOOTH_A,All right. It's in the matchbox now. Don't light it.,За. Одоо шүдэнзний хайрцганд байгаа. Битгий асаачхаарай.
+HIM_TALK_TOOTH_B,Show me the gap. There is something white in it already!,Цоорхойгоо үзүүл дээ. Аль хэдийн цагаан юм цухуйж байна!
+HER_TALK_TOOTH_B,Really? I'm growing up. Even now.,Үнэн үү? Би том болж байна. Одоо ч гэсэн.
+HER_TALK_TOOTH,"My tooth is still under the pillow. Father wanted to put it in a piece of fat for a dog, so that the new one grows strong.",Шүд минь дэрэн доор байгаа. Аав шинэ нь бат бөх ургаасай гээд өөхөнд ороож нохойд өгнө гэсэн.
+HIM_TALK_OUTSIDE_A,They are ill. They don't know any more who they are.,Тэд өвчтэй. Өөрсдийгөө хэн гэдгээ мэдэхээ больсон.
+HER_TALK_OUTSIDE_A,Then somebody should tell them their names.,Тэгвэл хэн нэгэн нэрийг нь хэлж өгөх хэрэгтэй юм байна.
+HIM_TALK_OUTSIDE_B,Don't look at them. Stay away from the windows at night.,Тэднийг битгий хар. Шөнө цонхны дэргэд бүү оч.
+HER_TALK_OUTSIDE_B,I only look with one eye.,Би ганц нүдээрээ л хардаг юм.
+HER_TALK_OUTSIDE,Why do the people outside walk so funny?,Гадаа яваа хүмүүс яагаад тийм хачин алхаад байгаа юм бэ?
+HIM_TALK_PROMISE_A,Count slowly.,Удаанаар тоолоорой.
+HER_TALK_PROMISE_A,I can count very slowly. One. … Do you see?,Би маш удаан тоолж чадна. Нэг. … Харав уу?
+HIM_TALK_PROMISE_B,"I'm always back before dark. If I am late, you stay inside.",Би харанхуй болохоос өмнө үргэлж ирдэг. Оройтвол чи гэртээ л байгаарай.
+HER_TALK_PROMISE_B,"Inside. Door shut. I know, big brother.","Гэртээ. Хаалгаа хаагаад. Мэднэ ээ, ахаа."
+HER_TALK_PROMISE,"If you go out and I count to a thousand, will you be back?",Ахыг гарсан хойгуур би мянга хүртэл тоолбол ирчихсэн байх уу?
+HIM_TALK_SCHOOL_A,I'm asking you. Stand up straight.,Би асууж байна. Цэх зогс.
+HER_TALK_SCHOOL_A,"“White is the steppe, white is the sky, white is the milk that mother…” The rest I know tomorrow.","«Цагаан тал, цагаан тэнгэр, ээжийн минь сүү цагаан…» Үлдсэнийг нь маргааш мэднэ."
+HIM_TALK_SCHOOL_B,School is out until spring. But you keep your books tidy.,Хавар хүртэл амарна. Гэхдээ номоо цэгцтэй байлга.
+HER_TALK_SCHOOL_B,Longest holidays ever.,Хамгийн урт амралт.
+HER_TALK_SCHOOL,Is there still school? I have learned the poem. Nobody has asked me.,Хичээл болж байгаа юу? Би шүлгээ цээжилсэн. Хэн ч асуугаагүй.
+HIM_TALK_STARS_A,They were always there. The lamps in the city are out.,Үргэлж байсан юм. Хотын гэрлүүд унтарсан болохоор.
+HER_TALK_STARS_A,"Then mother sees the same ones. Hello, mother.","Тэгвэл ээж яг ийм одыг харж байгаа. Сайн уу, ээжээ."
+HIM_TALK_STARS_B,The seven over the shed are the Seven Old Men. Father showed me.,Амбаарын дээгүүр байгаа долоо нь Долоон бурхан. Аав надад зааж өгсөн.
+HER_TALK_STARS_B,"I count eight. One of them is new, he's still shy.","Би найм тоолчихлоо. Нэг нь шинэ, ичээд байна."
+HER_TALK_STARS,There are more stars than before. Who switched them on?,Од урьдныхаас олон болсон. Хэн асаасан юм бол?
+HIM_TALK_HERO_A,Every time I open the door.,Хаалга нээх болгондоо.
+HER_TALK_HERO_A,"Me too, every time you close it. Then we are the same.","Би ч гэсэн, ах хаах болгонд. Тэгэхээр бид адилхан юм байна."
+HIM_TALK_HERO_B,Not when you are here.,Чи энд байхад үгүй.
+HER_TALK_HERO_B,Good. I'm here every day.,Сайн байна. Би өдөр болгон энд байгаа.
+HER_TALK_HERO,Are you ever afraid?,Ах хэзээ нэгтээ айдаг уу?
+HIM_TALK_DOG_A,Maybe it's looking for its people.,Эзнээ хайж байгаа байх.
+HER_TALK_DOG_A,"If it comes here, it can have my blanket. The thin one.",Энд ирвэл миний хөнжлийг өгнө. Нимгэнийг нь.
+HIM_TALK_DOG_B,"As long as it barks, all is well.",Хуцаж байгаа цагт бүх зүйл сайн байна гэсэн үг.
+HER_TALK_DOG_B,Then I'll sleep when it barks.,Тэгвэл хуцах үед нь унтъя.
+HER_TALK_DOG,At night there is a dog. Far away. It barks three times and then it waits.,"Шөнө нэг нохой байдаг. Хол. Гурван удаа хуцаад, тэгээд хүлээдэг."
+HIM_TALK_DRAWING_A,It goes on the wall. In the middle.,Хананд наая. Яг голд нь.
+HER_TALK_DRAWING_A,Next to the horse. The horse is guarding us.,Морины хажууд. Морь биднийг хамгаалж байгаа.
+HIM_TALK_DRAWING_B,Why am I so angry in the picture?,Би яагаад зурган дээр ууртай байгаа юм?
+HER_TALK_DRAWING_B,That's not angry. That's how you look when you think.,Ууртай биш. Ах бодохоороо ийм болдог.
+HER_TALK_DRAWING,"I have drawn all of us. You are the big one. Father has no feet, the paper was too small.",Би бүгдийг маань зурсан. Том нь ах. Цаас бага байсан болохоор аав хөлгүй.
+HIM_TALK_MOTHER_A,Thinking of you.,Чамайг бодож байгаа.
+HER_TALK_MOTHER_A,"She does that at bedtime. It's allowed all day now, I think.",Ээж унтахын өмнө боддог. Одоо өдөржин бодож болох байх.
+HIM_TALK_MOTHER_B,"I don't know, Nomin. I wish I did.","Мэдэхгүй ээ, Номин. Мэддэг ч болоосой."
+HER_TALK_MOTHER_B,You can say it when you don't know. I don't cry then.,Мэдэхгүй бол мэдэхгүй гээд хэлж болно. Би тэгэхэд уйлдаггүй.
+HER_TALK_MOTHER,What is mother doing now?,Ээж одоо юу хийж байгаа бол?
+HIM_TALK_FATHER_A,Who has been whistling?,Хэн исгэрсэн юм?
+HER_TALK_FATHER_A,Only very quietly. It was only a little wind.,Зөндөө аяархан. Жоохон л салхи болсон.
+HIM_TALK_FATHER_B,Then we keep to it. Until he's back.,Тэгвэл бид үүнийг мөрдөнө. Аавыг иртэл.
+HER_TALK_FATHER_B,I keep all the rules. So that he sees it.,Би бүх дүрмийг мөрдөж байгаа. Аав хараасай гэж.
+HER_TALK_FATHER,Father says one must never whistle in the house. It calls the wind.,"Аав гэрт исгэрч болохгүй, салхи дууддаг гэдэг."
+HIM_TALK_NEIGHBOUR_A,I have seen it too.,Би ч бас харсан.
+HER_TALK_NEIGHBOUR_A,Then she isn't alone. She has us to look at.,Тэгвэл тэр ганцаараа биш. Биднийг хараад байж болно.
+HER_TALK_NEIGHBOUR,There is somebody in the ger across the street. The curtain in the roof moves.,Гудамжны цаад талын гэрт хүн байгаа. Өрх нь хөдөлдөг.
+HIM_TALK_BIRTHDAY_A,Eight years. You're nearly as old as I am.,Найм хүрлээ. Чи бараг над шиг том болж байна.
+HER_TALK_BIRTHDAY_A,Eight is a lot. I'll need bigger boots.,Найм гэдэг их шүү. Надад том гутал хэрэгтэй болно.
+HER_TALK_BIRTHDAY,"It's today! You have remembered, haven't you?",Өнөөдөр шүү дээ! Ах мартаагүй биз?
+HIM_TALK_LETTER_A,Come here. I'll read it to you. All of it.,Наашаа ир. Чамд уншиж өгье. Бүгдийг нь.
+HER_TALK_LETTER_A,… Once more. The part with the stove.,… Дахиад нэг. Зуухны тухай хэсгийг.
+HER_TALK_LETTER_A2,So they are somewhere. Somewhere is better than nowhere.,Тэгэхээр тэд хаа нэгтээ байна. Хаа нэгтээ гэдэг хаана ч үгүйгээс дээр.
+HIM_TALK_LETTER_B,"They are well, and they are thinking of us.","Тэд сайн байгаа, биднийг бодож байна."
+HER_TALK_LETTER_B,You have left something out. I can see it on your nose. But it's a good letter.,Ах нэг юм орхичихлоо. Хамраас чинь харагдаад байна. Гэхдээ сайхан захидал байна.
+HER_TALK_LETTER,You are holding something. That is mother's writing.,Ах юм барьж байна. Энэ чинь ээжийн бичиг байна.
+HIM_TALK_AFTER_A,We'll see when the road opens. Until then we look after each other.,Зам нээгдэхээр харъя. Тэр болтол бие биенээ хараад байя.
+HER_TALK_AFTER_A,I look after you on Mondays. And on all the others.,Би даваа гарагт ахыг харна. Бас бусад бүх өдөр.
+HER_TALK_AFTER,"When the snow melts, will they come, or do we go?","Цас хайлахаар тэд ирэх үү, бид явах уу?"
+HER_TALK_S1,The third floorboard squeaks. I've given it a name.,Гурав дахь шалны банз чахардаг. Би түүнд нэр өгсөн.
+HER_TALK_S2,"If I hold my breath, I can hear the snow.",Амьсгалаа түгжвэл цасны дууг сонсож чаддаг.
+HER_TALK_S3,"You've got soot on your nose. No, leave it. It looks like you.","Ахын хамар дээр хөө наалджээ. Үгүй ээ, орхи. Ахад зохиж байна."
+HER_TALK_S4,Is the door shut? Really shut?,Хаалга хаалттай юу? Үнэхээр хаалттай юу?
+HER_TALK_S5,"The wind wants to come in. It's cold too, I suppose.",Салхи орж ирэх гээд байна. Тэр ч бас даарч байгаа байх.
+HER_TALK_S6,It's so warm that I've taken off one sock.,Ийм дулаан болохоор би нэг оймсоо тайлчихлаа.
+HER_TALK_S7,"Look, I can make clouds. In the house!","Хараарай, би үүл гаргаж чаддаг. Гэртээ шүү!"
+HER_TALK_S8,"The shelf is full. I've counted it twice, because it's so nice.",Тавиур дүүрэн байна. Сайхан болохоор нь би хоёр удаа тоолсон.
+HER_TALK_S9,"I'm not hungry. You can have mine. … No, really.",Би өлсөөгүй ээ. Миний хувийг авчих. … Үнэн шүү.
+HER_TALK_S10,You're limping. Sit down. I'll be the doctor.,Ах доголж байна. Суучих. Би эмч болъё.
+HER_TALK_S11,Your eyes are very small today.,Ахын нүд өнөөдөр их жижигхэн болжээ.
+HER_TALK_S12,"The doll is called Sarnai. She is afraid at night, so I hold her.",Хүүхэлдэйн нэр Сарнай. Шөнө айдаг болохоор нь би тэвэрдэг.
+HER_TALK_S13,The horse is faster than all of them outside. I have tried it out.,Морь гадаа байгаа бүгдээс хурдан. Би туршаад үзсэн.
+HER_TALK_S14,With the planks it's like in a ship. Where are we going?,Банзтай болохоор хөлөг онгоц шиг байна. Бид хаашаа явж байгаа юм бэ?
+HER_TALK_S15,Good morning. The stove was awake before me.,Өглөөний мэнд. Зуух надаас түрүүлж сэржээ.
+HER_TALK_S16,Today is a good day. I've decided it.,Өнөөдөр сайхан өдөр. Би тэгж шийдсэн.
+HER_TALK_S17,"Is there a man in the radio, or only his voice?","Радио дотор хүн байдаг уу, дуу нь л байдаг уу?"
+HER_TALK_HUNGRY,My tummy is talking. It says it's not my fault.,Гэдэс минь дуугараад байна. Миний буруу биш гэнэ.
+HER_TALK_COLD,"I've got my hands in my sleeves, and they are still cold.",Гараа ханцуйндаа хийчихсэн ч хүйтэн хэвээр байна.
+HER_TALK_ILL,My head is hot and my feet are cold. Who has mixed that up?,"Толгой халуун, хөл хүйтэн байна. Хэн ингэж андуурчихав аа?"
+HER_TALK_AFRAID,Don't go away now. Please.,Одоо битгий яваарай. Гуйж байна.
+HER_TALK_SAD,I don't want to talk. Can you just stay here?,Ярих хүсэлгүй байна. Зүгээр л хажууд байж болох уу?
+HER_TALK_ALONE,It was a long time. I talked to the clock.,Удаан боллоо шүү. Би цагтай ярилцаж байсан.
+HER_GREET_1,You're back!,Ах ирлээ!
+HER_GREET_2,I knew it was you. You stamp the snow off twice.,Ах гэдгийг мэдсэн. Цасаа хоёр удаа гөвдөг.
+HER_GREET_3,What have you brought?,Юу авчирсан бэ?
+HER_GREET_4,I've kept your place warm.,Ахын суудлыг дулаан байлгасан.
+HER_GREET_LATE_1,I counted to a thousand. Four times.,Мянга хүртэл тоолсон. Дөрвөн удаа.
+HER_GREET_LATE_2,Don't be away so long. Please.,Ийм удаан битгий яваарай. Гуйя.
+HER_GREET_LATE_3,I didn't cry. Only the doll did.,Би уйлаагүй. Хүүхэлдэй л уйлсан.
+HER_LEFT_1,Come back soon!,Удахгүй ирээрэй!
+HER_LEFT_2,I'll shut the door behind you.,Хойноос чинь хаалгаа хаачихъя.
+HER_LEFT_3,But it's dark …,Гэтэл харанхуй байна шүү дээ …
+HER_LEFT_4,Not in this wind!,Ийм салхинд уу!
+HER_DO_NAP,Only for a little while …,Ганцхан жоохон …
+HER_DO_WARM_1,Here it's best.,Энд хамгийн сайхан.
+HER_DO_WARM_2,The fire is telling something.,Гал юм ярьж байна.
+HER_DO_READ_1,I can read this word. And this one.,Энэ үгийг уншиж чадна. Үүнийг ч бас.
+HER_DO_READ_2,The new book smells of somebody's house.,Шинэ ном хэн нэгний гэрийн үнэртэй юм.
+HER_DO_DRAW_1,Don't look yet!,Одоохондоо битгий хар!
+HER_DO_DRAW_2,Now I have a green for the mountains.,Одоо уулыг будах ногоон өнгөтэй боллоо.
+HER_DO_PLAY_1,The horse gallops over the pass …,Морь давааг давхин гарлаа …
+HER_DO_PLAY_2,"Horse, camel, sheep, goat. A good throw!","Морь, тэмээ, хонь, ямаа. Сайхан буулаа!"
+HER_DO_LOOK_1,There are flowers of ice on the window.,Цонхон дээр мөсөн цэцэг ургажээ.
+HER_DO_LOOK_2,I can't even see the fence.,Хашаа ч харагдахгүй байна.
+HER_DO_WAIT,Now he's at the corner. Now he's at the gate. Now …,Одоо буланд ирлээ. Одоо хаалган дээр. Одоо …
+HER_DO_PHOTOS,That was at the lake. I had the red bucket.,Энэ нуур дээр. Би улаан хувинтай байсан.
+HER_DO_SWEEP,"Mother says one sweeps away the bad luck, too.",Ээж шүүрдэхэд муу юм цуг арилдаг гэдэг.
+HER_DO_HELP,I'm putting the bowls in a row.,Аяганууд эгнүүлж тавьж байна.
+HER_SCARED_1,What was that?,Тэр юу вэ?
+HER_SCARED_2,Did you hear that?,Сонссон уу?
+HER_SCARED_3,Big brother? Is that you?,Ахаа? Ах мөн үү?
+HER_INTRUDER_1,There's somebody in the house!,Гэрт хүн орчихлоо!
+HER_INTRUDER_2,Temuulen!,Тэмүүлэн!
+HER_HARMED,Go away! Go away!,Зайл! Зайл!
+HER_NIGHTMARE_1,Big brother! … I dreamed that the door was open.,Ахаа! … Хаалга онгорхой байна гэж зүүдэллээ.
+HER_NIGHTMARE_2,They were all standing in the yard. And nobody said anything.,Тэд бүгдээрээ хашаанд зогсож байсан. Хэн ч юм хэлээгүй.
+HER_TINS,The tins! Somebody's at the tins!,Лаазнууд! Хэн нэгэн лаазан дээр байна!
+HER_VISITOR,Somebody is walking along the fence.,Хэн нэгэн хашаа дагаж явна.
+HER_HUNGRY_1,I'm hungry.,Би өлсөж байна.
+HER_HUNGRY_2,Is there still something of yesterday?,Өчигдрөөс үлдсэн юм бий юу?
+HER_COLD_1,I'm cold.,Би даарч байна.
+HER_COLD_2,The stove has gone out.,Зуух унтарчихлаа.
+HER_TIRED,I'm not tired at all. (She yawns.),Би огт ядраагүй ээ. (Эвшээв.)
+HER_ILL,Everything is turning a little.,Юм бүхэн жаахан эргээд байна.
+HER_WEAK,My legs are like noodles.,Хөл минь гоймон шиг сул байна.
+HER_SAD,I want to go home. … I know that we are at home.,Гэртээ харимаар байна. … Гэртээ байгаагаа мэдэж байна.
+HER_AFRAID,Is everything shut?,Бүгд хаалттай юу?
+HER_DRAWN_1,Done! This one is for the wall.,Дууслаа! Энийг хананд наана.
+HER_DRAWN_2,That's you with a very big axe.,Энэ бол маш том сүхтэй ах.
+HER_DRAWN_3,I've drawn a summer. So that the wind sees it.,Би зун зурсан. Салхи хараг гэж.
+HER_BUILT_1,The walls have got coats on!,Хана дээлтэй боллоо!
+HER_BUILT_2,Now nobody can look in. We can still look out through the slit.,Одоо хэн ч дотогш харж чадахгүй. Бид завсраар нь харж болно.
+HER_BUILT_3,The door looks like a knight.,Хаалга баатар шиг болчихжээ.
+HER_BUILT_4,My bed is a nest now!,Миний ор одоо үүр болчихлоо!
+HER_BUILT_5,You're almost as good at that as father.,Ах үүнийг бараг аав шиг сайн хийдэг юм байна.
+HER_BIRTHDAY_SOON,Tomorrow I'll be eight. I'm only saying it.,Би маргааш найм хүрнэ. Зүгээр л хэлж байгаа юм шүү.
+HER_BIRTHDAY_MISSED,"It was yesterday, you know. It doesn't matter. Next year I'll be nine.",Өчигдөр байсан шүү дээ. Зүгээр ээ. Ирэх жил есөн нас хүрнэ.
+HER_STORM,The ravens have all gone. Father says then there will be a storm.,Хэрээнүүд бүгд яваад өгчихжээ. Аав тэгвэл шуурга болно гэдэг.
+HER_STORM_OVER,Listen. It has stopped. We are still here!,Сонсооч. Зогсчихлоо. Бид байсаар л байна!
+HER_CHOCOLATE,I've found it! Mother's chocolate! It was behind the books. Half for you.,Оллоо! Ээжийн шоколад! Номын ард байж. Тал нь ахынх.
+HER_SONG,"♪ … on the mountain there is snow, in the ger there is a glow … ♪","♪ … уулын оройд цас цайрна, гэрийн голомтод гал дүрэлзэнэ … ♪"
+HER_HARE,A hare! … Was he old? Tell me that he was old.,Туулай! … Хөгшин байсан уу? Хөгшин байсан гэж хэлээч.
+HER_BLOOD,You're bleeding. Does it hurt? Don't lie.,Ахаас цус гарч байна. Өвдөж байна уу? Битгий худлаа хэлээрэй.
+HER_FED_1,"Thank you. Did you have some, too?",Баярлалаа. Ах өөрөө идсэн үү?
+HER_FED_2,"Mmm. I'm eating it very slowly, then it's more.","Ммм. Их удаан иднэ, тэгвэл их болдог."
+HER_FED_3,The last bite is for the fire. Mother does it like that.,Сүүлийн хэсгийг галд өгнө. Ээж тэгдэг.
+HER_FED_WARM_1,It's warm all the way down!,Доошоо буутлаа халуун байна!
+HER_FED_WARM_2,It tastes almost like mother's. Almost is good.,Бараг ээжийнх шиг амттай. Бараг гэдэг ч сайн.
+HER_FED_FULL,"I'm so full that I'm round. Later, all right?","Би бөөрөнхий болтлоо цадчихсан. Дараа, за юу?"
+HER_MEDICINE,Ugh. Bitter. Is it working already?,Пөөх. Гашуун байна. Аль хэдийн үйлчилж байгаа юу?
+HER_GIFT_BIRTHDAY,"You remembered! Wait, I have to look at it from all sides.","Мартаагүй байж! Хүлээгээрэй, би бүх талаас нь харах ёстой."
+HER_GIFT_1,For me? Really for me?,Надад уу? Үнэхээр надад уу?
+HER_GIFT_2,Somebody loved this very much. I'll go on with it.,Хэн нэгэн үүнд их хайртай байжээ. Би үргэлжлүүлье.
+HER_COMFORT_1,… You're here. That's enough.,… Ах энд байна. Энэ хангалттай.
+HER_COMFORT_2,"Your heart beats fast, too.",Ахын зүрх ч бас хурдан цохилж байна.
+HER_COMFORT_3,Say the thing again. That we'll get through this together.,Тэр үгээ дахиад хэлээч. Бид хамтдаа давна гэдгээ.
+HER_COMFORT_CALM,What's that for? … Don't stop.,Энэ юуны төлөө юм? … Битгий боль.
+HER_TOGETHER_1,(You sit side by side and say nothing. The stove crackles.),(Та хоёр зэрэгцэн суугаад юу ч ярихгүй. Зуух тачигнана.)
+HER_TOGETHER_2,(You sit close together. Two are warmer than one.),(Та хоёр шахцалдан сууна. Хоёулаа ганцаараагаас дулаан.)
+HER_TOGETHER_3,"(You throw the ankle bones. She wins. She cheats, and you both know it.)",(Шагай няслалаа. Тэр хожив. Зальддагийг нь хоёулаа мэднэ.)
+HER_ASK_YES_1,All right!,За!
+HER_ASK_YES_2,I can do that by myself.,Би өөрөө чадна.
+HER_ASK_NO_1,"I can't, I'm too hungry.","Чадахгүй нь ээ, их өлсөж байна."
+HER_ASK_NO_2,My legs are asleep already.,Хөл минь аль хэдийн унтчихсан.
+HER_ASK_NO_3,I don't want to. Not now.,Хүсэхгүй байна. Одоо биш.
+HIM_PHONE_1,No tone. Not even the crackling. I say her name into it anyway.,Дуут дохио алга. Шажигнах ч чимээ алга. Би ямар ч байсан ээж гэж хэллээ.
+HIM_PHONE_2,"Nothing. I put the receiver down as quietly as I can, so that Nomin doesn't ask.",Юу ч алга. Номин асуучихгүйн тулд харилцуурыг аль болох аяархан тавилаа.
+HIM_PHONE_3,"On the pad beside it, in mother's hand: “wood, flour, lamp oil, N.'s boots”. A line under “boots”.","Хажуугийн дэвтэр дээр ээжийн бичгээр: «түлээ, гурил, дэнгийн тос, Н-гийн гутал». «Гутал» гэдгийн доогуур зурсан байна."
+HIM_PHONE_4,I have stopped expecting anything. I still lift it every day.,Би юу ч хүлээхээ больсон. Гэсэн ч өдөр бүр авч үздэг.
+HIM_PHOTOS_1,"Last summer, at the lake. Father ran back from the camera and nearly fell. Mother is laughing at him, not at us.","Өнгөрсөн зун, нуур дээр. Аав камерын хажуугаас гүйж ирээд унах шахсан. Ээж биднийг биш, аавыг хараад инээж байгаа юм."
+HIM_PHOTOS_2,"Grandfather in front of his ger, with the horse that nobody else could ride. He got through winters that had no name.","Өвөө гэрийнхээ гадаа, хэн ч унаж чаддаггүй морьтойгоо. Тэр нэргүй олон өвлийг давсан хүн."
+HIM_PHOTOS_3,Four people. I look at each of them for the same length of time. That's only fair.,Дөрвөн хүн. Би тус бүрийг нь адилхан удаан харлаа. Тэгвэл шударга.
+HIM_PHOTOS_4,"“Somewhere is better than nowhere,” says Nomin. I straighten the frame.",«Хаа нэгтээ гэдэг хаана ч үгүйгээс дээр» гэж Номин хэлсэн. Би жаазыг тэгшиллээ.
+HIM_COATS_1,Mother's winter deel. She said it was too warm for the city.,Ээжийн өвлийн дээл. Хотод хэтэрхий дулаан гэж хэлсэн юм.
+HIM_COATS_2,"In the pocket of father's jacket: a pencil, two nails, a sweet for Nomin. I put all of it back.","Аавын хүрэмний халаасанд: харандаа, хоёр хадаас, Номинд зориулсан чихэр. Бүгдийг буцааж хийлээ."
+HIM_COATS_3,It still smells of her. I don't let Nomin see that I know that.,Ээжийн үнэр шингэсэн хэвээр. Үүнийг мэддэгээ би Номинд харуулдаггүй.
+HIM_TOYS_1,"The horses stand in a circle, heads outwards. In the middle lies the ball. She has built a defence.","Морьнууд тойрч, толгойгоо гадагш харуулан зогсоно. Голд нь бөмбөг. Тэр хамгаалалт босгожээ."
+HIM_TOYS_2,I carved the small horse when I was ten. It has five legs. She says the fifth one is for emergencies.,Жижиг морийг би арван настайдаа сийлсэн. Таван хөлтэй. Тав дахь нь яаралтай үед гэж тэр хэлдэг.
+HIM_RADIO_DEAD,Father's radio. The dial stays dark. It needs new batteries.,Аавын радио. Дэлгэц нь гэрэлтэхгүй байна. Шинэ батарей хэрэгтэй.
+RADIO_STAY,“… repeat: stay in your homes. Do not travel to the city. Do not open to anybody who has a fever. Boil your water. We repeat …”,«… давтан хэлье: гэртээ бай. Хот руу бүү зорчи. Халуурсан хүнд хаалга бүү онгойлго. Усаа буцалга. Давтан хэлье …»
+RADIO_BRIDGE,“… the pass and the western bridge are closed until further notice. Whoever is waiting for relatives should wait where they are …”,«… даваа болон баруун гүүр дараагийн мэдэгдэл хүртэл хаалттай. Ойр дотныхноо хүлээж буй хүмүүс байгаа газраа хүлээнэ үү …»
+RADIO_STORM,"“… for tonight a snowstorm from the north-west, with falls in temperature of up to ten degrees. Bring in your animals. Bring in your wood …”","«… өнөө орой баруун хойноос цасан шуурга ирж, арав хүртэл градус хүйтэрнэ. Малаа хотлуул. Түлээгээ оруул …»"
+RADIO_MUSIC,(A horse-head fiddle. Somebody has put on a record and gone out of the room. Nomin stops what she is doing.),(Морин хуур. Хэн нэгэн пянз тавиад өрөөнөөс гарчээ. Номин хийж буй юмаа зогсоов.)
+RADIO_TALE,"(A man reads a fairy tale for children. He coughs, begs pardon, and goes on reading.)","(Нэг эр хүүхдүүдэд үлгэр уншиж байна. Ханиаж, уучлал гуйгаад үргэлжлүүлэн уншина.)"
+RADIO_NOTHING,"(Static. If one listens long enough, one hears voices in it. I turn it off before that.)",(Шажигнаан. Удаан сонсвол дотроос нь дуу хоолой сонсогдоно. Би түүнээс өмнө унтраалаа.)
+RADIO_NUMBERS,"(A woman reads out numbers. Four, four, one, nine. She sounds as if she had not slept for days.)","(Нэг эмэгтэй тоо уншиж байна. Дөрөв, дөрөв, нэг, ес. Олон хоног унтаагүй мэт сонсогдоно.)"
+RADIO_SIGNAL_2,"“… for the families in the settlements: letters left with the grey van on the nineteenth. It has not come back. If you see it, look under the driver's seat …”",«… суурингийн айл өрхүүдэд: захидлууд арван есний өдөр саарал фургоноор явсан. Буцаж ирээгүй. Харвал жолоочийн суудлын доогуур үзээрэй …»
+RADIO_SIGNAL_3,“… there is one for a house with a blue gable. It says: for T. and N. … We repeat this every night after eleven. As long as we can.”,"«… цэнхэр дээвэртэй байшинд очих нэг бий. Т., Н. хоёрт гэж бичсэн байна … Бид үүнийг шөнө бүр арван нэгээс хойш давтана. Чадах хүртлээ.»"
+HIM_SIGNAL,A blue gable. T. and N. … The grey van stands on the main road. I have walked past it a dozen times.,"Цэнхэр дээвэр. Т., Н. … Саарал фургон гол зам дээр зогсож байгаа. Би хажуугаар нь хэчнээн удаа өнгөрсөн."
+RADIO_SIGNAL_1,"“… this is the school beyond the pass. We are forty-one people. We have light, and a doctor …”","«… энд давааны цаадах сургууль байна. Бид дөчин нэгүүлээ. Гэрэлтэй, эмчтэй …»"
+RADIO_SCHOOL,“… forty-three people. A child was born tonight. If you can hear us: you are not the last ones.”,«… дөчин гурвуулаа. Өнөө шөнө хүүхэд төрлөө. Биднийг сонсож байгаа бол: та нар сүүлчийнх нь биш.»
+HIM_KNOCK_NOBODY,Nobody answers. But the snow in front of the door has been swept.,Хэн ч хариулсангүй. Гэхдээ хаалганы өмнөх цасыг шүүрджээ.
+NEIGHBOUR_FIRST_2,"If you have something, put it into the basket. I don't open. Not to you, not to my own son.","Юм байвал сагсанд хий. Би онгойлгохгүй. Чамд ч, өөрийн хүүдээ ч."
+NEIGHBOUR_FIRST_1,Go away! … Wait. You are the boy from the house with the blue gable.,Зайл! … Хүлээ. Чи цэнхэр дээвэртэй байшингийн хүү юм уу.
+NEIGHBOUR_WAIT,"The basket, boy. And go home before it gets dark.","Сагсанд хий, хүү минь. Харанхуй болохоос өмнө гэртээ харь."
+NEIGHBOUR_THANKS_2,I see the little one at the window. She waves at me. Tell her that I wave back.,Жаахан охиныг цонхноос хардаг. Над руу даллаж байдаг юм. Би ч бас даллаж байгаа гэж хэлээрэй.
+NEIGHBOUR_THANKS_1,That was good food. Nobody has cooked for me since autumn.,Сайхан хоол байлаа. Намраас хойш хэн ч надад хоол хийж өгөөгүй.
+NEIGHBOUR_RADIO_2,"Between two stations, after eleven, there is a voice that was not there before. My batteries are flat. Yours need not be.","Арван нэгээс хойш, хоёр станцын завсарт урьд нь байгаагүй хоолой гардаг болсон. Миний батарей дууссан. Чинийх дуусах албагүй."
+NEIGHBOUR_RADIO_1,My husband worked the radio at the railway for thirty years. Your father learned it from him.,Нөхөр маань төмөр замын радист гучин жил хийсэн. Аав чинь түүнээс сурсан юм.
+NEIGHBOUR_TALK_1,My name is Dulmaa. Now you know it. One should know who lives across the street.,Намайг Дулмаа гэдэг. Одоо мэдэж авлаа. Гудамжны цаана хэн амьдардгийг мэдэж байх хэрэгтэй.
+NEIGHBOUR_TALK_2,Put your ear to the ground before you go out. It says more than the window.,Гарахынхаа өмнө газарт чихээ тавь. Цонхноос илүү юм хэлдэг.
+NEIGHBOUR_TALK_3,"I have seen eleven of these winters. The twelfth is always the worst, and one gets through that, too.","Би ийм өвлийг арван нэг үзсэн. Арван хоёр дахь нь хамгийн хэцүү, гэхдээ түүнийг ч давдаг."
+NEIGHBOUR_TALK_4,"Felt on the walls, boy. Not blankets. Felt.","Хананд эсгий, хүү минь. Хөнжил биш. Эсгий."
+TALE_CAMEL_1,"The camel used to have antlers, the most beautiful of all the animals. He looked at himself in the lake every evening.",Эрт цагт тэмээ хамгийн сайхан эвэртэй амьтан байжээ. Орой бүр нуурт өөрийгөө хардаг байв.
+TALE_CAMEL_2,"Then the stag came. “Lend them to me, just for tonight. There is a feast in the west.” And because the camel was kind, he lent them.",Тэгтэл буга ирэв. «Ганцхан өнөө оройдоо зээлдүүлээч. Баруун зүгт найр болно.» Тэмээ сайхан сэтгэлтэй болохоор зээлдүүлэв.
+TALE_CAMEL_3,"The stag never came back. That is why the camel drinks a little, lifts his head and looks to the west. He's still waiting. But he isn't angry any more.",Буга буцаж ирсэнгүй. Тийм болохоор тэмээ ус уухдаа толгойгоо өргөж баруун зүг рүү хардаг. Хүлээсээр л байгаа. Гэхдээ уурлахаа больсон.
+TALE_SWALLOW_1,Once the king of the birds wanted to know whose meat was sweetest. He sent out the wasp to taste them all.,"Нэгэн удаа шувуудын хаан хэний мах хамгийн амттайг мэдэхийг хүсэж, бүгдийг нь амсуулахаар зөгийг явуулжээ."
+TALE_SWALLOW_2,"On the way home the wasp met the swallow. “Man tastes sweetest,” she said. The swallow was frightened and bit off her tongue.","Буцах замдаа зөгий хараацайтай тааралдав. «Хүн хамгийн амттай юм» гэжээ. Хараацай айж, хэлийг нь тас хазав."
+TALE_SWALLOW_3,"Since then the wasp only says “zzz”. And the swallow may build her nest in every house, because she kept a secret for us.",Түүнээс хойш зөгий зөвхөн «ззз» гэдэг болсон. Харин хараацай бидний төлөө нууц хадгалсан учраас айл бүрт үүрээ засаж болдог.
+TALE_LAMP_1,"A girl lived at the edge of the steppe. Every night she put a lamp in the window, although nobody ever came past.",Талын захад нэг охин амьдардаг байв. Хэн ч өнгөрдөггүй ч шөнө бүр цонхондоо дэн тавьдаг байжээ.
+TALE_LAMP_2,"“You are wasting the oil,” said the wind. “I'm not,” said the girl. “I'm telling the dark where we are.”",«Тос дэмий үрж байна» гэж салхи хэлэв. «Үгүй ээ» гэж охин хариулав. «Би харанхуйд бид хаана байгааг хэлж байгаа юм.»
+TALE_LAMP_3,"In the seventh winter somebody knocked who had been lost for a long time. “I saw your lamp,” he said. “From every hill.”",Долоо дахь өвөл нь удаан төөрсөн нэгэн хаалга тогшив. «Би чиний дэнг харсан» гэж тэр хэлэв. «Толгод бүрээс.»
+TALE_HEDGEHOG_1,"The wolf, the fox and the hedgehog had one plum between them. “Whoever gets drunk most easily shall have it,” said the hedgehog.","Чоно, үнэг, зараа гурав ганц чавгатай үлджээ. «Хамгийн амархан согтдог нь идье» гэж зараа хэлэв."
+TALE_HEDGEHOG_2,"“I get drunk from one sip,” said the wolf. “I from the smell,” said the fox. The hedgehog swayed and fell over.",«Би нэг балгаад согтдог» гэж чоно хэлэв. «Би үнэрт нь» гэж үнэг хэлэв. Зараа дайвалзаад уначихлаа.
+TALE_HEDGEHOG_3,"“What's wrong with you?” they asked. “I heard you talking about it,” said the hedgehog. The plum was his. It pays to listen.",«Чи яасан бэ?» гэж тэд асуув. «Та нарын ярихыг сонсоод л» гэж зараа хариулжээ. Чавга түүнийх болов. Сонсож сурах ашигтай шүү.
+HER_TALE_ASLEEP,(She has fallen asleep in the middle of the last sentence.),(Тэр сүүлчийн өгүүлбэрийн дундуур унтчихжээ.)
+HER_TALE_AGAIN,Again! … Only the end. Please.,Дахиад! … Төгсгөлийг нь л. Гуйя.
+HER_TALE_QUESTION,Did he know that somebody was waiting for him?,Түүнийг хэн нэгэн хүлээж байгааг тэр мэдэж байсан болов уу?
+CHAPTER_0,The ordinary life,Энгийн амьдрал
+CHAPTER_0_1,"Autumn. The stove is lit, the milk tea steams, and homework lies on the kitchen table. Nomin has lost her first tooth and shows the gap to everybody who comes to the door.","Намар. Зуух асаалттай, сүүтэй цай уурсаж, гэрийн даалгавар ширээн дээр. Номин анхны шүдээ унагаад, хаалгаар орж ирсэн хүн бүрт цоорхойгоо үзүүлнэ."
+CHAPTER_0_2,"Father and mother drive to the city for two days: winter boots, a doctor's appointment, a new tyre. “Until Thursday you are the man of the house,” says father, and laughs.","Аав ээж хоёр хот руу хоёр хоногоор явлаа: өвлийн гутал, эмчийн цаг, шинэ дугуй. «Пүрэв гараг хүртэл чи энэ айлын эзэн шүү» гэж аав хэлээд инээв."
+CHAPTER_0_3,On Wednesday the news speaks of a fever. On Thursday of people in the city who attack others. Mother calls. “Shut the door. Stay with your sister. We are coming home.”,Лхагва гарагт мэдээгээр халуурах өвчний тухай ярив. Пүрэв гарагт хотод хүмүүс бусад руугаа дайрч байна гэлээ. Ээж залгав. «Хаалгаа хаа. Дүүгийнхээ дэргэд бай. Бид харьж явна.»
+CHAPTER_0_4,"She calls once more, from somewhere with many voices. Then there are short messages. Then there are none. That was eleven days ago.","Ээж дахин нэг удаа, олон хүний дуу чимээтэй газраас залгалаа. Дараа нь богино мессежүүд ирэв. Тэгээд тасарсан. Арван нэгэн хоногийн өмнө."
+CHAPTER_0_5,"You are Temuulen. You are sixteen. Nomin is seven, and she believes every word you say.","Чамайг Тэмүүлэн гэдэг. Чи арван зургаатай. Номин долоотой, тэр чиний хэлсэн үг бүрт итгэдэг."
+CHAPTER_1,The collapse,Сүйрэл
+CHAPTER_1_1,"The street is quiet in the wrong way. At night something walks along the fence that used to be a neighbour. There is wood for one evening, food for a few days, and a door that was built against the wind, not against them.","Гудамж нэг л буруу чимээгүй. Шөнөдөө урьд нь хөрш байсан нэгэн юм хашаа дагаж алхана. Нэг оройн түлээ, хэдхэн өдрийн хоол, тэднээс бус салхинаас хамгаалахаар хийсэн хаалга бий."
+CHAPTER_2,The first winter,Анхны өвөл
+CHAPTER_2_1,"The first nights are over. Now comes the cold. At this time of the year father used to bring flour and a load of wood, and mother counted the jars. Now you count them.","Эхний шөнүүд өнгөрлөө. Одоо хүйтэн ирнэ. Жилийн энэ үед аав гурил, ачаа түлээ авчирдаг, ээж чанамлын шилээ тоолдог байв. Одоо чи тоолно."
+CHAPTER_3,Silent neighbours,Чимээгүй хөршүүд
+CHAPTER_3_1,"This morning there was smoke over the ger across the street. Thin, and only for an hour, as if somebody did not want it to be seen. Somebody is alive over there.","Өнөө өглөө гудамжны цаад талын гэрийн дээгүүр утаа гарч байлаа. Нимгэхэн, ганцхан цаг, харагдахыг хүсээгүй мэт. Тэнд хэн нэгэн амьд байна."
+CHAPTER_4,The lost signal,Алдагдсан дохио
+CHAPTER_4_1,"Father used to sit at the radio at night and turn the dial by a hair's breadth. “There is always somebody out there,” he said. Now, after eleven, there is a voice between two stations that was not there before.","Аав шөнө радионыхоо дэргэд суугаад товчийг үсний төдий эргүүлдэг байв. «Тэнд үргэлж хэн нэгэн байдаг юм» гэдэг сэн. Одоо арван нэгээс хойш, хоёр станцын завсарт урьд нь байгаагүй дуу хоолой гардаг болжээ."
+CARD_HOPE,Until the road opens,Зам нээгдэх хүртэл
+CARD_HOPE_1,The letter is nine days old. Nobody knows what has happened since. But somewhere beyond the pass there is a school with light in its windows.,Захидал есөн хоногийн өмнөх. Түүнээс хойш юу болсныг хэн ч мэдэхгүй. Гэвч давааны цаана цонхондоо гэрэлтэй сургууль бий.
+CARD_HOPE_2,"The road is closed until spring. Until then there is a stove, a door, and somebody who still needs you.","Зам хавар хүртэл хаалттай. Тэр болтол зуух, хаалга, мөн чамд найдсан нэг хүн байна."
+OBJECTIVE_TALK,See how Nomin is,Номин яаж байгааг харах
+OBJECTIVE_PHONE,Try the telephone once more,Утсаар дахин нэг залгаж үзэх
+OBJECTIVE_WOOD,Bring in wood before it gets dark,Харанхуй болохоос өмнө түлээ оруулах
+OBJECTIVE_GATE,The back gate is broken: anybody can walk into the yard,Арын хаалга эвдэрхий: хашаанд хэн ч орж болно
+OBJECTIVE_SUPPER,Something to eat for Nomin tonight,Өнөө орой Номинд идэх юм өгөх
+OBJECTIVE_NIGHT,Get through the night,Энэ шөнийг давах
+OBJECTIVE_FOOD,Food for three days in the house,Гэрт гурван өдрийн хоолтой болох
+OBJECTIVE_FUEL,Wood for the long nights,Урт шөнүүдэд хүрэх түлээ
+OBJECTIVE_FELT,Keep the cold out: felt on the walls,Хүйтнийг оруулахгүй байх: хананд эсгий
+OBJECTIVE_HOLD,"Make the house hold: a stronger door, or boards on the windows",Гэрээ бэхлэх: хаалгаа бататгах эсвэл цонхоо банздах
+OBJECTIVE_STORM,Be at home when the storm comes,Шуурга ирэхэд гэртээ байх
+OBJECTIVE_KNOCK,Somebody lives across the street,Гудамжны цаана хэн нэгэн амьдарч байна
+OBJECTIVE_BASKET,Leave something to eat on the doorstep across the street,Цаад айлын үүдэнд идэх юм үлдээх
+OBJECTIVE_TRUST,See whether she talks to you now,Одоо тэр эмээ ярих болов уу
+OBJECTIVE_BATTERY,Batteries for father's radio,Аавын радионд батарей олох
+OBJECTIVE_LISTEN,Listen to the radio after eleven at night,Шөнийн арван нэгээс хойш радио сонсох
+OBJECTIVE_VAN,Look under the driver's seat of the grey van,Саарал фургоны жолоочийн суудлын доогуур үзэх
+OBJECTIVE_LETTER,Tell Nomin about the letter,Номинд захидлын тухай хэлэх
+OBJECTIVE_BIRTHDAY,"Something for Nomin's birthday: a toy, a book, anything","Номины төрсөн өдөрт юм бэлдэх: тоглоом, ном, юу ч хамаагүй"
+OBJECTIVE_ALWAYS,Keep Nomin safe,Номиныг хамгаалах
+NOTE_MOTHER,"My two, there is soup in the pot and buuz in the fridge. Temuulen: the stove wants its wood before you go to bed, not after. Nomin needs her scarf, also when she says no. Don't open to anybody after dark. We are back on Thursday. I have hidden chocolate. Look for it together. Mother","Хоёр үр минь, тогоонд шөл, хөргөгчинд бууз бий. Тэмүүлэн, зууханд түлээг унтахынхаа өмнө хийгээрэй, дараа нь биш. Номин үгүй гэсэн ч ороолтоо зүүнэ шүү. Харанхуй болсны хойно хэнд ч бүү онгойлго. Бид пүрэв гарагт ирнэ. Шоколад нуусан байгаа. Хамтдаа олоорой. Ээж нь"
+NOTE_LETTER,"Temuulen, Nomin. We are in the school beyond the pass. They let nobody through, in neither direction. We have tried it twice. Father keeps the generator going, I help with the sick. The driver is a good man, he'll bring you this. Keep the stove going. Look after each other. When the snow melts, we will come, or somebody will come who can tell you where we are. You are the best thing we have made. Mother and Father","Тэмүүлэн, Номин. Бид давааны цаадах сургуульд байна. Аль ч зүгт хэнийг ч гаргахгүй байна. Бид хоёр удаа оролдсон. Аав чинь цахилгаан үүсгүүрийг ажиллуулж, би өвчтөнүүдэд тусалж байна. Жолооч сайн хүн, үүнийг та нарт хүргэнэ. Зуухаа битгий унтраагаарай. Бие биенээ хар. Цас хайлахаар бид очно, эсвэл бид хаана байгааг хэлэх хүн очно. Та хоёр бидний бүтээсэн хамгийн сайхан зүйл. Ээж, аав нь"
+ITEM_NAILS,Box of nails,Хайрцагтай хадаас
+ITEM_NAILS_DESC,"Two sizes, both a little rusty.","Хоёр хэмжээтэй, хоёулаа бага зэрэг зэвтэй."
+ITEM_FELT,Piece of felt,Эсгий
+ITEM_FELT_DESC,"Sheep's wool, pressed and rolled. Every ger is made of it.",Хонины ноосыг нухаж өнхрүүлсэн. Гэр бүхэн эсгийтэй.
+ITEM_SHEET_METAL,Sheet of metal,Төмөр хавтан
+ITEM_SHEET_METAL_DESC,"Off somebody's roof. Loud to carry, good to have.","Хэн нэгний дээврийнх. Зөөхөд чимээтэй, байхад хэрэгтэй."
+ITEM_WIRE,Coil of wire,Ороомог утас
+ITEM_WIRE_DESC,Thin and tough. Grandfather could make anything from it.,"Нарийн, бат. Өвөө үүгээр юу ч хийж чаддаг байсан."
+ITEM_BATTERY,Batteries,Батарей
+ITEM_BATTERY_DESC,Not quite new. Enough for a radio.,Яг шинэ биш. Радионд хангалттай.
+ITEM_FLOUR,Bag of flour,Гурил
+ITEM_FLOUR_DESC,"With flour and a stove, nobody is quite poor.","Гурил, зуух хоёртой хүн тийм ч ядуу биш."
+ITEM_RAW_HARE,Hare,Туулай
+ITEM_RAW_HARE_DESC,Skinned and gutted. It has to go on the stove.,Өвчиж гэдсийг нь авсан. Зууханд болгох хэрэгтэй.
+ITEM_ROAST_HARE,Roast hare,Шарсан туулай
+ITEM_ROAST_HARE_DESC,A little burnt outside. Nobody has ever minded.,Гадна тал нь жаахан түлэгдсэн. Хэн ч гомдоллож байгаагүй.
+ITEM_HOT_SOUP,Pot of soup,Халуун шөл
+ITEM_HOT_SOUP_DESC,"Warms from the inside, and the room smells of home.","Дотроос дулаацуулна, өрөөгөөр гэрийн үнэр ханхална."
+ITEM_SHAGAI,Bag of shagai,Шагай
+ITEM_SHAGAI_DESC,"Ankle bones of sheep: horse, camel, sheep, goat. Everybody had some.","Хонины шагай: морь, тэмээ, хонь, ямаа. Хүн бүрд байсан."
+ITEM_CRAYONS,Crayons,Өнгийн харандаа
+ITEM_CRAYONS_DESC,Eleven of twelve. The blue one is the shortest.,Арван хоёроос арван нэг нь. Цэнхэр нь хамгийн богино.
+ITEM_RAG_DOLL,Rag doll,Даавуун хүүхэлдэй
+ITEM_RAG_DOLL_DESC,One button eye. Somebody has mended her more than once.,Нэг товчин нүдтэй. Хэн нэгэн олон удаа нөхсөн байна.
+ITEM_TOY_HORSE,Wooden horse,Модон морь
+ITEM_TOY_HORSE_DESC,Smooth from many small hands.,Олон жижигхэн гарт мөлийсөн.
+ITEM_STORY_BOOK,Story book,Үлгэрийн ном
+ITEM_STORY_BOOK_DESC,"Pictures on every page, and a name on the first one that nobody will ask about.",Хуудас бүр зурагтай. Эхнийх дээр нь хэн ч асуухгүй нэр бичээстэй.
+CATEGORY_MATERIAL,Material,Материал
+CATEGORY_TOY,For children,Хүүхдийн юм
+STAT_GIFT,Something for Nomin,Номинд зориулсан юм
+STAT_WARMTH,Warms,Дулаацуулна
+CONTAINER_PANTRY,Pantry,Хүнсний шүүгээ
+CONTAINER_WOOD_BOX,Wood box,Түлээний хайрцаг
+CONTAINER_BIG_CHEST,Big chest,Том авдар
+CONTAINER_BOOKSHELF,Bookshelf,Номын тавиур
+CONTAINER_UNDER_BED,Under the bed,Орон доогуур
+CONTAINER_BASKET,Basket at the door,Хаалганы дэргэдэх сагс
+HEAT_HOME_STOVE,Kitchen stove,Гал тогооны зуух
+ACTION_KNOCK,Knock,Тогших
+ACTION_LOOK_AT,Look at,Харах
+ACTION_TEND_STOVE,Tend the stove,Зууханд ойртох
+ACTION_WORK_ON_HOUSE,Work on the house,Байшингаа янзлах
+ACTION_TAKE_HARE,Take the hare,Туулайг авах
+ACTION_TALK_TO_HER,Nomin,Номин
+ACTION_STEP_BACK,Step back,Холдох
+ACTION_COOK,Cook,Хоол хийх
+ACTION_BUILD,Do it,Хийх
+MEMENTO_PHOTOS,Family photographs,Гэр бүлийн зургууд
+MEMENTO_TELEPHONE,Telephone,Утас
+MEMENTO_COATS,Our parents' coats,"Аав, ээжийн хувцас"
+MEMENTO_RADIO,Father's radio,Аавын радио
+MEMENTO_TOYS,Nomin's toys,Номины тоглоомууд
+DOOR_FRONT,Front door,Гадна хаалга
+DOOR_INNER,Inner door,Дотор хаалга
+DOOR_GATE,Yard gate,Хашааны хаалга
+DOOR_BACK_GATE,Back gate,Арын хаалга
+SNARE_FULL,Snare: a hare,Урхи: туулай
+SNARE_EMPTY,Snare: empty,Урхи: хоосон
+STOVE_OUT,out,унтарсан
+STOVE_NEEDS_FIRE,The stove has to be burning.,Зуух асаж байх ёстой.
+STOVE_BURNS,"The fire burns for another %s, until %s.","Гал дахиад %s, %s хүртэл асна."
+STOVE_IS_OUT,The stove is out and empty.,"Зуух унтарсан, хоосон байна."
+STOVE_IS_LAID,"There is wood in it, but it does not burn.",Дотор нь түлээтэй ч асаагүй байна.
+STOVE_FULL,No more fits in,Өөр багтахгүй
+STOVE_ROOM,It is %d °C in here.,Энд %d °C байна.
+STOVE_ROOM_WARM,Warm enough for Nomin.,Номинд хангалттай дулаан.
+STOVE_ROOM_COOL,"Too cool for a child, in the long run.",Хүүхдэд удаан байхад сэрүүн.
+STOVE_ROOM_COLD,Far too cold for a child.,Хүүхдэд хэтэрхий хүйтэн.
+STOVE_WOOD_LEFT,Firewood in the house and in your bag: %d,Байшинд болон цүнхэнд байгаа түлээ: %d
+NOTICE_COOKED,Ready: %s,Бэлэн боллоо: %s
+WORK_TITLE,The house,Байшин
+WORK_INTRO,Father's tools hang here. What is in your bag and in the cupboards gets used.,"Аавын багажууд энд өлгөөтэй. Цүнх, шүүгээн дэх юмыг хэрэглэнэ."
+WORK_THERE_IS,At hand:,Байгаа нь:
+WORK_DONE,Done,Хийгдсэн
+WORK_BROKEN,%s: broken.,%s: эвдэрсэн.
+WORK_DAMAGED,%s: damaged.,%s: гэмтсэн.
+WORK_REPAIR,Mend: %s,Засах: %s
+WORK_REPAIR_BROKEN,It hangs in splinters. Anybody can walk in.,Хэлтэрсэн байна. Хэн ч орж ирж чадна.
+WORK_REPAIR_DAMAGED,It has taken blows. New boards make it as good as before.,Цохилт авсан. Шинэ банз тавивал хуучин шигээ болно.
+WORK_BOARD_WINDOW,Board up a window,Цонх банзаар хаах
+WORK_BOARD_WINDOW_TEXT,"Boards over broken glass: no draught, no arm that reaches in, and no light that shows outside.","Хагархай цонхыг банздана: салхи орохгүй, гар шургахгүй, гэрэл гадагш харагдахгүй."
+UPGRADE_DOOR,Reinforced door,Бэхэлсэн хаалга
+UPGRADE_DOOR_TEXT,Sheet metal and a crossbar. The front door takes more than twice as many blows.,"Төмөр хавтан, хөндлөн түгжээ. Гадна хаалга хоёр дахин их цохилт даана."
+UPGRADE_WINDOWS,Shutters,Цонхны хаалт
+UPGRADE_WINDOWS_TEXT,"Boards in front of all windows. Nothing gets in, and at night no light gives you away.","Бүх цонхны өмнө банз. Юу ч орохгүй, шөнө гэрэл та нарыг илчлэхгүй."
+UPGRADE_INSULATION,Felt on the walls,Ханын эсгий
+UPGRADE_INSULATION_TEXT,"As in a ger. The house keeps its warmth longer, and the wood lasts longer.","Гэрийнх шиг. Байшин дулаанаа удаан хадгалж, түлээ удаан хүрнэ."
+UPGRADE_STOVE,Better stove,Сайжруулсан зуух
+UPGRADE_STOVE_TEXT,"New plates, and a flue that no longer leaks. More warmth from the same wood, and room for more of it.","Шинэ хавтан, утаа алддаггүй яндан. Ижил түлээнээс илүү дулаан гарч, илүү их түлээ багтана."
+UPGRADE_BEDS,Warmer beds,Дулаан ор
+UPGRADE_BEDS_TEXT,"Felt below, blankets above. You sleep better, and Nomin gets less cold at night.","Доороо эсгий, дээрээ хөнжил. Чи сайхан унтаж, Номин шөнө бага даарна."
+UPGRADE_CHEST,Big chest,Том авдар
+UPGRADE_CHEST_TEXT,Finally room for everything you carry home.,Гэртээ авчирсан бүхнээ хийх зай эцэст нь гарна.
+UPGRADE_NAILS,Nail boards,Хадаастай банз
+UPGRADE_NAILS_TEXT,"In the snow behind the gates. Whoever steps on them is slow, and hurt.","Хашааны хаалганы цаана, цасан дотор. Гишгэсэн нь шархадна, удааширна."
+UPGRADE_TINS,Line with bottles,Шилтэй утас
+UPGRADE_TINS_TEXT,"A string across the yard. It stops nobody, but you hear them before they reach the door.","Хашаагаар татсан утас. Хэнийг ч зогсоохгүй, гэхдээ хаалганд хүрэхээс нь өмнө сонсоно."
+UPGRADE_SNARES,Snare,Урхи
+UPGRADE_SNARES_TEXT,Grandfather's way of hunting. Look in the mornings whether something is in it.,Өвөөгийн ан хийдэг арга. Өглөө бүр юм орсон эсэхийг нь хар.
+SPEAKER_HER,Nomin,Номин
+SPEAKER_HIM,Temuulen,Тэмүүлэн
+SPEAKER_RADIO,The radio,Радио
+SPEAKER_NEIGHBOUR,Behind the door,Хаалганы цаанаас
+TALE_TITLE,A story,Үлгэр
+TALK_NEXT,Go on,Цааш
+TALK_END,Good,За
+CARD_ON_KEYS,Any key goes on,Цааш үзэх бол дурын товч дар
+CARD_ON_TOUCH,Tap to go on,Цааш үзэх бол дэлгэцэд хүр
+CARD_SKIP,Skip,Алгасах
+ENDING_TITLE,The promise,Амлалт
+ENDING_1,"The stove has gone out. In the house on the hill it is quiet now, and nobody asks when Thursday is.","Зуух унтарчээ. Толгой дээрх байшин нам гүм болж, пүрэв гараг хэзээ болохыг хэн ч асуухаа болив."
+ENDING_2,He had promised it to her. He stays sitting beside her until it gets light.,Тэр түүнд амласан юм. Үүр цайтал хажууд нь суусаар байна.
+ENDING_LIVED,Nomin is gone.,Номин алга боллоо.
+MENU_MIND,On your mind,Бодож яваа зүйл
+MENU_STORY,Story so far,Өнөөг хүртэл
+NOTICE_ON_HIS_MIND,On your mind: %s,Бодол: %s
+ACTION_LOOK_UNDER_SEAT,Look under the driver's seat,Жолоочийн суудал доогуур харах
+NOTICE_NEW_BATTERY,New batteries: the radio works for a while,Шинэ батарей: радио хэсэг ажиллана
+NOTICE_STORM_COMING,The sky in the north-west is turning black,Баруун хойд тэнгэр харлаж байна
+NOTICE_TINS,The bottles in the yard are clinking!,Хашаан дахь шил жингэнэж байна!
+NOTICE_TUCKED_IN,She pulls the blanket up to her nose,Тэр хөнжлөө хамраа хүртэл татлаа
+WOKE_SISTER,Nomin wakes you up,Номин чамайг сэрээлээ
+WOKE_TINS,The bottles in the yard wake you up,Хашаан дахь шил чамайг сэрээлээ
+REST_WARN_SISTER,Nomin is at home alone.,Номин гэртээ ганцаараа байгаа.
+TASK_BUILD,Working,Ажиллаж байна
+TASK_COOK,Cooking,Хоол хийж байна
+TASK_COMFORT,Holding her,Тэвэрч байна
+TASK_TOGETHER,Sitting together,Хамт сууж байна
+TASK_TUCK_IN,Tucking her in,Хөнжлийг нь нөмөргөж байна
+HER_NAME,Nomin,Номин
+HER_GIVE,Give her something,Юм өгөх
+HER_ASK,Ask her to …,… гэж гуйх
+HER_DO_TALK,Talk,Ярилцах
+HER_DO_COMFORT,Hug her,Тэврэх
+HER_DO_STORY,Tell a story,Үлгэр ярьж өгөх
+HER_DO_TOGETHER,Sit together for a while,Хэсэг хамт суух
+HER_DO_LEAVE,Leave her be,Зүгээр орхих
+HER_DO_TUCK_IN,Tuck her in,Хөнжлийг нь нөмөргөх
+HER_DO_WAKE,Wake her,Сэрээх
+HER_DO_LET_SLEEP,Let her sleep,Унтуулах
+HER_DO_GIVE,Give it to her,Түүнд өгөх
+HER_GIVE_NOTHING,Nothing for her here,Түүнд өгөх юм алга
+HER_NEED_FOOD,Food,Хоол
+HER_NEED_WARMTH,Warmth,Дулаан
+HER_NEED_SLEEP,Sleep,Нойр
+HER_NEED_JOY,Joy,Баяр
+HER_NEED_CALM,Calm,Тайван
+HER_NEED_HEALTH,Health,Эрүүл мэнд
+HER_FOOD_BIG,A proper meal for her.,Түүнд бүтэн хоол болно.
+HER_FOOD_SMALL,"A few bites, not a meal.","Хэдэн үмх, хоол биш."
+HER_FOOD_WARM,Hot. It will warm her.,Халуун. Түүнийг дулаацуулна.
+HER_FOOD_MEDICINE,Helps when she is ill or hurt.,"Өвдсөн, гэмтсэн үед нь тустай."
+HER_GIFT_PLAY,Something to play with. She keeps it.,Тоглох юм. Тэр өөртөө үлдээнэ.
+HER_GIFT_DRAW,For drawing. She keeps it.,Зурах юм. Тэр өөртөө үлдээнэ.
+HER_GIFT_READ,"She can read it herself, almost.",Тэр бараг л өөрөө уншиж чадна.
+ASK_NAP,… lie down for a while,… хэсэг хэвтээрэй
+ASK_WARM_UP,… warm herself at the stove,… зууханд дулаацаарай
+ASK_READ,… read something,… ном уншаарай
+ASK_DRAW,… draw a picture,… зураг зураарай
+ASK_PLAY,… play,… тоглоорой
+ASK_SWEEP,… sweep the floor,… шал шүүрдээрэй
+ASK_HELP,… help in the kitchen,… гал тогоонд туслаарай
+DOING_SLEEP,She is asleep.,Тэр унтаж байна.
+DOING_NAP,She is taking a nap.,Тэр түр зуур унтаж байна.
+DOING_EAT,She is eating.,Тэр хооллож байна.
+DOING_WARM_UP,She is warming herself at the stove.,Тэр зууханд дулаацаж байна.
+DOING_READ,She is reading.,Тэр ном уншиж байна.
+DOING_DRAW,She is drawing.,Тэр зураг зурж байна.
+DOING_PLAY,She is playing.,Тэр тоглож байна.
+DOING_SIT,She is sitting and thinking.,Тэр бодолд автан сууж байна.
+DOING_LOOK_OUT,She is looking out of the window.,Тэр цонхоор харж байна.
+DOING_WAIT,She is waiting at the window.,Тэр цонхны дэргэд хүлээж байна.
+DOING_LOOK_AT_PHOTOS,She is looking at the photographs.,Тэр зургуудыг харж байна.
+DOING_SWEEP,She is sweeping the floor.,Тэр шал шүүрдэж байна.
+DOING_HELP,She is tidying up the kitchen.,Тэр гал тогоог цэгцэлж байна.
+DOING_WANDER,She is wandering about.,Тэр гэрээрээ явж байна.
+DOING_GREET,She has come to the door.,Тэр хаалга руу иржээ.
+DOING_HIDE,She is hiding.,Тэр нуугдаж байна.
+DOING_LISTEN,She is looking at you.,Тэр чам руу харж байна.
+DOING_WALK,She is walking across the room.,Тэр өрөөгөөр алхаж байна.
+HER_STATE_WELL,She is well.,Тэр зүгээр байна.
+HER_STATE_HAPPY,She is humming to herself.,Тэр дуу аялж байна.
+HER_STATE_HUNGRY,Her stomach is rumbling.,Гэдэс нь хоржигнож байна.
+HER_STATE_HUNGRY_BAD,She has not eaten for far too long.,Тэр хэтэрхий удаан юм идсэнгүй.
+HER_ALERT_HUNGRY,Nomin is hungry,Номин өлсөж байна
+HER_STATE_COLD,Her hands are cold.,Гар нь хүйтэн байна.
+HER_STATE_COLD_BAD,She is shivering and her lips are blue.,"Тэр чичирч, уруул нь хөхөрчээ."
+HER_ALERT_COLD,Nomin is cold,Номин даарч байна
+HER_STATE_WEAK,She is pale and weak.,"Тэр цонхийж, сульдсан байна."
+HER_STATE_WEAK_BAD,"She can hardly stand. She needs food, warmth and rest now.","Тэр арай ядан зогсож байна. Хоол, дулаан, амралт яаралтай хэрэгтэй."
+HER_ALERT_WEAK,Nomin is weak,Номин сульдаж байна
+HER_STATE_ILL,She is coughing.,Тэр ханиалгаж байна.
+HER_STATE_ILL_BAD,She has a fever. Medicine and warmth would help.,"Тэр халуурч байна. Эм, дулаан хоёр тусална."
+HER_ALERT_ILL,Nomin is ill,Номин өвдөж байна
+HER_STATE_AFRAID,She is frightened.,Тэр айж байна.
+HER_STATE_AFRAID_BAD,She is trembling with fear.,Тэр айсандаа чичирч байна.
+HER_ALERT_AFRAID,Nomin is afraid,Номин айж байна
+HER_STATE_TIRED,She is rubbing her eyes.,Тэр нүдээ нухалж байна.
+HER_STATE_TIRED_BAD,She can hardly keep her eyes open.,Тэр нүдээ арай ядан нээж байна.
+HER_ALERT_TIRED,Nomin is tired,Номин ядарч байна
+HER_STATE_SAD,She is sad and quiet.,"Тэр гунигтай, дуугүй байна."
+HER_STATE_SAD_BAD,She has hardly spoken all day.,Тэр өдөржин бараг дуугарсангүй.
+HER_ALERT_SAD,Nomin is sad,Номин гунигтай байна
+HER_ALERT_INTRUDER,They are in the house!,Тэд байшинд орчихлоо!
+HER_ALERT_FEELING,A bad feeling about home,Гэрийн зүг муу совин татна
+HER_ALERT_FIRE_OUT,The stove at home must be out,Гэрийн зуух унтарсан байх
+HER_ALERT_ALONE,Nomin has been alone for %d h,Номин %d цаг ганцаараа байна
+RECIPE_SOUP_BORTS,Borts soup,Борцтой шөл
+RECIPE_SOUP_BEEF,Beef soup,Үхрийн махтай шөл
+RECIPE_SOUP_NOODLES,Noodle soup,Гоймонтой шөл
+RECIPE_BOORTSOG,Boortsog,Боорцог
+RECIPE_ROAST_HARE,Roast hare,Шарсан туулай
+WORK_REPAIR_TRAP,The nails are bent and trodden flat. With new ones it bites again.,"Хадаас нь мурийж, хавтгайрсан. Шинээр сольвол дахин үйлчилнэ."

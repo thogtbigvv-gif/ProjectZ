@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://data/items/instant_noodles.tres" id="instant_noodles"]
+[ext_resource type="Resource" path="res://data/items/boortsog.tres" id="boortsog"]
+[ext_resource type="Resource" path="res://data/items/kitchen_knife.tres" id="kitchen_knife"]
+[ext_resource type="Resource" path="res://data/items/milk_tea.tres" id="milk_tea"]
+[ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
+[ext_resource type="Resource" path="res://data/items/frying_pan.tres" id="frying_pan"]
+
+[sub_resource type="Resource" id="entry_water_bottle"]
+script = ExtResource("entry")
+item = ExtResource("water_bottle")
+weight = 6.0
+
+[sub_resource type="Resource" id="entry_instant_noodles"]
+script = ExtResource("entry")
+item = ExtResource("instant_noodles")
+weight = 4.0
+
+[sub_resource type="Resource" id="entry_boortsog"]
+script = ExtResource("entry")
+item = ExtResource("boortsog")
+weight = 4.0
+count_min = 2
+count_max = 4
+
+[sub_resource type="Resource" id="entry_kitchen_knife"]
+script = ExtResource("entry")
+item = ExtResource("kitchen_knife")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_milk_tea"]
+script = ExtResource("entry")
+item = ExtResource("milk_tea")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_empty_bottle"]
+script = ExtResource("entry")
+item = ExtResource("empty_bottle")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_frying_pan"]
+script = ExtResource("entry")
+item = ExtResource("frying_pan")
+weight = 1.0
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.0
+rolls_min = 4
+rolls_max = 5
+entries = Array[ExtResource("entry")]([SubResource("entry_water_bottle"), SubResource("entry_instant_noodles"), SubResource("entry_boortsog"), SubResource("entry_kitchen_knife"), SubResource("entry_milk_tea"), SubResource("entry_empty_bottle"), SubResource("entry_frying_pan")])

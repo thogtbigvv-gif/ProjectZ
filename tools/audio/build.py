@@ -287,6 +287,47 @@ def switch(rng):
     return mix(0.08, (0, 1.0, ring(rng, 0.03, [(2600, 0.015, 1), (4700, 0.008, 0.6)])), (0.03, 0.6, ring(rng, 0.03, [(2100, 0.012, 1)])))
 
 
+def door_knock(rng):
+    """Knuckles on a wooden door, three times, not too loud."""
+    knock = lambda size: mix(0.2, (0, 1.0, ring(rng, 0.16, [(190 / size, 0.05, 1), (330 / size, 0.035, 0.7), (610 / size, 0.02, 0.4)])), (0, 0.5, noise(rng, 0.02, 500, 3500) * hit(0.02, 0.0005, 0.015)))
+    return mix(0.95, (0.0, 0.8, knock(1.0)), (0.2, 0.9, knock(0.97)), (0.42, 1.0, knock(1.02)))
+
+
+def build(rng):
+    """Three blows with a hammer, and a board that settles."""
+    blow = lambda f: mix(0.3, (0, 1.0, _wood_thud(rng, 0.6)), (0, 0.45, ring(rng, 0.14, [(f, 0.05, 1), (f * 1.9, 0.03, 0.5)])))
+    return mix(1.25, (0.0, 0.8, blow(1500)), (0.34, 0.9, blow(1620)), (0.68, 1.0, blow(1710)), (0.95, 0.25, _creak(rng, 0.25, 20, 34, 300, 900)))
+
+
+def cook(rng):
+    """The spoon goes round in the pot, the lid settles."""
+    stir = noise(rng, 0.5, 500, 2600) * swell(0.5, 0.5, 1.5)
+    clink = ring(rng, 0.2, [(2350, 0.06, 1), (3900, 0.03, 0.5)])
+    bubble = [(float(at), rng.uniform(0.2, 0.5), ring(rng, 0.05, [(rng.uniform(260, 520), 0.02, 1)])) for at in rng.uniform(0.0, 1.2, 14)]
+    return mix(1.4, (0.0, 0.5, stir), (0.5, 0.45, stir), (0.14, 0.4, clink), (0.62, 0.35, clink), (1.05, 0.3, _steel_boom(rng, 0.2, 0.35)), *bubble)
+
+
+def trap_nails(rng):
+    return mix(0.6, (0.0, 1.0, _wood_thud(rng, 0.7)), (0.02, 0.5, noise(rng, 0.09, 700, 3800) * hit(0.09, 0.001, 0.06)), (0.18, 0.4, noise(rng, 0.25, 300, 1500) * hit(0.25, 0.01, 0.16)))
+
+
+def trap_tins(rng):
+    """Empty bottles on a string knock against each other."""
+    clinks = []
+    for at in np.cumsum(rng.uniform(0.03, 0.15, 12)):
+        f = rng.uniform(1500, 2900)
+        clinks.append((float(at), rng.uniform(0.3, 1.0), ring(rng, 0.25, [(f, 0.09, 1), (f * 2.31, 0.05, 0.4), (f * 3.9, 0.02, 0.2)])))
+    return mix(1.7, *clinks)
+
+
+def radio_noise(rng):
+    """Between two stations: hiss, crackle, and a whistle that slides through."""
+    s = 1.6
+    hiss = noise(rng, s, 500, 3400) * (0.6 + 0.4 * _drift(rng, s, 6.0, 0.2)[:span(s)] if RATE == LOOP_RATE else 0.8) * curve([(0, 0), (0.04, 1), (0.8, 0.8), (1, 0)], s)
+    whistle = sweep(curve([(0, 1900), (0.4, 700), (0.7, 1100), (1, 900)], s)) * curve([(0, 0), (0.1, 0.5), (0.6, 0.25), (1, 0)], s)
+    return mix(s, (0, 1.0, hiss), (0, 0.35, whistle), (0, 0.6, grains(rng, s, 30 * np.ones(1), 900, 4500, (0.001, 0.005))))
+
+
 def ui_click(rng):
     return mix(0.05, (0, 1.0, ring(rng, 0.03, [(880, 0.022, 1), (1760, 0.012, 0.3)])), (0, 0.3, noise(rng, 0.01, 2000, 8000) * hit(0.01, 0.0005, 0.008)))
 
@@ -467,7 +508,8 @@ SOUNDS = {
     "step_snow": (step_snow, 5), "step_hard": (step_hard, 4), "step_wood": (step_wood, 4), "step_soft": (step_soft, 3),
     "door_wood_open": (door_wood_open, 2), "door_wood_close": (door_wood_close, 2), "door_steel_open": (door_steel_open, 1), "door_steel_close": (door_steel_close, 1),
     "door_hit_wood": (door_hit_wood, 3), "door_hit_steel": (door_hit_steel, 3), "door_break_wood": (door_break_wood, 1), "door_break_steel": (door_break_steel, 1),
-    "glass_break": (glass_break, 3), "door_locked": (door_locked, 1), "door_bolt": (door_bolt, 1), "body_fall": (body_fall, 2), "pry": (pry, 2), "paper": (paper, 2), "car_alarm": (car_alarm, 1),
+    "glass_break": (glass_break, 3), "door_locked": (door_locked, 1), "door_bolt": (door_bolt, 1), "body_fall": (body_fall, 2), "pry": (pry, 2), "paper": (paper, 2), "door_knock": (door_knock, 2), "build": (build, 2), "cook": (cook, 2),
+    "trap_nails": (trap_nails, 2), "trap_tins": (trap_tins, 2), "radio_noise": (radio_noise, 2), "car_alarm": (car_alarm, 1),
     "swing": (swing, 3), "hit_blunt": (hit_blunt, 3), "hit_blade": (hit_blade, 3), "shove": (shove, 2), "weapon_break": (weapon_break, 1),
     "zombie_groan": (zombie_groan, 5), "zombie_growl": (zombie_growl, 3), "zombie_attack": (zombie_attack, 3), "zombie_hurt": (zombie_hurt, 3), "zombie_death": (zombie_death, 2),
     "player_hurt": (player_hurt, 3), "player_death": (player_death, 1), "shiver": (shiver, 2), "pant": (pant, 2),

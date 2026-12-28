@@ -31,8 +31,8 @@ func test_every_table_is_sound() -> void:
 		var type := load("res://data/containers/" + file) as LootContainerType
 		check(String(type.id) == file.get_basename(), "%s has the ID %s" % [file, type.id])
 		check(tr(type.name_key) != type.name_key, "%s has no name" % file)
-		if type.loot == null:
-			check(type.id == &"ground", "%s has no loot" % file)
+		if type.id in [&"ground", &"big_chest", &"basket"]:       # empty until somebody puts something in
+			check(type.loot == null or type.loot.rolls_max == 0, "%s has loot" % file)
 			continue
 		check(type.loot.rolls_min >= 1 and type.loot.rolls_max >= type.loot.rolls_min, "%s: rolls" % file)
 		for entry in type.loot.entries:
@@ -56,7 +56,7 @@ func test_contents_suit_the_container() -> void:
 		refrigerator = [ItemDefinition.Category.FOOD, ItemDefinition.Category.DRINK],
 		shop_shelf = [ItemDefinition.Category.FOOD, ItemDefinition.Category.DRINK, ItemDefinition.Category.TOOL],
 		medical_cabinet = [ItemDefinition.Category.MEDICAL],
-		wardrobe = [ItemDefinition.Category.CLOTHING, ItemDefinition.Category.BAG, ItemDefinition.Category.MEDICAL],
+		wardrobe = [ItemDefinition.Category.CLOTHING, ItemDefinition.Category.BAG, ItemDefinition.Category.MEDICAL, ItemDefinition.Category.MATERIAL, ItemDefinition.Category.TOY],
 	}
 	for id: String in expected:
 		for item_id: StringName in _tally(id):
@@ -145,7 +145,8 @@ func test_the_district_is_worth_a_few_days() -> void:
 	var medicine: float = total[&"bandage"] + total[&"painkillers"] + total[&"antiseptic"] + total[&"first_aid_kit"]
 	print("        the district holds food for %.1f days, water for %.1f; medicine %.1f (first aid kits %.2f), weapons %.1f (axes %.2f), firewood %.0f" % [
 			food, water, medicine, total[&"first_aid_kit"], weapons, total.get(&"axe", 0.0), total[&"firewood"]])
-	check(food > 4.0 and food < 9.0, "food for %.1f days" % food)
+	# There are two of them now, and she eats about half as much as he does.
+	check(food > 6.0 and food < 12.0, "food for %.1f days" % food)
 	check(water > 1.0 and water < 4.0, "water for %.1f days" % water)
 	check(water < food, "water runs out first, and then snow has to be melted")
 	check(medicine > 4.0 and medicine < 10.0 and total[&"first_aid_kit"] < 1.0, "medicine is precious: %.1f" % medicine)
@@ -223,6 +224,7 @@ func test_opening_with_the_keyboard() -> void:
 	var main := await start_game()
 	await remove_zombies(main)
 	put(main.player, Vector2(3.35, 5.05))     # in front of the left flat's fridge
+	main.camera.snap_to_target()
 	key(KEY_W, true)                          # look at it
 	key(KEY_A, true)
 	await seconds(0.1)

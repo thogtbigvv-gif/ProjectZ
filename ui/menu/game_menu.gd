@@ -9,6 +9,7 @@ signal save_requested
 signal load_requested
 signal new_game_requested(settings: SandboxSettings)
 signal quit_requested
+signal story_requested
 
 enum Mode { START, PAUSED, DEAD }
 
@@ -25,6 +26,9 @@ const TITLES: Dictionary[Mode, String] = {Mode.START: "GAME_TITLE", Mode.PAUSED:
 const TITLE_SIZES: Array[int] = [64, 56, 48, 40, 32]
 ## Whoever dies is still hammering on the attack button. Nothing can be chosen for so long.
 const GRACE_SECONDS := 1.0
+## So many things on his mind are named at most.
+const MOST_THOUGHTS := 4
+const MOST_THOUGHTS_TOUCH := 2
 
 ## What is in the saved game, for the button that loads it. Empty if nobody knows.
 var saved_at := ""
@@ -50,6 +54,9 @@ var _choice_buttons: Dictionary[String, Button] = {}
 @onready var _state: Control = %State
 @onready var _report: ConditionReport = %Report
 @onready var _controls: Control = %Controls
+@onready var _mind: Control = %Mind
+@onready var _thoughts: ConditionReport = %Thoughts
+@onready var _story: Button = %Story
 @onready var _buttons: Control = %Buttons
 @onready var _continue: Button = %Continue
 @onready var _save: Button = %Save
@@ -71,6 +78,7 @@ func _ready() -> void:
 	%Sound.pressed.connect(_show_sound.bind(true))
 	_sound.closed.connect(_show_sound.bind(false))
 	_notes.pressed.connect(_show_notes.bind(true))
+	_story.pressed.connect(story_requested.emit)
 	_reader.closed.connect(_show_notes.bind(false))
 	%Start.pressed.connect(func() -> void: new_game_requested.emit(_chosen.with_new_seed()))
 	for property: String in SandboxSettings.CHOICES:
@@ -120,6 +128,17 @@ func open(mode: Mode, subtitle := "") -> void:
 	show()
 	_show_rules(false)
 	_fit()
+
+
+## What is on his mind, the newest first. Before open().
+func show_story(story: Story) -> void:
+	_mind.visible = story.chapter > 0
+	var lines: Array[Condition.Line] = [Condition.Line.new(tr("OBJECTIVE_ALWAYS"))]
+	var open_ones := story.get_open_objectives()
+	open_ones.reverse()
+	for objective in open_ones.slice(0, MOST_THOUGHTS_TOUCH if _touch else MOST_THOUGHTS):
+		lines.append(Condition.Line.new(tr(objective.text)))
+	_thoughts.show_lines(lines)
 
 
 ## False for a moment after death.

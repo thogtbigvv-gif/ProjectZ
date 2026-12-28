@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HomeUpgrade" format=3]
+
+[ext_resource type="Script" path="res://home/home_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"windows"
+name_key = "UPGRADE_WINDOWS"
+text_key = "UPGRADE_WINDOWS_TEXT"
+order = 2
+levels = 1
+costs = Dictionary[StringName, int]({&"wooden_plank": 4, &"nails": 2})
+seconds = 8.0

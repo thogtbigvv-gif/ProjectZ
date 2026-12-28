@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/wooden_plank.tres" id="wooden_plank"]
+[ext_resource type="Resource" path="res://data/items/nails.tres" id="nails"]
+[ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
+[ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+
+[sub_resource type="Resource" id="entry_wooden_plank"]
+script = ExtResource("entry")
+item = ExtResource("wooden_plank")
+weight = 8.0
+
+[sub_resource type="Resource" id="entry_nails"]
+script = ExtResource("entry")
+item = ExtResource("nails")
+weight = 5.0
+count_min = 2
+count_max = 3
+
+[sub_resource type="Resource" id="entry_felt"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+weight = 4.0
+
+[sub_resource type="Resource" id="entry_empty_bottle"]
+script = ExtResource("entry")
+item = ExtResource("empty_bottle")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 3.0
+count_max = 3
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.0
+rolls_min = 4
+rolls_max = 5
+entries = Array[ExtResource("entry")]([SubResource("entry_wooden_plank"), SubResource("entry_nails"), SubResource("entry_felt"), SubResource("entry_empty_bottle"), SubResource("entry_rag")])

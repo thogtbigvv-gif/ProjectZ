@@ -1,0 +1,466 @@
+extends TestSuite
+## The house of the siblings: the stove and what is cooked on it, what one can build and what
+## it changes, traps and snares, and who finds the way there.
+
+const WALKER := "res://entities/zombie/walker.tres"
+const WINDOWS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(2400, 1080)]
+
+
+func before_each() -> void:
+	SandboxSettings.active = SandboxSettings.new()
+
+
+func after_each() -> void:
+	SandboxSettings.active = SandboxSettings.new()
+	TranslationServer.set_locale("en")
+	await super()
+
+
+# --- the house ------------------------------------------------------------------------------------
+
+func test_the_house_has_everything() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	check(home.get_stove() != null and home.get_front_door() != null, "a stove and a front door")
+	check(home.get_outer_doors().size() == 3 and home.get_windows().size() >= 5, "two gates; windows: %d" % home.get_windows().size())
+	var names := home.get_doors().map(func(door: Door) -> String: return home.get_door_name(door))
+	for name: String in ["DOOR_GATE", "DOOR_BACK_GATE", "DOOR_FRONT", "DOOR_INNER"]:
+		check(name in names, "%s is missing: %s" % [name, names])
+	check(home.building.find_children("*", "RestSpot", true, false).size() >= 3, "a bed for him, one for her, somewhere to sit")
+	check(home.building.find_children("*", "Memento", true, false).size() >= 5, "things to remember by")
+	check(home.get_stores().grids.size() >= 7, "cupboards: %d" % home.get_stores().grids.size())
+	var stores := home.get_stores()
+	check(Facts.get_food_days(stores) > 0.5 and Facts.get_food_days(stores) < 4.0, "food for a while, not for the winter: %.1f days" % Facts.get_food_days(stores))
+	check(stores.count(&"axe") == 1, "father's axe")
+	check(home.is_inside(main.player.global_position) and home.is_in_yard(main.player.global_position), "he is at home")
+	put(main.player, Vector2(10.0, 12.6))
+	check(not home.is_inside(main.player.global_position) and not home.is_in_yard(main.player.global_position), "and now he is not")
+
+
+func test_the_cupboards_are_known() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	home.get_stores()
+	for container: LootContainer in home.building.find_children("*", "LootContainer", true, false):
+		check(not container.get_subject().contains(tr("CONTAINER_EMPTY")) or container.is_familiar, "nobody searches his own cupboard")
+	check(Stores.around(main.player).grids.size() == home.get_stores().grids.size() + 1, "at home he reaches everything")
+	put(main.player, Vector2(10.0, 12.6))
+	check(Stores.around(main.player).grids.size() == 1, "elsewhere only his bag")
+
+
+# --- the stove ------------------------------------------------------------------------------------
+
+func test_the_stove_panel() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	_stand_at(main, stove)
+	stove.interact(main.player)
+	check(main.stove_panel.is_open(), "it opens")
+	var wood := Stores.around(main.player).count(&"firewood")
+	var left := stove.get_minutes_left()
+	check(wood >= 4, "there is wood: %d" % wood)
+	main.stove_panel.press("fuel_firewood")
+	check(stove.get_minutes_left() > left + 5.0 and Stores.around(main.player).count(&"firewood") == wood - 1, "one log more")
+	for _i in 60:
+		if not stove.has_room():
+			break
+		main.player.inventory.grid.add(ItemDatabase.make(&"firewood"))
+		main.stove_panel.press("fuel_firewood")
+	check(not stove.has_room(), "until it is full")
+	wood = Stores.around(main.player).count(&"firewood")
+	main.stove_panel.press("fuel_firewood")
+	check(Stores.around(main.player).count(&"firewood") == wood, "then nothing is wasted")
+	check("fuel_wooden_plank" not in main.stove_panel.get_entry_ids(), "nobody burns the planks for the windows")
+
+
+func test_a_fire_that_went_out() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	var stove := home.get_stove()
+	_stand_at(main, stove)
+	main.clock.advance(stove.get_minutes_left() + 1.0)
+	check(not stove.is_burning, "it goes out")
+	var warm := home.get_temperature()
+	main.clock.advance(120.0)
+	check(home.get_temperature() < warm - 2.0, "the house gets cold: %.1f, %.1f" % [warm, home.get_temperature()])
+	stove.interact(main.player)
+	check("light" not in main.stove_panel.get_entry_ids(), "no wood, no fire")
+	main.stove_panel.press("fuel_firewood")
+	check("light" in main.stove_panel.get_entry_ids() and not stove.is_burning, "now it can be lit")
+	for grid in Stores.around(main.player).grids:
+		grid.restore(grid.snapshot().filter(func(entry: Array) -> bool: return entry[0].item.find(IgniterProperties) == null))
+	main.stove_panel.press("light")
+	check(not stove.is_burning, "not without a flame")
+	main.player.inventory.grid.add(ItemDatabase.make(&"lighter"))
+	main.stove_panel.press("light")
+	check(stove.is_burning, "it burns again")
+	stove.add_fuel(300.0)
+	var cold := home.get_temperature()
+	main.clock.advance(60.0)
+	check(home.get_temperature() > cold + 3.0, "and warms: %.1f, %.1f" % [cold, home.get_temperature()])
+
+
+func test_every_recipe() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	_stand_at(main, stove)
+	stove.add_fuel(400.0)
+	for recipe in HomeStove.get_recipes():
+		main.player.inventory.grid.restore([])
+		for grid in main.sister.home.get_stores().grids:
+			grid.restore([])
+		stove.interact(main.player)
+		_do(main.stove_panel, "cook_" + recipe.id)
+		check(not main.player.task.is_busy(), "%s out of nothing" % recipe.id)
+		for id in recipe.costs:
+			main.player.inventory.grid.add(ItemDatabase.make(id, recipe.costs[id]))
+		var fuel := stove.get_minutes_left()
+		main.stove_panel.close()
+		stove.interact(main.player)
+		_do(main.stove_panel, "cook_" + recipe.id)
+		check(main.player.task.is_busy() and not main.stove_panel.is_open(), "%s: he cooks" % recipe.id)
+		await seconds(recipe.seconds + 0.2)
+		var there := Stores.around(main.player)
+		check(there.count(recipe.makes) == recipe.count, "%s: %d" % [recipe.id, there.count(recipe.makes)])
+		for id in recipe.costs:
+			check(there.count(id) == 0, "%s: %s is used up" % [recipe.id, id])
+		if not recipe.leaves.is_empty():
+			check(there.count(recipe.leaves) == 1, "%s leaves something" % recipe.id)
+		check(stove.get_minutes_left() < fuel - recipe.fuel_minutes + 1.0, "%s: it takes fire" % recipe.id)
+
+
+func test_whoever_is_interrupted_has_lost_nothing() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	_stand_at(main, stove)
+	main.player.inventory.grid.add(ItemDatabase.make(&"raw_hare"))
+	stove.interact(main.player)
+	_do(main.stove_panel, "cook_roast_hare")
+	await seconds(1.0)
+	main.player.receive_hit(5.0, null)
+	await seconds(6.0)
+	var stores := Stores.around(main.player)
+	check(stores.count(&"raw_hare") == 1 and stores.count(&"roast_hare") == 0, "the hare is still raw")
+	stove.load_state({fuel = 0.0})
+	stove.interact(main.player)
+	_do(main.stove_panel, "cook_roast_hare")
+	check(not main.player.task.is_busy(), "no cooking without a fire")
+
+
+# --- building -------------------------------------------------------------------------------------
+
+func test_everything_can_be_built() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	var toolbox := home.building.find_children("*", "Toolbox", true, false)[0] as Toolbox
+	_stand_at(main, toolbox)
+	for upgrade in Home.get_upgrades():
+		for level in upgrade.levels:
+			main.work_panel.close()
+			toolbox.interact(main.player)
+			check(main.work_panel.is_open(), "%s: the panel opens" % upgrade.id)
+			for id in upgrade.costs:
+				while Stores.around(main.player).take(id):
+					pass
+			_do(main.work_panel, "build_" + upgrade.id)
+			check(not main.player.task.is_busy(), "%s: not without material" % upgrade.id)
+			for id in upgrade.costs:
+				check(ItemDatabase.get_item(id) != null, "%s: %s does not exist" % [upgrade.id, id])
+				var left := upgrade.costs[id]
+				while left > 0:
+					var stack := ItemDatabase.make(id, left)
+					left -= stack.count
+					Stores.around(main.player).put(stack)
+			main.work_panel.close()
+			toolbox.interact(main.player)
+			var parts := _count_parts(upgrade.id)
+			_do(main.work_panel, "build_" + upgrade.id)
+			check(main.player.task.is_busy(), "%s: he works" % upgrade.id)
+			await seconds(upgrade.seconds + 0.2)
+			check(home.get_level(upgrade.id) == level + 1, "%s: level %d" % [upgrade.id, home.get_level(upgrade.id)])
+			if upgrade.id not in [&"door", &"windows"]:      # these put braces and boards on
+				check(_count_parts(upgrade.id) > parts, "%s: one can see it" % upgrade.id)
+			for id in upgrade.costs:
+				check(Stores.around(main.player).count(id) == 0, "%s: %s is used up" % [upgrade.id, id])
+			main.player.health.current = 100.0
+	toolbox.interact(main.player)
+	_do(main.work_panel, "build_door")
+	check(not main.player.task.is_busy(), "once is enough")
+
+
+func test_what_the_upgrades_do() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	var front := home.get_front_door()
+	var hits := front.health.maximum
+	_build(home, &"door")
+	check(front.health.maximum > hits * 2.0 and front.health.current == front.health.maximum, "a door that holds")
+	check(home.get_windows().all(func(window: WindowPane) -> bool: return not window.is_boarded), "nothing on the windows yet")
+	_build(home, &"windows")
+	check(home.get_windows().all(func(window: WindowPane) -> bool: return window.is_boarded), "boards on all of them")
+	var stove := home.get_stove()
+	var output: float = stove.type.room_warmth
+	_build(home, &"stove")
+	check(stove.type.room_warmth > output, "a better stove: %.1f, %.1f" % [output, stove.type.room_warmth])
+	var spots := home.building.find_children("*", "RestSpot", true, false)
+	_build(home, &"beds")
+	check(spots.all(func(spot: RestSpot) -> bool: return spot.extra_bedding > 0.0), "warmer beds")
+	var cupboards := home.get_stores().grids.size()
+	_build(home, &"chest")
+	await seconds(0.1)
+	check(home.get_stores().grids.size() == cupboards + 1, "room for more")
+
+
+func test_felt_keeps_the_warmth() -> void:
+	var after := []
+	for has_felt: bool in [false, true]:
+		var main := await start_story()
+		var home := main.sister.home
+		if has_felt:
+			_build(home, &"insulation")
+		home.get_stove().load_state({fuel = 0.0})
+		home.building.get_climate().temperatures.fill(18.0)
+		for _i in 12:
+			main.clock.advance(15.0)
+		after.append(home.get_temperature())
+		main.free()
+		await get_tree().physics_frame
+	check(after[1] > after[0] + 1.5, "after three hours without a fire: %.1f, with felt %.1f" % after)
+
+
+func test_repairs() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	home.levels.clear()
+	var damaged := func() -> Array: return home.get_work().filter(func(work: Work) -> bool: return work.id.begins_with("repair_") or work.id == "window")
+	var open := damaged.call().size() as int
+	check(open == 1, "the back gate has hung loose since autumn: %d" % open)
+	var front := home.get_front_door()
+	front.receive_hit(20.0, null)
+	home.get_windows()[0].receive_hit(1000.0, null)
+	check(damaged.call().size() == open + 2, "a door and a window more")
+	for work: Work in damaged.call():
+		for id in work.costs:
+			main.player.inventory.grid.add(ItemDatabase.make(id, work.costs[id]))
+		_stand_at(main, home.building.find_children("*", "Toolbox", true, false)[0])
+		check(work.begin(main.player, "TASK_BUILD"), "%s: he can" % work.title)
+		await seconds(work.seconds + 0.2)
+	check(damaged.call().is_empty() and front.health.current == front.health.maximum, "all whole again")
+	check(home.get_windows()[0].is_boarded, "boards instead of glass")
+	check(home.is_yard_closed(), "the yard can be shut")
+
+
+func test_building_is_saved() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	for upgrade in Home.get_upgrades():
+		_build(home, upgrade.id)
+	await seconds(0.1)
+	var chest := _part(&"chest").find_children("*", "LootContainer", true, false)[0] as LootContainer
+	chest.get_grid().restore([])
+	chest.get_grid().add(ItemDatabase.make(&"boortsog", 3))
+	home.get_front_door().receive_hit(30.0, null)
+	var strength := home.get_front_door().health.current
+	var trap := get_tree().get_nodes_in_group(&"traps").filter(func(one: Trap) -> bool: return one.kind == &"nails")[0] as Trap
+	trap.load_state({uses = 1})
+	var snare := get_tree().get_first_node_in_group(&"snares") as Snare
+	snare.load_state({catch = true})
+	home.add_drawing()
+	home.add_drawing()
+	home.add_drawing()
+	home.get_stove().add_fuel(200.0)
+	var fuel := home.get_stove().fuel_minutes
+	check(main.save_game() and main.load_game(), "saved and loaded")
+	await seconds(0.1)
+	home = main.sister.home
+	for upgrade in Home.get_upgrades():
+		check(home.get_level(upgrade.id) == 1, "%s is still there" % upgrade.id)
+	chest = _part(&"chest").find_children("*", "LootContainer", true, false)[0] as LootContainer
+	check(chest.get_grid().count_of(&"boortsog") == 3 and chest.get_grid().stacks.size() == 1, "and what is in the chest")
+	check_near(home.get_front_door().health.current, strength, 0.1, "the dent in the door")
+	check(home.get_front_door().health.maximum > 100.0, "which is still the strong one")
+	check(get_tree().get_nodes_in_group(&"traps").any(func(one: Trap) -> bool: return one.kind == &"nails" and one.uses_left == 1), "the bent nails")
+	check((get_tree().get_first_node_in_group(&"snares") as Snare).has_catch, "the hare in the snare")
+	check(home.drawings == 3 and (home.building.get_node(^"Hangings/DrawingsN2") as CanvasItem).visible, "her pictures")
+	check_near(home.get_stove().fuel_minutes, fuel, 0.6, "the wood in the stove")
+
+
+# --- uninvited -------------------------------------------------------------------------------------
+
+func test_nails_and_tins() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	_build(home, &"nails")
+	_build(home, &"tins")
+	await seconds(0.1)
+	var told: Array[StringName] = []
+	for trap: Trap in get_tree().get_nodes_in_group(&"traps"):
+		trap.sprung.connect(func(which: Trap, _zombie: Zombie) -> void: told.append(which.kind))
+		var zombie := main.spawn_zombie(trap.global_position + Iso.to_screen(Vector2(3.0, 0.0)), load(WALKER))
+		await seconds(0.1)
+		check(told.is_empty(), "%s: not before" % trap.kind)
+		var health := zombie.health.current
+		zombie.global_position = trap.global_position
+		await seconds(0.3)
+		check(told == ([trap.kind] as Array[StringName]), "%s: once: %s" % [trap.kind, told])
+		check((zombie.health.current < health) == (trap.kind == &"nails"), "%s: %.0f of %.0f" % [trap.kind, zombie.health.current, health])
+		if trap.kind == &"nails":
+			check(zombie.is_down() or zombie.state_id == &"stagger", "it stumbles: %s" % zombie.state_id)
+			check(trap.uses_left == trap.uses - 1, "it wears out")
+		else:
+			var notices := main.notices.find_children("*", "Label", true, false)
+			check(notices.any(func(label: Label) -> bool: return label.text.contains(tr("NOTICE_TINS"))), "he hears it")
+		zombie.free()
+		told.clear()
+		main.player.global_position = trap.global_position
+		await seconds(0.2)
+		check(told.is_empty(), "%s: he knows where it is" % trap.kind)
+		main.player.global_position = home.get_centre()
+
+
+func test_worn_nails_can_be_mended() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	_build(home, &"nails")
+	await seconds(0.1)
+	var trap := get_tree().get_first_node_in_group(&"traps") as Trap
+	check(not home.get_work().any(func(work: Work) -> bool: return work.id == "trap"), "nothing to do yet")
+	trap.load_state({uses = 0})
+	check(trap.is_worn_out(), "all bent")
+	var zombie := main.spawn_zombie(trap.global_position, load(WALKER))
+	await seconds(0.3)
+	check(zombie.health.current == zombie.health.maximum, "it does nothing any more")
+	home.get_work().filter(func(work: Work) -> bool: return work.id == "trap")[0].finish.call()
+	check(trap.uses_left == trap.uses, "as good as new")
+
+
+func test_a_hare_now_and_then() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	_build(home, &"snares")
+	await seconds(0.1)
+	var snare := get_tree().get_first_node_in_group(&"snares") as Snare
+	main.clock.advance((23.0 - main.clock.hour) * 60.0)
+	check(not snare.has_catch, "nothing before the morning")
+	var hares := 0
+	for _i in 40:
+		main.clock.minutes += 1440.0 - 1.0
+		main.clock.advance(1.0)
+		main.sister.needs.satiety = 90.0
+		main.sister.needs.health = 100.0
+		if snare.has_catch:
+			hares += 1
+			snare.interact(main.player)
+			main.player.inventory.grid.restore([])
+	check(hares > 8 and hares < 30, "%d hares in 40 nights" % hares)
+	snare.load_state({catch = true})
+	snare.interact(main.player)
+	check(main.player.inventory.grid.count_of(&"raw_hare") == 1 and not snare.has_catch, "into the bag")
+
+
+func test_a_well_kept_house_is_left_alone() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	for door in home.get_outer_doors():
+		door.repair()
+		door.set_open(false)
+	var bare := home.get_exposure()
+	_build(home, &"windows")
+	var boarded := home.get_exposure()
+	check(boarded < bare * 0.75, "light behind bare windows: %.2f, %.2f" % [bare, boarded])
+	for door in home.get_outer_doors():
+		if home.get_door_name(door) == "DOOR_GATE":
+			door.receive_hit(10000.0, null)
+	check(home.get_exposure() > boarded * 1.4, "an open yard")
+
+
+func test_somebody_comes() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	for i in 6:
+		main.spawn_zombie(PathFollower.nearest_walkable(main.player, home.get_centre() + Iso.to_screen(Vector2(9.0 + i, -9.0))), load(WALKER))
+	await seconds(0.2)
+	main.clock.minutes = 12.0 * 60.0
+	check(main.home_watch.get_risk() == 0.0, "the first day is quiet")
+	main.clock.minutes = 36.0 * 60.0
+	var risk := main.home_watch.get_risk()
+	check(risk > 0.01 and risk <= HomeWatch.MOST_LIKELY, "later it is not: %.3f an hour" % risk)
+	put(main.player, Vector2(10.0, 12.6))
+	var visited: Array[Zombie] = []
+	main.home_watch.visited.connect(func(zombie: Zombie) -> void: visited.append(zombie))
+	var visitor := main.home_watch.send()
+	check(visitor != null and visited == ([visitor] as Array[Zombie]), "one finds the way")
+	if visitor != null:
+		var far := Iso.distance(visitor.global_position, home.get_centre())
+		check(far > 7.0 and visitor.state_id == &"search", "from outside: %.1f m, %s" % [far, visitor.state_id])
+		await seconds(6.0)
+		check(Iso.distance(visitor.global_position, home.get_centre()) < far - 1.5, "and comes closer")
+
+
+func test_nobody_haunts_an_empty_street() -> void:
+	var main := await start_story()
+	main.clock.minutes = 36.0 * 60.0
+	check(main.home_watch.get_risk() == 0.0 and main.home_watch.send() == null, "whoever cleared the neighbourhood has peace")
+
+
+# --- words and screens ------------------------------------------------------------------------------
+
+func test_everything_has_words() -> void:
+	for locale: String in ["en", "mn"]:
+		TranslationServer.set_locale(locale)
+		for upgrade in Home.get_upgrades():
+			for key: String in [upgrade.name_key, upgrade.text_key]:
+				check(tr(key) != key, "%s in %s" % [key, locale])
+		for recipe in HomeStove.get_recipes():
+			check(tr(recipe.name_key) != recipe.name_key, "%s in %s" % [recipe.name_key, locale])
+		for key: String in ["DOOR_GATE", "DOOR_BACK_GATE", "DOOR_FRONT", "DOOR_INNER", "WORK_REPAIR_TRAP"]:
+			check(tr(key) != key, "%s in %s" % [key, locale])
+
+
+func test_the_panels_fit_every_screen() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	home.get_front_door().receive_hit(20.0, null)
+	home.get_windows()[0].receive_hit(1000.0, null)
+	var toolbox := home.building.find_children("*", "Toolbox", true, false)[0] as Toolbox
+	for locale: String in ["en", "mn"]:
+		TranslationServer.set_locale(locale)
+		for touch_mode: bool in [false, true]:
+			main.set_touch_mode(touch_mode)
+			for window in WINDOWS:
+				get_window().size = window
+				for thing: Interactable in [home.get_stove(), toolbox]:
+					var panel: ListPanel = main.stove_panel if thing is HomeStove else main.work_panel
+					_stand_at(main, thing)
+					panel.close()
+					thing.interact(main.player)
+					for _i in 3:
+						await get_tree().process_frame
+					var screen := (panel.get_node(^"Safe") as Control).get_global_rect()
+					var there := (panel.get_node(^"Safe/Panel") as Control).get_global_rect()
+					check(panel.is_open() and screen.encloses(there), "%s touch %s %s %s: %s in %s" % [locale, touch_mode, window, panel.name, there, screen])
+
+
+# --- helpers ----------------------------------------------------------------------------------------
+
+## Chooses an entry and presses the button beside it.
+func _do(panel: ListPanel, id: String) -> void:
+	panel.choose(id)
+	(panel.get_node(^"%Action") as Button).pressed.emit()
+
+
+func _build(home: Home, id: StringName) -> void:
+	home.build(Home.get_upgrades().filter(func(upgrade: HomeUpgrade) -> bool: return upgrade.id == id)[0])
+
+
+func _count_parts(id: StringName) -> int:
+	return get_tree().get_nodes_in_group(&"upgrade_parts").filter(func(part: UpgradePart) -> bool: return part.upgrade == id and part.thing != null).size()
+
+
+func _part(id: StringName) -> Node2D:
+	return get_tree().get_nodes_in_group(&"upgrade_parts").filter(func(part: UpgradePart) -> bool: return part.upgrade == id and part.thing != null)[0].thing
+
+
+func _stand_at(main: Main, thing: Node2D) -> void:
+	main.player.global_position = PathFollower.nearest_walkable(main.player, thing.global_position)
+	main.player.reset_physics_interpolation()

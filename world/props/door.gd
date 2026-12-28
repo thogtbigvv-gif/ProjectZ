@@ -8,6 +8,8 @@ extends Node2D
 
 signal toggled(is_open: bool)
 signal broken
+## Somebody knocked on a door that stays shut.
+signal knocked(by: Node2D)
 
 ## Below this share of its health a closed door looks battered.
 const DAMAGED_BELOW := 0.6
@@ -29,9 +31,17 @@ const HEIGHT := 56.0
 @export_range(-1, 1) var bolt_side := 0
 ## Picture of the planks.
 @export var boards: PackedScene
+## Picture of the iron on a reinforced door.
+@export var braces: PackedScene
+## Whoever lives behind it keeps it shut, and it holds. One can only knock.
+@export var is_sealed := false
+## It lies on the ground from the beginning, until somebody repairs it.
+@export var starts_broken := false
 
 var _was_tried := false
 var _planks: Node2D
+var _iron: Node2D
+var _usual_health := 0.0
 
 var is_broken: bool:
 	get: return health.is_dead
@@ -47,11 +57,37 @@ func _ready() -> void:
 	_interactable.interacted.connect(_on_interacted)
 	_interactable.label_height = HEIGHT
 	health.died.connect(_on_broken)
+	_usual_health = health.maximum
+	if starts_broken:
+		health.restore(0.0)
+	_apply()
+
+
+func is_damaged() -> bool:
+	return health.current < health.maximum
+
+
+## As good as new, also one that lies in pieces.
+func repair() -> void:
+	if is_broken:
+		is_open = is_blocked()                  # not into the back of somebody in the doorway
+	health.restore(health.maximum)
+	_apply()
+
+
+## Iron bands and a bar: it holds `factor` times as long. Wounds of the wood stay.
+func reinforce(factor: float) -> void:
+	var share := health.current / health.maximum
+	health.maximum = _usual_health * factor
+	health.restore(health.maximum * share)
+	if _iron == null and braces != null:
+		_iron = braces.instantiate() as Node2D
+		add_child(_iron)
 	_apply()
 
 
 func set_open(open: bool) -> bool:
-	if is_broken or (open and is_locked):
+	if is_broken or (open and (is_locked or is_sealed)):
 		return false
 	if open == is_open:
 		return true
@@ -78,7 +114,8 @@ func get_centre() -> Vector2:
 func receive_hit(amount: float, source: Node2D) -> void:
 	if is_open or is_broken:
 		return
-	health.take_damage(amount * 0.5 if is_boarded else amount, source)
+	if not is_sealed:
+		health.take_damage(amount * 0.5 if is_boarded else amount, source)
 	_apply()
 	Sounds.play(StringName("door_%s_%s" % ["break" if is_broken else "hit", style]), get_centre(), source)
 	if not is_broken:
@@ -120,15 +157,21 @@ func _apply() -> void:
 	$Broken.visible = is_broken
 	_interactable.enabled = not is_broken
 	_leaf.collision_layer = 0 if is_open or is_broken else CollisionLayers.DOOR | CollisionLayers.SIGHT
-	_interactable.prompt_key = "ACTION_CLOSE_DOOR" if is_open else "ACTION_LOCKED_DOOR" if is_locked and _was_tried else "ACTION_OPEN_DOOR"
+	_interactable.prompt_key = "ACTION_KNOCK" if is_sealed else "ACTION_CLOSE_DOOR" if is_open else "ACTION_LOCKED_DOOR" if is_locked and _was_tried else "ACTION_OPEN_DOOR"
 	if is_boarded and _planks == null and boards != null:
 		_planks = boards.instantiate() as Node2D
 		add_child(_planks)
 	if _planks != null:
 		_planks.visible = is_boarded and not is_broken
+	if _iron != null:
+		_iron.visible = not is_open and not is_broken
 
 
 func _on_interacted(by: Node2D) -> void:
+	if is_sealed:
+		Sounds.play(&"door_knock", get_centre(), by)
+		knocked.emit(by)
+		return
 	if is_locked:
 		_try_lock(by)
 		return

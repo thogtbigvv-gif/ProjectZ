@@ -36,6 +36,11 @@ func bake(plan: Dictionary, path: String) -> bool:
 	var parts := _wall_layer(root, "Partitions")
 	parts.hide()
 	var part_stubs := _wall_layer(root, "PartitionStubs", false)
+	var hangings := _group(root, "Hangings")
+	hangings.modulate.a = 0.0
+	hangings.hide()
+	for item: Array in plan.get("hangings", []):
+		_place(hangings, item[0], Iso.tile_to_screen(Vector2(item[1], item[2])))
 	var windows := _group(root, "Windows")
 	var openings: Dictionary = plan.openings
 	for y in size.y:
@@ -60,14 +65,22 @@ func bake(plan: Dictionary, path: String) -> bool:
 	for item: Array in plan.get("fixtures", []):
 		_place(fixtures, item[0], Iso.tile_to_screen(Vector2(item[1], item[2])))
 	_furnish(root, plan)
+	_add_upgrades(root, plan)
+	_add_spots(root, plan)
 	var doors := _group(root, "Doors")
 	for item: Array in plan.get("doors", []):
 		var door := _place(doors, "door_%s_%s" % [item[0], item[1]], Iso.tile_to_screen(Vector2(item[2], item[3]))) as Door
 		door.entity_id = EntityId.at("door", Vector2(item[2], item[3]))
 		if item.size() > 4:
 			_lock(door, item[4], item[5] if item.size() > 5 else 0)
-	_upper(root, plan)
+	if plan.has("roof"):
+		_pitched_roof(root, plan)
+	else:
+		_upper(root, plan)
 	_climate(root, plan)
+	if plan.get("is_home", false):
+		_glow(root, plan)
+		BakeUtil.add(root, Home.new(), "Home")
 	var ok := BakeUtil.save_scene(root, path)
 	root.free()
 	return ok
@@ -121,7 +134,13 @@ func bake_ger(plan: Dictionary, path: String) -> bool:
 	var door := _place(_group(root, "Doors"), "door_ger_" + plan.door, Iso.tile_to_screen(Vector2(-0.5, at) if plan.door == "n" else Vector2(at, -0.5))) as Door
 	door.entity_id = &"door"
 	if plan.has("lock"):
-		_lock(door, plan.lock, 0)
+		if plan.lock == "sealed":
+			door.is_sealed = true
+			root.is_closed = true
+			_smoke(upper, NodePath(), Vector2(0, -78), 60.0)
+			upper.get_node(^"Smoke").add_to_group(&"neighbour_smoke", true)
+		else:
+			_lock(door, plan.lock, 0)
 	var climate := RoomClimate.new()
 	climate.rooms = [Rect2i(-2, -2, 4, 4)] as Array[Rect2i]
 	climate.areas = [PI * pow(RADIUS / Iso.TILE_SIDE_M, 2.0)]
@@ -192,6 +211,8 @@ func _glaze(windows: Node, layer: TileMapLayer, axis: String, cell: Vector2i, ti
 	pane.cell = cell
 	pane.axis = axis
 	pane.broken_row = int(_rows[tile + "_broken"].row)
+	if _rows.has(tile + "_boarded"):
+		pane.boarded_row = int(_rows[tile + "_boarded"].row)
 	BakeUtil.add(windows, pane, "Window")
 	# A little thicker than the wall, so that blows from either side meet the glass first.
 	var from := Vector2.ZERO if axis == "n" else Vector2(-32, 16)
@@ -266,6 +287,91 @@ func _upper(root: Node, plan: Dictionary) -> void:
 	for y in size.y:
 		put(parapet, "w", Vector2i(0, y), plan.skin + "_stub")
 		put(parapet, "w", Vector2i(size.x, y), plan.skin + "_stub")
+
+
+## One picture for the whole roof. Its front edge has a corner, so it is cut there: each half
+## sorts along its own side of the house.
+func _pitched_roof(root: Building, plan: Dictionary) -> void:
+	var size := Vector2(plan.size)
+	var info: Dictionary = BakeUtil.read_json(BakeUtil.ART + "props/props.json")[plan.roof]
+	var texture := load(BakeUtil.ART + "props/%s.png" % plan.roof) as Texture2D
+	var upper := _group(root, "Upper")
+	var left := Iso.tile_to_screen(Vector2(0, size.y))
+	var corner := Iso.tile_to_screen(size)
+	var right := Iso.tile_to_screen(Vector2(size.x, 0))
+	var bend := int(corner.x + info.origin[0])
+	for half: Array in [[Vector2i(0, bend), 0.5, Vector2(left.x, corner.x), corner.y - corner.x * 0.5],
+			[Vector2i(bend, texture.get_width()), -0.5, Vector2(corner.x, right.x), corner.y + corner.x * 0.5]]:
+		var picture := DepthSlicedSprite2D.new()
+		picture.texture = texture
+		picture.origin = BakeUtil.vec(info.origin)
+		picture.columns = half[0]
+		picture.slope = half[1]
+		picture.span = half[2]
+		picture.base_y = half[3] + 8.0          # in front of the walls it rests on
+		BakeUtil.add(upper, picture, "Roof")
+	root.roof_height_px = plan.roof_height_px
+	_smoke(upper, NodePath("../../Furniture/%s/Heat" % (plan.smoke_from as String).to_pascal_case()), plan.chimney, corner.y + 12.0)
+
+
+## `base_y` is its depth: in front of the roof it rises from.
+func _smoke(upper: Node, fire: NodePath, chimney: Vector2, base_y: float) -> void:
+	var smoke := ChimneySmoke.new()
+	smoke.fire_path = fire
+	smoke.position.y = base_y
+	smoke.chimney = chimney - Vector2(0, base_y)
+	BakeUtil.add(upper, smoke, "Smoke")
+
+
+## Light behind the near windows, and on the snow below them.
+func _glow(root: Node, plan: Dictionary) -> void:
+	var size: Vector2i = plan.size
+	for x in size.x:
+		if plan.front_n[x] != "window":
+			continue
+		var glow := WindowGlow.new()
+		glow.cell = Vector2i(x, size.y)
+		glow.position = Iso.tile_to_screen(Vector2(x + 0.5, size.y)) + Vector2(0, 9)
+		BakeUtil.add(root.get_node(^"Upper"), glow, "Glow")
+		var light := WorldLight.new()
+		light.texture = load(BakeUtil.ART + "fx/light_pool.png") as Texture2D
+		light.color = Color("ffb765")
+		light.radius_m = 2.4
+		light.strength = 0.6
+		light.is_lit = false
+		light.is_visible_to_zombies = false       # HomeWatch sees to who is drawn by it
+		light.position = Iso.tile_to_screen(Vector2(0, 0.75)) - Vector2(0, 9)
+		BakeUtil.add(glow, light, "Light")
+
+
+func _add_upgrades(root: Node, plan: Dictionary) -> void:
+	for item: Array in plan.get("upgrades", []):
+		var is_on_wall: bool = (load(PROPS + item[2] + ".tscn") as PackedScene).get_state().get_node_type(0) == &"Node2D"
+		add_upgrade_part(root.get_node(^"Hangings" if is_on_wall else ^"Furniture"), item)
+
+
+## `item` is [upgrade, from which level on, prop, x, y].
+static func add_upgrade_part(parent: Node, item: Array) -> void:
+	var part := UpgradePart.new()
+	part.upgrade = StringName(item[0])
+	part.from_level = item[1]
+	part.scene = load(PROPS + item[2] + ".tscn") as PackedScene
+	part.entity_id = EntityId.at(item[2], Vector2(item[3], item[4]))
+	part.position = Iso.tile_to_screen(Vector2(item[3], item[4])).round()
+	BakeUtil.add(parent, part, "Upgrade")
+
+
+func _add_spots(root: Node, plan: Dictionary) -> void:
+	if not plan.has("spots"):
+		return
+	var spots := _group(root, "Spots")
+	for item: Array in plan.spots:
+		var spot := ActivitySpot.new()
+		spot.id = StringName(item[0])
+		spot.position = Iso.tile_to_screen(Vector2(item[1], item[2])).round()
+		spot.facing = Facing.SUFFIXES.find(item[3])
+		spot.lift_px = item[4] if item.size() > 4 else 0.0
+		BakeUtil.add(spots, spot, "Spot")
 
 
 func _furnish(root: Node, plan: Dictionary) -> void:

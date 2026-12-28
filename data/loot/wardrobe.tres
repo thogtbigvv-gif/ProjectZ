@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://data/items/rucksack.tres" id="rucksack"]
 [ext_resource type="Resource" path="res://data/items/hiking_pack.tres" id="hiking_pack"]
 [ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/rag_doll.tres" id="rag_doll"]
+[ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
 
 [sub_resource type="Resource" id="entry_winter_deel"]
 script = ExtResource("entry")
@@ -40,9 +42,19 @@ item = ExtResource("rag")
 weight = 1.5
 count_max = 3
 
+[sub_resource type="Resource" id="entry_rag_doll"]
+script = ExtResource("entry")
+item = ExtResource("rag_doll")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_felt"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+weight = 1.0
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.15
 rolls_min = 1
 rolls_max = 2
-entries = Array[ExtResource("entry")]([SubResource("entry_winter_deel"), SubResource("entry_fur_hat"), SubResource("entry_leather_jacket"), SubResource("entry_rucksack"), SubResource("entry_hiking_pack"), SubResource("entry_rag")])
+entries = Array[ExtResource("entry")]([SubResource("entry_winter_deel"), SubResource("entry_fur_hat"), SubResource("entry_leather_jacket"), SubResource("entry_rucksack"), SubResource("entry_hiking_pack"), SubResource("entry_rag"), SubResource("entry_rag_doll"), SubResource("entry_felt")])

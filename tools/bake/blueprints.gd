@@ -110,6 +110,54 @@ static func garages() -> Dictionary:
 	}
 
 
+## Where the story begins: the house of two siblings and their parents, at the eastern edge of
+## the settlement. One big room around the stove, a kitchen, the children's room, a cold
+## vestibule against the wind and a storeroom.
+##   hangings  [prop, x, y] on the far walls
+##   spots     [what for, x, y, facing, height of the seat in pixels], see ActivitySpot
+##   upgrades  [upgrade, from which level on, prop, x, y], see UpgradePart
+static func family_house() -> Dictionary:
+	return {
+		size = Vector2i(8, 6), storeys = 1, skin = "home", holds_warmth_for = 100.0, is_home = true,
+		roof = "house_roof", roof_height_px = 46, smoke_from = "home_stove", chimney = Vector2(-12, -34),
+		rooms = [
+			{rect = Rect2i(0, 3, 6, 3), skin = "cosy", floor = "boards"},
+			{rect = Rect2i(3, 0, 3, 3), skin = "cosy", floor = "lino"},
+			{rect = Rect2i(0, 0, 3, 3), skin = "cosy", floor = "boards"},
+			{rect = Rect2i(6, 3, 2, 3), skin = "store", floor = "screed"},
+			{rect = Rect2i(6, 0, 2, 3), skin = "store", floor = "screed"},
+		],
+		rugs = [Rect2i(1, 4, 2, 1), Rect2i(3, 4, 2, 1)],
+		openings = {
+			"n 1 0": "window", "n 4 0": "window", "w 0 4": "window",
+			"n 1 3": "door", "n 4 3": "door", "w 6 4": "door", "w 6 1": "door",
+		},
+		front_n = ["solid", "window", "solid", "solid", "window", "solid", "window", "solid"],
+		front_w = ["solid", "solid", "solid", "solid", "door", "solid"],
+		doors = [["wood", "w", 8, 4], ["wood", "w", 6, 4], ["wood", "n", 1, 3], ["wood", "w", 6, 1]],
+		hangings = [["family_photos_w", 0, 3], ["drawings_n_1", 0, 0], ["drawings_n_2", 0, 0], ["drawings_n_3", 0, 0]],
+		furniture = [
+			["home_stove", 3.05, 3.31], ["wood_box", 2.1, 3.26], ["cabinet_y", 0.28, 3.62, "home_chest"], ["armchair_y", 0.4, 4.6], ["bed_x", 1.05, 5.58],
+			["table", 3.3, 5.1], ["chair_x", 3.3, 4.64], ["chair_y", 2.74, 5.12], ["letter", 3.42, 5.02, "NOTE_MOTHER"], ["oil_lamp", 3.14, 5.16], ["radio_table_x", 5.5, 3.24], ["telephone", 5.7, 5.68],
+			["kitchen_cabinet_x", 4.5, 0.32, "home_kitchen"], ["washstand", 3.4, 0.24], ["fridge", 5.62, 0.35, "home_fridge"],
+			["child_bed", 0.74, 0.38], ["bed_y", 0.42, 2.22], ["bookshelf_y", 0.2, 1.1], ["desk_x", 2.25, 0.27, "home_desk"], ["play_corner", 2.05, 1.72],
+			["coat_rack", 6.4, 3.32], ["toolbox", 7.5, 3.26],
+			["pantry_shelf", 6.5, 0.24, "home_pantry"], ["workbench", 7.38, 0.3, "home_tools"], ["crates", 7.5, 2.45, "home_materials"],
+		],
+		upgrades = [
+			["insulation", 1, "wall_felt_w", 0, 5], ["insulation", 1, "wall_felt_w", 0, 2], ["insulation", 1, "wall_felt_n", 5, 0], ["insulation", 1, "wall_felt_n", 2, 0],
+			["chest", 1, "big_chest", 6.75, 2.6], ["stove", 1, "stove_box", 3.68, 3.22],
+			["beds", 1, "bed_cover_x", 1.06, 5.59], ["beds", 1, "bed_cover_y", 0.43, 2.23], ["beds", 1, "child_bed_cover", 0.75, 0.39],
+		],
+		spots = [
+			["bed", 0.74, 0.62, "se", 16.0], ["chair", 3.3, 4.68, "sw", 0.0], ["chair_brother", 2.78, 5.12, "se", 0.0], ["armchair", 0.46, 4.6, "se", 0.0],
+			["shelf", 0.95, 1.15, "se"], ["toys", 1.75, 1.95, "e"], ["rug", 1.9, 4.45, "s"], ["rug", 4.0, 4.4, "sw"], ["stove", 3.55, 3.95, "nw"], ["stove", 2.55, 3.95, "n"],
+			["window", 1.5, 0.5, "ne"], ["window", 4.5, 5.72, "sw"], ["photos", 0.8, 3.95, "nw"], ["door", 5.5, 4.45, "se"], ["hide", 2.75, 0.62, "sw"], ["hide", 0.98, 2.72, "se"],
+			["kitchen", 4.5, 0.85, "ne"], ["sweep", 1.7, 4.9, "sw"], ["sweep", 4.8, 4.6, "se"], ["sweep", 4.5, 1.8, "s"], ["coats", 6.6, 3.8, "n"],
+		],
+	}
+
+
 ## Every ger has its stove in the middle, the beds to either side and the painted chest
 ## opposite the door. The rest tells who lived there. `look` is the letter in the names of
 ## its pictures and goes with the door: "a" opens down-left, "b" down-right.
@@ -127,41 +175,44 @@ static func gers() -> Dictionary:
 		# Nailed up from the outside. They had everything they needed for the winter but time.
 		ger_d = {look = "b", door = "w", lock = "boarded", furniture = [["ger_stove", 0, 0], ["woodpile", 0.1, -1.12], ["bed_x", -0.1, 1.08], ["cabinet_y", -1.42, 0, "", 1.4],
 			["ger_shelf_y", -1.1, -0.86, "", 1.4], ["ger_shelf_y", -1.1, 0.86, "", 1.4], ["note", 0.85, 0.15, "NOTE_NAILED"]]},
+		# Somebody is at home, and does not open.
+		ger_e = {look = "a", door = "n", lock = "sealed", furniture = []},
 	}
 
 
-## Test district. Playable area is 40 x 40; the ground is painted well beyond it so
+## Test district. Playable area is 56 x 40; the ground is painted well beyond it so
 ## the camera never sees an edge.
 static func test_district() -> Dictionary:
 	return {
-		size = Vector2i(40, 40), margin = 20,
+		size = Vector2i(56, 40), margin = 20,
 		## Later entries paint over earlier ones.
 		ground = [
-			["trampled", Rect2i(-20, 11, 80, 7)],
-			["trampled", Rect2i(-20, 25, 80, 35)],
+			["trampled", Rect2i(-20, 11, 96, 7)],
+			["trampled", Rect2i(-20, 25, 96, 35)],
 			["trampled", Rect2i(24, 2, 16, 8)],
 			# Where nobody shovels, the wind piles it up.
 			["drift", Rect2i(-3, -6, 21, 9)], ["drift", Rect2i(-1, 3, 3, 7)], ["drift", Rect2i(23, 1, 6, 5)], ["drift", Rect2i(28, -3, 13, 5)],
+			["drift", Rect2i(43, 26, 7, 1)], ["drift", Rect2i(42, 33, 2, 5)], ["drift", Rect2i(44, 2, 6, 4)], ["drift", Rect2i(52, 1, 6, 6)], ["trampled", Rect2i(46, 14, 6, 3)], ["trampled", Rect2i(51, 26, 3, 9)],
 			["drift", Rect2i(1, 34, 3, 4)], ["drift", Rect2i(12, 35, 7, 3)], ["drift", Rect2i(36, 34, 3, 4)], ["drift", Rect2i(1, 27, 2, 3)],
-			["pavers", Rect2i(-20, 17, 80, 8)],
+			["pavers", Rect2i(-20, 17, 96, 8)],
 			["pavers", Rect2i(21, 25, 8, 35)],
 			["pavers", Rect2i(9, 10, 2, 7)],
 			["pavers", Rect2i(26, 15, 10, 2)],
-			["asphalt", Rect2i(-20, 19, 80, 4)],
+			["asphalt", Rect2i(-20, 19, 96, 4)],
 			["asphalt", Rect2i(23, 23, 4, 37)],
 			["asphalt", Rect2i(19, 8, 4, 11)],
 		],
 		## Snow is cleared (0) or patchy (chance) on these; everything else is covered.
 		snow = [
-			[0.62, Rect2i(-20, 11, 80, 6)], [0.66, Rect2i(-20, 25, 80, 35)], [0.62, Rect2i(24, 2, 16, 8)],
-			[0.34, Rect2i(-20, 17, 80, 9)], [0.34, Rect2i(21, 25, 9, 35)],
+			[0.62, Rect2i(-20, 11, 96, 6)], [0.66, Rect2i(-20, 25, 96, 35)], [0.62, Rect2i(24, 2, 16, 8)],
+			[0.34, Rect2i(-20, 17, 96, 9)], [0.34, Rect2i(21, 25, 9, 35)],
 			[0.10, Rect2i(9, 10, 3, 8)], [0.18, Rect2i(26, 15, 11, 3)],
-			[0.13, Rect2i(-20, 19, 80, 5)], [0.13, Rect2i(23, 22, 5, 38)], [0.30, Rect2i(19, 8, 5, 12)],
-			[0.12, Rect2i(9, 28, 3, 9)], [0.25, Rect2i(29, 6, 9, 3)],
+			[0.13, Rect2i(-20, 19, 96, 5)], [0.13, Rect2i(23, 22, 5, 38)], [0.30, Rect2i(19, 8, 5, 12)],
+			[0.45, Rect2i(51, 26, 3, 9)], [0.12, Rect2i(9, 28, 3, 9)], [0.25, Rect2i(29, 6, 9, 3)],
 		],
 		## [scene, x, y, name in saved games if it is not that of the scene]
 		buildings = [["apartment_block", 3, 4], ["corner_shop", 27, 10], ["ger_a", 5.6, 32.4], ["ger_b", 14.6, 33.0], ["ger_c", 35.4, 30.0, "ger_a"], ["ger_d", 33.8, 35.4, "ger_b"],
-			["garages", 29, 2]],
+			["garages", 29, 2], ["family_house", 43, 27], ["ger_e", 49.4, 12.2]],
 		## [axis, x, y, length, tile]: n runs along +x, w runs along +y. Later ones replace
 		## earlier ones, which is how a gap gets into a fence.
 		fences = [
@@ -169,8 +220,20 @@ static func test_district() -> Dictionary:
 			["w", 20, 26, 4], ["w", 20, 32, 6],
 			["w", 30, 26, 4, "fence_metal"], ["w", 30, 32, 6, "fence_metal"], ["n", 30, 26, 9, "fence_low"], ["w", 39, 26, 12, "fence_metal"], ["n", 30, 38, 9, "fence_metal"],
 			["n", 24, 1, 15], ["w", 39, 1, 9],
+			# The family's yard, and the neighbours' across the street. The gates are below.
+			["n", 42, 26, 10], ["n", 53, 26, 1], ["w", 42, 26, 9], ["w", 42, 36, 2], ["w", 54, 26, 12], ["n", 42, 38, 12],
+			["n", 43, 16, 5], ["n", 49, 16, 6], ["w", 43, 9, 7], ["w", 55, 9, 7], ["n", 43, 9, 12],
 			# Shortcuts, if one knows them.
 			["w", 11, 32, 1, "fence_gap"], ["n", 15, 26, 1, "fence_gap"], ["w", 30, 35, 1, "fence_gap"],
+		],
+		## [axis, x, y, "broken"]: gates in the fences. The last is optional.
+		gates = [["n", 52, 26], ["w", 42, 35, "broken"]],
+		## Like those of a building, see family_house().
+		upgrades = [
+			["nails", 1, "nail_board", 52.5, 25.35], ["nails", 2, "nail_board", 41.35, 35.5],
+			["tins", 1, "tin_line_x", 51.0, 28.2], ["tins", 1, "tin_line_y", 45.2, 35.6],
+			["snares", 1, "snare", 55.35, 33.2], ["snares", 2, "snare", 50.8, 6.2],
+			["signal", 1, "letter_in_van", 30.5, 23.05],        # a flag of the story, not an upgrade
 		],
 		props = [
 			# Courtyard
@@ -200,24 +263,33 @@ static func test_district() -> Dictionary:
 			["shed", 38.1, 27.8], ["water_cart", 31.7, 28.6], ["doghouse", 38.2, 31.4],
 			# Behind the garages and the block
 			["trash_heap", 27.9, 2.9], ["barrel", 37.6, 5.3], ["trash_heap", 18.0, 9.0], ["bench", 5.6, 11.4],
+			# The family's yard
+			["woodpile", 52.2, 32.3], ["outhouse", 53.2, 37.0], ["swing_set", 47.6, 35.5], ["shed", 44.6, 36.2], ["water_cart", 51.7, 36.4], ["barrel", 51.5, 33.6], ["tree_a", 50.4, 37.2], ["bench", 45.6, 33.6],
+			# Across the street
+			["outhouse", 54.0, 10.4], ["doghouse", 45.0, 14.8], ["tree_b", 44.6, 11.0], ["barrel", 53.6, 15.0], ["basket", 50.35, 14.55],
+			# The last lamps, and what grows behind them
+			["street_lamp", 48.2, 18.5], ["utility_pole", 46.0, 24.6], ["utility_pole", 54.4, 24.6], ["car_white_x", 44.0, 19.8], ["trash_heap", 41.0, 12.6], ["bench", 46.2, 24.4],
+			["pine_a", 42.0, 3.4], ["pine_b", 44.2, 5.6], ["pine_a", 46.6, 2.6], ["tree_a", 48.4, 5.4], ["pine_b", 50.6, 3.2], ["pine_a", 53.0, 5.0], ["pine_a", 54.6, 2.2], ["tree_b", 51.6, 7.0], ["pine_b", 41.2, 7.4], ["tree_a", 45.4, 7.8],
+			["tree_b", 55.0, 29.0], ["tree_a", 40.6, 34.6], ["pine_b", 55.4, 38.8],
 			# Road closures at the edge of the test area
-			["road_block", 1.0, 20.0], ["road_block", 1.2, 22.0], ["road_block", 38.8, 20.2], ["road_block", 38.6, 21.9], ["road_block", 24.0, 38.8], ["road_block", 26.0, 38.6],
+			["road_block", 1.0, 20.0], ["road_block", 1.2, 22.0], ["road_block", 54.8, 20.2], ["road_block", 54.6, 21.9], ["road_block", 24.0, 38.8], ["road_block", 26.0, 38.6],
 		],
 		## Tyre tracks: [axis, x, y, length]
-		tracks = [["x", -20, 19, 34], ["x", 8, 22, 13], ["x", 29, 22, 31], ["y", 23, 26, 34], ["y", 21, 9, 10]],
+		tracks = [["x", -20, 19, 34], ["x", 8, 22, 13], ["x", 29, 22, 31], ["y", 23, 26, 34], ["y", 21, 9, 10], ["y", 52, 23, 3], ["x", 34, 22, 20]],
 		decals = [
 			["steps_y", 9, 11], ["steps_y", 9, 13], ["steps_x", 13, 12], ["blood_drag", 8, 10], ["blood", 7, 10], ["blood", 17, 20], ["blood_drag", 18, 20],
 			["litter", 14, 15], ["litter", 29, 15], ["litter", 33, 16], ["litter", 10, 18], ["rubble", 36, 21], ["manhole", 12, 20], ["manhole", 24, 26], ["blood", 32, 13],
 			["steps_x", 5, 27], ["steps_y", 6, 28], ["steps_y", 6, 25], ["steps_x", 31, 31], ["steps_x", 32, 31], ["blood", 33, 31],
 			["blood", 16, 18], ["blood_drag", 17, 18], ["litter", 15, 18], ["litter", 30, 18], ["litter", 31, 19], ["blood", 37, 31], ["blood_drag", 36, 32], ["steps_y", 32, 7], ["steps_y", 32, 8], ["steps_y", 29, 7],
 			["rubble", 34, 7], ["litter", 27, 4], ["steps_x", 11, 32], ["steps_x", 10, 32], ["steps_y", 15, 25], ["steps_y", 15, 26], ["steps_y", 15, 27],
+			["steps_y", 52, 27], ["steps_y", 52, 29], ["steps_y", 51, 30], ["steps_x", 40, 35], ["steps_x", 43, 35], ["steps_y", 48, 14], ["litter", 50, 22],
 		],
-		player = Vector2(10.0, 12.6),
+		player = Vector2(4.35 + 43.0, 4.4 + 27.0),
 		# Needed zombie_amount -> places. Each level adds to the ones before it.
 		zombies = {
 			0.25: [Vector2(14.5, 20.6), Vector2(33.5, 7.8), Vector2(8.2, 34.6), Vector2(24.6, 33.0), Vector2(31.8, 32.6)],
 			# The last of these is behind a nailed door.
-			1.0: [Vector2(36.5, 21.0), Vector2(23.5, 4.5), Vector2(15.6, 30.5), Vector2(3.0, 22.5), Vector2(34.45, 35.75)],
-			1.5: [Vector2(25.0, 28.0), Vector2(37.0, 14.5), Vector2(36.8, 36.8), Vector2(15.5, 37.2), Vector2(28.0, 21.5), Vector2(24.0, 11.0), Vector2(37.5, 2.5)],
+			1.0: [Vector2(36.5, 21.0), Vector2(23.5, 4.5), Vector2(15.6, 30.5), Vector2(3.0, 22.5), Vector2(34.45, 35.75), Vector2(47.0, 4.4)],
+			1.5: [Vector2(25.0, 28.0), Vector2(37.0, 14.5), Vector2(36.8, 36.8), Vector2(15.5, 37.2), Vector2(28.0, 21.5), Vector2(24.0, 11.0), Vector2(37.5, 2.5), Vector2(41.0, 23.0)],
 		},
 	}

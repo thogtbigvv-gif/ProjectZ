@@ -31,6 +31,12 @@ extends Node2D
 	set(value):
 		base_y = value
 		_rebuild()
+## Only these columns of the texture are drawn, from x to y. Zero = all of them. For things with
+## a bend in their front edge, which need one of these on either side of it.
+@export var columns := Vector2i.ZERO:
+	set(value):
+		columns = value
+		_rebuild()
 @export var strip_width := 16:
 	set(value):
 		strip_width = maxi(value, 4)
@@ -55,9 +61,10 @@ func _rebuild() -> void:
 	var size := texture.get_size()
 	var first := floori((span.x + origin.x) / strip_width) * strip_width
 	var x := mini(first, 0)
+	var limits := columns if columns != Vector2i.ZERO else Vector2i(0, int(size.x))
 	while x < size.x:
-		var left := maxi(x, 0)
-		var right := mini(x + strip_width, int(size.x))
+		var left := maxi(x, limits.x)
+		var right := mini(x + strip_width, limits.y)
 		if right > left:
 			_add_strip(left, right - left, size.y)
 		x += strip_width

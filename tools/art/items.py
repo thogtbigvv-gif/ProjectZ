@@ -308,6 +308,119 @@ def bag(cloth, height, roll=False):
     return parts
 
 
+# --- materials, toys and food from the family's kitchen --------------------------------------
+def nails():
+    rng = np.random.default_rng(8)
+    parts = []
+    for i in range(9):
+        a, x, y = rng.uniform(0, 180), rng.uniform(-0.17, 0.17), rng.uniform(-0.16, 0.16)
+        shank = limb((0, 0, -0.17), (0, 0, 0.17), 0.018)
+        parts.append(part(union(shank, moved(cylinder(0.045, 0.02), (0, 0, 0.17))), paint("metal", 0.3, 1.0, i), (x, y, 0.03 * i), lying(a)))
+    return parts
+
+
+def felt_roll():
+    roll = cylinder(0.42, 1.35, 0.06)
+    m = paint("felt", 0.6, 0.5, 4, [
+        (lambda q, n: (np.abs(n[:, 2]) > 0.6) & ((np.hypot(q[:, 0], q[:, 1]) * 9 % 1) < 0.35), "felt", -1.4),
+        (lambda q, n: (np.abs(np.abs(q[:, 2]) - 0.36) < 0.05) & (np.abs(n[:, 2]) < 0.5), "red", 0.6)])
+    return [part(roll, m, (0, 0, 0), lying(24))]
+
+
+def sheet_metal():
+    parts = []
+    for i in range(3):
+        def m(q, n, i=i):
+            r, b = np.full(len(q), I["metal"]), np.sin(q[:, 0] * 2 * np.pi * 3.4) * 0.9 + 0.7
+            rust = noise.value(q[:, 0] + 7, q[:, 1] + 7 + i, 4, 64, 5 + i) > 0.68
+            r[rust] = I["rust"]
+            return r, b
+        parts.append(part(box((1.45, 0.95, 0.05)), m, (0, 0, -0.16 + i * 0.13), yaw_basis(22 + i * 9)))
+    return parts
+
+
+def wire():
+    ring = cut(cylinder(0.33, 0.20, 0.06), cylinder(0.21, 0.5))
+    m = paint("metal", 0.3, 0.7, 3, [(lambda q, n: ((np.hypot(q[:, 0], q[:, 1]) * 26) % 1 < 0.4), "metal", -0.9)])
+    return [part(ring, m, (0, 0, 0), tilt(-0.5, 0.0, 10)), part(limb((0.28, 0, 0.05), (0.42, 0.05, 0.22), 0.022), paint("metal", 0.2, 1.2))]
+
+
+def battery():
+    parts = []
+    for x, y in ((-0.13, 0.05), (0.13, -0.05)):
+        m = paint("dark", 0.3, 0.8, 2, [(lambda q, n: q[:, 2] > up(0.10), "sash", 0.8)])
+        parts += [part(cylinder(0.115, up(0.52), 0.02), m, (x, y, 0)), part(cylinder(0.045, 0.06), paint("metal", 0.2, 1.4), (x, y, up(0.29)))]
+    return parts
+
+
+def flour():
+    sack = union(box((0.62, 0.40, up(1.05)), 0.12), moved(ellipsoid((0.36, 0.26, up(0.30))), (0, 0, up(-0.30))), k=0.1)
+    m = paint("felt", 0.5, 0.8, 5, [
+        (lambda q, n: (np.hypot(q[:, 0], q[:, 2] / 1.15) < 0.19) & (n[:, 1] > 0.3), "red", 0.6),
+        (lambda q, n: (np.hypot(q[:, 0], q[:, 2] / 1.15) < 0.10) & (n[:, 1] > 0.3), "sash", 1.0)])
+    return [part(sack, m, basis=yaw_basis(14)), part(box((0.46, 0.14, up(0.14)), 0.04), paint("felt", 0.4, 1.2), (0, 0, up(0.62)), yaw_basis(14))]
+
+
+def hare(roasted=False):
+    if roasted:
+        leg = union(ellipsoid((0.21, 0.17, 0.17)), moved(ellipsoid((0.13, 0.11, 0.11)), (0.17, 0, 0.04)), k=0.08)
+        bone = union(limb((0.24, 0, 0.05), (0.42, 0, 0.14), 0.04), moved(ellipsoid((0.06, 0.05, 0.05)), (0.42, 0, 0.17)))
+        return [part(leg, paint("rust", 0.9, 0.3, 4), (-0.08, 0, 0), yaw_basis(24)), part(bone, paint("white", 0.3, 0.6), (-0.08, 0, 0), yaw_basis(24))]
+    body = union(ellipsoid((0.42, 0.20, 0.19)), moved(ellipsoid((0.17, 0.14, 0.14)), (0.50, 0, 0.05)), k=0.08)
+    ears = union(limb((0.55, 0.05, 0.14), (0.28, 0.10, 0.27), 0.045), limb((0.55, -0.05, 0.14), (0.30, -0.12, 0.27), 0.045))
+    legs = union(limb((-0.30, 0.1, -0.05), (-0.66, 0.14, -0.10), 0.05), limb((0.28, 0.1, -0.08), (0.48, 0.24, -0.14), 0.04))
+    m = paint("felt", 0.7, 0.4, 6)
+    return [part(union(body, legs, k=0.05), m, basis=yaw_basis(24)), part(ears, paint("greywood", 0.4, 0.7), basis=yaw_basis(24)), part(ellipsoid((0.09, 0.09, 0.09)), paint("white", 0.2, 1.0), (-0.40, 0.17, 0.08))]
+
+
+def soup():
+    bowl = cut(cut(ellipsoid((0.37, 0.37, 0.36)), moved(box((1, 1, 1)), (0, 0, 0.54))), moved(ellipsoid((0.32, 0.32, 0.30)), (0, 0, 0.04)))
+    m = paint("ornament", 0.4, 0.7, 2, [(lambda q, n: q[:, 2] > -0.06, "white", 0.9)])
+    broth = paint("orange", 0.6, 0.3, 7, [(lambda q, n: np.hypot((q[:, 0] * 5 % 1) - 0.5, (q[:, 1] * 5 % 1) - 0.5) < 0.28, "sash", 1.0)])
+    steam = union(limb((-0.08, 0, 0.16), (-0.02, 0, 0.30), 0.025), limb((-0.02, 0, 0.30), (-0.08, 0, 0.42), 0.022), limb((0.12, 0, 0.14), (0.17, 0, 0.26), 0.022), limb((0.17, 0, 0.26), (0.12, 0, 0.36), 0.02))
+    return [part(bowl, m, (0, 0, -0.08)), part(cylinder(0.31, 0.04), broth, (0, 0, -0.10)), part(steam, paint("white", 0.1, 0.9), (0, 0, -0.05))]
+
+
+def shagai():
+    """Four ankle bones of a sheep, each lying on another side: horse, camel, sheep, goat."""
+    def bone(seed):
+        return union(box((0.19, 0.12, 0.12), 0.04), moved(ellipsoid((0.07, 0.07, 0.08)), (-0.08, 0, 0.03)), moved(ellipsoid((0.06, 0.07, 0.07)), (0.09, 0, -0.02)), k=0.03)
+    return [part(bone(i), paint(ramp, 0.4, 1.0, i), at, tilt(p, r, y)) for i, (at, p, r, y, ramp) in enumerate((
+        ((-0.22, 0.05, 0.12), 0.2, 0.3, 20, "white"), ((0.18, 0.12, 0.13), 1.4, 0.1, 70, "felt"), ((-0.08, -0.05, -0.20), 0.1, 1.2, -30, "red"), ((0.24, -0.08, -0.16), 0.6, 0.4, 40, "white")))]
+
+
+def crayons():
+    parts = []
+    for i, ramp in enumerate(("red", "sash", "green", "ornament", "orange")):
+        stick = union(cylinder(0.05, up(0.44), 0.01), moved(cone(0.05, 0.005, 0.10), (0, 0, up(0.26))))
+        parts.append(part(stick, paint(ramp, 0.2, 0.9), (-0.22 + i * 0.11, 0.05, up(0.05) + (i % 2) * 0.05)))
+    return parts + [part(box((0.62, 0.20, up(0.36)), 0.02), paint("pack", 0.3, 0.8, 3, [(lambda q, n: np.abs(q[:, 2]) < 0.06, "white", 0.8)]), (0, -0.02, up(-0.16)), yaw_basis(8))]
+
+
+def rag_doll():
+    dress = union(cone(0.25, 0.07, up(0.62)), moved(ellipsoid((0.11, 0.10, 0.13)), (0, 0, up(0.16))), k=0.05)
+    arms = union(limb((-0.07, 0, up(0.18)), (-0.24, 0.05, up(-0.02)), 0.045), limb((0.07, 0, up(0.18)), (0.24, 0.05, up(-0.02)), 0.045))
+    m = paint("deel", 0.4, 0.8, 3, [(lambda q, n: np.abs(q[:, 2] - up(0.02)) < 0.035, "sash", 0.9), (lambda q, n: ((q[:, 0] * 9 + q[:, 2] * 5) % 1) < 0.12, "white", 0.7)])
+    face = paint("skin", 0.2, 1.2, 1, [(lambda q, n: (np.abs(np.abs(q[:, 0]) - 0.055) < 0.022) & (np.abs(q[:, 2] - 0.02) < 0.03) & (n[:, 1] > 0.2), "dark", -1.0), (lambda q, n: q[:, 2] - q[:, 1] * 0.8 > 0.06, "wood", 0.0)])
+    legs = union(limb((-0.07, 0, up(-0.28)), (-0.08, 0.03, up(-0.60)), 0.05), limb((0.07, 0, up(-0.28)), (0.08, 0.03, up(-0.60)), 0.05))
+    return [part(dress, m), part(arms, paint("skin", 0.2, 0.9)), part(legs, paint("white", 0.3, 0.5)), part(ellipsoid((0.17, 0.15, 0.17)), face, (0, 0, up(0.46)), yaw_basis(8))]
+
+
+def toy_horse():
+    body = union(limb((-0.18, 0, 0.06), (0.14, 0, 0.06), 0.11), limb((0.14, 0, 0.08), (0.24, 0, 0.32), 0.075), limb((0.24, 0, 0.33), (0.38, 0, 0.27), 0.055), *[limb((x, y, 0.0), (x * 1.15, y, -0.34), 0.042) for x in (-0.20, 0.16) for y in (-0.07, 0.07)], k=0.03)
+    mane = union(limb((0.06, 0, 0.22), (0.20, 0, 0.42), 0.035), limb((-0.28, 0, 0.10), (-0.36, 0, -0.12), 0.035))
+    return [part(body, paint("pack", 0.7, 0.8, 5), basis=yaw_basis(18)), part(mane, paint("dark", 0.3, 0.8), basis=yaw_basis(18)), part(box((0.17, 0.24, 0.05), 0.02), paint("red", 0.3, 0.8), (-0.02, 0, 0.17), yaw_basis(18))]
+
+
+def story_book():
+    cover = box((0.62, 0.13, up(0.72)), 0.015)
+    m = paint("ornament", 0.4, 0.4, 4, [
+        (lambda q, n: (np.maximum(np.abs(q[:, 0]) / 0.25, np.abs(q[:, 2]) / up(0.30)) > 0.86) & (np.maximum(np.abs(q[:, 0]) / 0.25, np.abs(q[:, 2]) / up(0.30)) < 1.0), "sash", 0.8),
+        (lambda q, n: (np.hypot(q[:, 0], q[:, 2] - 0.10) < 0.11), "sash", 1.2),
+        (lambda q, n: (np.abs(q[:, 0]) < 0.16) & (np.abs(q[:, 2] + 0.15) < 0.035), "white", 0.9)])
+    return [part(cover, m, basis=yaw_basis(20)), part(box((0.57, 0.09, up(0.67))), paint("white", 0.3, 0.8), (0.03, -0.01, 0.02), yaw_basis(20))]
+
+
 # id: (columns, rows, model)
 CATALOGUE = {
     "canned_beef": (1, 1, lambda: can("red", "sash")), "canned_peas": (1, 1, lambda: can("green", "white")), "instant_noodles": (1, 1, noodles),
@@ -322,6 +435,9 @@ CATALOGUE = {
     "fur_hat": (2, 1, fur_hat), "hard_hat": (2, 1, hard_hat), "winter_deel": (2, 3, lambda: garment("blue", "sash", 2.62, 0.95, "orange")),
     "leather_jacket": (2, 2, lambda: garment("pack", "dark", 1.62, 0.80)),
     "rucksack": (2, 2, lambda: bag("pack", 1.35)), "hiking_pack": (2, 3, lambda: bag("green", 1.95, True)),
+    "nails": (1, 1, nails), "felt": (2, 1, felt_roll), "sheet_metal": (2, 2, sheet_metal), "wire": (1, 1, wire), "battery": (1, 1, battery),
+    "flour": (1, 2, flour), "raw_hare": (2, 1, hare), "roast_hare": (1, 1, lambda: hare(True)), "hot_soup": (1, 1, soup),
+    "shagai": (1, 1, shagai), "crayons": (1, 1, crayons), "rag_doll": (1, 2, rag_doll), "toy_horse": (1, 1, toy_horse), "story_book": (1, 1, story_book),
 }
 
 

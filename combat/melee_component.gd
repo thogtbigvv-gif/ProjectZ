@@ -122,5 +122,6 @@ func _breakable_in_front(direction: Vector2, weapon: WeaponProperties) -> Node:
 	if hit.collider is WindowPane:
 		return hit.collider
 	if hit.collider is Prop:
-		return (hit.collider as Prop).get_node_or_null(^"Breakable") if weapon.door_damage >= Breakable.LEAST_DAMAGE else null
+		var breakable := (hit.collider as Prop).get_node_or_null(^"Breakable") as Breakable
+		return breakable if breakable != null and weapon.door_damage >= (Breakable.AXE_DAMAGE if breakable.needs_axe else Breakable.LEAST_DAMAGE) else null
 	return (hit.collider as Node).get_parent() as Door

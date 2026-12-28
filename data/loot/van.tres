@@ -13,6 +13,8 @@
 [ext_resource type="Resource" path="res://data/items/instant_noodles.tres" id="instant_noodles"]
 [ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
 [ext_resource type="Resource" path="res://data/items/wooden_plank.tres" id="wooden_plank"]
+[ext_resource type="Resource" path="res://data/items/sheet_metal.tres" id="sheet_metal"]
+[ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
 
 [sub_resource type="Resource" id="entry_coal"]
 script = ExtResource("entry")
@@ -71,9 +73,19 @@ script = ExtResource("entry")
 item = ExtResource("wooden_plank")
 weight = 1.0
 
+[sub_resource type="Resource" id="entry_sheet_metal"]
+script = ExtResource("entry")
+item = ExtResource("sheet_metal")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_felt"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+weight = 1.0
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.2
 rolls_min = 1
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_coal"), SubResource("entry_steel_pipe"), SubResource("entry_duct_tape"), SubResource("entry_canned_beef"), SubResource("entry_water_bottle"), SubResource("entry_rucksack"), SubResource("entry_hard_hat"), SubResource("entry_crowbar"), SubResource("entry_instant_noodles"), SubResource("entry_rag"), SubResource("entry_wooden_plank")])
+entries = Array[ExtResource("entry")]([SubResource("entry_coal"), SubResource("entry_steel_pipe"), SubResource("entry_duct_tape"), SubResource("entry_canned_beef"), SubResource("entry_water_bottle"), SubResource("entry_rucksack"), SubResource("entry_hard_hat"), SubResource("entry_crowbar"), SubResource("entry_instant_noodles"), SubResource("entry_rag"), SubResource("entry_wooden_plank"), SubResource("entry_sheet_metal"), SubResource("entry_felt")])

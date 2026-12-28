@@ -12,6 +12,10 @@
 [ext_resource type="Resource" path="res://data/items/winter_deel.tres" id="winter_deel"]
 [ext_resource type="Resource" path="res://data/items/wooden_plank.tres" id="wooden_plank"]
 [ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="duct_tape"]
+[ext_resource type="Resource" path="res://data/items/nails.tres" id="nails"]
+[ext_resource type="Resource" path="res://data/items/sheet_metal.tres" id="sheet_metal"]
+[ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
+[ext_resource type="Resource" path="res://data/items/wire.tres" id="wire"]
 
 [sub_resource type="Resource" id="entry_firewood"]
 script = ExtResource("entry")
@@ -67,9 +71,30 @@ script = ExtResource("entry")
 item = ExtResource("duct_tape")
 weight = 1.0
 
+[sub_resource type="Resource" id="entry_nails"]
+script = ExtResource("entry")
+item = ExtResource("nails")
+weight = 3.0
+count_max = 3
+
+[sub_resource type="Resource" id="entry_sheet_metal"]
+script = ExtResource("entry")
+item = ExtResource("sheet_metal")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_felt"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_wire"]
+script = ExtResource("entry")
+item = ExtResource("wire")
+weight = 2.0
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.1
 rolls_min = 2
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_firewood"), SubResource("entry_coal"), SubResource("entry_axe"), SubResource("entry_hammer"), SubResource("entry_frozen_buuz"), SubResource("entry_borts"), SubResource("entry_crowbar"), SubResource("entry_winter_deel"), SubResource("entry_wooden_plank"), SubResource("entry_duct_tape")])
+entries = Array[ExtResource("entry")]([SubResource("entry_firewood"), SubResource("entry_coal"), SubResource("entry_axe"), SubResource("entry_hammer"), SubResource("entry_frozen_buuz"), SubResource("entry_borts"), SubResource("entry_crowbar"), SubResource("entry_winter_deel"), SubResource("entry_wooden_plank"), SubResource("entry_duct_tape"), SubResource("entry_nails"), SubResource("entry_sheet_metal"), SubResource("entry_felt"), SubResource("entry_wire")])

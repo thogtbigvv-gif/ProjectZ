@@ -1,0 +1,165 @@
+class_name StoryTeller
+extends RefCounted
+## Brings what happens to the sister, the house and the story onto the screen, and what the
+## story wants into the world. One for every session; Main only starts it.
+
+## Below this distance one hears what she says.
+const HEARD_M := Speech.HEARD_M
+const NIGHTMARE_FEAR := 45.0
+## Remarks after which a brother who is asleep wakes up.
+const LOUD: Array[StringName] = [&"scared_intruder", &"nightmare", &"harmed"]
+
+var _main: Main
+var _sister: Sister
+var _home: Home
+var _new_objective: StoryBook.Objective
+
+
+func _init(main: Main) -> void:
+	_main = main
+
+
+func follow(sister: Sister, home: Home) -> void:
+	_sister = sister
+	_home = home
+	sister.set_meta(&"teller", self)             # lives as long as she does
+	sister.senses.startled.connect(_on_startled)
+	sister.senses.brother_left.connect(func() -> void: _remark(&"left"))
+	sister.senses.brother_came.connect(_on_brother_came)
+	sister.needs.trouble_changed.connect(_on_trouble)
+	sister.mind.began.connect(func(activity: SisterActivity) -> void:
+		if not activity.says.is_empty() and sister.senses.is_with_brother:
+			_remark(activity.says))
+	sister.mind.finished.connect(_on_finished)
+	sister.harmed.connect(func() -> void: _remark(&"harmed"))
+	sister.died.connect(func() -> void:
+		var pages: Array[String] = ["ENDING_1", "ENDING_2"]
+		_main.end_story(pages))
+	home.built.connect(func(_upgrade: HomeUpgrade) -> void:
+		sister.needs.cheer(6.0)
+		sister.needs.trust(2.0)
+		_remark(&"built"))
+	for trap: Trap in _main.get_tree().get_nodes_in_group(&"traps"):
+		_watch_trap(trap)
+	_main.get_tree().node_added.connect(_on_node_added)
+	sister.tree_exiting.connect(func() -> void: _main.get_tree().node_added.disconnect(_on_node_added))
+	_connect(_main.story.remarked, _on_remarked)
+	_connect(_main.story.effect_wanted, _on_effect)
+	_connect(_main.story.note_found, func(key: String) -> void: _main.player.remember_note(key))
+	_connect(_main.story.objective_added, func(objective: StoryBook.Objective) -> void:
+		if _new_objective == null:
+			_say_objective.call_deferred()
+		_new_objective = objective)
+	_connect(_main.home_watch.visited, _on_visited)
+	_connect(_main.talk_panel.finished, _on_talk_finished)
+
+
+## Of several at once only the last, which is also the one on the HUD. The menu has them all.
+func _say_objective() -> void:
+	_main.notices.show_toast(_main.tr("NOTICE_ON_HIS_MIND") % _main.tr(_new_objective.text))
+	_new_objective = null
+
+
+## To things that outlive the session, without leaving anything behind.
+func _connect(source: Signal, target: Callable) -> void:
+	source.connect(target)
+	_sister.tree_exiting.connect(func() -> void: source.disconnect(target))
+
+
+func _remark(topic: StringName) -> void:
+	if not _sister.needs.is_paused:
+		_main.story.remark(topic)
+
+
+func _on_remarked(who: StringName, text_key: String) -> void:
+	if who == &"him":
+		_main.speech.say(_main.player, _main.tr(text_key))
+	elif Iso.distance(_sister.global_position, _main.player.global_position) < HEARD_M:
+		_main.speech.say(_sister, _main.tr(text_key))
+
+
+func _on_startled(reason: StringName) -> void:
+	_remark(reason)
+	if reason in LOUD:
+		_main.player.sleep.wake("WOKE_SISTER")
+
+
+func _on_brother_came(hours: float) -> void:
+	if hours < 0.4:
+		return
+	var needs := _sister.needs
+	needs.cheer(minf(3.0 + hours * 2.0, 14.0))
+	needs.fear = maxf(needs.fear - 20.0, 0.0)
+	needs.trust(minf(hours * 0.5, 2.0))
+	if needs.is_asleep:
+		return
+	_remark(&"greet_late" if hours > 5.0 else &"greet")
+	if _sister.mind.activity == null or _sister.mind.activity.id != &"hide":
+		_sister.mind.begin(&"greet")
+
+
+func _on_trouble(trouble: StringName, level: Condition.Level) -> void:
+	if level == Condition.Level.FINE:
+		return
+	if level == Condition.Level.DANGER and _main.player.sleep.is_active() and _sister.senses.is_with_brother:
+		_main.player.sleep.wake("WOKE_SISTER")
+	if not _sister.needs.is_asleep and _sister.senses.is_with_brother:
+		_remark(StringName("trouble_" + trouble))
+
+
+func _on_finished(activity: SisterActivity) -> void:
+	match activity.id:
+		&"draw":
+			_home.add_drawing()
+			_remark(&"drawing_done")
+		&"sweep", &"help":
+			_main.story.add(&"helped")
+			_sister.needs.trust(0.5)
+
+
+func _on_visited(_zombie: Zombie) -> void:
+	if _sister.senses.is_with_brother and not _sister.needs.is_asleep:
+		_remark(&"visitor")
+
+
+func _on_node_added(node: Node) -> void:
+	if node is Trap:
+		_watch_trap(node as Trap)
+
+
+func _watch_trap(trap: Trap) -> void:
+	trap.sprung.connect(func(_trap: Trap, _zombie: Zombie) -> void:
+		if trap.kind != &"tins" or not _home.is_inside(_main.player.global_position):
+			return
+		_main.player.sleep.wake("WOKE_TINS")
+		_main.notices.show_toast(_main.tr("NOTICE_TINS"), Condition.Level.WARN)
+		if not _sister.needs.is_asleep:
+			_remark(&"tins"))
+
+
+func _on_talk_finished(line: DialogueLine) -> void:
+	if line.topic != &"tale":
+		return
+	var care := SisterCare.new(_sister, _main.player)
+	care.finish_story()
+	if _sister.needs.energy < 35.0 or _sister.mind.is_bedtime():
+		_main.story.remark(&"tale_end")
+		_sister.mind.begin(&"sleep")
+	else:
+		_main.story.remark(&"tale_end")
+
+
+## See Story.run() for the rest.
+func _on_effect(effect: String, value: String) -> void:
+	match effect:
+		"storm":
+			_main.weather.set_type(WeatherType.find(&"snowstorm"), float(value), false)
+		"give":
+			var stack := ItemDatabase.make(StringName(value))
+			if not Stores.around(_main.player).put(stack):
+				_main.player.item_use.left_over.emit(stack)
+		"nightmare":
+			_sister.needs.scare(NIGHTMARE_FEAR)
+			_sister.mind.interrupt()
+			_remark(&"nightmare")
+			_main.player.sleep.wake("WOKE_SISTER")

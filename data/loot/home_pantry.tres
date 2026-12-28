@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/canned_peas.tres" id="canned_peas"]
+[ext_resource type="Resource" path="res://data/items/borts.tres" id="borts"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="flour"]
+[ext_resource type="Resource" path="res://data/items/jam_jar.tres" id="jam_jar"]
+[ext_resource type="Resource" path="res://data/items/aaruul.tres" id="aaruul"]
+[ext_resource type="Resource" path="res://data/items/canned_beef.tres" id="canned_beef"]
+
+[sub_resource type="Resource" id="entry_canned_peas"]
+script = ExtResource("entry")
+item = ExtResource("canned_peas")
+weight = 4.0
+
+[sub_resource type="Resource" id="entry_borts"]
+script = ExtResource("entry")
+item = ExtResource("borts")
+weight = 5.0
+count_min = 2
+count_max = 4
+
+[sub_resource type="Resource" id="entry_flour"]
+script = ExtResource("entry")
+item = ExtResource("flour")
+weight = 5.0
+
+[sub_resource type="Resource" id="entry_jam_jar"]
+script = ExtResource("entry")
+item = ExtResource("jam_jar")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_aaruul"]
+script = ExtResource("entry")
+item = ExtResource("aaruul")
+weight = 3.0
+count_min = 2
+count_max = 4
+
+[sub_resource type="Resource" id="entry_canned_beef"]
+script = ExtResource("entry")
+item = ExtResource("canned_beef")
+weight = 2.0
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.0
+rolls_min = 4
+rolls_max = 5
+entries = Array[ExtResource("entry")]([SubResource("entry_canned_peas"), SubResource("entry_borts"), SubResource("entry_flour"), SubResource("entry_jam_jar"), SubResource("entry_aaruul"), SubResource("entry_canned_beef")])

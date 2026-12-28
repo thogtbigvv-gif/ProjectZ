@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://home/recipe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"boortsog"
+name_key = "RECIPE_BOORTSOG"
+order = 4
+costs = Dictionary[StringName, int]({&"flour": 1, &"water_bottle": 1})
+makes = &"boortsog"
+count = 6
+leaves = &"empty_bottle"
+fuel_minutes = 30.0
+seconds = 6.0

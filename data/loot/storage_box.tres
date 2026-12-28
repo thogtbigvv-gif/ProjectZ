@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://data/items/firewood.tres" id="firewood"]
 [ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
 [ext_resource type="Resource" path="res://data/items/canned_beef.tres" id="canned_beef"]
+[ext_resource type="Resource" path="res://data/items/nails.tres" id="nails"]
+[ext_resource type="Resource" path="res://data/items/toy_horse.tres" id="toy_horse"]
 
 [sub_resource type="Resource" id="entry_wooden_plank"]
 script = ExtResource("entry")
@@ -77,9 +79,20 @@ script = ExtResource("entry")
 item = ExtResource("canned_beef")
 weight = 1.0
 
+[sub_resource type="Resource" id="entry_nails"]
+script = ExtResource("entry")
+item = ExtResource("nails")
+weight = 1.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_toy_horse"]
+script = ExtResource("entry")
+item = ExtResource("toy_horse")
+weight = 0.6
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.2
 rolls_min = 1
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_wooden_plank"), SubResource("entry_steel_pipe"), SubResource("entry_hammer"), SubResource("entry_crowbar"), SubResource("entry_axe"), SubResource("entry_duct_tape"), SubResource("entry_hard_hat"), SubResource("entry_rag"), SubResource("entry_flashlight"), SubResource("entry_firewood"), SubResource("entry_empty_bottle"), SubResource("entry_canned_beef")])
+entries = Array[ExtResource("entry")]([SubResource("entry_wooden_plank"), SubResource("entry_steel_pipe"), SubResource("entry_hammer"), SubResource("entry_crowbar"), SubResource("entry_axe"), SubResource("entry_duct_tape"), SubResource("entry_hard_hat"), SubResource("entry_rag"), SubResource("entry_flashlight"), SubResource("entry_firewood"), SubResource("entry_empty_bottle"), SubResource("entry_canned_beef"), SubResource("entry_nails"), SubResource("entry_toy_horse")])

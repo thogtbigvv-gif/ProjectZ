@@ -22,6 +22,9 @@ const OUTSIDE := -1
 ## Game minutes until a room without a fire has lost two thirds of its extra warmth.
 @export var holds_warmth_for := 120.0
 
+## What people did about it: felt on the walls makes the warmth last this many times as long.
+var insulation := 1.0
+
 ## One per room, in °C.
 var temperatures := PackedFloat32Array()
 
@@ -145,7 +148,7 @@ func _on_ticked() -> void:
 	change.resize(rooms.size())
 	var outside := _get_outside()
 	for i in rooms.size():
-		change[i] = (_get_unheated() - temperatures[i]) / holds_warmth_for
+		change[i] = (_get_unheated() - temperatures[i]) / (holds_warmth_for * insulation)
 		for fire: HeatSource in _fires[i]:
 			change[i] += fire.get_warmth() * _get_reaction(i)
 	for opening in _openings:

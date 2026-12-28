@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HeatSourceType" format=3]
+
+[ext_resource type="Script" path="res://world/heat/heat_source_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"home_stove"
+name_key = "HEAT_HOME_STOVE"
+capacity_minutes = 600.0
+burn_rate = 1.0
+room_warmth = 0.55
+radiance = 24.0
+reach_m = 2.6
+light_radius_m = 6.0
+light_strength = 0.95

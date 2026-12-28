@@ -94,6 +94,8 @@ func test_unopened_furniture_keeps_its_loot() -> void:
 			grid.add(stack)
 		for stack in grid.stacks:
 			expected[stack.item.id] = expected.get(stack.item.id, 0) + stack.count
+		if container.type.id == &"workbench" and main.sister.home.building.is_ancestor_of(container):
+			expected[&"axe"] = expected.get(&"axe", 0) + 1       # father's, see Home.begin()
 		for id in piece.yields:
 			expected[id] = expected.get(id, 0) + piece.yields[id]
 		for pile in get_tree().get_nodes_in_group(&"ground_piles"):
@@ -223,10 +225,15 @@ func test_how_much_wood_there_is() -> void:
 	var main := await start_game()
 	check(main != null, "")
 	var total := {}
+	var trees := 0
 	var pieces := get_tree().get_nodes_in_group(&"furniture")
 	for piece: Breakable in pieces:
 		check(piece.get_parent().has_node(^"Debris") and not piece.yields.is_empty(), "%s is complete" % EntityId.of(piece))
+		if piece.needs_axe:                       # living trees, a day's work with an axe
+			trees += piece.yields[&"firewood"]
+			continue
 		for id in piece.yields:
 			total[id] = total.get(id, 0) + piece.yields[id]
-	print("        %d pieces of furniture: %s" % [pieces.size(), total])
-	check(total[&"firewood"] > 40 and total[&"firewood"] < 90, "firewood")
+	print("        %d pieces of furniture: %s, and %d in the trees" % [pieces.size(), total, trees])
+	check(total[&"firewood"] > 40 and total[&"firewood"] < 110, "firewood")
+	check(trees > 100 and trees < 220, "in the trees")

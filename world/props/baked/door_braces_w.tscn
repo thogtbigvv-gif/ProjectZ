@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="1_alvsh"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_w_braces.png" id="2_ca768"]
+
+[node name="Braces" type="Node2D" unique_id=1427364474]
+y_sort_enabled = true
+script = ExtResource("1_alvsh")
+texture = ExtResource("2_ca768")
+origin = Vector2(27, 49)
+slope = -0.5
+span = Vector2(-32, 0)
+base_y = 1.0

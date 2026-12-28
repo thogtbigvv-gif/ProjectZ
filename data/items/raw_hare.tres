@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/raw_hare.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"raw_hare"
+name_key = "ITEM_RAW_HARE"
+description_key = "ITEM_RAW_HARE_DESC"
+category = 0
+rarity = 1
+icon = ExtResource("4")
+weight_kg = 1.4
+grid_size = Vector2i(2, 1)

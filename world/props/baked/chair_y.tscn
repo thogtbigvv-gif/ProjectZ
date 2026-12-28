@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_nc18i"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/chair_y_shadow.png" id="2_2d2wv"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/chair_y.png" id="3_vm7dj"]
+[ext_resource type="Script" path="res://world/props/breakable.gd" id="4_e3rrk"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/debris_wood.png" id="5_ttnsp"]
+
+[node name="ChairY" type="StaticBody2D" unique_id=612250869]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_nc18i")
+cover_rect = Rect2(-9, -30, 18, 34)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=435989594]
+z_index = -10
+texture = ExtResource("2_2d2wv")
+centered = false
+offset = Vector2(-8, -10)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=1351369487]
+texture = ExtResource("3_vm7dj")
+centered = false
+offset = Vector2(-9, -30)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=2008353695]
+polygon = PackedVector2Array(-0.22627401, -4.6386204, 9.277241, 0.11313701, 0.22627401, 4.6386204, -9.277241, -0.11313701)
+
+[node name="Breakable" type="Node" parent="." unique_id=1231019640]
+script = ExtResource("4_e3rrk")
+toughness = 30.0
+yields = Dictionary[StringName, int]({
+&"firewood": 1
+})
+
+[node name="Debris" type="Sprite2D" parent="." unique_id=805424004]
+visible = false
+z_index = -8
+texture = ExtResource("5_ttnsp")
+centered = false
+offset = Vector2(-12, -13)

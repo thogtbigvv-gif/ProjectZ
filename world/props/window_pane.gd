@@ -8,6 +8,8 @@ extends StaticBody2D
 signal broken
 
 const GLINT := Color("8199a3")
+## What the planks across a boarded window can take, on the scale of doors.
+const BOARDS_HEALTH := 90.0
 
 ## Stable ID, written by the bakers. See EntityId.
 @export var entity_id: StringName
@@ -17,8 +19,14 @@ const GLINT := Color("8199a3")
 @export var axis := "n"
 ## Row of the broken version in the wall atlas.
 @export var broken_row := 0
+## Row of the version with planks nailed across it, or -1 if there is none.
+@export var boarded_row := -1
 
 var is_broken := false
+## Planks instead of glass. Lets no light out and no wind in, as long as they hold.
+var is_boarded := false
+
+var _boards_left := BOARDS_HEALTH
 
 
 func _init() -> void:
@@ -30,9 +38,15 @@ func _ready() -> void:
 	add_to_group(&"windows")
 
 
-## Any blow is enough. `source` is who made the noise.
-func receive_hit(_amount: float, source: Node2D) -> void:
+## Any blow is enough for glass. `source` is who made the noise.
+func receive_hit(amount: float, source: Node2D) -> void:
 	if is_broken:
+		return
+	if is_boarded:
+		_boards_left -= amount
+		Sounds.play(&"door_hit_wood" if _boards_left > 0.0 else &"door_break_wood", get_centre(), source)
+		if _boards_left <= 0.0:
+			_break()
 		return
 	_break()
 	var towards := Iso.to_screen(Iso.direction(source.global_position, get_centre())).normalized() if source != null else Vector2.UP
@@ -40,26 +54,47 @@ func receive_hit(_amount: float, source: Node2D) -> void:
 	Sounds.play(&"glass_break", get_centre(), source)
 
 
+func can_be_boarded() -> bool:
+	return boarded_row >= 0 and (not is_boarded or _boards_left < BOARDS_HEALTH)
+
+
+## Nails planks across it, whether there is glass left or not.
+func board_up() -> void:
+	is_boarded = true
+	is_broken = false
+	_boards_left = BOARDS_HEALTH
+	collision_layer = CollisionLayers.BREAKABLE
+	_paint(boarded_row)
+
+
 func get_centre() -> Vector2:
 	return global_position + _middle()
 
 
 func save_state() -> Dictionary:
-	return {broken = is_broken}
+	return {broken = is_broken, boards = _boards_left if is_boarded else 0.0}
 
 
 func load_state(state: Dictionary) -> void:
+	if state.get("boards", 0.0) > 0.0 and boarded_row >= 0:
+		board_up()
+		_boards_left = state.boards
 	if state.get("broken", false) and not is_broken:
 		_break()
 
 
 func _break() -> void:
 	is_broken = true
+	is_boarded = false
 	collision_layer = 0
+	_paint(broken_row)
+	broken.emit()
+
+
+func _paint(row: int) -> void:
 	var building := get_parent().get_parent() as Building
 	if building != null:
-		Building.put_wall(building.get_node(NodePath(layer_name)) as TileMapLayer, axis, cell, broken_row)
-	broken.emit()
+		Building.put_wall(building.get_node(NodePath(layer_name)) as TileMapLayer, axis, cell, row)
 
 
 func _middle() -> Vector2:

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/story_book.tres" id="story_book"]
+[ext_resource type="Resource" path="res://data/items/battery.tres" id="battery"]
+[ext_resource type="Resource" path="res://data/items/lighter.tres" id="lighter"]
+
+[sub_resource type="Resource" id="entry_story_book"]
+script = ExtResource("entry")
+item = ExtResource("story_book")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_battery"]
+script = ExtResource("entry")
+item = ExtResource("battery")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_lighter"]
+script = ExtResource("entry")
+item = ExtResource("lighter")
+weight = 0.5
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.35
+rolls_min = 1
+rolls_max = 1
+entries = Array[ExtResource("entry")]([SubResource("entry_story_book"), SubResource("entry_battery"), SubResource("entry_lighter")])

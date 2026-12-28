@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SoundEvent" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_event.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/trap_tins_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/trap_tins_2.wav" id="s2"]
+
+[resource]
+script = ExtResource("1")
+id = &"trap_tins"
+streams = Array[AudioStream]([ExtResource("s1"), ExtResource("s2")])
+volume_db = -5.0
+range_m = 26.0
+noise_m = 9.0
+priority = 3

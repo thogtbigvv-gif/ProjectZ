@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_ppiwp"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/drawings_n_1.png" id="2_gdfe2"]
+
+[node name="DrawingsN1" type="Node2D" unique_id=833530472]
+y_sort_enabled = true
+script = ExtResource("1_ppiwp")
+base_offset = Vector2(4, -41)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=1924684906]
+position = Vector2(0, 9)
+texture = ExtResource("2_gdfe2")
+centered = false
+offset = Vector2(4, -41)

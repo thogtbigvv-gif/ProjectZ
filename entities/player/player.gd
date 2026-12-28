@@ -9,6 +9,10 @@ signal container_opened(container: LootContainer)
 signal note_opened(note: Note)
 ## The player wants to lie or sit down. The answer comes from the screen, see RestPanel.
 signal rest_requested(spot: RestSpot)
+signal stove_opened(stove: HomeStove)
+signal toolbox_opened(toolbox: Toolbox)
+signal sister_addressed(sister: Sister)
+signal cooked(recipe: Recipe)
 ## Something the player should be told, as a translation key.
 signal noticed(key: String)
 

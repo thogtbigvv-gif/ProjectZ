@@ -13,6 +13,9 @@
 [ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
 [ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
 [ext_resource type="Resource" path="res://data/items/rucksack.tres" id="rucksack"]
+[ext_resource type="Resource" path="res://data/items/nails.tres" id="nails"]
+[ext_resource type="Resource" path="res://data/items/wire.tres" id="wire"]
+[ext_resource type="Resource" path="res://data/items/sheet_metal.tres" id="sheet_metal"]
 
 [sub_resource type="Resource" id="entry_jam_jar"]
 script = ExtResource("entry")
@@ -71,9 +74,26 @@ script = ExtResource("entry")
 item = ExtResource("rucksack")
 weight = 1.0
 
+[sub_resource type="Resource" id="entry_nails"]
+script = ExtResource("entry")
+item = ExtResource("nails")
+weight = 4.0
+count_min = 2
+count_max = 4
+
+[sub_resource type="Resource" id="entry_wire"]
+script = ExtResource("entry")
+item = ExtResource("wire")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_sheet_metal"]
+script = ExtResource("entry")
+item = ExtResource("sheet_metal")
+weight = 3.0
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.15
 rolls_min = 1
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_jam_jar"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_coal"), SubResource("entry_duct_tape"), SubResource("entry_hard_hat"), SubResource("entry_rag"), SubResource("entry_steel_pipe"), SubResource("entry_water_bottle"), SubResource("entry_empty_bottle"), SubResource("entry_rucksack")])
+entries = Array[ExtResource("entry")]([SubResource("entry_jam_jar"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_coal"), SubResource("entry_duct_tape"), SubResource("entry_hard_hat"), SubResource("entry_rag"), SubResource("entry_steel_pipe"), SubResource("entry_water_bottle"), SubResource("entry_empty_bottle"), SubResource("entry_rucksack"), SubResource("entry_nails"), SubResource("entry_wire"), SubResource("entry_sheet_metal")])

@@ -8,12 +8,16 @@ signal broken
 
 ## Tools that do less than this to a door are not up to it: nobody ruins a knife on a table.
 const LEAST_DAMAGE := 5.0
+## What an axe does to a door.
+const AXE_DAMAGE := 40.0
 const SPLINTERS := Color("8a6d52")
 
 ## Same scale as the health of doors and the `door_damage` of weapons.
 @export var toughness := 80.0
 ## Item ID -> number of pieces.
 @export var yields: Dictionary[StringName, int] = {}
+## A living tree: everything else than an edge only takes off bark.
+@export var needs_axe := false
 
 var damage := 0.0
 var is_broken := false

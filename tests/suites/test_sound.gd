@@ -191,7 +191,12 @@ func test_doors_make_noise() -> void:
 	var doors := get_tree().get_nodes_in_group(&"doors")
 	var styles := {}
 	for door: Door in doors:
+		if door.is_broken:                       # the back gate of the family's yard, until it is repaired
+			door.repair()
 		styles[door.style] = true
+		if door.is_sealed:
+			_check_sealed(door, main.player)
+			continue
 		door.unlock()
 		_noises.clear()
 		door.call(&"_on_interacted", main.player)
@@ -204,6 +209,15 @@ func test_doors_make_noise() -> void:
 		check(_radii() == [SoundBank.get_event(StringName("door_hit_%s" % door.style)).noise_m, SoundBank.get_event(StringName("door_break_%s" % door.style)).noise_m],
 				"%s: blows reported %s" % [EntityId.of(door), _radii()])
 	check(styles.size() == 2, "both kinds of door are there: %s" % [styles.keys()])
+
+
+## Somebody lives behind it: it stays shut and it holds.
+func _check_sealed(door: Door, player: Player) -> void:
+	_noises.clear()
+	door.call(&"_on_interacted", player)
+	door.receive_hit(100000.0, player)
+	check(_radii() == [SoundBank.get_event(&"door_knock").noise_m, SoundBank.get_event(&"door_hit_wood").noise_m], "knocking, a blow: %s" % [_radii()])
+	check(not door.is_open and not door.is_broken, "%s stays shut" % EntityId.of(door))
 
 
 func test_blows_make_noise() -> void:
@@ -230,7 +244,7 @@ func test_every_window_breaks_from_both_sides() -> void:
 	player.inventory.grid.add(ItemDatabase.make(&"steel_pipe"))
 	player.inventory.equip(player.inventory.grid.stacks.back())
 	var panes := get_tree().get_nodes_in_group(&"windows")
-	check(panes.size() == 25, "%d windows" % panes.size())
+	check(panes.size() == 31, "%d windows" % panes.size())
 	for i in panes.size():
 		var pane := panes[i] as WindowPane
 		var building := pane.get_parent().get_parent() as Building

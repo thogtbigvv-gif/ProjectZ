@@ -5,7 +5,7 @@ extends Resource
 ## What an item can do is a list of property blocks (weapon, food, clothing ...).
 ## An item may have several: a frying pan could be both a weapon and a cooking tool.
 
-enum Category { FOOD, DRINK, MEDICAL, WEAPON, TOOL, CLOTHING, BAG }
+enum Category { FOOD, DRINK, MEDICAL, WEAPON, TOOL, CLOTHING, BAG, MATERIAL, TOY }
 enum Slot { NONE, HAND, BACK, HEAD, BODY }
 ## How often it turns up, compared to other things that belong in the same place.
 enum Rarity { COMMON, UNCOMMON, RARE, EXCEPTIONAL }

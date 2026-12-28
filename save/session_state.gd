@@ -22,12 +22,20 @@ static func capture(main: Main) -> Dictionary:
 		windows = {},
 		containers = {},
 		furniture = {},
+		traps = _collect(main, &"traps"),
+		snares = _collect(main, &"snares"),
+		story = main.story.save_state(),
 	}
+	var home := Home.find(main)
+	if home != null:
+		data.home = home.save_state()
+	if is_instance_valid(main.sister):
+		data.sister = main.sister.save_state()
 	for fire: HeatSource in main.get_tree().get_nodes_in_group(&"heat_sources"):
 		if fire.fuel_minutes > 0.0:
 			data.fires[EntityId.of(fire)] = fire.save_state()
 	for window: WindowPane in main.get_tree().get_nodes_in_group(&"windows"):
-		if window.is_broken:
+		if window.is_broken or window.is_boarded:
 			data.windows[EntityId.of(window)] = window.save_state()
 	for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
 		if container.is_opened():
@@ -43,6 +51,11 @@ static func restore(main: Main, data: Dictionary) -> void:
 	EntityId.next_number = int(data.get("next_id", 1))
 	main.clock.load_state(data.world.get("clock", {}))
 	main.weather.load_state(data.world.get("weather", {}))
+	# What was built brings containers, traps and stronger doors with it, so it comes first.
+	main.story.load_state(data.get("story", {}))
+	var home := Home.find(main)
+	if home != null and data.has("home"):
+		home.load_state(data.home)
 	for climate: RoomClimate in main.get_tree().get_nodes_in_group(&"room_climates"):
 		climate.load_state(data.rooms.get(EntityId.of(climate), {}))
 	for fire: HeatSource in main.get_tree().get_nodes_in_group(&"heat_sources"):
@@ -68,8 +81,17 @@ static func restore(main: Main, data: Dictionary) -> void:
 			door.load_state(data.doors[id])
 	for window: WindowPane in main.get_tree().get_nodes_in_group(&"windows"):
 		window.load_state(data.windows.get(EntityId.of(window), {}))
+	for group: StringName in [&"traps", &"snares"]:
+		var saved: Dictionary = data.get(String(group), {})
+		for thing: Node in main.get_tree().get_nodes_in_group(group):
+			if saved.has(EntityId.of(thing)):
+				thing.call(&"load_state", saved[EntityId.of(thing)])
 	for stack in main.player.load_state(data.player):
 		main.item_drops.drop(stack, main.player.global_position)
+	if is_instance_valid(main.sister):
+		main.sister.load_state(data.get("sister", {}))
+	if home != null and not data.has("home"):    # from before there was a home: they have just arrived
+		home.begin()
 	for id: String in data.zombies:
 		var state: Dictionary = data.zombies[id]
 		main.spawn_zombie(SaveFile.unpack_point(state.get("position")), _config(state), StringName(id)).load_state(state)

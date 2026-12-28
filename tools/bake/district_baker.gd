@@ -21,6 +21,7 @@ func run(tree: SceneTree) -> bool:
 	var ok := _builder.bake(Blueprints.apartment_block(), BUILDINGS + "apartment_block.tscn")
 	ok = _builder.bake(Blueprints.corner_shop(), BUILDINGS + "corner_shop.tscn") and ok
 	ok = _builder.bake(Blueprints.garages(), BUILDINGS + "garages.tscn") and ok
+	ok = _builder.bake(Blueprints.family_house(), BUILDINGS + "family_house.tscn") and ok
 	var gers := Blueprints.gers()
 	for ger: String in gers:
 		ok = _builder.bake_ger(gers[ger], BUILDINGS + ger + ".tscn") and ok
@@ -48,6 +49,14 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 		var step := Vector2i(1, 0) if run[0] == "n" else Vector2i(0, 1)
 		for i in int(run[3]):
 			_builder.put(fences, run[0], Vector2i(run[1], run[2]) + step * i, run[4] if run.size() > 4 else "fence_solid")
+	for item: Array in plan.gates:
+		var gate := (load(PROPS + "door_gate_%s.tscn" % item[0]) as PackedScene).instantiate() as Door
+		gate.position = Iso.tile_to_screen(Vector2(item[1], item[2]))
+		gate.entity_id = EntityId.at("gate", Vector2(item[1], item[2]))
+		gate.starts_broken = item.size() > 3 and item[3] == "broken"
+		BakeUtil.add(sorted, gate, "Gate")
+	for item: Array in plan.upgrades:
+		BuildingBaker.add_upgrade_part(sorted, item)
 	for item: Array in plan.props:
 		BuildingBaker.stock_up(_place(sorted, PROPS + item[0] + ".tscn", Vector2(item[1], item[2])) as Prop, item)
 	_plant_surroundings(sorted, size, margin)
@@ -189,7 +198,7 @@ func _plant_surroundings(parent: Node, size: Vector2i, margin: int) -> void:
 			continue
 		taken.append(at)
 		var kind: String = ["pine_a", "pine_a", "pine_b", "pine_b", "tree_a", "tree_b"][_rng.randi_range(0, 5)]
-		_place(group, PROPS + kind + ".tscn", at)
+		_place(group, PROPS + kind + "_far.tscn", at)
 
 
 ## Invisible walls around the playable square.

@@ -19,7 +19,7 @@ const FLOORS := {snow = "snow", trampled = "snow", asphalt = "hard", pavers = "h
 
 
 func run() -> bool:
-	return _frames("survivor") and _frames("walker") and _held() and _fire() and _ground() and _walls(true) and _walls(false)
+	return _frames("survivor") and _frames("walker") and _frames("sister") and _held() and _fire() and _ground() and _walls(true) and _walls(false)
 
 
 func _frames(character: String) -> bool:

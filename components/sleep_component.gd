@@ -111,8 +111,11 @@ func get_warnings(at: RestSpot, shelter: Shelter, hours: float) -> Array[String]
 	var warnings: Array[String] = []
 	if shelter.broken_windows > 0:
 		warnings.append("REST_WARN_WINDOW")
-	if _player.body_temperature.get_deficit_with(at.bedding) > 0.0:
+	if _player.body_temperature.get_deficit_with(at.bedding + at.extra_bedding) > 0.0:
 		warnings.append("REST_WARN_COLD")
+	var sister := Sister.find(_player)
+	if sister != null and sister.home != null and not sister.needs.is_paused and not sister.home.is_inside(_player.global_position):
+		warnings.append("REST_WARN_SISTER")
 	var fire := HeatSource.find_burning(_player, 8.0)
 	if fire != null and fire.get_minutes_left() < hours * 60.0:
 		warnings.append("REST_WARN_FIRE")
@@ -157,7 +160,7 @@ func _start(new_mode: Mode, at: RestSpot, minutes: float) -> bool:
 	_stage_before = _player.body_temperature.stage
 	_needs_before = Vector2(_player.needs.satiety, _player.needs.hydration)
 	_player.rest.is_asleep = mode == Mode.SLEEP
-	_player.body_temperature.bedding = at.bedding
+	_player.body_temperature.bedding = at.bedding + at.extra_bedding
 	started.emit(mode == Mode.SLEEP)
 	return true
 

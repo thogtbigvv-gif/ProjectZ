@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/toy_horse.png" id="4"]
+[ext_resource type="Script" path="res://items/properties/gift_properties.gd" id="gift"]
+
+[sub_resource type="Resource" id="gift"]
+script = ExtResource("gift")
+activity = &"play"
+joy = 25.0
+
+[resource]
+script = ExtResource("1")
+id = &"toy_horse"
+name_key = "ITEM_TOY_HORSE"
+description_key = "ITEM_TOY_HORSE_DESC"
+category = 8
+rarity = 1
+icon = ExtResource("4")
+weight_kg = 0.2
+properties = Array[ExtResource("3")]([SubResource("gift")])

@@ -1,0 +1,18 @@
+[
+	{"id": "sleep", "spots": ["bed"], "pose": "sleep", "minutes": [60, 90], "hours": [0, 24], "weight": 0},
+	{"id": "nap", "spots": ["bed"], "pose": "sleep", "minutes": [40, 80], "hours": [12, 17], "weight": 0.5, "when": ["her_energy < 45"], "ask": true, "says": "do_nap"},
+	{"id": "eat", "spots": ["chair"], "pose": "eat", "minutes": [14, 22], "hours": [0, 24], "weight": 0},
+	{"id": "warm_up", "spots": ["stove"], "pose": "sit", "minutes": [20, 45], "hours": [0, 24], "weight": 0.5, "when": ["fire"], "joy": 1, "ask": true, "says": "do_warm_up"},
+	{"id": "read", "spots": ["shelf", "rug", "stove"], "pose": "read", "minutes": [25, 70], "hours": [8, 21], "weight": 1.0, "joy": 5, "likes": "read", "ask": true, "says": "do_read"},
+	{"id": "draw", "spots": ["rug", "toys"], "pose": "draw", "minutes": [30, 75], "hours": [8, 20], "weight": 1.1, "joy": 7, "likes": "draw", "ask": true, "says": "do_draw"},
+	{"id": "play", "spots": ["toys"], "pose": "play", "minutes": [25, 80], "hours": [7.5, 20], "weight": 1.2, "joy": 7, "likes": "play", "ask": true, "says": "do_play"},
+	{"id": "sit", "spots": ["armchair", "chair"], "pose": "perch", "minutes": [10, 30], "hours": [7, 21.5], "weight": 0.6},
+	{"id": "look_out", "spots": ["window"], "pose": "idle", "minutes": [6, 18], "hours": [7, 21], "weight": 0.7, "says": "do_look_out"},
+	{"id": "wait", "spots": ["window"], "pose": "idle", "minutes": [15, 40], "hours": [7, 22], "weight": 1.6, "when": ["not home", "alone_hours > 1.5"], "says": "do_wait"},
+	{"id": "look_at_photos", "spots": ["photos"], "pose": "idle", "minutes": [5, 14], "hours": [7, 21], "weight": 0.4, "joy": -4, "says": "do_photos"},
+	{"id": "sweep", "spots": ["sweep"], "pose": "sweep", "minutes": [12, 25], "hours": [8, 19], "weight": 0.3, "joy": 2, "ask": true, "says": "do_sweep"},
+	{"id": "help", "spots": ["kitchen"], "pose": "idle", "minutes": [12, 25], "hours": [8, 20], "weight": 0.35, "when": ["home"], "joy": 3, "ask": true, "says": "do_help"},
+	{"id": "wander", "spots": ["rug", "kitchen", "door", "sweep", "window"], "pose": "idle", "minutes": [2, 6], "hours": [7, 21], "weight": 1.0},
+	{"id": "greet", "spots": ["door"], "pose": "idle", "minutes": [2, 4], "hours": [0, 24], "weight": 0},
+	{"id": "hide", "spots": ["hide"], "pose": "hide", "minutes": [12, 25], "hours": [0, 24], "weight": 0}
+]

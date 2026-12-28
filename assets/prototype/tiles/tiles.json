@@ -306,6 +306,96 @@
         "solid": true,
         "sight": false,
         "door": false
+      },
+      "home_solid": {
+        "row": 44,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "home_window": {
+        "row": 45,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "home_door": {
+        "row": 46,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "home_stub": {
+        "row": 47,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "home_stub_door": {
+        "row": 48,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "home_window_broken": {
+        "row": 49,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "cosy_solid": {
+        "row": 50,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "cosy_window": {
+        "row": 51,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "cosy_door": {
+        "row": 52,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "cosy_stub": {
+        "row": 53,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "cosy_stub_door": {
+        "row": 54,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "cosy_window_broken": {
+        "row": 55,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "home_window_boarded": {
+        "row": 56,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "cosy_window_boarded": {
+        "row": 57,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "store_window_boarded": {
+        "row": 58,
+        "solid": true,
+        "sight": true,
+        "door": false
       }
     }
   }
