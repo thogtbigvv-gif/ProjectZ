@@ -7,19 +7,19 @@
 [ext_resource type="Script" path="res://loot/loot_container.gd" id="5_mvwia"]
 [ext_resource type="Resource" path="res://data/containers/dish_shelf.tres" id="6_eigsh"]
 
-[node name="GerShelfY" type="StaticBody2D" unique_id=1163700412]
+[node name="GerShelfY" type="StaticBody2D" unique_id=570914001]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_4g32m")
 cover_rect = Rect2(-14, -37, 28, 44)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1739920568]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=453630227]
 z_index = -10
 texture = ExtResource("2_y6pe0")
 centered = false
 offset = Vector2(-14, -14)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1391827269]
+[node name="Visual" type="Node2D" parent="." unique_id=792856250]
 y_sort_enabled = true
 script = ExtResource("3_vonpr")
 texture = ExtResource("4_u376g")
@@ -27,10 +27,10 @@ origin = Vector2(14, 37)
 slope = -0.5
 span = Vector2(-9.729782, 9.729782)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=422245469]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=323082843]
 polygon = PackedVector2Array(5.6568546, -6.9013624, 13.802725, -2.8284273, -5.6568546, 6.9013624, -13.802725, 2.8284273)
 
-[node name="Container" type="Area2D" parent="." unique_id=1147287187]
+[node name="Container" type="Area2D" parent="." unique_id=1288763743]
 position = Vector2(6.7882257, 3.3941128)
 collision_layer = 8
 collision_mask = 0
@@ -38,5 +38,5 @@ monitoring = false
 script = ExtResource("5_mvwia")
 type = ExtResource("6_eigsh")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1966365400]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=483190102]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

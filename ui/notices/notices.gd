@@ -47,6 +47,9 @@ func bind(player: Player) -> void:
 	player.body_temperature.stage_changed.connect(_on_cold_stage_changed)
 	_rest_stage = player.rest.stage
 	player.rest.stage_changed.connect(_on_rest_stage_changed)
+	player.sleep.ended.connect(func(reason: String) -> void:
+		if not reason.is_empty():
+			show_toast(tr(reason)))
 	_was_limping = player.is_limping()
 	player.health.changed.connect(func(_current: float, _maximum: float) -> void: _on_health_changed())
 

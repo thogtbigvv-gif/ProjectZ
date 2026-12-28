@@ -6,27 +6,27 @@
 [ext_resource type="Script" path="res://loot/loot_container.gd" id="4_1dyn0"]
 [ext_resource type="Resource" path="res://data/containers/coal_bin.tres" id="5_0o7tf"]
 
-[node name="CoalBin" type="StaticBody2D" unique_id=403230967]
+[node name="CoalBin" type="StaticBody2D" unique_id=547690262]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_nxh3p")
 cover_rect = Rect2(-25, -35, 50, 47)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1284997110]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1242295170]
 z_index = -10
 texture = ExtResource("2_5p80s")
 centered = false
 offset = Vector2(-25, -17)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=735797705]
+[node name="Visual" type="Sprite2D" parent="." unique_id=255162593]
 texture = ExtResource("3_wp2fu")
 centered = false
 offset = Vector2(-25, -35)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=264131286]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=212691632]
 polygon = PackedVector2Array(-4.525483, -12.44508, 24.89016, 2.2627416, 4.525483, 12.44508, -24.89016, -2.2627416)
 
-[node name="Container" type="Area2D" parent="." unique_id=2045182163]
+[node name="Container" type="Area2D" parent="." unique_id=120065655]
 position = Vector2(-12.897628, 6.448814)
 collision_layer = 8
 collision_mask = 0
@@ -34,5 +34,5 @@ monitoring = false
 script = ExtResource("4_1dyn0")
 type = ExtResource("5_0o7tf")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=682381524]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=281880747]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

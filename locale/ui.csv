@@ -132,6 +132,44 @@ CONTAINER_WATER_CART,Water cart,Усны тэрэг
 CONTAINER_COAL_BIN,Coal bin,Нүүрсний сав
 CONTAINER_DUMPSTER,Dumpster,Хогийн контейнер
 CONTAINER_TRASH,Rubbish,Хог
+ACTION_REST,Rest,Амрах
+ACTION_WAIT,Wait,Хүлээх
+REST_BED,Bed,Ор
+REST_MATTRESS,Mattress,Матрас
+REST_ARMCHAIR,Armchair,Түшлэгтэй сандал
+REST_BENCH,Bench,Вандан сандал
+REST_BUS_STOP,Bus stop,Автобусны буудал
+REST_SLEEP,Sleep (%d h),Унтах (%d ц)
+REST_WAIT_HOUR,Wait an hour,Нэг цаг хүлээх
+REST_WAIT_MORNING,Wait until morning,Өглөө болтол хүлээх
+REST_NOT_NOW,Not now,Одоо биш
+REST_WAKE_KEYS,Press any key to get up,Босохын тулд дурын товч дар
+REST_WAKE_TOUCH,Tap to get up,Босохын тулд дэлгэцэнд хүр
+REST_STATE_RESTED,You are well rested.,Чи сайн амарсан байна.
+REST_STATE_TIRED,You are tired.,Чи ядарсан байна.
+REST_STATE_WORN_OUT,You can hardly stay awake.,Чи арай ядан сэрүүн байна.
+REST_HUNTED,They are looking for you.,Тэд чамайг хайж байна.
+REST_NOT_ALONE,You are not alone here.,Чи энд ганцаараа биш байна.
+REST_FREEZING,You would freeze to death.,Чи хөлдөж үхнэ.
+REST_OUTSIDE,You cannot sleep out in the open.,Ил задгай газар унтаж болохгүй.
+REST_OPEN,Anyone could walk in. Close the doors first.,Хэн ч орж ирж чадна. Эхлээд хаалгаа хаа.
+REST_NEEDS,Too hungry or thirsty to fall asleep.,Өлсөж цангаад нойр хүрэхгүй байна.
+REST_NOT_TIRED,Not tired enough to sleep.,Унтахаар ядраагүй байна.
+REST_RISK_LOW,It is quiet around here.,Энд эргэн тойрон нам гүм байна.
+REST_RISK_SOME,Some of them are around. They may find you.,Ойр хавьд цөөн хэд нь байна. Чамайг олж магадгүй.
+REST_RISK_HIGH,Many of them are close. They will probably find you.,Ойрхон олон нь байна. Чамайг олох нь бараг гарцаагүй.
+REST_WARN_WINDOW,A broken window lets in the cold and lets out every sound.,Хагархай цонхоор хүйтэн орж чимээ гадагш гарна.
+REST_WARN_COLD,It is too cold here for you.,Энд чамд хэтэрхий хүйтэн байна.
+REST_WARN_FIRE,The fire will not last that long.,Гал тийм удаан асахгүй.
+REST_WARN_THIRST,Drink something first.,Эхлээд ус уу.
+WOKE_PAIN,Pain wakes you up,Өвдөлт чамайг сэрээлээ
+WOKE_DANGER,They are here!,Тэд ирчихлээ!
+WOKE_NOISE,You heard something outside,Гаднаас чимээ сонсогдлоо
+WOKE_COLD,The cold wakes you up,Хүйтэн чамайг сэрээлээ
+WOKE_THIRST,Thirst wakes you up,Цангаа чамайг сэрээлээ
+WOKE_HUNGER,Hunger wakes you up,Өлсгөлөн чамайг сэрээлээ
+WOKE_RESTED,You feel rested,Чи сайхан амарлаа
+WOKE_WAITED,Time has passed,Цаг өнгөрлөө
 ACTION_READ,Read,Унших
 ACTION_PUT_DOWN,Put down,Тавих
 ACTION_LOCKED_DOOR,Locked door,Түгжээтэй хаалга

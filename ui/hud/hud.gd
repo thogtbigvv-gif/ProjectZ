@@ -61,6 +61,8 @@ func bind(player: Player) -> void:
 		_hydration.reset(hydration / NeedsComponent.MAXIMUM))
 	_rest.reset(player.rest.value / RestComponent.MAXIMUM)
 	player.rest.changed.connect(func(value: float) -> void: _rest.reset(value / RestComponent.MAXIMUM))
+	player.sleep.started.connect(func(_is_asleep: bool) -> void: _prompt.hide())
+	player.sleep.ended.connect(func(_reason: String) -> void: _prompt.visible = _prompt_target != null)
 	_body = player.body_temperature
 	player.inventory.equipment_changed.connect(func(slot: ItemDefinition.Slot) -> void:
 		if slot == ItemDefinition.Slot.HAND:

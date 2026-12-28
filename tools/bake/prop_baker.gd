@@ -25,6 +25,12 @@ const FIRES := {
 	fireplace = ["fireplace", "flame_small", Vector3(0.0, 0.26, 0.20)],
 	fire_barrel = ["fire_barrel", "flame_large", Vector3(0.0, 0.0, 0.72)],
 }
+## Where one can lie or sit down: [name, how well one sleeps, bedding in degrees, share of the wind kept off].
+const REST_SPOTS := {
+	bed_x = ["REST_BED", 1.0, 14.0, 0.0], bed_y = ["REST_BED", 1.0, 14.0, 0.0], mattress = ["REST_MATTRESS", 0.8, 8.0, 0.0],
+	armchair_x = ["REST_ARMCHAIR", 0.6, 5.0, 0.0], armchair_y = ["REST_ARMCHAIR", 0.6, 5.0, 0.0],
+	bench = ["REST_BENCH", 0.0, 0.0, 0.0], bus_stop = ["REST_BUS_STOP", 0.0, 0.0, 0.7],
+}
 ## Vehicles whose battery may have survived the frost, see CarAlarm.
 const ALARMS := ["car_blue_x", "car_blue_y", "car_white_x", "car_white_y", "car_red_y", "van_x", "van_y"]
 ## Parts of buildings, see BuildingBaker.bake_ger().
@@ -86,6 +92,8 @@ func _solid(prop_name: String, info: Dictionary) -> Node2D:
 		BakeUtil.add(root, CarAlarm.new(), "Alarm")
 	if prop_name == "note":
 		_note(root)
+	if REST_SPOTS.has(prop_name):
+		_rest_spot(root, REST_SPOTS[prop_name])
 	if FIRES.has(prop_name):
 		_fire(root, FIRES[prop_name], size.y)
 	root.cover_rect = Rect2(-origin, texture.get_size())
@@ -112,6 +120,19 @@ func _note(root: Node2D) -> void:
 	var area := CollisionPolygon2D.new()
 	area.polygon = Iso.ground_circle(0.4)
 	BakeUtil.add(note, area, "Shape")
+
+
+## Used from whichever side is free, so it sits in the middle.
+func _rest_spot(root: Node2D, info: Array) -> void:
+	var spot := RestSpot.new()
+	spot.name_key = info[0]
+	spot.quality = info[1]
+	spot.bedding = info[2]
+	spot.shelter = info[3]
+	BakeUtil.add(root, spot, "Rest")
+	var area := CollisionPolygon2D.new()
+	area.polygon = Iso.ground_circle(0.5)
+	BakeUtil.add(spot, area, "Shape")
 
 
 ## The handle sits just in front of the furniture, never inside the wall behind it.

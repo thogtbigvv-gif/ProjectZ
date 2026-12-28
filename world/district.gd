@@ -17,8 +17,12 @@ func _ready() -> void:
 
 ## The building somebody is in, or null out in the open.
 static func building_at(who: Node2D) -> Building:
-	for building: Building in who.get_tree().get_nodes_in_group(&"buildings"):
-		if building.contains(who.global_position):
+	return building_at_point(who, who.global_position)
+
+
+static func building_at_point(node: Node, point: Vector2) -> Building:
+	for building: Building in node.get_tree().get_nodes_in_group(&"buildings"):
+		if building.contains(point):
 			return building
 	return null
 

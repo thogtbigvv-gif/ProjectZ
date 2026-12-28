@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://loot/loot_container.gd" id="5_na2s7"]
 [ext_resource type="Resource" path="res://data/containers/wardrobe.tres" id="6_1er3o"]
 
-[node name="WardrobeX" type="StaticBody2D" unique_id=294049]
+[node name="WardrobeX" type="StaticBody2D" unique_id=1540940487]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -15,23 +15,23 @@ script = ExtResource("1_3e57x")
 fades = true
 cover_rect = Rect2(-21, -67, 42, 77)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1680768782]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=774900604]
 z_index = -10
 texture = ExtResource("2_jy8c5")
 centered = false
 offset = Vector2(-20, -23)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1738561133]
+[node name="Visual" type="Node2D" parent="." unique_id=1659499021]
 y_sort_enabled = true
 script = ExtResource("3_mt6q5")
 texture = ExtResource("4_12a4v")
 origin = Vector2(21, 67)
 span = Vector2(-13.350165, 13.350165)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=734911746]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=247574174]
 polygon = PackedVector2Array(-7.014499, -9.842926, 19.685852, 3.5072496, 7.014499, 9.842926, -19.685852, -3.5072496)
 
-[node name="Container" type="Area2D" parent="." unique_id=1898754352]
+[node name="Container" type="Area2D" parent="." unique_id=1054146532]
 position = Vector2(-9.050967, 4.5254836)
 collision_layer = 8
 collision_mask = 0
@@ -39,5 +39,5 @@ monitoring = false
 script = ExtResource("5_na2s7")
 type = ExtResource("6_1er3o")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1447886395]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=472971624]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

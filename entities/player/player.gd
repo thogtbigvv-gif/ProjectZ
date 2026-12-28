@@ -7,10 +7,12 @@ signal died
 ## The player opened something that holds items.
 signal container_opened(container: LootContainer)
 signal note_opened(note: Note)
+## The player wants to lie or sit down. The answer comes from the screen, see RestPanel.
+signal rest_requested(spot: RestSpot)
 ## Something the player should be told, as a translation key.
 signal noticed(key: String)
 
-enum State { MOVE, SHOVE, HURT, DEAD, ATTACK }
+enum State { MOVE, SHOVE, HURT, DEAD, ATTACK, REST }
 
 ## Length of the swing animation at normal speed.
 const SWING_SECONDS := 0.5
@@ -50,6 +52,7 @@ var _footing_left := 0.0
 @onready var inventory: InventoryComponent = $Inventory
 @onready var needs: NeedsComponent = $Needs
 @onready var rest: RestComponent = $Rest
+@onready var sleep: SleepComponent = $Sleep
 @onready var item_use: ItemUseComponent = $ItemUse
 @onready var task: TaskComponent = $Task
 @onready var melee: MeleeComponent = $Melee
@@ -62,6 +65,10 @@ func _ready() -> void:
 	input.shove_requested.connect(try_shove)
 	input.interact_requested.connect(try_interact)
 	health.died.connect(_on_died)
+	health.damaged.connect(func(_amount: float, _source: Node2D) -> void: sleep.wake("WOKE_PAIN"))
+	sleep.ended.connect(func(_reason: String) -> void:
+		if state == State.REST:
+			_enter(State.MOVE))
 	melee.struck.connect(func(targets: int, _is_critical: bool) -> void:
 		if targets > 0:
 			_impact_left = IMPACT_SECONDS)
@@ -92,18 +99,26 @@ func _physics_process(delta: float) -> void:
 				_process_strike(delta, weapon.hit_time, weapon.total_time)
 			elif _state_time >= config.shove_total_time:
 				_enter(State.MOVE)          # it broke or was put away in mid-swing
+		State.REST:
+			ground_velocity = Vector2.ZERO
+			if not input.get_move().is_zero_approx():
+				sleep.wake()
 		State.DEAD:
 			ground_velocity = Vector2.ZERO
 	_animate()
 
 
 func try_interact() -> bool:
+	if sleep.is_active():
+		sleep.wake()
+		return true
 	return state == State.MOVE and interactor.interact(self)
 
 
 ## Swings the weapon in hand, or shoves with empty hands. `aim` is a ground direction;
 ## zero means "ahead, or at the closest threat".
 func try_attack(aim := Vector2.ZERO) -> bool:
+	sleep.wake()
 	var weapon := melee.get_weapon()
 	if weapon == null:
 		return try_shove(aim)
@@ -117,6 +132,7 @@ func try_attack(aim := Vector2.ZERO) -> bool:
 
 
 func try_shove(aim := Vector2.ZERO) -> bool:
+	sleep.wake()
 	if _is_too_early(try_shove.bind(aim)) or not _begin_strike(State.SHOVE, aim, config.shove_reach, config.shove_stamina):
 		return false
 	animator.trigger(&"shove", facing, 1.0 / _strike_slowness)
@@ -142,6 +158,18 @@ func begin_task(name_key: String, seconds: float, work: Callable, sound := &"", 
 		return false
 	item_use.cancel()
 	return task.start(name_key, seconds, work, sound, sound_gap)
+
+
+## For SleepComponent, which also says when it is over.
+func lie_down() -> bool:
+	if state != State.MOVE:
+		return false
+	stop_work()
+	_velocity = Vector2.ZERO
+	is_running = false
+	_enter(State.REST)
+	animator.show_action(&"idle", facing)
+	return true
 
 
 ## Whatever the hands are busy with. Blows and running put an end to it.

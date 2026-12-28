@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_o30lk"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/balcony_open_n.png" id="2_vyhsa"]
 
-[node name="BalconyOpenN" type="Node2D" unique_id=134892465]
+[node name="BalconyOpenN" type="Node2D" unique_id=684540345]
 y_sort_enabled = true
 script = ExtResource("1_o30lk")
 base_offset = Vector2(-19, -49)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1207294389]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1714256242]
 position = Vector2(0, 9)
 texture = ExtResource("2_vyhsa")
 centered = false

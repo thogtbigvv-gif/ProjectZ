@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://data/weather/overcast.tres" id="18"]
 [ext_resource type="Script" path="res://world/climate/snowfall.gd" id="19"]
 [ext_resource type="PackedScene" path="res://ui/notes/note_panel.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://ui/rest/rest_panel.tscn" id="21"]
 
 [node name="Main" type="Node"]
 process_mode = 3
@@ -74,6 +75,9 @@ daylight = NodePath("../../Daylight")
 camera = NodePath("../../Camera")
 
 [node name="NotePanel" parent="." instance=ExtResource("20")]
+process_mode = 1
+
+[node name="RestPanel" parent="." instance=ExtResource("21")]
 process_mode = 1
 
 [node name="Debug" parent="." instance=ExtResource("8")]

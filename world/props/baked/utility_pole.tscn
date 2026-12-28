@@ -4,22 +4,22 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/utility_pole_shadow.png" id="2_vwhxe"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/utility_pole.png" id="3_fejpn"]
 
-[node name="UtilityPole" type="StaticBody2D" unique_id=1141962731]
+[node name="UtilityPole" type="StaticBody2D" unique_id=668676298]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_p00yb")
 cover_rect = Rect2(-18, -135, 36, 141)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1488815234]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1548851090]
 z_index = -10
 texture = ExtResource("2_vwhxe")
 centered = false
 offset = Vector2(-3, -25)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=488784315]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1181550425]
 texture = ExtResource("3_fejpn")
 centered = false
 offset = Vector2(-18, -135)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=2020844443]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1514511037]
 polygon = PackedVector2Array(5.44, 0, 4.7111783, 1.36, 2.7199998, 2.3555892, -2.3778995e-07, 2.72, -2.7200003, 2.3555892, -4.7111783, 1.3600001, -5.44, -2.3778995e-07, -4.7111783, -1.3599999, -2.7199996, -2.3555892, 6.487135e-08, -2.72, 2.7199996, -2.3555892, 4.711178, -1.3600005)

@@ -132,6 +132,17 @@ Small components on the player, each with one concern. They meet in two places o
 | Load | - | speed, and stamina while running |
 | Wounds (health below 30) | - | speed |
 
+### Sleeping and waiting
+
+`RestSpot` (beds, mattresses, armchairs, benches, the bus shelter) only says how good a place is. `RestPanel` asks the player, and
+`SleepComponent` lets time fly: it advances the clock, which moves everything that runs in game time (fires, rooms, weather, light), and
+calls `advance()` of needs and body temperature with the matching number of seconds. No system has a second set of rules for sleeping.
+
+`Shelter.around(player)` is a snapshot of the place: which rooms belong together behind closed doors (`RoomClimate.get_connected_rooms()`),
+broken windows, company, and the risk per hour, which comes from the zombies that really are nearby. If the dice say that somebody comes,
+one of *those* zombies is put 9 to 14 m away with a lead and searches, like after any other noise. Nothing is ever spawned for a sleeper.
+Afterwards `Zombie.pass_time()` lets the others drift, but only those outdoors, unaware and more than 16 m away.
+
 ## Combat
 
 - `Damage` holds every formula as a pure function without dice, so each number can be tested.

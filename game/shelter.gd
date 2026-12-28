@@ -1,0 +1,115 @@
+class_name Shelter
+extends RefCounted
+## How well protected somebody is where they stand: which rooms belong together behind
+## closed doors, whether one can walk in from outside, and who is around. A snapshot.
+
+## Zombies further away than this never find a sleeper by accident.
+const AROUND_M := 40.0
+## Chance per hour that one zombie right outside comes to look; less the further away.
+const CHANCE_PER_ZOMBIE := 0.015
+const MOST_LIKELY := 0.25
+## Hunters and searchers within this distance make resting impossible.
+const HUNT_M := 25.0
+const CLOSE_M := 8.0
+## Where a visitor turns up.
+const VISIT_FROM_M := 9.0
+const VISIT_TO_M := 14.0
+## Around fences and through gates it may be further, but not across half the district.
+const LONGEST_WALK_M := 28.0
+
+var building: Building
+## Rooms one can get to without opening a door.
+var rooms: Array[int] = []
+## Indoors, with every way in closed.
+var is_enclosed := false
+var broken_windows := 0
+## Somebody else is in there, or right beside them in plain sight.
+var has_company := false
+var is_hunted := false
+
+var _who: Player
+
+
+static func around(who: Player) -> Shelter:
+	var shelter := Shelter.new()
+	shelter._who = who
+	shelter.building = District.building_at(who)
+	var climate := shelter.building.get_climate() if shelter.building != null else null
+	if climate != null:
+		shelter.rooms = climate.get_connected_rooms(climate.get_room(who.global_position))
+		shelter.is_enclosed = not RoomClimate.OUTSIDE in shelter.rooms
+		shelter.broken_windows = climate.count_broken_windows(shelter.rooms)
+	for zombie: Zombie in who.get_tree().get_nodes_in_group(&"zombies"):
+		var distance := Iso.distance(zombie.global_position, who.global_position)
+		if distance < HUNT_M and (zombie.state_id in Zombie.HUNTING or zombie.state_id == &"search"):
+			shelter.is_hunted = true
+		if shelter._is_inside(zombie) or (distance < CLOSE_M and zombie.perception.has_clear_line(who.global_position)):
+			shelter.has_company = true
+	return shelter
+
+
+## Chance per hour that somebody finds the way here. Those who clear the neighbourhood,
+## close the doors and look after the windows sleep well.
+func get_risk() -> float:
+	var risk := 0.0
+	for zombie: Zombie in _who.get_tree().get_nodes_in_group(&"zombies"):
+		risk += CHANCE_PER_ZOMBIE * maxf(1.0 - Iso.distance(zombie.global_position, _who.global_position) / AROUND_M, 0.0)
+	if not is_enclosed:
+		risk *= 3.0
+	risk *= 1.0 + 0.6 * mini(broken_windows, 2)
+	var weather := Weather.find(_who)
+	if weather != null:
+		risk *= 1.0 - 0.5 * weather.wind        # a storm covers every trace
+	return minf(risk, MOST_LIKELY)
+
+
+## Lets the nearest zombie outdoors find the way here: it turns up not far away and knows
+## that somebody is there. Nobody is created. Null if there is none.
+func send_visitor(rng: RandomNumberGenerator) -> Zombie:
+	var best: Zombie = null
+	var nearest := AROUND_M
+	for zombie: Zombie in _who.get_tree().get_nodes_in_group(&"zombies"):
+		var distance := Iso.distance(zombie.global_position, _who.global_position)
+		if distance < nearest and District.building_at(zombie) == null:
+			nearest = distance
+			best = zombie
+	if best == null:
+		return null
+	if nearest > VISIT_TO_M:
+		var start := _find_approach(rng)
+		if start == Vector2.INF:
+			return null
+		best.global_position = start
+		best.reset_physics_interpolation()
+	best.perception.set_lead(_who.global_position)
+	best.perception.is_sure = true              # worth breaking down a door for
+	best.change_state(&"search")
+	return best
+
+
+## A place outdoors from which one can walk here, or Vector2.INF.
+func _find_approach(rng: RandomNumberGenerator) -> Vector2:
+	var map := _who.get_world_2d().navigation_map
+	var turn := rng.randf() * TAU
+	for i in 12:
+		var wanted := _who.global_position + Iso.to_screen(Vector2.from_angle(turn + i * TAU / 12.0) * rng.randf_range(VISIT_FROM_M, VISIT_TO_M))
+		var point := PathFollower.nearest_walkable(_who, wanted)
+		var distance := Iso.distance(point, _who.global_position)
+		if distance < VISIT_FROM_M - 1.0 or distance > VISIT_TO_M + 1.0 or District.building_at_point(_who, point) != null:
+			continue
+		var path := NavigationServer2D.map_get_path(map, point, _who.global_position, true)
+		if not path.is_empty() and Iso.distance(path[path.size() - 1], _who.global_position) < 1.5 and _get_length(path) <= LONGEST_WALK_M:
+			return point
+	return Vector2.INF
+
+
+static func _get_length(path: PackedVector2Array) -> float:
+	var length := 0.0
+	for i in range(1, path.size()):
+		length += Iso.distance(path[i - 1], path[i])
+	return length
+
+
+func _is_inside(zombie: Zombie) -> bool:
+	return building != null and is_enclosed and building.contains(zombie.global_position) \
+			and building.get_climate().get_room(zombie.global_position) in rooms

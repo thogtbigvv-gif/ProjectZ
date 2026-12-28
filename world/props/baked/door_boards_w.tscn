@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="1_nwo18"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/door_w_boards.png" id="2_42ebm"]
 
-[node name="Boards" type="Node2D" unique_id=1156323887]
+[node name="Boards" type="Node2D" unique_id=861168714]
 y_sort_enabled = true
 script = ExtResource("1_nwo18")
 texture = ExtResource("2_42ebm")

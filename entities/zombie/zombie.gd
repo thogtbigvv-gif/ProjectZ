@@ -215,6 +215,22 @@ func settle(share: float) -> void:
 	home = home.lerp(global_position, share)
 
 
+## Hours went by in a moment, as when the player sleeps. Those who roam outdoors, far from
+## `player_at`, are somewhere else afterwards.
+func pass_time(hours: float, player_at: Vector2) -> void:
+	const KEEP_AWAY_M := 16.0
+	if hours < 0.5 or state_id not in [&"idle", &"roam"] or District.building_at(self) != null:
+		return
+	var reach := config.roam_radius + config.wanderlust * 6.0 * sqrt(hours)
+	var point := PathFollower.nearest_walkable(self, home + Iso.to_screen(Vector2.from_angle(rng.randf() * TAU) * reach * sqrt(rng.randf())))
+	if Iso.distance(point, player_at) < KEEP_AWAY_M or Iso.distance(global_position, player_at) < KEEP_AWAY_M or District.building_at_point(self, point) != null:
+		return
+	global_position = point
+	reset_physics_interpolation()
+	settle(config.wanderlust)
+	change_state(&"idle")
+
+
 ## The closed door it is standing in front of on its way, or null.
 func get_blocking_door() -> Door:
 	var ahead := look if not perception.has_lead else Iso.direction(global_position, perception.lead)

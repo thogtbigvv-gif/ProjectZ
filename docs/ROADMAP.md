@@ -62,6 +62,9 @@ After the [plan](PHASE_4_PLAN.md). Done so far:
 - **Tiredness** builds up over the day and with exertion, and limits stamina. A heavy load makes running expensive, the badly wounded limp,
   the hungry freeze sooner. Tea keeps awake for a while.
 
+- **Sleep and waiting** in beds, on mattresses and armchairs, on benches and in the bus shelter. Sleep needs closed doors; how safe it is depends on
+  the zombies that are left nearby. Cold, thirst, hunger, pain and visitors wake the survivor.
+
 Still to come: sleeping and waiting, wood from furniture.
 
 ## Known gaps

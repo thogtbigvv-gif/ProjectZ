@@ -49,6 +49,8 @@ var deficit := 0.0
 ## Temperature of the air around the survivor, and what it feels like before clothes.
 var air := Air.MILD
 var felt := Air.MILD
+## Degrees that blankets are worth while lying in bed.
+var bedding := 0.0
 
 var _tick_left := TICK_SECONDS
 var _pending_damage := 0.0
@@ -83,7 +85,12 @@ func advance(seconds: float) -> void:
 func feel() -> void:
 	felt = _measure()
 	var hunger := 1.0 - clampf(needs.satiety / needs.weak_below, 0.0, 1.0)
-	deficit = (comfortable_at + hungry_chills * hunger - inventory.get_insulation() - felt) * SandboxSettings.active.cold
+	deficit = (comfortable_at + hungry_chills * hunger - inventory.get_insulation() - bedding - felt) * SandboxSettings.active.cold
+
+
+## What `deficit` would be with these blankets.
+func get_deficit_with(new_bedding: float) -> float:
+	return deficit + (bedding - new_bedding) * SandboxSettings.active.cold
 
 
 func set_value(new_value: float) -> void:

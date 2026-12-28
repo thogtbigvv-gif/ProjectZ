@@ -30,6 +30,8 @@ var value := MAXIMUM
 var stage := Stage.RESTED
 ## Sandbox setting, the same as for hunger. 0 switches tiredness off.
 var rate := 1.0
+## Set by SleepComponent.
+var is_asleep := false
 
 
 func _ready() -> void:
@@ -39,6 +41,8 @@ func _ready() -> void:
 
 
 func stay_awake(minutes: float) -> void:
+	if is_asleep:
+		return
 	var exertion := stamina.take_spent() * per_stamina
 	set_value(value - (minutes / 60.0 / hours_awake * MAXIMUM + exertion) * rate)
 

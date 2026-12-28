@@ -71,6 +71,15 @@ The map is as large as before (40x40 tiles). What was added has to be useful:
 - **It never wounds.** Somebody who cannot find a safe place shall be weak, not dead.
 - **Save format 3.** Games from 0.2 and 0.3 load with a rested survivor and unlocked doors.
 
+### Stage 6: sleeping and waiting
+
+- **Time flies, it is not skipped.** 40 game minutes a second; the stove burns down, the room cools, thirst grows and the player watches it happen
+  and can get up at any moment. All systems stay in their own hands.
+- **Danger is made of what is there.** The risk of a night is the sum over living zombies nearby, times three with an open door, more with broken
+  windows, less in a storm. With all ten zombies alive: ger A 27 %, ger B 36 %, a flat 13 % a night. Clearing the neighbourhood brings it to zero.
+- **No way around danger:** nobody can lie down while hunted or in company, and a visitor keeps searching after the sleeper is awake.
+- A visitor that started behind a fence had to walk 50 m around it, so starting points with a path longer than 28 m are not used.
+
 ## 2026-12-28 · Phase 3: living world
 
 Version 0.3.0. Written after the [plan](PHASE_3_PLAN.md), one feature at a time, each with its tests before the next: sound,

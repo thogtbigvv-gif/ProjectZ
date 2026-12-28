@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_qbes4"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/stair_block.png" id="4_kl1qe"]
 
-[node name="StairBlock" type="StaticBody2D" unique_id=1909633709]
+[node name="StairBlock" type="StaticBody2D" unique_id=1925482762]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -13,13 +13,13 @@ script = ExtResource("1_0rawg")
 fades = true
 cover_rect = Rect2(-44, -70, 81, 91)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=2031725950]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=994452139]
 z_index = -10
 texture = ExtResource("2_ca5im")
 centered = false
 offset = Vector2(-42, -28)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1360992678]
+[node name="Visual" type="Node2D" parent="." unique_id=1707069955]
 y_sort_enabled = true
 script = ExtResource("3_qbes4")
 texture = ExtResource("4_kl1qe")
@@ -27,5 +27,5 @@ origin = Vector2(44, 70)
 slope = -0.5
 span = Vector2(-29.641891, 29.641891)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1074177146]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1391142206]
 polygon = PackedVector2Array(15.612917, -21.835457, 43.670914, -7.8064585, -15.612917, 21.835457, -43.670914, 7.8064585)

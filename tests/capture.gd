@@ -51,6 +51,8 @@ const SHOTS := {
 	gap = {tile = Vector2(12.2, 32.6)},
 	kiosk = {tile = Vector2(30.6, 18.9)},
 	note = {tile = Vector2(5.4, 9.0), stage = "note"},
+	bedtime = {tile = Vector2(5.0, 32.9), hour = 21.0, stage = "bedtime"},
+	asleep = {tile = Vector2(5.0, 32.9), hour = 21.0, stage = "asleep"},
 	downed = {tile = Vector2(12.0, 13.4), stage = "downed"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
@@ -105,6 +107,18 @@ func _stage(main: Main, stage: String) -> void:
 	var at := main.player.global_position
 	var config := load("res://entities/zombie/walker.tres") as ZombieConfig
 	match stage:
+		"bedtime", "asleep":
+			main.player.rest.set_value(25.0)
+			var spot := main.district.find_child("GerA", true, false).find_children("*", "RestSpot", true, false)[0] as RestSpot
+			main.rest_panel.close()
+			main.rest_panel.open(spot)
+			if stage == "asleep":
+				for zombie in get_tree().get_nodes_in_group(&"zombies"):
+					zombie.queue_free()
+				await _frames(2)
+				if not main.player.sleep.fall_asleep(spot):
+					push_warning("Cannot sleep")
+			await _frames(60)
 		"chase":
 			for offset: Vector2 in [Vector2(3.0, 0.5), Vector2(2.2, 2.6), Vector2(-1.2, 3.4)]:
 				main.spawn_zombie(at + Iso.tile_to_screen(offset), config)

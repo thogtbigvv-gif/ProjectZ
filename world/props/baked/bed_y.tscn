@@ -1,29 +1,40 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_ljbyl"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/bed_y_shadow.png" id="2_5tcom"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_pqv2b"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/bed_y.png" id="4_uafja"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_5tcom"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/bed_y_shadow.png" id="2_pqv2b"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_uafja"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/bed_y.png" id="4_eoobh"]
+[ext_resource type="Script" path="res://world/props/rest_spot.gd" id="5_7xh87"]
 
-[node name="BedY" type="StaticBody2D" unique_id=312147317]
+[node name="BedY" type="StaticBody2D" unique_id=38348600]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_ljbyl")
+script = ExtResource("1_5tcom")
 cover_rect = Rect2(-34, -40, 68, 57)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1901627491]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=2026000110]
 z_index = -10
-texture = ExtResource("2_5tcom")
+texture = ExtResource("2_pqv2b")
 centered = false
 offset = Vector2(-34, -22)
 
-[node name="Visual" type="Node2D" parent="." unique_id=515205955]
+[node name="Visual" type="Node2D" parent="." unique_id=1715701590]
 y_sort_enabled = true
-script = ExtResource("3_pqv2b")
-texture = ExtResource("4_uafja")
+script = ExtResource("3_uafja")
+texture = ExtResource("4_eoobh")
 origin = Vector2(34, 40)
 slope = -0.5
 span = Vector2(-22.6274, 22.6274)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=772432183]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=2034869159]
 polygon = PackedVector2Array(11.879394, -16.68772, 33.37544, -5.939697, -11.879394, 16.68772, -33.37544, 5.939697)
+
+[node name="Rest" type="Area2D" parent="." unique_id=1516448725]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("5_7xh87")
+bedding = 14.0
+
+[node name="Shape" type="CollisionPolygon2D" parent="Rest" unique_id=245328412]
+polygon = PackedVector2Array(16, 0, 13.856406, 4, 7.9999995, 6.9282036, -6.993822e-07, 8, -8.000001, 6.928203, -13.856406, 4.0000005, -16, -6.993822e-07, -13.856406, -3.9999998, -7.9999986, -6.9282036, 1.9079809e-07, -8, 7.9999986, -6.9282036, 13.856405, -4.0000014)

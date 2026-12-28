@@ -18,4 +18,10 @@ static func temperature_at(who: Node2D) -> float:
 ## 0 to 1. Walls keep it out.
 static func wind_at(who: Node2D) -> float:
 	var weather := Weather.find(who)
-	return weather.wind if weather != null and District.building_at(who) == null else 0.0
+	if weather == null or District.building_at(who) != null:
+		return 0.0
+	var wind := weather.wind
+	for spot: RestSpot in who.get_tree().get_nodes_in_group(&"shelters"):
+		if Iso.distance(spot.global_position, who.global_position) <= spot.shelter_m:
+			wind *= 1.0 - spot.shelter
+	return wind

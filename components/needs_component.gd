@@ -55,6 +55,11 @@ func advance(seconds: float) -> void:
 	_apply()
 
 
+## How much water `seconds` cost.
+func get_thirst(seconds: float) -> float:
+	return MAXIMUM / hydration_minutes * seconds / 60.0 * rate
+
+
 func consume(food: ConsumableProperties) -> void:
 	satiety = clampf(satiety + food.satiety, 0.0, MAXIMUM)
 	hydration = clampf(hydration + food.hydration, 0.0, MAXIMUM)

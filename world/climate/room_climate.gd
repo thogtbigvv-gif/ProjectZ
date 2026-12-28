@@ -72,6 +72,28 @@ func get_temperature_at(point: Vector2) -> float:
 	return temperatures[room] if room != OUTSIDE else _get_outside()
 
 
+## All rooms one can walk to from `room` without opening a door, itself included. Contains
+## OUTSIDE if the way leads there. Nobody climbs through windows.
+func get_connected_rooms(room: int) -> Array[int]:
+	var found: Array[int] = [room]
+	var next := 0
+	while next < found.size():
+		var here := found[next]
+		next += 1
+		for opening in _openings:
+			if here == OUTSIDE or opening.node is WindowPane or opening.get_flow() <= 0.0 or here not in [opening.a, opening.b]:
+				continue
+			var there := opening.b if opening.a == here else opening.a
+			if there not in found:
+				found.append(there)
+	return found
+
+
+func count_broken_windows(in_rooms: Array[int]) -> int:
+	return _openings.filter(func(opening: Opening) -> bool:
+		return opening.node is WindowPane and (opening.node as WindowPane).is_broken and (opening.a in in_rooms or opening.b in in_rooms)).size()
+
+
 func save_state() -> Dictionary:
 	return {temperatures = Array(temperatures).map(func(value: float) -> float: return snappedf(value, 0.01))}
 
