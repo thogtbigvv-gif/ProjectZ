@@ -11,6 +11,8 @@ signal broken
 
 ## Below this share of its health a closed door looks battered.
 const DAMAGED_BELOW := 0.6
+## From the threshold to the lintel, on the screen.
+const HEIGHT := 56.0
 
 ## Stable ID, written by the bakers. See EntityId.
 @export var entity_id: StringName
@@ -43,6 +45,7 @@ var is_broken: bool:
 func _ready() -> void:
 	add_to_group(&"doors")
 	_interactable.interacted.connect(_on_interacted)
+	_interactable.label_height = HEIGHT
 	health.died.connect(_on_broken)
 	_apply()
 

@@ -1,8 +1,11 @@
 class_name ScreenArea
 extends RefCounted
-## Keeps UI clear of notches, rounded corners and gesture bars.
+## Keeps UI clear of notches, rounded corners and gesture bars, and its pixels whole.
 
 const PADDING := 8.0
+## The smallest scale that is rounded down. Below it the interface would become too small to
+## read, so odd pixels are the lesser evil.
+const LEAST_SCALE := 2.0
 
 ## Test hook: a safe rectangle in window pixels. Empty = ask the device.
 static var override_safe_px := Rect2i()
@@ -26,3 +29,13 @@ static func apply(control: Control, layer_scale := 1.0) -> void:
 	control.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	control.position = rect.position / layer_scale
 	control.size = rect.size / layer_scale
+
+
+## In a window that is not a multiple of 640x360, letters would get strokes of uneven width.
+## Shows a little more of the world instead.
+static func use_whole_pixels(window: Window) -> void:
+	var base := Vector2(window.content_scale_size)
+	var scale := minf(window.size.x / base.x, window.size.y / base.y)
+	var factor := floorf(scale) / scale if scale >= LEAST_SCALE else 1.0
+	if not is_equal_approx(factor, window.content_scale_factor):
+		window.content_scale_factor = factor

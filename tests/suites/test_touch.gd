@@ -138,8 +138,20 @@ func test_inventory_button_opens_the_inventory() -> void:
 	check(main.inventory_screen.visible, "opened by touch")
 
 
+func test_pause_button() -> void:
+	touch(0, _centre("Pause"), true)
+	await get_tree().physics_frame
+	check(get_tree().paused and main.menu.visible and not main.touch_controls.visible, "pauses")
+	touch(0, _centre("Pause"), false)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	check(get_tree().paused, "lifting the finger does not end the pause")
+	(main.menu.get_node(^"%Continue") as Button).pressed.emit()
+	check(not get_tree().paused and main.touch_controls.visible, "and back")
+
+
 func test_layout_on_real_device_shapes() -> void:
-	var names := ["Joystick", "Attack", "Interact", "Run", "Inventory", "Shove"]
+	var names := ["Joystick", "Attack", "Interact", "Run", "Inventory", "Shove", "Pause"]
 	main.touch_controls.set_armed(true)
 	for device: String in DEVICES:
 		var info: Array = DEVICES[device]
@@ -159,5 +171,5 @@ func test_layout_on_real_device_shapes() -> void:
 			if names[a] != "Joystick":
 				var millimetres := rect.size.x * stretch / float(info[2]) * 25.4
 				check(millimetres >= 6.8, "%s: %s is only %.1f mm wide" % [device, names[a], millimetres])
-		var bars := (main.hud.get_node(^"Safe/Bars") as Control).get_global_rect()
+		var bars := (main.hud.get_node(^"%Bars") as Control).get_global_rect()
 		check(safe.grow(0.5).encloses(bars), "%s: health bar leaves the safe area" % device)

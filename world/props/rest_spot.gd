@@ -19,8 +19,12 @@ func _ready() -> void:
 		add_to_group(&"shelters")
 
 
-func get_prompt() -> String:
-	return "%s: %s" % [tr(name_key), tr("ACTION_REST" if quality > 0.0 else "ACTION_WAIT")]
+func get_action() -> String:
+	return tr("ACTION_REST" if quality > 0.0 else "ACTION_WAIT")
+
+
+func get_subject() -> String:
+	return tr(name_key)
 
 
 func interact(by: Node2D) -> void:

@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageColor, ImageDraw
+from PIL import Image, ImageDraw
 
 import noise
 import palette as pal
@@ -77,26 +77,29 @@ def _bag(d):
     d.rectangle((11, 10, 12, 13), fill=(*DARK, 255))
 
 
-# 7x7 icons beside the bars on the HUD
+def _pause(d):
+    d.rectangle((7, 5, 10, 18), fill=LIGHT)
+    d.rectangle((14, 5, 17, 18), fill=LIGHT)
+
+
+# 7x7 icons beside the bars on the HUD. White, because their colour says how things stand.
 STATS = {
-    "health": ("red", "..#.#..,.#####.,.#####.,.#####.,..###..,...#...,......."),
-    "stamina": ("green", "...##..,..##...,.##....,.#####.,...##..,..##...,.##...."),
-    "food": ("sash", "...##..,..####.,..####.,..####.,...##..,..#....,##....."),
-    "shield": ("metal", "######.,######.,######.,######.,.####..,..##...,......."),
-    "warmth": ("orange", "..###..,..#.#..,..#.#..,..###..,.#####.,.#####.,..###.."),
-    "rest": ("ornament", "..###..,.##....,.#.....,.#.....,.##...#,..#####,...###."),
-    "water": ("ornament", "...#...,...#...,..###..,.#####.,.#####.,.#####.,..###.."),
+    "health": "..#.#..,.#####.,.#####.,.#####.,..###..,...#...,.......",
+    "stamina": "...##..,..##...,.##....,.#####.,...##..,..##...,.##....",
+    "food": "...##..,..####.,..####.,..####.,...##..,..#....,##.....",
+    "shield": "######.,######.,######.,######.,.####..,..##...,.......",
+    "warmth": "..###..,..#.#..,..#.#..,..###..,.#####.,.#####.,..###..",
+    "rest": "..###..,.##....,.#.....,.#.....,.##...#,..#####,...###.",
+    "water": "...#...,...#...,..###..,.#####.,.#####.,.#####.,..###..",
 }
 
 
 def stat(name):
-    ramp, rows = STATS[name]
-    color = (*ImageColor.getrgb(pal.RAMPS[ramp][-2]), 255)
     im = Image.new("RGBA", (7, 7))
-    for y, row in enumerate(rows.split(",")):
+    for y, row in enumerate(STATS[name].split(",")):
         for x, c in enumerate(row):
             if c == "#":
-                im.putpixel((x, y), color)
+                im.putpixel((x, y), (255, 255, 255, 255))
     return im
 
 
@@ -257,7 +260,7 @@ def build_all(ui: Path, icon_dir: Path, fx: Path):
     for name, d in (("button", 48), ("button_large", 62)):
         disc(d, 2, 120, 150).save(ui / f"{name}.png")
         disc(d, 3, 170, 255, True).save(ui / f"{name}_pressed.png")
-    for name, fn in (("run", _run), ("attack", _attack), ("shove", _shove), ("interact", _hand), ("bag", _bag)):
+    for name, fn in (("run", _run), ("attack", _attack), ("shove", _shove), ("interact", _hand), ("bag", _bag), ("pause", _pause)):
         icon(fn).save(ui / f"icon_{name}.png")
     for name in STATS:
         stat(name).save(ui / f"stat_{name}.png")

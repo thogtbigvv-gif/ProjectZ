@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/rest/rest_panel.gd" id="1"]
+[ext_resource type="Script" path="res://ui/condition_report.gd" id="2"]
 
 [node name="RestPanel" type="CanvasLayer"]
 layer = 13
@@ -29,43 +30,55 @@ mouse_filter = 2
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
-anchor_top = 0.45
+anchor_top = 0.53
 anchor_right = 0.5
-anchor_bottom = 0.45
+anchor_bottom = 0.53
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Box" type="VBoxContainer" parent="Safe/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="Title" type="Label" parent="Safe/Panel/Box"]
 layout_mode = 2
-horizontal_alignment = 1
+theme_type_variation = &"Heading"
 
-[node name="Text" type="Label" parent="Safe/Panel/Box"]
-custom_minimum_size = Vector2(200, 0)
+[node name="Text" type="VBoxContainer" parent="Safe/Panel/Box"]
+custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.73, 0.72, 1)
-autowrap_mode = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+script = ExtResource("2")
+
+[node name="Gap" type="Control" parent="Safe/Panel/Box"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="Sleep" type="Button" parent="Safe/Panel/Box"]
 layout_mode = 2
 focus_mode = 0
+theme_type_variation = &"ListButton"
+alignment = 0
 
 [node name="WaitHour" type="Button" parent="Safe/Panel/Box"]
 layout_mode = 2
 focus_mode = 0
-text = "REST_WAIT_HOUR"
+theme_type_variation = &"ListButton"
+alignment = 0
 
 [node name="WaitMorning" type="Button" parent="Safe/Panel/Box"]
 layout_mode = 2
 focus_mode = 0
-text = "REST_WAIT_MORNING"
+theme_type_variation = &"ListButton"
+alignment = 0
 
 [node name="Close" type="Button" parent="Safe/Panel/Box"]
 layout_mode = 2
 focus_mode = 0
+theme_type_variation = &"ListButton"
+alignment = 0
 text = "REST_NOT_NOW"
 
 [node name="Hint" type="Label" parent="Safe"]

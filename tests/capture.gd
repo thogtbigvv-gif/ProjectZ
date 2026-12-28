@@ -1,7 +1,7 @@
 extends Node
 ## Plays the real main scene and saves screenshots for eyeballing art and layout.
 ##
-##   godot --path . --rendering-driver opengl3 tests/capture.tscn -- --out=/tmp/shots [--only=yard,shop]
+##   godot --path . --rendering-driver opengl3 --fixed-fps 60 tests/capture.tscn -- --out=/tmp/shots [--only=yard,shop]
 
 const SHOTS := {
 	courtyard = {tile = Vector2(10.0, 12.6)},
@@ -58,6 +58,7 @@ const SHOTS := {
 	trouble = {tile = Vector2(20.0, 20.5), hour = 16.4, stage = "trouble"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
+	title = {tile = Vector2(20.0, 20.0), stage = "title"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
 	rules = {tile = Vector2(20.0, 20.0), stage = "rules"},
 	dead = {tile = Vector2(20.0, 20.0), stage = "dead"},
@@ -80,6 +81,7 @@ func _ready() -> void:
 	main.first_settings = SandboxSettings.new()
 	add_child(main)
 	await get_tree().physics_frame
+	RenderingServer.render_loop_enabled = false
 	for shot: String in SHOTS:
 		if not only.is_empty() and shot not in only:
 			continue
@@ -97,8 +99,11 @@ func _ready() -> void:
 		for _i in 32:
 			await get_tree().physics_frame
 		await _stage(main, info.get("stage", ""))
-		await RenderingServer.frame_post_draw
+		RenderingServer.render_loop_enabled = true
+		for _i in 5:
+			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, shot])
+		RenderingServer.render_loop_enabled = false        # nobody looks until the next picture, and drawing is slow
 		print("%s: %d draw calls" % [shot, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 		main.camera.step_zoom(-info.get("zoom_steps", 0))
 	get_tree().quit()
@@ -118,6 +123,7 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.body_temperature.set_value(33.6)
 			main.player.rest.set_value(9.0)
 			main.player.stamina.restore(12.0, true)
+			main.player.inventory.notify_equipment(ItemDefinition.Slot.HAND)
 			await _frames(40)
 		"splinters":
 			for piece: Breakable in get_tree().get_nodes_in_group(&"furniture"):
@@ -213,6 +219,10 @@ func _stage(main: Main, stage: String) -> void:
 				if note.text_key == "NOTE_FAMILY":
 					note.interact(main.player)
 			await _frames(3)
+		"title":
+			main.save_game()
+			main.set_paused(true, GameMenu.Mode.START)
+			await _frames(3)
 		"paused":
 			main.inventory_screen.close()
 			main.set_paused(true)
@@ -225,7 +235,7 @@ func _stage(main: Main, stage: String) -> void:
 		"dead":
 			main.set_paused(false)
 			main.player.health.take_damage(1000.0)
-			await _frames(130)
+			await _frames(170)
 
 
 func _arm(player: Player, weapon: StringName) -> void:

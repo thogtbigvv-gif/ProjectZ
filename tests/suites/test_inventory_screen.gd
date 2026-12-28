@@ -269,11 +269,11 @@ func test_eating_takes_time_and_uses_one() -> void:
 	await _click(_part("Use"))
 	check(main.player.item_use.is_busy() and carried.grid.count_of(&"canned_beef") == 3, "started, nothing used yet")
 	await get_tree().process_frame
-	check(_part("Progress").visible and not (main.notices.get_node(^"Safe/Progress") as Control).visible, "progress is shown in the panel")
+	check(_part("Progress").visible and not (main.notices.get_node(^"%Progress") as Control).visible, "progress is shown in the panel")
 	screen.close()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	check((main.notices.get_node(^"Safe/Progress") as Control).visible, "and on the HUD once the panel is closed")
+	check((main.notices.get_node(^"%Progress") as Control).visible, "and on the HUD once the panel is closed")
 	await seconds(1.7)
 	check(carried.grid.count_of(&"canned_beef") == 2, "one can gone")
 	check_near(main.player.needs.satiety, 75.0, 0.3, "satiety")

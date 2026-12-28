@@ -259,7 +259,7 @@ func test_the_loaded_world_looks_and_works_the_same() -> void:
 	check(player.inventory.get_equipped(ItemDefinition.Slot.HAND).item.id == &"axe", "axe in hand")
 	check_near(player.inventory.get_equipped(ItemDefinition.Slot.HAND).get_condition(), 0.6, 0.01, "as worn as before")
 	check((player.get_node(^"HeldItem") as CanvasItem).visible, "and drawn")
-	check((main.hud.get_node(^"Safe/Weapon") as Control).visible, "and on the HUD")
+	check((main.hud.get_node(^"%Weapon") as Control).visible, "and on the HUD")
 	check(player.inventory.grid.count_of(&"bandage") == 3, "bandages")
 	check(_door(main, Vector2(9.5, 10.0)).is_open and _door(main, Vector2(4.5, 7.0)).is_broken, "doors")
 	check(_window(&"window_n@3.00,6.00").is_broken and not _window(&"window_n@4.00,6.00").is_broken, "windows")
@@ -487,7 +487,7 @@ func test_with_a_save_the_game_starts_in_the_menu() -> void:
 	first.save_game()
 	first.free()
 	var main := await start_game()
-	check(get_tree().paused and main.menu.visible and main.hud.is_message_visible(), "menu")
+	check(get_tree().paused and main.menu.visible and not main.hud.visible, "menu")
 	check(Iso.distance(main.player.global_position, Iso.tile_to_screen(Vector2(12.0, 14.0))) < 0.01, "the saved game waits behind it")
 	check(not _button(main, "Save").visible and not _button(main, "Load").visible, "nothing to save or load yet")
 	await _press(_button(main, "Continue"))
@@ -558,7 +558,7 @@ func test_the_menu_fits_every_screen() -> void:
 			for button_name: String in ["Continue", "Save", "Load", "NewGame", "Quit"]:
 				var rect := _button(main, button_name).get_global_rect()
 				check(screen.encloses(rect), "%s at %s, %s: %s in %s" % [button_name, window, touch_mode, rect, screen])
-				check(not rect.intersects((main.hud.get_node(^"Message/Box") as Control).get_global_rect()), "%s covers the title at %s" % [button_name, window])
+				check(not rect.intersects((main.menu.get_node(^"%Title") as Control).get_global_rect()), "%s covers the title at %s" % [button_name, window])
 			_button(main, "NewGame").pressed.emit()
 			await get_tree().process_frame
 			await get_tree().process_frame
@@ -593,8 +593,12 @@ func test_after_death_the_last_save_comes_back() -> void:
 	main.player.health.take_damage(500.0)
 	main.notification(NOTIFICATION_WM_CLOSE_REQUEST)
 	check(FileAccess.get_file_as_string(SaveFile.file_path()) == written, "death is not saved")
-	await seconds(2.0)
+	await seconds(1.6)
 	check(main.menu.visible and not _button(main, "Continue").visible and _button(main, "Load").visible, "menu for the dead")
+	check((main.menu.get_node(^"%Subtitle") as Label).text.begins_with(tr("DEATH_BY_WOUNDS")), "which says why")
+	await tap_key(KEY_E)
+	check(not main.player.is_alive(), "whoever is still hammering on the keys changes nothing")
+	await seconds(1.0)
 	await tap_key(KEY_E)
 	check(main.player.is_alive() and not main.menu.visible, "E brings the save back")
 	check(Iso.distance(main.player.global_position, Iso.tile_to_screen(Vector2(12.0, 14.0))) < 0.05, "to where it was")
@@ -607,5 +611,5 @@ func test_after_death_without_a_save_a_new_game_starts() -> void:
 	await seconds(0.5)
 	main.restart()                       # before the message had time to appear
 	await seconds(2.0)
-	check(main.player.is_alive() and not main.menu.visible and not main.hud.is_message_visible(), "the old death does not interrupt the new game")
+	check(main.player.is_alive() and not main.menu.visible and main.hud.visible, "the old death does not interrupt the new game")
 	check(get_tree().get_node_count_in_group(&"zombies") == ZOMBIES, "a full new world")

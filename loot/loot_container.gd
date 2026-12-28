@@ -25,9 +25,18 @@ func interact(by: Node2D) -> void:
 		(by as Player).container_opened.emit(self)
 
 
-func get_prompt() -> String:
+## One searches what is new and opens what one knows.
+func get_action() -> String:
+	return tr("ACTION_OPEN" if is_opened() else "ACTION_SEARCH")
+
+
+func get_subject() -> String:
 	var title := tr(type.name_key)
-	return "%s (%s)" % [title, tr("CONTAINER_EMPTY")] if _grid != null and _grid.is_empty() else title
+	return "%s (%s)" % [title, tr("CONTAINER_EMPTY" if is_spent() else "CONTAINER_SEARCHED")] if is_opened() else title
+
+
+func is_spent() -> bool:
+	return is_opened() and _grid.is_empty()
 
 
 func get_grid() -> InventoryGrid:

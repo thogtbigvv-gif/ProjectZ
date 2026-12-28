@@ -1,83 +1,88 @@
 class_name Hud
 extends CanvasLayer
-## Bars, interaction prompt, start-up hint and the pause / death message.
-## Reads components through signals and never changes game state.
+## How the survivor is doing, the time, and what can be used.
+## Reads components through signals and never changes game state. Quiet as long as all is
+## well: see UiStyle.
 
-const HINT_SECONDS := 9.0
-const WARMING := Color("c37c4a")
-const COOLING := Color("c0cbd3")
+const HINT_SECONDS := 14.0
 ## Body temperatures between which ice creeps over the picture.
 const FROST_FROM := 35.5
 const FROST_TO := 32.0
+## Health between which red creeps in from its edges, and how strong it gets.
+const HURT_FROM := 45.0
+const HURT_TO := 8.0
+const HURT_MOST := 0.7
+const HIT_SECONDS := 0.7
+## So many troubles are named at most.
+const MOST_ALERTS := 4
+const ALERT_SECONDS := 0.25
+## Daylight below this is worth a word.
+const LIGHT_HOURS := 3.0
 
 ## Shown at the top. Set once by Main.
 var clock: GameClock
 
-var _touch := false
-var _body: BodyTemperatureComponent
-var _prompt_target: Interactable
-var _prompt_text := ""
+var _player: Player
+var _hit := 0.0
+var _alert_left := 0.0
 
 @onready var _safe: Control = $Safe
-@onready var _health: StatBar = $Safe/Bars/Health
-@onready var _stamina: StatBar = $Safe/Bars/Stamina
-@onready var _satiety: StatBar = $Safe/Bars/Satiety
-@onready var _hydration: StatBar = $Safe/Bars/Hydration
-@onready var _warmth: StatBar = $Safe/Bars/Warmth
-@onready var _rest: StatBar = $Safe/Bars/Rest
+@onready var _health: StatBar = %Health
+@onready var _stamina: StatBar = %Stamina
+@onready var _satiety: StatBar = %Satiety
+@onready var _hydration: StatBar = %Hydration
+@onready var _warmth: StatBar = %Warmth
+@onready var _rest: StatBar = %Rest
 @onready var _frost: TextureRect = $Frost
-@onready var _weapon: Control = $Safe/Weapon
-@onready var _weapon_name: Label = $Safe/Weapon/Rows/Name
-@onready var _weapon_bar: StatBar = $Safe/Weapon/Rows/Condition
-@onready var _time: Label = $Safe/Time/Label
-@onready var _prompt: PanelContainer = $Safe/Prompt
-@onready var _prompt_label: Label = $Safe/Prompt/Label
-@onready var _hint: PanelContainer = $Safe/Hint
-@onready var _hurt: ColorRect = $Hurt
-@onready var _message: Control = $Message
-@onready var _title: Label = $Message/Box/Title
-@onready var _subtitle: Label = $Message/Box/Subtitle
+@onready var _hurt: TextureRect = $Hurt
+@onready var _weapon: Control = %Weapon
+@onready var _weapon_name: Label = %WeaponName
+@onready var _weapon_bar: StatBar = %WeaponBar
+@onready var _alerts: Control = %Alerts
+@onready var _alert_rows: Control = %Alerts/Rows
+@onready var _clock: Label = %Clock
+@onready var _air: Label = %Air
+@onready var _light: Label = %Light
+@onready var _prompt: InteractionPrompt = %Prompt
+@onready var _hint: Control = %Hint
 
 
 func _ready() -> void:
-	_prompt.hide()
-	_message.hide()
+	for _i in MOST_ALERTS:
+		_alert_rows.add_child(Label.new())
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
 
 func bind(player: Player) -> void:
+	_player = player
+	_hit = 0.0
 	_health.reset(player.health.current / player.health.maximum)
 	_stamina.reset(player.stamina.current / player.stamina.maximum)
 	_satiety.reset(player.needs.satiety / NeedsComponent.MAXIMUM)
 	_hydration.reset(player.needs.hydration / NeedsComponent.MAXIMUM)
-	_on_focus_changed(null)
+	_rest.reset(player.rest.value / RestComponent.MAXIMUM)
+	_warmth.reset(player.body_temperature.get_ratio())
 	player.health.changed.connect(_health.set_value)
-	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: _flash())
+	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: _hit = 1.0)
 	player.stamina.changed.connect(_stamina.set_value)
 	player.stamina.refused.connect(_stamina.blink)
 	player.needs.changed.connect(func(satiety: float, hydration: float) -> void:
-		_satiety.reset(satiety / NeedsComponent.MAXIMUM)
-		_hydration.reset(hydration / NeedsComponent.MAXIMUM))
-	_rest.reset(player.rest.value / RestComponent.MAXIMUM)
-	player.rest.changed.connect(func(value: float) -> void: _rest.reset(value / RestComponent.MAXIMUM))
-	player.sleep.started.connect(func(_is_asleep: bool) -> void: _prompt.hide())
-	player.sleep.ended.connect(func(_reason: String) -> void: _prompt.visible = _prompt_target != null)
-	_body = player.body_temperature
+		_satiety.set_value(satiety, NeedsComponent.MAXIMUM)
+		_hydration.set_value(hydration, NeedsComponent.MAXIMUM))
+	player.rest.changed.connect(func(value: float) -> void: _rest.set_value(value, RestComponent.MAXIMUM))
 	player.inventory.equipment_changed.connect(func(slot: ItemDefinition.Slot) -> void:
 		if slot == ItemDefinition.Slot.HAND:
 			_show_weapon(player.inventory.get_equipped(slot)))
 	_show_weapon(player.inventory.get_equipped(ItemDefinition.Slot.HAND))
-	player.interactor.focus_changed.connect(_on_focus_changed)
+	_prompt.set_target(null)
+	player.interactor.focus_changed.connect(_prompt.set_target)
 
 
 func set_touch(enabled: bool) -> void:
-	_touch = enabled
-	for label: Label in [_weapon_name, _prompt_label, _subtitle, _time]:
-		label.add_theme_font_size_override(&"font_size", 16 if enabled else 8)
+	_prompt.set_touch(enabled)
 	_hint.visible = not enabled
 	if not enabled:
-		($Safe/Hint/Label as Label).text = tr("HINT_CONTROLS")
 		var tween := create_tween()
 		tween.tween_interval(HINT_SECONDS)
 		tween.tween_property(_hint, "modulate:a", 0.0, 1.0)
@@ -88,79 +93,79 @@ func _show_weapon(stack: ItemStack) -> void:
 	if stack == null:
 		return
 	_weapon_name.text = tr(stack.item.name_key)
-	_weapon_bar.fill = ItemPainter.condition_color(stack.get_condition())
+	_weapon_bar.level = Condition.of_item(stack)
 	_weapon_bar.reset(stack.get_condition())
 
 
-func show_message(title_key: String, subtitle_key: String) -> void:
-	_title.text = tr(title_key)
-	_subtitle.text = tr(subtitle_key)
-	_message.show()
+## While the hands are busy with something else, nothing in the world is offered.
+func hold_prompt(is_held_back: bool) -> void:
+	_prompt.is_held_back = is_held_back
+	_prompt.refresh()
 
 
-## Leaves only the dark background, for a menu that needs the room.
-func set_message_text_visible(is_shown: bool) -> void:
-	_title.visible = is_shown
-	_subtitle.visible = is_shown
-
-
-func hide_message() -> void:
-	_message.hide()
-
-
-func is_message_visible() -> bool:
-	return _message.visible
-
-
-func _on_focus_changed(target: Interactable) -> void:
-	_prompt_target = target
-	_prompt.visible = target != null
-	_prompt_text = ""
-
-
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_hit = maxf(_hit - delta / HIT_SECONDS, 0.0)
+	_alert_left -= delta
 	refresh()
 
 
 ## Also needed once when a game is loaded into the pause menu, where nothing is processed.
 func refresh() -> void:
-	_time.text = tr("HUD_TIME") % [clock.day, clock.get_time_text(), roundi(_body.air)] if is_instance_valid(_body) else ""
-	_update_prompt()
-	_update_warmth()
-
-
-## The bar turns blue as soon as the body loses warmth, long before it does any harm.
-func _update_warmth() -> void:
-	if not is_instance_valid(_body):
+	if not is_instance_valid(_player):
 		return
-	_warmth.fill = COOLING if _body.deficit > 0.0 else WARMING
-	_warmth.reset(_body.get_ratio())
-	_frost.modulate.a = clampf(inverse_lerp(FROST_FROM, FROST_TO, _body.value), 0.0, 1.0)
+	_show_time()
+	_show_levels()
+	_show_edges()
+	_prompt.refresh()
+	if _alert_left <= 0.0:
+		_alert_left = ALERT_SECONDS
+		_show_alerts()
+
+
+func _show_time() -> void:
+	_clock.text = tr("HUD_TIME") % [clock.day, clock.get_time_text()]
+	_air.text = tr("HUD_AIR") % roundi(_player.body_temperature.air)
+	_air.modulate = UiStyle.COLD if _player.body_temperature.deficit > 0.0 else UiStyle.DIM
+	var daylight := get_tree().get_first_node_in_group(&"daylight") as Daylight
+	_light.visible = daylight != null and (not daylight.is_day() or daylight.get_hours_left() < LIGHT_HOURS)
+	if _light.visible:
+		var line := Condition.get_daylight_line(_player)
+		_light.text = line.text
+		_light.modulate = UiStyle.color_of(line.level) if line.level != Condition.Level.FINE else Color.WHITE
+
+
+func _show_levels() -> void:
+	var body := _player.body_temperature
+	_health.level = Condition.of_health(_player)
+	_stamina.level = Condition.of_stamina(_player)
+	_stamina.limit = _player.stamina.limit
+	_satiety.level = Condition.of_need(_player, _player.needs.satiety)
+	_hydration.level = Condition.of_need(_player, _player.needs.hydration)
+	_rest.level = Condition.of_rest(_player)
+	# Turns blue as soon as the body loses warmth, long before that does any harm.
+	_warmth.level = maxi(Condition.of_warmth(_player), Condition.Level.COLD if body.deficit > 0.0 else Condition.Level.FINE) as Condition.Level
+	_warmth.trend = -1 if body.deficit > 0.0 else 1 if body.get_ratio() < 1.0 else 0
+	_warmth.set_value(body.get_ratio(), 1.0)
+
+
+## Ice for the cold, red for wounds. A blow shows for a moment, and never covers the middle.
+func _show_edges() -> void:
+	_frost.modulate.a = clampf(inverse_lerp(FROST_FROM, FROST_TO, _player.body_temperature.value), 0.0, 1.0)
 	_frost.visible = _frost.modulate.a > 0.0
+	var wounded := clampf(inverse_lerp(HURT_FROM, HURT_TO, _player.health.current), 0.0, 1.0) * HURT_MOST
+	_hurt.modulate.a = maxf(wounded, _hit)
+	_hurt.visible = _hurt.modulate.a > 0.0
 
 
-## A door's own text changes when it is used, so watch it while it is on show.
-func _update_prompt() -> void:
-	if not is_instance_valid(_prompt_target) or _prompt_target.get_prompt() == _prompt_text:
-		return
-	_prompt_text = _prompt_target.get_prompt()
-	_prompt_label.text = _prompt_text if _touch else "[%s]  %s" % [_key_name(&"interact"), _prompt_text]
-
-
-## The key as printed on this player's keyboard layout.
-func _key_name(action: StringName) -> String:
-	for event in InputMap.action_get_events(action):
-		if event is InputEventKey:
-			var physical := (event as InputEventKey).physical_keycode
-			if DisplayServer.get_name() == "headless":
-				return OS.get_keycode_string(physical)
-			return OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(physical))
-	return "?"
-
-
-func _flash() -> void:
-	_hurt.color.a = 0.34
-	create_tween().tween_property(_hurt, "color:a", 0.0, 0.45)
+func _show_alerts() -> void:
+	var lines := Condition.get_alerts(_player)
+	_alerts.visible = not lines.is_empty() and _player.is_alive()
+	for i in MOST_ALERTS:
+		var label := _alert_rows.get_child(i) as Label
+		label.visible = i < lines.size()
+		if label.visible:
+			label.text = lines[i].text
+			label.modulate = UiStyle.color_of(lines[i].level)
 
 
 func _fit() -> void:

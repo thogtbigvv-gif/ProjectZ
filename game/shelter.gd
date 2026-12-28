@@ -3,6 +3,9 @@ extends RefCounted
 ## How well protected somebody is where they stand: which rooms belong together behind
 ## closed doors, whether one can walk in from outside, and who is around. A snapshot.
 
+## What the survivor has to fear from those around.
+enum Threat { NONE, SEARCHED, HUNTED }
+
 ## Zombies further away than this never find a sleeper by accident.
 const AROUND_M := 40.0
 ## Chance per hour that one zombie right outside comes to look; less the further away.
@@ -39,13 +42,24 @@ static func around(who: Player) -> Shelter:
 		shelter.rooms = climate.get_connected_rooms(climate.get_room(who.global_position))
 		shelter.is_enclosed = not RoomClimate.OUTSIDE in shelter.rooms
 		shelter.broken_windows = climate.count_broken_windows(shelter.rooms)
+	shelter.is_hunted = get_threat(who, HUNT_M) != Threat.NONE
 	for zombie: Zombie in who.get_tree().get_nodes_in_group(&"zombies"):
 		var distance := Iso.distance(zombie.global_position, who.global_position)
-		if distance < HUNT_M and (zombie.state_id in Zombie.HUNTING or zombie.state_id == &"search"):
-			shelter.is_hunted = true
 		if shelter._is_inside(zombie) or (distance < CLOSE_M and zombie.perception.has_clear_line(who.global_position)):
 			shelter.has_company = true
 	return shelter
+
+
+## Whether anybody within `range_m` is after them, or looking for them.
+static func get_threat(who: Player, range_m: float) -> Threat:
+	var threat := Threat.NONE
+	for zombie: Zombie in who.get_tree().get_nodes_in_group(&"zombies"):
+		var is_hunting := zombie.state_id in Zombie.HUNTING
+		if (is_hunting or zombie.state_id == &"search") and Iso.distance(zombie.global_position, who.global_position) < range_m:
+			threat = Threat.HUNTED if is_hunting else maxi(threat, Threat.SEARCHED) as Threat
+			if threat == Threat.HUNTED:
+				break
+	return threat
 
 
 ## Chance per hour that somebody finds the way here. Those who clear the neighbourhood,

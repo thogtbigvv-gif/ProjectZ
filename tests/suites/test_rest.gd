@@ -115,7 +115,7 @@ func test_the_hungry_freeze_sooner() -> void:
 func test_the_screen_tells() -> void:
 	var main := await start_game()
 	await remove_zombies(main)
-	var bar := main.hud.get_node(^"Safe/Bars/Rest") as StatBar
+	var bar := main.hud.get_node(^"%Rest") as StatBar
 	main.player.rest.set_value(34.0)
 	check(main.notices.get_toast() == tr("NOTICE_TIRED"), "tired: " + main.notices.get_toast())
 	check_near(bar.get(&"_ratio"), 0.34, 0.001, "bar")
@@ -461,7 +461,7 @@ func test_the_panel() -> void:
 	check(main.player.sleep.is_active() and not panel.is_open(), "asleep")
 	await seconds(1.0)
 	check((panel.get_node(^"Dark/Colour") as CanvasItem).modulate.a > 0.7, "dark")
-	check(not (main.hud.get_node(^"Safe/Prompt") as Control).visible, "nothing to use while asleep")
+	check(not (main.hud.get_node(^"%Prompt") as Control).visible, "nothing to use while asleep")
 	await tap_key(KEY_ESCAPE)
 	check(not main.player.sleep.is_active() and not get_tree().paused, "any key wakes, and does nothing else")
 	await seconds(1.0)

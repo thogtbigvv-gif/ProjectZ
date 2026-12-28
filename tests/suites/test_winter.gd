@@ -615,7 +615,7 @@ func test_the_screen_is_right_before_time_goes_on() -> void:
 	var state := SessionState.capture(main)
 	main.start_session(SandboxSettings.new(), state)
 	main.set_paused(true)                         # as when the game is opened again
-	check("\n".join(_texts(main)).contains("14:00   %d°" % roundi(main.weather.outdoor_temperature)), "hour and temperature: %s" % " | ".join(_texts(main)))
+	check((main.hud.get_node(^"%Clock") as Label).text.ends_with("14:00") and "14:00" in "\n".join(_texts(main)) and "%d°" % roundi(main.weather.outdoor_temperature) in "\n".join(_texts(main)), "hour and temperature: %s" % " | ".join(_texts(main)))
 	check((main.hud.get_node(^"Frost") as CanvasItem).visible, "and ice for a freezing survivor")
 	main.set_paused(false)
 

@@ -1,12 +1,12 @@
 keys,en,mn
 ACTION_USE,Use,Ашиглах
+ACTION_SEARCH,Search,Үзэх
+ACTION_OPEN,Open,Нээх
 ACTION_OPEN_DOOR,Open door,Хаалга нээх
 ACTION_CLOSE_DOOR,Close door,Хаалга хаах
-HINT_CONTROLS,"WASD move   Shift run   Left click attack   Right click shove   E use   I inventory   Esc pause","WASD явах   Shift гүйх   Зүүн товч цохих   Баруун товч түлхэх   E ашиглах   I үүргэвч   Esc зогсоох"
-PAUSED_TITLE,PAUSED,ТҮР ЗОГССОН
-PAUSED_KEYS,Press Esc to continue,Үргэлжлүүлэх бол Esc дар
-PAUSED_TOUCH,Tap to continue,Үргэлжлүүлэх бол дэлгэцэд хүр
-DEATH_TITLE,YOU DIED,ЧИ ҮХЛЭЭ
+PAUSED_TITLE,Paused,Түр зогссон
+DEATH_TITLE,You died,Чи үхлээ
+DEATH_LIVED,You lasted %s.,Чи %s тэссэн.
 DEATH_KEYS,Press E to try again,Дахин оролдох бол E дар
 DEATH_TOUCH,Tap to try again,Дахин оролдох бол дэлгэцэд хүр
 INVENTORY_TITLE,Inventory,Үүргэвч
@@ -50,6 +50,7 @@ CONTAINER_CHEST,Painted chest,Авдар
 CONTAINER_CORPSE,Corpse,Цогцос
 CONTAINER_GROUND,On the ground,Газар дээр
 CONTAINER_EMPTY,empty,хоосон
+CONTAINER_SEARCHED,searched,үзсэн
 NOTICE_BAG_IN_USE,Empty the bag first,Эхлээд цүнхээ хоосло
 NOTICE_TIRED,You are getting tired,Ядарч байна
 NOTICE_WORN_OUT,You can hardly keep your eyes open,Нүд чинь анилдаж байна
@@ -62,11 +63,14 @@ MENU_SAVE,Save,Хадгалах
 MENU_SAVED,Saved,Хадгалсан
 MENU_SAVE_FAILED,Could not save,Хадгалж чадсангүй
 MENU_LOAD,Load last save,Сүүлийн хадгалалт
+MENU_SAVED_AT,Saved game: %s,Хадгалсан тоглоом: %s
 MENU_NEW_GAME,New game,Шинэ тоглоом
 MENU_QUIT,Save and quit,Хадгалаад гарах
 MENU_QUIT_DEAD,Quit,Гарах
 MENU_BACK,Back,Буцах
 MENU_SOUND,Sound,Дуу
+MENU_CONDITION,Your condition,Биеийн байдал
+MENU_CONTROLS,Controls,Удирдлага
 VOLUME_MASTER,Everything,Бүх дуу
 VOLUME_EFFECTS,Sounds,Чимээ
 VOLUME_AMBIENCE,Surroundings,Орчны дуу
@@ -92,7 +96,8 @@ NOTICE_SAVE_DAMAGED,The last save was damaged. An older one was loaded.,Сүүл
 NOTICE_SAVE_LOST,The save was damaged and could not be loaded.,Хадгалалт эвдэрсэн тул ачаалж чадсангүй.
 NOTICE_SAVE_NEWER,This save needs a newer version of the game.,Энэ хадгалалтад тоглоомын шинэ хувилбар хэрэгтэй.
 NOTICE_SAVE_FAILED,Could not save the game,Тоглоомыг хадгалж чадсангүй
-HUD_TIME,Day %d   %s   %d°,%d-р өдөр   %s   %d°
+HUD_TIME,Day %d   %s,%d-р өдөр   %s
+HUD_AIR,%d°,%d°
 SETTING_DAY_MINUTES,Length of a day,Нэг өдрийн урт
 DAY_30,30 minutes,30 минут
 DAY_60,60 minutes,60 минут
@@ -139,9 +144,10 @@ REST_MATTRESS,Mattress,Матрас
 REST_ARMCHAIR,Armchair,Түшлэгтэй сандал
 REST_BENCH,Bench,Вандан сандал
 REST_BUS_STOP,Bus stop,Автобусны буудал
-REST_SLEEP,Sleep (%d h),Унтах (%d ц)
-REST_WAIT_HOUR,Wait an hour,Нэг цаг хүлээх
-REST_WAIT_MORNING,Wait until morning,Өглөө болтол хүлээх
+REST_SLEEP,"Sleep %d h, until %s","%d ц унтах, %s хүртэл"
+REST_SLEEP_NOT,Sleep,Унтах
+REST_WAIT_HOUR,"Wait an hour, until %s","Нэг цаг хүлээх, %s хүртэл"
+REST_WAIT_MORNING,"Wait until morning, %s","Өглөө болтол хүлээх, %s"
 REST_NOT_NOW,Not now,Одоо биш
 REST_WAKE_KEYS,Press any key to get up,Босохын тулд дурын товч дар
 REST_WAKE_TOUCH,Tap to get up,Босохын тулд дэлгэцэнд хүр
@@ -183,3 +189,57 @@ NOTE_GER,"The stove draws well if you open the lid a little. Melt the snow over 
 NOTE_GARAGE,"The battery is dead, like everything else. I slept here three nights with the fire going. The neighbour has jam, coal and tins next door, but the lock held. A steel door takes a crowbar, or half the night and the whole street.","Аккумулятор суусан, бусад бүхэн шиг. Гал түлээд энд гурван шөнө хонолоо. Хажуугийн гаражид чанамал, нүүрс, лааз бий, гэхдээ цоож нь даасан. Төмөр хаалгыг лоомоор онгойлгоно, эсвэл хагас шөнөжин цохиж бүх гудамжийг сэрээнэ."
 NOTE_BUS,"They said the bus comes at six. It is nine now. In the storm they cannot see you, but you cannot see them. If you have to walk at night, put the flashlight out when one turns its head. Do not wait here for long.","Автобус зургаан цагт ирнэ гэсэн. Одоо есөн цаг болж байна. Шуурганд тэд чамайг харахгүй, гэвч чи ч тэднийг харахгүй. Шөнө явах болбол нэг нь толгойгоо эргүүлмэгц гэрлээ унтраа. Энд удаан бүү хүлээ."
 NOTE_NAILED,"Bat was bitten. He told us to nail the door and go. There is wood and food for the whole winter in here, and he will not need any of it. If you read this, you have met him. Forgive us.","Батыг хазчихсан. Тэр өөрөө хаалгыг хадаад яв гэсэн. Энд бүтэн өвлийн түлээ, хоол бий, түүнд хэрэг болохгүй. Үүнийг уншиж байгаа бол чи түүнтэй уулзсан байх. Биднийг уучлаарай."
+CONTROL_MOVE,move,явах
+CONTROL_RUN,run,гүйх
+CONTROL_ATTACK,attack,цохих
+CONTROL_SHOVE,shove,түлхэх
+CONTROL_USE,use,ашиглах
+CONTROL_INVENTORY,inventory,үүргэвч
+CONTROL_PAUSE,pause,зогсоох
+BUTTON_LEFT,Left click,Зүүн товч
+BUTTON_RIGHT,Right click,Баруун товч
+STATE_HUNTED,Hunted,Хөөж байна
+STATE_SEARCHED,They search for you,Чамайг хайж байна
+STATE_WOUNDED,Badly wounded,Хүнд шархтай
+STATE_BREATHLESS,Out of breath,Амьсгаадсан
+STATE_THIRSTY,Thirsty,Цангасан
+STATE_PARCHED,Dying of thirst,Цангаж үхэх нь
+STATE_HUNGRY,Hungry,Өлссөн
+STATE_STARVING,Starving,Өлсөж үхэх нь
+STATE_CHILLED,Cold,Даарсан
+STATE_COLD,Shivering,Чичирч байна
+STATE_FREEZING,Freezing,Хөлдөж байна
+STATE_DYING,Freezing to death,Хөлдөж үхэх нь
+STATE_TIRED,Tired,Ядарсан
+STATE_WORN_OUT,Worn out,Туйлдсан
+STATE_LOADED,Heavy load,Хүнд ачаа
+REPORT_WELL,You are well.,Биеийн байдал сайн.
+REPORT_AIR,It is %d° here.,Энд %d° байна.
+REPORT_WARM_ENOUGH,Warm enough.,Хангалттай дулаан.
+REPORT_COLD_WIND,The wind makes it %d° too cold for you.,Салхинаас болж чамд %d°-аар хэт хүйтэн байна.
+REPORT_COLD_HUNGER,On an empty stomach it is %d° too cold for you.,Өлөн үед чамд %d°-аар хэт хүйтэн байна.
+REPORT_COLD_CLOTHES,Your clothes are %d° too thin.,Хувцас чинь %d°-аар нимгэн байна.
+REPORT_SUPPLIES,"Food for %s, water for %s.","Хоол %s, ус %s хүрнэ."
+REPORT_DARK_IN,Dark in %s,%s дараа харанхуй болно
+REPORT_LIGHT_IN,Light in %s,%s дараа гэрэл орно
+REPORT_FIRE,The fire burns for another %s.,Гал дахиад %s асна.
+DURATION_HOURS,%d h,%d цаг
+DURATION_DAYS,%.1f days,%.1f өдөр
+EFFECT_WOUNDED,you can only limp.,чи доголж л явна.
+EFFECT_BREATHLESS,no running and no blows until you have caught your breath.,"амьсгаагаа дартал гүйж, цохиж чадахгүй."
+EFFECT_THIRSTY,your strength comes back slowly.,тэнхээ чинь удаан сэргэнэ.
+EFFECT_HUNGRY,your strength comes back slowly and you feel the cold sooner.,"тэнхээ чинь удаан сэргэж, түргэн даарна."
+EFFECT_PARCHED,it is killing you.,энэ чамайг алж байна.
+EFFECT_STARVING,it is killing you.,энэ чамайг алж байна.
+EFFECT_CHILLED,find warmth before it gets worse.,улам дордохоос өмнө дулаан газар хай.
+EFFECT_COLD,wounds do not heal and your strength comes back slowly.,"шарх эдгэрэхгүй, тэнхээ чинь удаан сэргэнэ."
+EFFECT_FREEZING,you slow down. Find warmth now.,хөдөлгөөн чинь удааширна. Яаралтай дулаац.
+EFFECT_DYING,it is killing you.,энэ чамайг алж байна.
+EFFECT_TIRED,"less stamina, slower blows.","тэнхээ багасаж, цохилт удааширна."
+EFFECT_WORN_OUT,"hardly any stamina, slow steps. Sleep.","тэнхээ бараг үгүй, алхаа удаан. Унт."
+EFFECT_LOADED,you walk and run more slowly.,"явах, гүйх чинь удааширна."
+DEATH_BY_ZOMBIE,The dead got you.,Үхэгсэд чамайг барьж авлаа.
+DEATH_BY_COLD,You froze to death.,Чи хөлдөж үхлээ.
+DEATH_BY_THIRST,You died of thirst.,Чи цангаж үхлээ.
+DEATH_BY_HUNGER,You starved to death.,Чи өлсөж үхлээ.
+DEATH_BY_WOUNDS,You died of your wounds.,Чи шархнаасаа болж үхлээ.

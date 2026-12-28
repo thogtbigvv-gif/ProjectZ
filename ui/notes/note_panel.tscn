@@ -3,18 +3,6 @@
 [ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/notes/note_panel.gd" id="1"]
 
-[sub_resource type="StyleBoxFlat" id="paper"]
-content_margin_left = 14.0
-content_margin_top = 12.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
-bg_color = Color(0.827, 0.792, 0.698, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 3
-border_color = Color(0.412, 0.365, 0.306, 1)
-
 [node name="NotePanel" type="CanvasLayer"]
 layer = 13
 script = ExtResource("1")
@@ -36,18 +24,16 @@ anchor_right = 0.5
 anchor_bottom = 0.42
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("paper")
+theme_type_variation = &"Paper"
 
 [node name="Box" type="VBoxContainer" parent="Safe/Panel"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Text" type="Label" parent="Safe/Panel/Box"]
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.192, 0.169, 0.153, 1)
-theme_override_constants/line_spacing = 2
+theme_type_variation = &"PaperText"
 autowrap_mode = 3
 
 [node name="Close" type="Button" parent="Safe/Panel/Box"]

@@ -70,7 +70,7 @@ func test_prying() -> void:
 	player.try_interact()
 	check(player.task.is_busy(), "at work")
 	await seconds(1.0)
-	check(main.notices.get_node(^"Safe/Progress").visible, "progress is shown")
+	check(main.notices.get_node(^"%Progress").visible, "progress is shown")
 	check(not door.is_open, "it takes a moment")
 	await seconds(Player.PRY_SECONDS)
 	check(door.is_open and not door.is_locked and not player.task.is_busy(), "open")

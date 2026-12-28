@@ -350,7 +350,7 @@ func test_a_blow_that_lands_is_felt() -> void:
 	check(main.camera.offset == Vector2.ZERO, "and only for a moment")
 	zombie.free()
 	main.player.stamina.current = 3.0
-	var bar := main.hud.get_node(^"Safe/Bars/Stamina") as StatBar
+	var bar := main.hud.get_node(^"%Stamina") as StatBar
 	check(not main.player.try_attack(Vector2.RIGHT) and bar.is_blinking(), "too tired: the bar says so")
 
 
@@ -528,12 +528,12 @@ func test_hud_and_touch_show_the_weapon() -> void:
 	var main := await start_game()
 	await remove_zombies(main)
 	main.set_touch_mode(true)
-	var row := main.hud.get_node(^"Safe/Weapon") as Control
+	var row := main.hud.get_node(^"%Weapon") as Control
 	var shove := main.touch_controls.get_node(^"Safe/Shove") as TouchActionButton
 	check(not row.visible and not shove.visible, "nothing to show with empty hands")
 	main.player.inventory.grid.add(ItemDatabase.make(&"hammer", 1, 0.5))
 	main.player.inventory.equip(main.player.inventory.grid.stacks[-1])
-	check(row.visible and (main.hud.get_node(^"Safe/Weapon/Rows/Name") as Label).text == "Hammer", "name on the HUD")
+	check(row.visible and (main.hud.get_node(^"%WeaponName") as Label).text == "Hammer", "name on the HUD")
 	check(shove.visible, "shoving has its own button now")
 	put(main.player, Vector2(20, 20.6))
 	await seconds(0.1)

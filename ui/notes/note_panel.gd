@@ -4,8 +4,6 @@ extends CanvasLayer
 ## being hit, the button, the interact key or "back" puts it down again.
 
 const CLOSE_DISTANCE_M := 2.2
-const TEXT_PC := 8
-const TEXT_TOUCH := 16
 
 var _player: Player
 var _note: Note
@@ -19,6 +17,7 @@ var _note: Note
 func _ready() -> void:
 	hide()
 	_button.pressed.connect(close)
+	UiStyle.add_sounds(self)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
@@ -31,10 +30,6 @@ func bind(player: Player) -> void:
 
 
 func set_touch(enabled: bool) -> void:
-	var size := TEXT_TOUCH if enabled else TEXT_PC
-	_text.add_theme_font_size_override(&"font_size", size)
-	_button.add_theme_font_size_override(&"font_size", size)
-	_button.custom_minimum_size.y = 40.0 if enabled else 0.0
 	_text.custom_minimum_size.x = 340.0 if enabled else 240.0
 
 
