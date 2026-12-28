@@ -240,16 +240,39 @@ save_state() / load_state()   each entity describes itself
 - Positions are saved in tiles, so new artwork or another zoom does not matter.
 - **Changing the format:** raise `SaveFile.VERSION`, add a step to `_steps()`, and keep `tests/data/save_v*.json`,
   real saves of every version that all later ones must load. Version 2 added windows, world, rooms and fires, version 3 tiredness, broken furniture and locked doors.
+- **A new optional field needs no new version:** read it with a default. `player.notes`, the notes that were read, is one.
 - A save is written to a temporary file and then renamed; the previous one stays as a backup. Damaged files and files from a newer version
   are moved aside, never overwritten.
 - After loading a save from another version, whoever stands inside new furniture is moved to the nearest free spot (`SessionState.free_the_stuck`).
 - `Main` rebuilds the session in place instead of reloading the scene, so new game, loading and restarting are one code path.
 
+## Interface
+
+```
+Player components ──> Condition (reads, puts into levels and words) ──> HUD, bag, pause menu, bed panel, death screen
+                                                      UiStyle + theme.tres (how all of it looks)
+```
+
+- **`Condition` (`game/condition.gd`) is the only place that judges the survivor:** what is a problem, how bad, why it is cold, how long supplies
+  and daylight last. It has no state and changes nothing. A screen that needs to say something about the survivor asks it, so no two
+  screens can disagree.
+- **`UiStyle` (`ui/ui_style.gd`) and `ui/theme.tres` hold every colour and size of the interface.** Panels use theme variations (`Strip`, `ListButton`, `SmallButton`, `Heading`, `Dim`
+  ...) instead of their own overrides. `UiStyle.set_touch` switches all text and button sizes at once. What is painted into the world, such as the
+  swing arc, has colours of its own.
+- **Colours mean something:** bone grey is fine, amber soon a problem, red a problem, pale blue cold. A colour never appears without a word or a number.
+- `NeedGauges` is the block of bars in the HUD and in the bag. `StatBar` also shows what was just lost or gained, what is out of reach
+  (tiredness limits stamina) and what an item would bring.
+- `Interactable` answers three questions for the prompt: `get_action()` (what happens now, empty if nothing does), `get_subject()` (what it is), `is_spent()`
+  (nothing left to find).
+- `Notices` stacks up to three messages, never the same twice; one at a time while the bag is open.
+- Effects on people (`fx/`: swing arc, breath, moonlit edges) listen to signals and read state. Removing them changes nothing in the rules.
+
 ## Scaling
 
 The design size is 640x360, scaled up. Screens with another shape see more of the world, on the sides
 or above and below; nothing is stretched. Zoom snaps to whole device pixels per art pixel, so pixels stay square and even.
-The UI keeps clear of notches and rounded corners (`ui/screen_area.gd`).
+The UI keeps clear of notches and rounded corners (`ui/screen_area.gd`), and in odd window sizes it shows a little more of the world, so that
+letters keep even strokes.
 
 ## Generated content
 
@@ -281,4 +304,5 @@ Re-baking **overwrites** the baked scenes. Before editing one by hand, move it o
 | A stove or fire | New `HeatSourceType` in `data/heat/`, then list the prop in `FIRES` in `tools/bake/prop_baker.gd` |
 | Weather | New `WeatherType` `.tres` in `data/weather/` |
 | A text | New row in `locale/ui.csv` or `items.csv` |
+| Something that can be wrong with the survivor | A line in `Condition._get_troubles()`, and `STATE_...` and `EFFECT_...` in `locale/ui.csv` |
 | A building | New plan in `tools/bake/blueprints.gd`, or build it by hand in the editor |

@@ -31,6 +31,16 @@ static func apply(control: Control, layer_scale := 1.0) -> void:
 	control.size = rect.size / layer_scale
 
 
+## Makes a panel as small as it can be, on its anchor. It then grows from there to the size of what
+## is in it, in the directions it is set to. (reset_size() keeps the upper left corner instead, and
+## a text that needs one more line would push the panel out of the screen.)
+static func shrink(panel: Control, offset_y := 0.0) -> void:
+	panel.offset_left = 0.0
+	panel.offset_right = 0.0
+	panel.offset_top = offset_y
+	panel.offset_bottom = offset_y
+
+
 ## In a window that is not a multiple of 640x360, letters would get strokes of uneven width.
 ## Shows a little more of the world instead.
 static func use_whole_pixels(window: Window) -> void:

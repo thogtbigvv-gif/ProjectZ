@@ -189,6 +189,26 @@ func test_every_note_can_be_read() -> void:
 	check(main.player.notes_read.size() == notes.size(), "all of them are remembered")
 
 
+func test_every_note_fits() -> void:
+	get_window().size = Vector2i(1280, 720)
+	var main := await start_game()
+	await remove_zombies(main)
+	var panel := main.note_panel.get_node(^"Safe/Panel") as Control
+	var screen := get_viewport().get_visible_rect()
+	for touch_mode: bool in [false, true]:
+		main.set_touch_mode(touch_mode)
+		for locale: String in ["en", "mn"]:
+			TranslationServer.set_locale(locale)
+			for note: Note in main.district.find_children("*", "Note", true, false):
+				main.note_panel.show_note(note)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var rect := panel.get_global_rect()
+				check(screen.encloses(rect) and absf(rect.get_center().x - screen.get_center().x) <= 1.0, "%s, touch %s, %s: %s in the middle of %s" % [locale, touch_mode, note.text_key, rect, screen])
+	TranslationServer.set_locale("en")
+	main.set_touch_mode(false)
+
+
 func test_notes_can_be_read_again() -> void:
 	var main := await start_game()
 	await remove_zombies(main)

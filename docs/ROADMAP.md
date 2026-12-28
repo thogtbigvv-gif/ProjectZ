@@ -64,6 +64,18 @@ After the [plan](PHASE_4_PLAN.md).
   or cupboard is gone for good. 47 pieces hold as much firewood as the rest of the district together.
 - **Saving:** format 3. Games from 0.2 and 0.3 still load, with a rested survivor and the doors they knew unlocked.
 
+## Quality release: done (0.5.0)
+
+After the [audit](QUALITY_AUDIT.md). No new items, places, enemies or mechanics, and no change to the balance.
+
+- **One look for every screen,** in one theme and one set of colours that mean something.
+- **HUD:** quiet gauges, words for what is wrong, daylight left, a sign when hunted, the target of an action marked with what will happen.
+- **Bag:** gauges stay visible, food shows what it would bring, reasons why something cannot be used, a summary when nothing is selected.
+- **Menus:** title, pause with the state of the survivor and the notes read so far, death with its cause. A pause button for phones.
+- **Feedback:** the reach of a blow, gasping when out of breath, wind-up of a zombie's attack, zombies that stare before they come, gains and losses on the bars.
+- **Atmosphere:** no brown evenings, a dimmed street while indoors, moonlit edges on people at night, readable snow in the dark.
+- **Layout tests** for 8 devices in both languages.
+
 ## Known gaps
 
 - **Not tested on a real phone or a real Windows PC.** See the testing section of the [log](DEVLOG.md).
@@ -85,13 +97,13 @@ After the [plan](PHASE_4_PLAN.md).
 - No firearms, crafting, NPCs, electricity or graphics settings.
 - Upper storeys cannot be entered. Vehicles can be searched, not driven.
 - Only the walker exists. There is one player look.
-- Phones have no pause button on screen, only the system Back action.
 - The whole map is loaded at once. That is fine for 40x40 tiles, not for a city.
 
 ## Recommended next
 
 1. **Play it on two or three real Android phones and a Windows PC,** with sound. Tune volumes, button sizes, fight timing,
-   the speed of the cold and the frame rate, above all in a snowstorm.
+   the speed of the cold and the frame rate, above all in a snowstorm. Watch somebody who has never seen the game: do they understand
+   the gauges and words of version 0.5 without help?
 2. **Barricades and repairs:** board up windows and doors with planks, mend a coat. Planks, rags, tape, a hammer, windows, doors and the
    save format are there. This is the smallest useful piece of a crafting system.
 3. **Newcomers from the edge of the map,** a few every couple of days, so that a cleared district does not stay safe forever.

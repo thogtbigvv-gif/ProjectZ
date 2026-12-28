@@ -61,9 +61,8 @@ func set_touch(enabled: bool) -> void:
 	# On a phone it is almost as high as the screen: at the lower edge it leaves the clock free.
 	_panel.anchor_top = 1.0 if enabled else 0.53
 	_panel.anchor_bottom = _panel.anchor_top
-	_panel.offset_bottom = -4.0 if enabled else 0.0
-	_panel.offset_top = _panel.offset_bottom
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN if enabled else Control.GROW_DIRECTION_BOTH
+	_shrink()
 
 
 func is_open() -> bool:
@@ -136,7 +135,11 @@ func _refresh() -> void:
 	_wait_hour.text = tr("REST_WAIT_HOUR") % _get_time_after(60.0)
 	_wait_morning.visible = problem.is_empty() and sleep.is_night()
 	_wait_morning.text = tr("REST_WAIT_MORNING") % _get_time_after(sleep.get_minutes_until_morning())
-	_panel.reset_size()
+	_shrink()
+
+
+func _shrink() -> void:
+	ScreenArea.shrink(_panel, -4.0 if _touch else 0.0)
 
 
 func _get_risk_line(risk: float) -> Condition.Line:

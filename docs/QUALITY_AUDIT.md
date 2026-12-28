@@ -47,7 +47,7 @@ gameplay code behind them, and 69 pictures of 24 moments (PC 1280x720, touch 128
 - **A colour never speaks alone.** Whoever is in trouble also gets a word.
 - **Three surfaces:** a panel (things one works with), a strip (information over the world), paper (what people in the city wrote).
 - **One button:** flat, square, hairline frame. The chosen one has a bone-coloured frame. No round corners, glow or gradients.
-- **Type:** Tiny5 at 8, 16 and 32 px, nothing between. Phones use one step more.
+- **Type:** Tiny5 in multiples of 8 px, nothing between. Phones use one step more.
 - **Spacing** in steps of 4 px. Panels are left-aligned; only what floats over the world is centred.
 - Values live in `ui/theme.tres` and `ui/ui_style.gd`, nowhere else.
 
@@ -68,3 +68,29 @@ One area at a time, each with its tests before the next.
 **Left out on purpose:** balance changes, new screens for new systems, a quest log or map, replacement of the art, a language menu.
 
 **Compatibility:** no change to item IDs, entity IDs, controls or the map. The save file may get optional fields that older saves lack.
+
+## What became of the findings
+
+All 23 are dealt with in 0.5.0. How, where the finding does not say it:
+
+| # | Solution | Tests |
+| --- | --- | --- |
+| A1, A2 | `NeedGauges`, `StatBar`, and `Condition` for words and causes | condition, combat, rest |
+| A3 | Up to three notices, none twice | condition |
+| A4 | The closed part of the stamina bar; "Out of breath", gasping, the bar blinks when refused | combat, rest |
+| A5, C5 | Gauges in the bag with a preview; bars show gains and losses | inventory_screen, condition |
+| A6 | Daylight under the clock; supplies, cold and its cause in bag and pause menu | condition, day_night |
+| A7 | Frame around the target, verb and state in the prompt; no signs over a fight | loot, district |
+| A8 | "Hunted" and "Searched for" in the HUD; moonlit edges at night | condition, day_night |
+| A9 | Cause and time survived; input is ignored for a moment | session, save |
+| A10 | Pause button; the bed panel hides the action buttons | touch, rest |
+| B1, B2 | One theme, `UiStyle` | condition, touch |
+| B3 | A column at the side; the HUD is hidden behind menus | touch |
+| B4 | Summary while nothing is selected | inventory_screen |
+| B5 | Reasons in their colour, only choices that exist | rest |
+| B6 | Clicks on every button, a dull sound for what is refused | sound, inventory_screen |
+| B7 | Whole device pixels per letter pixel | condition |
+| B8 | Keys as keys, and always in the pause menu | touch |
+| C1, C2 | New evening and dawn colours of the same brightness; the street is dimmed from inside | day_night |
+| C3 | Red at the edges only, and a faint edge while badly wounded | combat |
+| C4 | An arc as wide and long as the reach of the weapon, brighter if it hit | combat |

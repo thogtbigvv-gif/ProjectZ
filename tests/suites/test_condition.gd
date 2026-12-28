@@ -95,7 +95,11 @@ func test_supplies_last_as_long_as_promised() -> void:
 	check(Condition.get_supply_hours(player) == Vector2.ZERO, "an empty bag")
 	player.inventory.grid.add(ItemDatabase.make(&"canned_beef", 2))
 	var food := ItemDatabase.get_item(&"canned_beef").find(ConsumableProperties) as ConsumableProperties
+	player.needs.hunger_factor = 1.0
+	var in_the_warm := Condition.get_supply_hours(player).x
+	player.needs.hunger_factor = 1.5
 	var hours := Condition.get_supply_hours(player)
+	check_near(hours.x, in_the_warm / 1.5, 0.01, "who freezes eats more")
 	player.needs.set_values(food.satiety * 2.0, 100.0)
 	var before := main.clock.minutes
 	var seconds_needed := hours.x * 60.0 / main.clock.get_speed()

@@ -3,11 +3,11 @@
 Isometric pixel-art zombie survival sandbox set in a fictional Mongolian city.
 Godot 4.8, GDScript, Windows and Android.
 
-**Status: Phase 4, version 0.4.0.** You explore a small, dense test district: flats, a shop, gers, garages, a kiosk.
+**Status: version 0.5.0.** You explore a small, dense test district: flats, a shop, gers, garages, a kiosk.
 Every place holds something else, and some were looted before you. You carry what fits, eat and drink, fight zombies
 with whatever you find, break up furniture for the stove, sleep behind closed doors, and save. Zombies hear you, search
 for you and call each other, nights are dark, and the winter kills: without warm clothes or a fire you freeze.
-There is no crafting yet. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
+Version 0.5 added no content: it made the interface, the feedback and the atmosphere clearer. There is no crafting yet. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
 
 ![Courtyard](docs/screenshots/courtyard.png)
 
@@ -19,9 +19,9 @@ There is no crafting yet. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done 
 | --- | --- |
 | ![Ger](docs/screenshots/ger.png) | ![Storm](docs/screenshots/storm.png) |
 
-| A garage somebody lived in |
-| --- |
-| ![Garage](docs/screenshots/garage.png) |
+| A garage somebody lived in | Paused: what is wrong, and how long things last |
+| --- | --- |
+| ![Garage](docs/screenshots/garage.png) | ![Paused](docs/screenshots/paused.png) |
 
 | Fighting, with touch controls | Going to bed, with touch controls |
 | --- | --- |
@@ -52,7 +52,7 @@ To try the touch controls on a PC: `godot --path . -- --touch`
 | Break a door, a window or wooden furniture | Attack it with a tool in hand | Attack it with a tool in hand |
 | Sleep or wait | E at a bed, armchair, bench or the bus stop; any key gets you up | Pointing hand button; a tap gets you up |
 | Zoom | Mouse wheel, + and - | Pinch |
-| Pause, save, load, new game | Esc | Back |
+| Pause, save, load, new game, your condition, notes you have read | Esc | Pause button, or Back |
 | Inventory | I or Tab | Backpack button |
 | Debug overlay | F3 | |
 
@@ -60,10 +60,19 @@ In the inventory: drag items with the mouse or a finger; R turns the item you ar
 right click or double tap does the obvious thing, such as putting something on or into the open container.
 Click or tap an item to read about it and to use, split or drop it.
 
+## Reading the screen
+
+- **Grey is fine, amber will soon be a problem, red is one, pale blue is cold.** Whatever is wrong also stands below the bars in words.
+- Top left: health and stamina, below them food, water, warmth and rest. The closed part of the stamina bar is what tiredness has taken.
+  An arrow beside the thermometer tells whether you are getting warmer or colder. Below: the thing in your hand and how worn it is.
+- Under the clock stands how long it stays light or dark once that matters, beside it the temperature of the air around you.
+- **Pause** tells the rest: what every trouble does to you, why you are cold, how long your food and water will last. The bag shows it too while
+  nothing is selected. Select food, and the bars show what it would bring.
+- The sign over a thing says what using it does. "Searched" and "empty" mark containers you have been to.
+
 ## Surviving the winter
 
-- The bar with the thermometer is your body's warmth. It turns pale when you are losing heat. Beside the clock stands
-  the temperature of the air around you.
+- The bar with the thermometer is your body's warmth.
 - **Clothes** hold off some degrees of cold. The inventory shows how many. Bare, you are shivering after about three minutes on
   a clear night; in a deel and a fur hat after about seventeen.
 - **Walls** keep the wind out. A closed room with a fire gets warm within an hour or two of game time. Open doors and

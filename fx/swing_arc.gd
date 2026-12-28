@@ -10,6 +10,8 @@ const HEIGHT_PX := 20.0
 const TAIL := 0.6
 const ALPHA_HIT := 0.8
 const ALPHA_MISS := 0.38
+const LIGHT := Color("e2e0d6")
+const SHADOW := Color("0d0e14")
 
 @export var melee: MeleeComponent
 
@@ -66,5 +68,5 @@ func _draw() -> void:
 			continue
 		last = at
 		var width := 2.0 if strength > 0.5 else 1.0
-		draw_rect(Rect2(at + Vector2(0, width), Vector2(width, 1)), Color(UiStyle.INK, alpha * strength * 0.7))     # shows on snow
-		draw_rect(Rect2(at, Vector2(width, width)), Color(UiStyle.TEXT, alpha * strength))
+		draw_rect(Rect2(at + Vector2(0, width), Vector2(width, 1)), Color(SHADOW, alpha * strength * 0.7))     # shows on snow
+		draw_rect(Rect2(at, Vector2(width, width)), Color(LIGHT, alpha * strength))

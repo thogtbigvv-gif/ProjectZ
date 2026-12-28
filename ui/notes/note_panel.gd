@@ -41,7 +41,7 @@ func show_note(note: Note) -> void:
 	_note = note
 	_text.text = tr(note.text_key)
 	show()
-	_panel.reset_size()
+	ScreenArea.shrink(_panel)
 
 
 func close() -> void:

@@ -464,5 +464,8 @@ func test_one_sees_that_it_is_wondering() -> void:
 	check(zombie.facing == Facing.E and zombie.look.is_equal_approx(Vector2.RIGHT), "but sees as before")
 	check(zombie.config.groan_sound in groans, "groans: %s" % [groans])
 	Sounds.played.disconnect(listen)
-	await wait_for(func() -> bool: return zombie.state_id == &"chase", 4.0)
+	var is_sure := func() -> bool:
+		zombie.face(Vector2.RIGHT)           # an idle one may look elsewhere before it has made up its mind
+		return zombie.state_id == &"chase"
+	await wait_for(is_sure, 4.0)
 	check(zombie.state_id == &"chase" and not zombie.is_curious(), "then it is sure")

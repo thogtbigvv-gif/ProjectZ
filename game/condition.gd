@@ -143,7 +143,7 @@ static func get_supplies_line(player: Player) -> Line:
 	return Line.new(_tr("REPORT_SUPPLIES") % [get_duration_text(hours.x), get_duration_text(hours.y)], level)
 
 
-## Hours that the food (x) and the drink (y) in the bag will last.
+## Hours that the food (x) and the drink (y) in the bag will last, as hungry as the cold makes one now.
 static func get_supply_hours(player: Player) -> Vector2:
 	var sum := Vector2.ZERO
 	for stack in player.inventory.grid.stacks:
@@ -151,7 +151,7 @@ static func get_supply_hours(player: Player) -> Vector2:
 		if food != null:
 			sum += Vector2(food.satiety, food.hydration) * stack.count
 	var needs := player.needs
-	var minutes := sum.max(Vector2.ZERO) / NeedsComponent.MAXIMUM * Vector2(needs.satiety_minutes, needs.hydration_minutes) / needs.rate
+	var minutes := sum.max(Vector2.ZERO) / NeedsComponent.MAXIMUM * Vector2(needs.satiety_minutes / needs.hunger_factor, needs.hydration_minutes) / needs.rate
 	return minutes * GameClock.find(player).get_speed()        # real minutes x game minutes per second = game hours
 
 

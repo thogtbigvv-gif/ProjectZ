@@ -45,4 +45,4 @@ func _turn(by: int) -> void:
 	_page.text = "%d / %d" % [_index + 1, _keys.size()]
 	_older.disabled = _index == 0
 	_newer.disabled = _index == _keys.size() - 1
-	reset_size()
+	ScreenArea.shrink(self)
