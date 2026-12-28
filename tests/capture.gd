@@ -25,6 +25,11 @@ const SHOTS := {
 	windows = {tile = Vector2(6.6, 10.9), stage = "windows"},
 	windows_inside = {tile = Vector2(4.6, 5.6)},
 	shop_windows = {tile = Vector2(29.5, 16.5)},
+	dawn = {tile = Vector2(10.0, 12.6), hour = 8.3},
+	dusk = {tile = Vector2(29.5, 16.5), hour = 17.3},
+	night = {tile = Vector2(10.0, 12.6), hour = 22.0},
+	flashlight = {tile = Vector2(12.0, 14.0), hour = 22.0, stage = "flashlight"},
+	flashlight_inside = {tile = Vector2(8.6, 9.0), hour = 22.0, stage = "flashlight"},
 	volumes = {tile = Vector2(20.0, 20.0), stage = "volumes"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
@@ -54,6 +59,8 @@ func _ready() -> void:
 		if not only.is_empty() and shot not in only:
 			continue
 		var info: Dictionary = SHOTS[shot]
+		main.set_paused(false)
+		main.clock.minutes = info.get("hour", 11.0) * 60.0
 		main.player.health.current = 100.0
 		main.player.global_position = Iso.tile_to_screen(info.tile)
 		main.player.reset_physics_interpolation()
@@ -112,7 +119,12 @@ func _stage(main: Main, stage: String) -> void:
 			main.set_paused(true)
 			(main.menu.get_node(^"%Sound") as Button).pressed.emit()
 			await _frames(3)
-			main.set_paused(false)
+		"flashlight":
+			_arm(main.player, &"flashlight")
+			main.player.call(&"_set_facing", Vector2(1, -0.5))
+			for offset: Vector2 in [Vector2(4.0, -1.5), Vector2(-3.0, 3.4)]:
+				main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
+			await _frames(20)
 		"inventory", "container":
 			_fill_bag(main.player.inventory)
 			var box: InventoryGrid = null

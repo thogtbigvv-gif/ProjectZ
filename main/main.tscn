@@ -13,6 +13,9 @@
 [ext_resource type="Script" path="res://world/item_drops.gd" id="11"]
 [ext_resource type="PackedScene" path="res://ui/menu/game_menu.tscn" id="12"]
 [ext_resource type="Script" path="res://audio/ambience.gd" id="13"]
+[ext_resource type="Script" path="res://world/climate/game_clock.gd" id="14"]
+[ext_resource type="Script" path="res://world/climate/daylight.gd" id="15"]
+[ext_resource type="Gradient" path="res://data/daylight/winter.tres" id="16"]
 
 [node name="Main" type="Node"]
 process_mode = 3
@@ -25,8 +28,18 @@ zombie_scene = ExtResource("4")
 process_mode = 1
 script = ExtResource("11")
 
-[node name="Ambience" type="Node" parent="."]
+[node name="Clock" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("14")
+
+[node name="Daylight" type="CanvasModulate" parent="." node_paths=PackedStringArray("clock")]
+script = ExtResource("15")
+colours = ExtResource("16")
+clock = NodePath("../Clock")
+
+[node name="Ambience" type="Node" parent="." node_paths=PackedStringArray("clock")]
 script = ExtResource("13")
+clock = NodePath("../Clock")
 
 [node name="Camera" type="Camera2D" parent="."]
 process_mode = 1

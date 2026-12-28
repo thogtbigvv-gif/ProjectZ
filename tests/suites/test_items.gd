@@ -41,7 +41,8 @@ func test_names_are_translated() -> void:
 func test_numbers_make_sense() -> void:
 	for item: ItemDefinition in ItemDatabase.get_all().values():
 		var weapon := item.find(WeaponProperties) as WeaponProperties
-		check((weapon != null) == (item.category == ItemDefinition.Category.WEAPON), "%s: category and weapon block disagree" % item.id)
+		var is_weapon := item.category == ItemDefinition.Category.WEAPON
+		check((weapon != null) == (is_weapon or item.slot == ItemDefinition.Slot.HAND), "%s: category, slot and weapon block disagree" % item.id)
 		if weapon != null:
 			check(item.slot == ItemDefinition.Slot.HAND and item.has_durability(), "%s: weapons go in the hand and wear out" % item.id)
 			check(weapon.damage_min > 0.0 and weapon.damage_max >= weapon.damage_min, "%s: damage range" % item.id)

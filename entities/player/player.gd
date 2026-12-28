@@ -34,6 +34,7 @@ var _step_distance := 0.0
 @onready var needs: NeedsComponent = $Needs
 @onready var item_use: ItemUseComponent = $ItemUse
 @onready var melee: MeleeComponent = $Melee
+@onready var exposure: ExposureComponent = $Exposure
 
 
 func _ready() -> void:

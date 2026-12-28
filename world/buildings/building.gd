@@ -30,6 +30,12 @@ var _tween: Tween
 
 func _ready() -> void:
 	add_to_group(&"buildings")
+	for path: NodePath in [^"Floor", ^"BackWalls", ^"PartitionStubs", ^"Furniture"]:
+		if has_node(path):
+			WorldLight.set_place(get_node(path), WorldLight.INDOORS)
+	for path: NodePath in [^"FrontStubs", ^"Doors"]:
+		if has_node(path):
+			WorldLight.set_place(get_node(path), WorldLight.ANYWHERE)
 
 
 func _physics_process(delta: float) -> void:

@@ -15,6 +15,10 @@
 [ext_resource type="Script" path="res://combat/melee_component.gd" id="13"]
 [ext_resource type="Script" path="res://components/held_item_sprite.gd" id="14"]
 [ext_resource type="Script" path="res://components/survivor_sounds.gd" id="15"]
+[ext_resource type="Script" path="res://world/lights/world_light.gd" id="16"]
+[ext_resource type="Script" path="res://components/held_light.gd" id="17"]
+[ext_resource type="Script" path="res://components/exposure_component.gd" id="18"]
+[ext_resource type="Texture2D" path="res://assets/prototype/fx/light_pool.png" id="19"]
 
 [sub_resource type="ConvexPolygonShape2D" id="feet"]
 points = PackedVector2Array(8.000, 0.000, 6.928, 2.000, 4.000, 3.464, 0.000, 4.000, -4.000, 3.464, -6.928, 2.000, -8.000, 0.000, -6.928, -2.000, -4.000, -3.464, -0.000, -4.000, 4.000, -3.464, 6.928, -2.000)
@@ -27,10 +31,12 @@ script = ExtResource("1")
 config = ExtResource("2")
 
 [node name="Shadow" type="Sprite2D" parent="."]
+light_mask = 3
 z_index = -9
 texture = ExtResource("9")
 
 [node name="Animator" type="AnimatedSprite2D" parent="."]
+light_mask = 3
 sprite_frames = ExtResource("8")
 animation = &"idle_s"
 centered = false
@@ -38,6 +44,7 @@ offset = Vector2(-32, -54)
 script = ExtResource("7")
 
 [node name="HeldItem" type="AnimatedSprite2D" parent="." node_paths=PackedStringArray("body", "inventory")]
+light_mask = 3
 centered = false
 offset = Vector2(-32, -54)
 script = ExtResource("14")
@@ -81,3 +88,22 @@ stamina = NodePath("../Stamina")
 script = ExtResource("15")
 health = NodePath("../Health")
 item_use = NodePath("../ItemUse")
+
+[node name="NightEyes" type="PointLight2D" parent="."]
+texture = ExtResource("19")
+script = ExtResource("16")
+color = Color(0.72, 0.8, 1, 1)
+radius_m = 5.0
+strength = 0.3
+is_visible_to_zombies = false
+
+[node name="HeldLight" type="PointLight2D" parent="." node_paths=PackedStringArray("player", "inventory")]
+texture = ExtResource("19")
+script = ExtResource("17")
+player = NodePath("..")
+inventory = NodePath("../Inventory")
+
+[node name="Exposure" type="Node" parent="." node_paths=PackedStringArray("body", "held_light")]
+script = ExtResource("18")
+body = NodePath("..")
+held_light = NodePath("../HeldLight")

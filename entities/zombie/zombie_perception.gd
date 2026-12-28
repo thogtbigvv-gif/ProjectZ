@@ -22,11 +22,12 @@ func _init(body: Node2D, config: ZombieConfig) -> void:
 	_config = config
 
 
-func think(delta: float, target: Node2D, look: Vector2) -> void:
-	sees_target = target != null and can_see(target.global_position, look)
+## `light` is how well the target is lit, from 0 to 1.
+func think(delta: float, target: Node2D, look: Vector2, light := 1.0) -> void:
+	sees_target = target != null and can_see(target.global_position, look, light)
 	if sees_target:
 		time_since_seen = 0.0
-		var closeness := Iso.distance(_body.global_position, target.global_position) / _config.vision_range
+		var closeness := Iso.distance(_body.global_position, target.global_position) / get_range(light)
 		var notice_time := lerpf(_config.notice_time_near, _config.notice_time_far, clampf(closeness, 0.0, 1.0))
 		awareness = minf(awareness + delta / notice_time, 1.0)
 		is_sure = is_sure or awareness >= 1.0
@@ -36,10 +37,14 @@ func think(delta: float, target: Node2D, look: Vector2) -> void:
 		awareness = maxf(awareness - delta * 0.35, 0.0)
 
 
-func can_see(point: Vector2, look: Vector2) -> bool:
+func get_range(light := 1.0) -> float:
+	return _config.vision_range * lerpf(_config.night_vision, 1.0, light)
+
+
+func can_see(point: Vector2, look: Vector2, light := 1.0) -> bool:
 	var offset := Iso.to_ground(point - _body.global_position)
 	var distance := offset.length()
-	if distance > _config.vision_range:
+	if distance > get_range(light):
 		return false
 	if distance > _config.proximity_range:
 		if absf(look.angle_to(offset)) > deg_to_rad(_config.vision_angle_deg) * 0.5:

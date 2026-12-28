@@ -18,10 +18,12 @@ script = ExtResource("1")
 config = ExtResource("2")
 
 [node name="Shadow" type="Sprite2D" parent="."]
+light_mask = 3
 z_index = -9
 texture = ExtResource("5")
 
 [node name="Animator" type="AnimatedSprite2D" parent="."]
+light_mask = 3
 sprite_frames = ExtResource("4")
 animation = &"idle_s"
 centered = false

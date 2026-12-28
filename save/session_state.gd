@@ -16,6 +16,7 @@ static func capture(main: Main) -> Dictionary:
 		corpses = _collect(main, &"corpses"),
 		piles = _collect(main, &"ground_piles"),
 		doors = _collect(main, &"doors"),
+		world = {clock = main.clock.save_state()},
 		windows = {},
 		containers = {},
 	}
@@ -31,6 +32,7 @@ static func capture(main: Main) -> Dictionary:
 ## Fills a freshly loaded district that has a player but nobody else.
 static func restore(main: Main, data: Dictionary) -> void:
 	EntityId.next_number = int(data.get("next_id", 1))
+	main.clock.load_state(data.world.get("clock", {}))
 	for id: String in data.piles:
 		main.item_drops.create_pile(SaveFile.unpack_point(data.piles[id].get("position")), StringName(id))
 	for id: String in data.corpses:

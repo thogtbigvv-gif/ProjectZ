@@ -16,6 +16,8 @@ extends Resource
 
 @export_group("Senses")
 @export var vision_range := 12.0
+## Share of that range at which it sees somebody in complete darkness.
+@export_range(0, 1) var night_vision := 0.4
 @export_range(0, 360) var vision_angle_deg := 130.0
 ## Inside this radius the target is noticed from any side, if nothing is between.
 @export var proximity_range := 1.8

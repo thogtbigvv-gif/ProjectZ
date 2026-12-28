@@ -365,7 +365,7 @@ func test_rules_survive_saving_and_nonsense() -> void:
 	check(rules.with_new_seed().loot_amount == 1.5, "a new world keeps the rules")
 	for property: String in SandboxSettings.CHOICES:
 		check(rules.get(property) != null, property + " exists")
-		check(1.0 in SandboxSettings.CHOICES[property].values(), property + " offers the normal level")
+		check(SandboxSettings.new().get(property) in SandboxSettings.CHOICES[property].values(), property + " offers the normal level")
 		for level: String in SandboxSettings.CHOICES[property]:
 			var before: float = SandboxSettings.CHOICES[property][level]
 			check(SandboxSettings.from_dict({property: before}).get(property) == before, "%s %s is within the limits" % [property, level])
@@ -428,9 +428,9 @@ func test_a_new_game_with_other_rules() -> void:
 	check(main.menu.is_in_panel() and _button(main, "Start").is_visible_in_tree(), "rules")
 	check((main.menu.get_node(^"%Warning") as Control).visible, "warns about the save")
 	var amount := main.menu.get_node(^"%Choices").get_child(1) as Button
-	check(amount.text == "LEVEL_NORMAL", "shows the current level")
+	check(amount.text == tr("LEVEL_NORMAL"), "shows the current level: %s" % amount.text)
 	await _press(amount)
-	check(amount.text == "LEVEL_MANY", "next level")
+	check(amount.text == tr("LEVEL_MANY"), "next level: %s" % amount.text)
 	await tap_key(KEY_ESCAPE)
 	check(get_tree().paused and not main.menu.is_in_panel(), "Esc goes one step back")
 	await _press(_button(main, "NewGame"))
@@ -460,6 +460,8 @@ func test_the_menu_fits_every_screen() -> void:
 			await get_tree().process_frame
 			await get_tree().process_frame
 			var rules := (main.menu.get_node(^"%Rules") as Control).get_global_rect()
+			for button: Button in main.menu.get_node(^"%Choices").find_children("*", "Button", false, false):
+				check(button.get_theme_font(&"font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x < button.size.x - 6.0, "'%s' fits its button" % button.text)
 			check(screen.encloses(rules), "rules at %s, %s: %s in %s" % [window, touch_mode, rules, screen])
 			main.set_paused(false)
 	get_window().size = Vector2i(1280, 720)

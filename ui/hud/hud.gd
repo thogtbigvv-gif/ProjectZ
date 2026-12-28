@@ -5,6 +5,9 @@ extends CanvasLayer
 
 const HINT_SECONDS := 9.0
 
+## Shown at the top. Set once by Main.
+var clock: GameClock
+
 var _touch := false
 var _prompt_target: Interactable
 var _prompt_text := ""
@@ -17,6 +20,7 @@ var _prompt_text := ""
 @onready var _weapon: Control = $Safe/Weapon
 @onready var _weapon_name: Label = $Safe/Weapon/Rows/Name
 @onready var _weapon_bar: StatBar = $Safe/Weapon/Rows/Condition
+@onready var _time: Label = $Safe/Time/Label
 @onready var _prompt: PanelContainer = $Safe/Prompt
 @onready var _prompt_label: Label = $Safe/Prompt/Label
 @onready var _hint: PanelContainer = $Safe/Hint
@@ -54,7 +58,7 @@ func bind(player: Player) -> void:
 
 func set_touch(enabled: bool) -> void:
 	_touch = enabled
-	for label: Label in [_weapon_name, _prompt_label, _subtitle]:
+	for label: Label in [_weapon_name, _prompt_label, _subtitle, _time]:
 		label.add_theme_font_size_override(&"font_size", 16 if enabled else 8)
 	_hint.visible = not enabled
 	if not enabled:
@@ -79,6 +83,12 @@ func show_message(title_key: String, subtitle_key: String) -> void:
 	_message.show()
 
 
+## Leaves only the dark background, for a menu that needs the room.
+func set_message_text_visible(is_shown: bool) -> void:
+	_title.visible = is_shown
+	_subtitle.visible = is_shown
+
+
 func hide_message() -> void:
 	_message.hide()
 
@@ -93,8 +103,13 @@ func _on_focus_changed(target: Interactable) -> void:
 	_prompt_text = ""
 
 
-## A door's own text changes when it is used, so watch it while it is on show.
 func _process(_delta: float) -> void:
+	_time.text = tr("HUD_TIME") % [clock.day, clock.get_time_text()]
+	_update_prompt()
+
+
+## A door's own text changes when it is used, so watch it while it is on show.
+func _update_prompt() -> void:
 	if not is_instance_valid(_prompt_target) or _prompt_target.get_prompt() == _prompt_text:
 		return
 	_prompt_text = _prompt_target.get_prompt()

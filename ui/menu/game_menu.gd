@@ -8,11 +8,15 @@ signal save_requested
 signal load_requested
 signal new_game_requested(settings: SandboxSettings)
 signal quit_requested
+## The rules or the volumes were opened or closed. They need the room of the title.
+signal panel_toggled(is_open: bool)
 
 enum Mode { START, PAUSED, DEAD }
 
 const BUTTON_PC := Vector2(120, 20)
 const BUTTON_TOUCH := Vector2(150, 40)
+## Rules on a phone: two columns of large buttons that carry their own label.
+const RULE_TOUCH := Vector2(256, 40)
 
 var _touch := false
 var _chosen := SandboxSettings.new()
@@ -78,6 +82,12 @@ func set_touch(enabled: bool) -> void:
 		if node is Button and not _sound.is_ancestor_of(node):
 			node.custom_minimum_size = BUTTON_TOUCH if enabled else BUTTON_PC
 	_sound.set_touch(enabled)
+	_rules.custom_minimum_size.x = 540.0 if enabled else 380.0
+	for property in _choice_buttons:
+		(_choices.get_child(_choice_buttons[property].get_index() - 1) as Control).visible = not enabled
+		if enabled:
+			_choice_buttons[property].custom_minimum_size = RULE_TOUCH
+		_show_choice(property)
 
 
 ## Tells the player whether saving worked.
@@ -104,6 +114,7 @@ func go_back() -> bool:
 func _show_sound(open_sound: bool) -> void:
 	_sound.visible = open_sound
 	_buttons.visible = not open_sound
+	panel_toggled.emit(open_sound)
 	_focus(_sound.get_first_button() if open_sound else %Sound as Button)
 
 
@@ -111,6 +122,7 @@ func _show_rules(open_rules: bool) -> void:
 	_sound.hide()
 	_rules.visible = open_rules
 	_buttons.visible = not open_rules
+	panel_toggled.emit(open_rules)
 	_warning.visible = SaveFile.exists()
 	if open_rules:
 		_focus(%Start as Button)
@@ -127,7 +139,8 @@ func _next_choice(property: String) -> void:
 func _show_choice(property: String) -> void:
 	var levels: Dictionary = SandboxSettings.CHOICES[property]
 	var level: Variant = levels.find_key(_chosen.get(property))
-	_choice_buttons[property].text = level if level != null else "LEVEL_CUSTOM"
+	var text := tr(level if level != null else "LEVEL_CUSTOM")
+	_choice_buttons[property].text = "%s: %s" % [tr("SETTING_" + property.to_upper()), text] if _touch else text
 
 
 ## Keyboard players can use arrows and Enter. On a phone the frame would only confuse.

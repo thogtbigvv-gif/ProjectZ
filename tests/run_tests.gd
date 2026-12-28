@@ -5,7 +5,7 @@ extends Node
 ##
 ## Exit code 0 only if every check passed. tests/run.sh also fails on engine errors.
 
-const SUITES := ["project", "iso", "items", "inventory", "player", "camera", "zombie", "combat", "touch", "inventory_screen", "loot", "sound", "save", "session", "performance"]
+const SUITES := ["project", "iso", "items", "inventory", "player", "camera", "zombie", "combat", "touch", "inventory_screen", "loot", "sound", "day_night", "save", "session", "performance"]
 
 
 func _ready() -> void:

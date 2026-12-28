@@ -88,3 +88,8 @@ NOTICE_SAVE_DAMAGED,The last save was damaged. An older one was loaded.,Сүүл
 NOTICE_SAVE_LOST,The save was damaged and could not be loaded.,Хадгалалт эвдэрсэн тул ачаалж чадсангүй.
 NOTICE_SAVE_NEWER,This save needs a newer version of the game.,Энэ хадгалалтад тоглоомын шинэ хувилбар хэрэгтэй.
 NOTICE_SAVE_FAILED,Could not save the game,Тоглоомыг хадгалж чадсангүй
+HUD_TIME,Day %d   %s,%d-р өдөр   %s
+SETTING_DAY_MINUTES,Length of a day,Нэг өдрийн урт
+DAY_30,30 minutes,30 минут
+DAY_60,60 minutes,60 минут
+DAY_120,2 hours,2 цаг

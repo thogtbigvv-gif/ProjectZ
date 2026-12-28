@@ -77,3 +77,6 @@ CATEGORY_WEAPON,Weapon,Зэвсэг
 CATEGORY_TOOL,Tool,Багаж
 CATEGORY_CLOTHING,Clothing,Хувцас
 CATEGORY_BAG,Bag,Цүнх
+ITEM_FLASHLIGHT,Flashlight,Гар чийдэн
+ITEM_FLASHLIGHT_DESC,"Lights the way in the dark. Whoever carries it is seen from afar.","Харанхуйд зам гэрэлтүүлнэ. Барьсан хүн нь ч холоос харагдана."
+STAT_LIGHT,Light,Гэрэл

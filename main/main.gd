@@ -7,7 +7,7 @@ extends Node
 @export var player_scene: PackedScene
 @export var zombie_scene: PackedScene
 ## What a new survivor has in their pockets: item ID -> number.
-@export var starting_kit: Dictionary[StringName, int] = {&"water_bottle": 1, &"boortsog": 2, &"bandage": 1}
+@export var starting_kit: Dictionary[StringName, int] = {&"water_bottle": 1, &"boortsog": 2, &"bandage": 1, &"flashlight": 1}
 
 var district: District
 var player: Player
@@ -19,6 +19,7 @@ var first_settings: SandboxSettings
 var _touch_mode := false
 
 @onready var item_drops: ItemDrops = $ItemDrops
+@onready var clock: GameClock = $Clock
 @onready var camera: IsoCamera = $Camera
 @onready var hud: Hud = $Hud
 @onready var touch_controls: TouchControls = $TouchControls
@@ -40,7 +41,9 @@ func _ready() -> void:
 	menu.load_requested.connect(load_game)
 	menu.new_game_requested.connect(start_session)
 	menu.quit_requested.connect(_quit)
+	menu.panel_toggled.connect(func(is_open: bool) -> void: hud.set_message_text_visible(not is_open))
 	($Autosave as Timer).timeout.connect(_autosave)
+	hud.clock = clock
 	_touch_mode = _wants_touch()
 	if load_game():
 		set_paused(true)
@@ -106,6 +109,7 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	add_child(district)
 	move_child(district, 0)
 	item_drops.parent = district.sorted
+	clock.load_state({})
 	_spawn_player()
 	if saved.is_empty():
 		_give_starting_kit()

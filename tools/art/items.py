@@ -213,6 +213,31 @@ def tape():
     return [part(ring, paint("metal", 0.3, 1.2, 2, [(lambda q, n: np.hypot(q[:, 0], q[:, 1]) < 0.22, "ochre", 0.6)]), basis=tilt(-0.75, 0.0, 20))]
 
 
+def flashlight():
+    body = paint("dark", 0.4, 1.3, 3, [(lambda q, n: ((q[:, 2] * 9) % 1.0 < 0.35) & (q[:, 2] < up(0.05)) & (q[:, 2] > -up(0.55)), "dark", 0.2)])
+    return [part(limb((0, 0, -up(0.72)), (0, 0, up(0.30)), 0.115), body, basis=FACE), part(cone(0.13, 0.235, up(0.30)), paint("metal", 0.4, 1.0, 5), (0, 0, up(0.34)), FACE),
+            part(cylinder(0.24, up(0.14), 0.02), paint("dark", 0.3, 1.6, 5), (0, 0, up(0.70)), FACE), part(cylinder(0.19, 0.05), paint("sash", 0.1, 2.2), (0, 0, up(0.79)), FACE),
+            part(box((0.10, 0.08, up(0.14)), 0.02), "red", (0.0, 0.13, up(0.10)), FACE)]
+
+
+def lighter():
+    return [part(box((0.34, 0.18, up(0.46)), 0.05), paint("red", 0.3, 1.0, 3), (0, 0, -up(0.20)), yaw_basis(20)), part(box((0.32, 0.16, up(0.14)), 0.02), paint("metal", 0.3, 1.2, 4), (0, 0, up(0.10)), yaw_basis(20)),
+            part(union(ellipsoid((0.07, 0.07, up(0.13))), moved(cone(0.05, 0.005, up(0.16)), (0, 0, up(0.08)))), paint("sash", 0.2, 2.0), (0.06, 0, up(0.27)), yaw_basis(20))]
+
+
+def firewood():
+    def log(q, n):
+        r = np.full(len(q), I["wood"])
+        b = (noise.value(q[:, 0] * 2 + 9, q[:, 2] * 5 + 9, 6, 64, 4) - 0.5) * 1.6 + 0.1
+        end = np.abs(n[:, 0]) > 0.8
+        b[end] = 1.6 + 0.5 * np.sin(np.hypot(q[end, 1], q[end, 2]) * 60)
+        return r, b
+    split = lambda s: cut(cylinder(0.24, 1.60, 0.02), moved(box((2, 2, 4)), (1.0 + s, 0, 0)))
+    turn = np.array([[0, 0, 1.0], [0, 1, 0], [-1, 0, 0]])
+    whole = lambda p: cylinder(0.21, 1.60, 0.02)(p @ turn.T)
+    return [part(whole, log, (x, y, up(z)), yaw_basis(t)) for x, y, z, t in ((0.0, 0.10, -0.22, 10), (0.03, -0.14, 0.02, 4), (-0.03, 0.12, 0.22, 14))]
+
+
 def fur_hat():
     dome = cut(ellipsoid((0.52, 0.44, up(0.40))), moved(box((3, 3, 1.0)), (0, 0, -0.52)))
     flaps = union(moved(ellipsoid((0.20, 0.26, up(0.24))), (-0.62, 0.05, -up(0.10))), moved(ellipsoid((0.20, 0.26, up(0.24))), (0.62, 0.05, -up(0.10))))
@@ -257,7 +282,7 @@ CATALOGUE = {
     "bandage": (1, 1, bandage), "rag": (1, 1, rag), "painkillers": (1, 1, pills), "antiseptic": (1, 1, antiseptic), "first_aid_kit": (2, 2, first_aid),
     "kitchen_knife": (1, 2, knife), "hammer": (1, 2, hammer), "frying_pan": (1, 2, pan), "steel_pipe": (1, 3, pipe), "crowbar": (1, 3, crowbar),
     "wooden_plank": (1, 3, plank), "axe": (2, 3, axe),
-    "duct_tape": (1, 1, tape),
+    "duct_tape": (1, 1, tape), "flashlight": (1, 2, flashlight), "lighter": (1, 1, lighter), "firewood": (2, 1, firewood),
     "fur_hat": (2, 1, fur_hat), "hard_hat": (2, 1, hard_hat), "winter_deel": (2, 3, lambda: garment("blue", "sash", 2.62, 0.95, "orange")),
     "leather_jacket": (2, 2, lambda: garment("pack", "dark", 1.62, 0.80)),
     "rucksack": (2, 2, lambda: bag("pack", 1.35)), "hiking_pack": (2, 3, lambda: bag("green", 1.95, True)),

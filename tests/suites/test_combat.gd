@@ -48,6 +48,10 @@ func test_every_weapon_kills_in_a_sensible_time() -> void:
 		if weapon == null:
 			continue
 		var blows := ceili(100.0 / ((weapon.damage_min + weapon.damage_max) * 0.5))
+		if item.category != ItemDefinition.Category.WEAPON:
+			check(blows > 5, "%s is made for something else" % item.id)
+			check(ResourceLoader.exists(HeldItemSprite.FRAMES % weapon.look), "%s has no picture in the hand: %s" % [item.id, weapon.look])
+			continue
 		var time := blows * weapon.total_time
 		check(blows >= 2 and blows <= 5, "%s needs %d blows" % [item.id, blows])
 		check(time > 1.0 and time < 3.5, "%s takes %.1f s" % [item.id, time])

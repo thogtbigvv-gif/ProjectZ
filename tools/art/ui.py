@@ -107,6 +107,39 @@ def blob_shadow():
     return Image.fromarray(a, "RGBA")
 
 
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16
+
+
+def _light(level):
+    """A few flat steps with dithered borders, so that light looks drawn like the rest."""
+    h, w = level.shape
+    steps = 6
+    dither = np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w] - 0.5
+    v = np.clip(np.floor(level * steps + 0.5 + dither * 0.55), 0, steps) / steps
+    a = np.zeros((h, w, 4), np.uint8)
+    a[..., :3] = (v[..., None] * 255).astype(np.uint8)
+    a[..., 3] = 255
+    return Image.fromarray(a, "RGBA")
+
+
+def light_pool(w=256):
+    """Round on the ground, so twice as wide as high."""
+    ys, xs = np.mgrid[0:w // 2, 0:w]
+    r = np.hypot((xs + 0.5) / (w / 2) - 1, (ys + 0.5) / (w / 4) - 1)
+    return _light(np.clip(1 - r, 0, 1) ** 1.15)
+
+
+def light_beam(facing, w=288, half_angle=0.42):
+    """A cone on the ground from the centre towards one of eight directions."""
+    ys, xs = np.mgrid[0:w // 2, 0:w]
+    x, y = (xs + 0.5) / (w / 2) - 1, (ys + 0.5) / (w / 4) - 1
+    r, a = np.hypot(x, y), np.arctan2(y, x) - facing * np.pi / 4
+    a = np.abs((a + np.pi) % (2 * np.pi) - np.pi)
+    cone = np.clip((half_angle - a) / 0.16 + 0.5, 0, 1) * np.clip((1 - r) * 1.35, 0, 1) ** 0.7
+    near = np.clip(1 - r / 0.16, 0, 1) * 0.5
+    return _light(np.maximum(cone, near))
+
+
 def _landscape(n=108):
     """Dawn behind Bogd-like hills over a snow field."""
     ys, xs = np.mgrid[0:n, 0:n]
@@ -156,6 +189,9 @@ def build_all(ui: Path, icon_dir: Path, fx: Path):
     for name in STATS:
         stat(name).save(ui / f"stat_{name}.png")
     blob_shadow().save(fx / "blob_shadow.png")
+    light_pool().save(fx / "light_pool.png")
+    for i, name in enumerate(("e", "se", "s", "sw", "w", "nw", "n", "ne")):
+        light_beam(i).save(fx / f"light_beam_{name}.png")
     bg, fg, full = app_icon()
     full.crop((6, 6, 102, 102)).resize((192, 192), Image.NEAREST).save(icon_dir / "icon_192.png")
     full.crop((6, 6, 102, 102)).resize((768, 768), Image.NEAREST).resize((256, 256), Image.LANCZOS).save(icon_dir / "icon_256.png")
