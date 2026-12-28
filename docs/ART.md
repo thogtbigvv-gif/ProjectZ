@@ -25,6 +25,9 @@ E, SE, S, SW, W, NW, N, NE. The feet stand on pixel (32, 54) of every cell.
 | death | 6 | 9 | | death | 6 | 10 |
 | swing | 6 | 12 | | | | |
 
+The sister (`characters/sister/`) uses the same cells and rows. She is about 36 px tall: idle, walk, run, sit, read, draw, play, perch (on a chair), eat, sleep, hide, hug, sweep. Frames
+and speeds are in her `sheet.json`.
+
 `characters/held/*.png` holds the weapon in the survivor's hand: one sheet per look (blade, hammer, club, axe, flashlight) with
 all actions side by side in the order given in `sheet.json`. It contains only the pixels that the body does not cover,
 so a new survivor needs new sheets too.

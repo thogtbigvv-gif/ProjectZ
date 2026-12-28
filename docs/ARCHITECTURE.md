@@ -143,6 +143,56 @@ broken windows, company, and the risk per hour, which comes from the zombies tha
 one of *those* zombies is put 9 to 14 m away with a lead and searches, like after any other noise. Nothing is ever spawned for a sleeper.
 Afterwards `Zombie.pass_time()` lets the others drift, but only those outdoors, unaware and more than 16 m away.
 
+## The sister
+
+```
+GameClock ─> SisterNeeds  (numbers) ─┐
+NoiseBus, zombies ─> SisterSenses ───┼─> SisterMind (what next?) ─> Sister (walks, shows it) ─> ActivitySpot, Home
+time of day, toys, mood ─────────────┘
+SisterCare: what he can do for her     SisterReport: how she is, in words
+```
+
+- `Sister` is an `IsoBody` like everybody else and walks with the same `PathFollower`. She never leaves the house: every place she can
+  go to is an `ActivitySpot` that the blueprint puts into it.
+- `SisterNeeds` knows numbers and nothing else, so it can be tested alone. **Hunger, warmth and illness run in real time like the survivor's,
+  sleep and moods by the clock,** so short days do not double the food one has to find. While he sleeps, both run fast together.
+- `SisterMind` first asks what cannot wait (hiding, sleeping, eating, getting warm). Otherwise every activity in
+  `data/sister/activities.json` has a weight: hours of the day, mood, toys, and *interest*, which drops when she has just done it. The
+  rest is chance. So a day has a shape and yet no two are the same.
+- She eats from the cupboards of the house (`Stores`), the same items he eats, with the same `ConsumableProperties`.
+- `SisterCare` holds the rules for everything he can do for her. Doing the same again within some hours counts for much less.
+- **Danger:** zombies still know only one prey. They come for the house, `SisterSenses` notices them, she hides. Someone inside, close to her for too long,
+  harms her (`Sister.harmed`); it is told in words and never shown.
+- What he knows about her from elsewhere is only what he can know: how long she has been alone and whether the fire went out (`SisterReport.get_alert`).
+
+## The home
+
+- `Home` is a child of the family house. It counts what is in the cupboards, knows the doors, windows and the stove, and keeps the level of every upgrade.
+- `Stores.around(player)` is the bag and all cupboards of the house as one. Cooking, building and her meals take from it.
+- `Work` is one entry in a list of things to do with one's hands: title, costs, seconds, what happens in the end. Repairs, upgrades and
+  recipes are all of this kind, so `WorkPanel` and `StovePanel` share `ListPanel` and the `TaskComponent` of bandaging and searching.
+- `HomeUpgrade` files say what an upgrade costs. `UpgradePart` nodes in the house show it, `Home.apply()` does what it does.
+- **The stove stands in a wall:** `HeatSourceType.wall_share` is what the rooms behind it get. Only the family's stove has it.
+- `HomeWatch` sends visitors: as in `SleepComponent`, one of the zombies that really are nearby comes and searches. How likely that is depends on smoke,
+  light, the hour, the weather and `Home.get_exposure()`. Nothing is spawned.
+- `Trap` (nail boards, a line with bottles) and `Snare` are things in the yard with a state of their own.
+
+## The story
+
+```
+Facts (what is true now, by name) ─> Conditions ("her_food < 40", "part == evening") ─┬─> DialogueBook ─> TalkPanel, Speech
+                                                                                       └─> Story ─> chapters, thoughts, events
+```
+
+- `Facts` is the only place where the story looks at the game. A new fact is one line there.
+- Lines, chapters, objectives and events are data (`data/story/*.json`), texts are keys in `locale/story.csv`.
+- `DialogueBook.pick()` chooses among all lines of a topic whose conditions hold: urgent ones first (`must`), those not heard for long before others,
+  one-time lines once. That is why she does not repeat herself.
+- `Story` remembers flags, counts, marks and what was said, begins chapters, and offers **thoughts** (objectives) instead of missions: they come up when they make
+  sense, tick themselves off when the world is as it should be, and nothing waits for them.
+- Effects are words as well: `"does": ["bond 4", "flag promised"]`. All of them are in `Story.run()`. The tests read every condition and every effect of
+  every line, so a typing error cannot hide.
+
 ## Breaking things
 
 Doors (`Door`), glass (`WindowPane`) and wooden furniture (`Breakable`, a child of the prop) all offer `receive_hit(amount, source)`;
@@ -240,7 +290,8 @@ save_state() / load_state()   each entity describes itself
 - Positions are saved in tiles, so new artwork or another zoom does not matter.
 - **Changing the format:** raise `SaveFile.VERSION`, add a step to `_steps()`, and keep `tests/data/save_v*.json`,
   real saves of every version that all later ones must load. Version 2 added windows, world, rooms and fires, version 3 tiredness, broken furniture and locked doors.
-- **A new optional field needs no new version:** read it with a default. `player.notes`, the notes that were read, is one.
+- **A new optional field needs no new version:** read it with a default. `player.notes`, the notes that were read, is one. The sister, the home, the
+  story, traps and snares are optional sections in the same file: a game from before 0.6 loads, and the story begins where it stands.
 - A save is written to a temporary file and then renamed; the previous one stays as a backup. Damaged files and files from a newer version
   are moved aside, never overwritten.
 - After loading a save from another version, whoever stands inside new furniture is moved to the nearest free spot (`SessionState.free_the_stuck`).
@@ -264,7 +315,9 @@ Player components ──> Condition (reads, puts into levels and words) ──> 
   (tiredness limits stamina) and what an item would bring.
 - `Interactable` answers three questions for the prompt: `get_action()` (what happens now, empty if nothing does), `get_subject()` (what it is), `is_spent()`
   (nothing left to find).
-- `Notices` stacks up to three messages, never the same twice; one at a time while the bag is open.
+- `Notices` stacks up to three messages, never the same twice; one at a time and at the top while the bag or a panel needs the space.
+- `WorldPanel` is a panel about something in the world (bed, stove, bench, sister, conversation): the world goes on, and walking away or being hit closes it.
+  What stands behind an open panel in the HUD gives way (`HUD.covers`), so that no half words stick out.
 - Effects on people (`fx/`: swing arc, breath, moonlit edges) listen to signals and read state. Removing them changes nothing in the rules.
 
 ## Scaling
@@ -305,4 +358,10 @@ Re-baking **overwrites** the baked scenes. Before editing one by hand, move it o
 | Weather | New `WeatherType` `.tres` in `data/weather/` |
 | A text | New row in `locale/ui.csv` or `items.csv` |
 | Something that can be wrong with the survivor | A line in `Condition._get_troubles()`, and `STATE_...` and `EFFECT_...` in `locale/ui.csv` |
+| Something she does | An entry in `data/sister/activities.json`, a pose if it needs a new one, an `ActivitySpot` in the blueprint, `DOING_...` in `locale/story.csv` |
+| Something she says | A line in `data/story/lines.json` with a topic and conditions, its text in both languages |
+| A chapter, a thought, an event | An entry in `data/story/story.json` |
+| Something the story can ask about | A name in `Facts` |
+| A recipe | New `.tres` in `data/home/recipes/` |
+| An upgrade for the house | New `.tres` in `data/home/upgrades/`, its parts in the blueprint, its effect in `Home.apply()` |
 | A building | New plan in `tools/bake/blueprints.gd`, or build it by hand in the editor |

@@ -374,6 +374,27 @@ func test_an_old_save_gets_the_story() -> void:
 	check(main.sister.home.get_stove().fuel_minutes > 0.0, "with a fire in the stove")
 
 
+## Recorded with 0.6.0. The format is still 3; the story lies in sections of its own.
+func test_a_real_save_with_the_story_loads() -> void:
+	DirAccess.make_dir_recursive_absolute(SaveFile.directory)
+	check(DirAccess.copy_absolute("res://tests/data/save_v3_story.json", SaveFile.file_path()) == OK, "put in place")
+	var main := await start_story()
+	check(main.load_game(), "it loads")
+	await seconds(0.2)
+	check(main.story.chapter == 2 and main.story.has_flag(&"looked_telephone") and not main.card.visible, "the second chapter, in the middle of it")
+	check(main.story.get_open_objectives().any(func(it: StoryBook.Objective) -> bool: return it.id == &"fuel"), "with its thoughts")
+	var needs := main.sister.needs
+	check_near(needs.satiety, 30.9, 1.5, "her hunger")
+	check_near(needs.health, 72.0, 1.0, "her health")
+	check_near(needs.illness, 25.0, 1.5, "she is still ill")
+	var home := main.sister.home
+	for id: StringName in [&"door", &"insulation", &"nails", &"snares"]:
+		check(home.get_level(id) == 1, "%s was built" % id)
+	check(home.get_level(&"stove") == 0 and home.drawings == 1, "and nothing else")
+	check(home.get_front_door().health.maximum > 200.0 and home.get_front_door().health.current < home.get_front_door().health.maximum, "a strong door with a dent")
+	check(get_tree().get_nodes_in_group(&"snares").filter(func(it: Snare) -> bool: return it.has_catch).size() == 1, "a hare")
+
+
 func test_reading_it_again() -> void:
 	var main := await start_story()
 	main.set_paused(true)

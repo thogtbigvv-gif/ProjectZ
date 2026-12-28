@@ -40,6 +40,11 @@ func is_open() -> bool:
 	return _panel.visible
 
 
+## Where it is on the screen; nowhere while it is closed.
+func get_area() -> Rect2:
+	return _panel.get_global_rect() if is_open() else Rect2()
+
+
 func close() -> void:
 	var was_open := is_open()
 	_panel.hide()

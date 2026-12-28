@@ -76,36 +76,57 @@ After the [audit](QUALITY_AUDIT.md). No new items, places, enemies or mechanics,
 - **Atmosphere:** no brown evenings, a dimmed street while indoors, moonlit edges on people at night, readable snow in the dark.
 - **Layout tests** for 8 devices in both languages.
 
+## Phase 6, "The Beginning": done (0.6.0), chapter 5 left out
+
+After the [plan](PHASE_6_PLAN.md). (There is no phase 5; the quality release took its place.)
+
+- **Nomin,** the seven-year-old sister: 16 activities with places in the house, six needs, illness, trust, moods; she hears, hides, greets, waits up.
+- **What one can do with her:** talk (with answers that matter to her), hug, feed, give toys and medicine, tell stories, sit together, ask her to do something safe, tuck her in.
+- **The family house** in a settlement grown by 16 tiles to the east: five rooms, yard, shed, neighbours. Photographs, mother's list, the telephone, coats.
+- **Heating and cooking** on the brick stove, which also warms the rooms behind it. Five recipes. Food and wood from bag and cupboards alike.
+- **Repairs and nine upgrades** that cost material, can be seen and do something: door, shutters, felt, stove, beds, chest, nail boards, bottle line, snares.
+- **Visitors:** zombies find the house by smoke, light and chance, less often if it is well kept.
+- **Story:** prologue and chapters 1 to 4 with 19 thoughts, 9 events, a neighbour nobody sees, a radio, a letter. 161 lines depend on what is going on.
+- **Saving:** format 3 with new optional sections. Games from 0.2 to 0.5 load, and the story begins in them.
+- 14 new items, 6 new sounds, 489 texts in English and Mongolian.
+
+**Left out, and nothing in the game pretends otherwise:** chapter 5, "Beyond the Village" (expanded exploration), needs a second map and map streaming.
+The parents' fate is open on purpose. There are no survivors to meet face to face, no hunting besides snares, no electricity.
+
 ## Known gaps
 
 - **Not tested on a real phone or a real Windows PC.** See the testing section of the [log](DEVLOG.md).
 - **Nobody has listened to the sounds yet.** Their length and level were checked by a program (none is clipped), not by ear.
-- **The balance is a first guess.** Damage, loot, hunger and cold have been calculated and tested, not played for hours.
+- **The balance is a first guess.** Damage, loot, hunger and cold have been calculated and tested, not played for hours. Life with Nomin was simulated
+  for one to four days with and without upgrades, not lived.
+- Nomin stays indoors, always. She has one dress and one look, and her brother has no pose of his own for hugging or kneeling.
+- Conversations have no voices, and the characters no portraits.
+- After chapter 4 the days go on with events, needs and talks, but no new thoughts come up except the birthday.
+- The third snare and the big chest are the end of building: there is no free placement of furniture or walls.
 - The Mongolian texts need a check by a native speaker.
 - Sleeping survivors are drawn standing next to the bed; the dark hides it. There is no lying pose yet.
 - Broken furniture leaves a hole in the walkable map. Zombies that do not hunt walk around it.
 - Only the deel, the leather jacket and the fur hat keep warm. There are no gloves, boots or wet clothes.
 - The flashlight needs no batteries. Lights cast no shadows and shine through the walls between rooms.
-- Nobody can climb through a broken window, and it cannot be repaired or boarded up.
-- Cold does nothing to zombies, and a fire alone does not attract them.
+- Nobody can climb through a broken window. Only the windows and doors of the family house can be repaired or boarded up.
+- Cold does nothing to zombies. A fire attracts them only at the family house.
 - A game saved while the weather is changing continues with the new weather fully there.
 - Quitting in the middle of a sound sometimes writes a "resources still in use" line to the log. It has no effect.
 - Zombies and loot do not come back. Zombies drift through the district, but a cleared one stays empty, and then every night is safe.
 - Worn clothes and bags are not drawn on the survivor. Weapons and the flashlight are.
 - Zombies cannot open doors, only break them.
 - There is one save slot. After death the last save can be loaded, so death is not final.
-- No firearms, crafting, NPCs, electricity or graphics settings.
+- No firearms, electricity or graphics settings. Crafting means cooking, repairs and the house; weapons and clothes cannot be made or mended.
 - Upper storeys cannot be entered. Vehicles can be searched, not driven.
 - Only the walker exists. There is one player look.
 - The whole map is loaded at once. That is fine for 40x40 tiles, not for a city.
 
 ## Recommended next
 
-1. **Play it on two or three real Android phones and a Windows PC,** with sound. Tune volumes, button sizes, fight timing,
-   the speed of the cold and the frame rate, above all in a snowstorm. Watch somebody who has never seen the game: do they understand
-   the gauges and words of version 0.5 without help?
-2. **Barricades and repairs:** board up windows and doors with planks, mend a coat. Planks, rags, tape, a hammer, windows, doors and the
-   save format are there. This is the smallest useful piece of a crafting system.
-3. **Newcomers from the edge of the map,** a few every couple of days, so that a cleared district does not stay safe forever.
-4. **Gloves, boots and wet clothes,** so that clothes are more than two lucky finds.
-5. Later: a second district and map streaming, firearms, more zombie types, character creation, NPCs.
+1. **Play it on two or three real Android phones and a Windows PC,** with sound. Tune volumes, button sizes, fight timing, the speed of the cold
+   and the frame rate, above all in a snowstorm. Watch somebody who has never seen the game: do they find Nomin, the stove and the bench without help, and do they care?
+2. **Have the Mongolian read by a native speaker,** now that there is a story in it: how a brother and a sister really talk.
+3. **Newcomers from the edge of the map,** a few every couple of days, so that a cleared district does not stay safe forever. Visitors to the house depend on them.
+4. **Chapter 5, "Beyond the Village":** a second map with map streaming, and a reason to be away for a night. The question it asks is already there: who stays with her?
+5. **Gloves, boots and wet clothes,** made and mended from felt and rags.
+6. Later: more to do together with Nomin as she grows braver, firearms, more zombie types.

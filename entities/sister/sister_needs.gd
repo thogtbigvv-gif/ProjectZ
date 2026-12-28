@@ -31,6 +31,9 @@ const SATIETY_MINUTES := 85.0
 @export var hours_awake := 17.0
 @export var hours_asleep := 9.5
 
+## What was added to her bed since.
+var extra_bedding := 0.0
+
 var satiety := 78.0
 var warmth := 90.0
 var health := MAXIMUM
@@ -80,7 +83,7 @@ func advance(minutes: float, speed: float) -> void:
 
 
 func _feel_the_cold(real_minutes: float) -> void:
-	var missing := (comfortable_at - air - (bedding if is_asleep else 0.0)) * SandboxSettings.active.cold
+	var missing := (comfortable_at - air - (bedding + extra_bedding if is_asleep else 0.0)) * SandboxSettings.active.cold
 	if missing > 0.0:
 		warmth = maxf(warmth - missing * chill_per_degree * real_minutes, 0.0)
 	else:

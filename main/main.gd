@@ -74,6 +74,10 @@ func _ready() -> void:
 	_connect_story()
 	hud.clock = clock
 	hud.story = story
+	notices.panels = _get_panels()
+	hud.covers = [notices.get_area]
+	for panel in _get_panels():
+		hud.covers.append(panel.get_area)
 	speech.prompt = hud.get_node(^"%Prompt") as Control
 	speech.keep_free = [hud.get_node(^"Safe/Self") as Control, hud.get_node(^"Safe/Time") as Control]
 	weather.changed.connect(func(type: WeatherType) -> void:

@@ -246,6 +246,19 @@ func test_what_the_upgrades_do() -> void:
 	var spots := home.building.find_children("*", "RestSpot", true, false)
 	_build(home, &"beds")
 	check(spots.all(func(spot: RestSpot) -> bool: return spot.extra_bedding > 0.0), "warmer beds")
+	var needs := main.sister.needs
+	needs.is_asleep = true
+	var lost := []
+	for has_blankets: bool in [false, true]:
+		home.levels.erase(&"beds")
+		if has_blankets:
+			home.levels[&"beds"] = 1
+		main.clock.advance(0.5)
+		needs.air = -12.0
+		needs.warmth = 80.0
+		needs.advance(0.5, 0.4)
+		lost.append(80.0 - needs.warmth)
+	check(lost[1] < lost[0] * 0.75, "hers too: she loses %.3f, %.3f" % lost)
 	var cupboards := home.get_stores().grids.size()
 	_build(home, &"chest")
 	await seconds(0.1)

@@ -1,5 +1,7 @@
 # Phase 6: The Beginning
 
+**Done in 0.6.0.** What changed on the way is in the [log](DEVLOG.md).
+
 A story for the sandbox: two siblings, one house, one winter. What was there before stays as
 it is; everything new hangs on it.
 

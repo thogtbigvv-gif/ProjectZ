@@ -495,6 +495,10 @@ func test_the_panel_fits_every_screen() -> void:
 	main.sister.needs.satiety = 10.0
 	main.sister.needs.warmth = 10.0
 	main.sister.needs.illness = 80.0
+	main.player.inventory.grid.restore([])           # the bag is small
+	main.player.inventory.grid.add(ItemDatabase.make(&"axe"))
+	check(main.player.inventory.equip(main.player.inventory.grid.stacks.back()), "an axe in the hand")
+	await seconds(0.4)                               # the alerts look again
 	for locale: String in ["en", "mn"]:
 		TranslationServer.set_locale(locale)
 		for touch_mode: bool in [false, true]:
@@ -504,6 +508,7 @@ func test_the_panel_fits_every_screen() -> void:
 				for page: String in ["", "give", "ask"]:
 					main.sister_panel.close()
 					main.sister_panel.open(main.sister)
+					main.notices.show_toast("Something happened")
 					if not page.is_empty():
 						main.sister_panel.press(page)
 					for _i in 3:
@@ -511,6 +516,10 @@ func test_the_panel_fits_every_screen() -> void:
 					var panel := main.sister_panel.get_node(^"Safe/Panel") as Control
 					var screen := (main.sister_panel.get_node(^"Safe") as Control).get_global_rect()
 					check(main.sister_panel.is_open() and screen.encloses(panel.get_global_rect()), "%s %s %s '%s': %s in %s" % [locale, touch_mode, window, page, panel.get_global_rect(), screen])
+					main.hud.refresh()
+					for block: Control in [main.hud.get_node(^"%Alerts"), main.hud.get_node(^"%Weapon")]:
+						check(block.visible and (block.modulate.a > 0.0) != block.get_global_rect().intersects(panel.get_global_rect()), "%s %s %s '%s': no half words behind it: %s" % [locale, touch_mode, window, page, block.name])
+					check(main.notices.get_area().has_area() and not main.notices.get_area().intersects(panel.get_global_rect()), "%s %s %s '%s': no message over it: %s, %s" % [locale, touch_mode, window, page, main.notices.get_area(), panel.get_global_rect()])
 	main.sister_panel.close()
 
 

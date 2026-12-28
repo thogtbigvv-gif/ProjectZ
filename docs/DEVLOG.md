@@ -1,5 +1,69 @@
 # Development log
 
+## 2026-12-28 · Phase 6, "The Beginning": somebody who needs you
+
+Version 0.6.0. After the [plan](PHASE_6_PLAN.md), which lists what was there already, the conflicts, and what was decided.
+
+![Home](screenshots/home.png)
+
+### What is new
+
+- **A home.** The settlement grew by 16 tiles to the east, because nothing that old saves know may move. The house has five rooms, a brick stove, a yard with a broken
+  back gate, and the things a family leaves lying about.
+- **Nomin,** seven. She sleeps, eats, reads, draws, plays, sweeps, looks out of the window, and decides herself what comes next. She hears what zombies hear, hides, and
+  comes to the door when one returns. Her drawings end up on the wall.
+- **Looking after her:** food, warmth, sleep, joy, fear, health and illness, and a bond that grows with time spent. Her state follows from what the player does: whether there is
+  soup, whether the stove was filled before bed, how long she was alone, whether promises were made.
+- **Working on the house:** cooking, repairs, and nine upgrades from the same materials the district already had, plus felt, wire, nails and sheet metal.
+- **Visitors.** The zombies around notice smoke and light. Doors, shutters, a closed yard, nail boards and a line with bottles are the answers.
+- **A story** in chapters, told by conversations, objects, the radio and somebody across the street. The parents' fate stays open.
+- The survivor became sixteen: the stubble is gone.
+
+### Decisions
+
+- **Zombies do not hunt a child.** They come for the house. What happens then is told in one sentence.
+- **Thoughts, not missions.** "Bring in wood before it gets dark" ticks itself off when there is enough wood, however it got there. Nothing waits for it.
+- **One list of facts** (`Facts`) feeds dialogue, objectives, events and the radio. A line says when it fits; the code never asks which line it is.
+- **No second save system.** Five optional sections in the same file, format 3.
+- **Chapter 5 is not there,** and there is no button that says so.
+
+### Balance
+
+A temporary test played whole days quickly: filling the stove, feeding her, going away for hours. What it showed:
+
+| Found | Cause | Change |
+| --- | --- | --- |
+| Food in the whole district lasted two people for three days | It had been measured for one | More food where people keep it, soup worth more than its parts: 7.6 days raw, 11.8 cooked, plus hares |
+| Nomin got ill every night although the stove burned | At ten in the evening the living room had 12 degrees, the children's room behind the wall -8, and -19 before morning | A brick stove warms the wall behind it: the rooms next to it get 35 % |
+| With all upgrades the house reached 37 degrees | A fire added the same warmth however hot it was | It tapers off above 22 degrees |
+| How cold she felt depended on the frame rate | Her air was read every 20 physics frames, and the clock can run faster | It is read with the clock |
+| "Warmer beds" promised something for her and did nothing | Only his bed knew about it | Hers does now, and a test compares both |
+
+Now: with a fire kept, about 16 pieces of wood a day, 12 with felt, a better stove and warm beds. Without any fire she dies on the morning of the second day. Alone for ten hours in a house nobody
+worked on, she had visitors in about half of ten simulated days, and one of them got in and hurt her. In the two worlds where door and shutters were built, nobody got in.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| E during a conversation started it again | The survivor's input ran before the panel's | The panel handles E itself |
+| The birthday never came up | It belongs to no chapter, and the list asked for the current one | Chapter 0 means any chapter |
+| A hungry child chatted about other things | Her troubles were lines like any other | They are urgent, and then rest for six hours |
+| Half a word stood beside the panels on phones | The alerts of the HUD lie where a panel needs the space | They give way while a panel covers them |
+| A message lay over the buttons of the bed panel | Messages always stood near the hands | They move to the top, one at a time, while a panel needs that place |
+
+### Testing
+
+TESTING
+
+**Old saves.** Recorded games of versions 1, 2 and 3 load, and get a sister and the prologue. A game recorded with 0.6.0 is now among them. No old item or entity ID changed.
+
+BUILDS
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. Nobody has listened to the six new sounds. The Mongolian of the story was written without a native
+speaker, and dialogue is where that shows most. Nobody has played the story from the prologue to the letter in one go: the tests reach every chapter, every line and every ending of a thought, but
+not the feeling of it.
+
 ## 2026-12-28 · Quality release: clearer, not bigger
 
 Version 0.5.0. After the [audit](QUALITY_AUDIT.md), which lists 23 findings and what became of each. No new items, places, enemies or mechanics; the

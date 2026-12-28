@@ -1,13 +1,28 @@
 # Last Dawn
 
-Isometric pixel-art zombie survival sandbox set in a fictional Mongolian city.
+Isometric pixel-art zombie survival sandbox set in a small, fictional Mongolian settlement.
 Godot 4.8, GDScript, Windows and Android.
 
-**Status: version 0.5.0.** You explore a small, dense test district: flats, a shop, gers, garages, a kiosk.
-Every place holds something else, and some were looted before you. You carry what fits, eat and drink, fight zombies
-with whatever you find, break up furniture for the stove, sleep behind closed doors, and save. Zombies hear you, search
-for you and call each other, nights are dark, and the winter kills: without warm clothes or a fire you freeze.
-Version 0.5 added no content: it made the interface, the feedback and the atmosphere clearer. There is no crafting yet. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
+> The world has ended. But someone still needs you.
+
+**Status: version 0.6.0, "The Beginning".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
+So you go out: through flats, a shop, gers and garages, some of them looted before you, past zombies that hear you, search for you and
+call each other. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
+ordinary house into one that holds. The winter kills without a fire, and it does not only kill you.
+
+There is a story in it, told by the house, the radio and Nomin herself, up to the fourth chapter. Nothing is locked behind it: it stays a
+sandbox. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
+
+![Home](docs/screenshots/home.png)
+
+| Nomin | Talking in the evening |
+| --- | --- |
+| ![Nomin](docs/screenshots/sister.png) | ![Talking](docs/screenshots/talk.png) |
+
+| Cooking on the stove | The work bench, with touch controls |
+| --- | --- |
+| ![Stove](docs/screenshots/stove.png) | ![Work](docs/screenshots/work.png) |
 
 ![Courtyard](docs/screenshots/courtyard.png)
 
@@ -52,7 +67,8 @@ To try the touch controls on a PC: `godot --path . -- --touch`
 | Break a door, a window or wooden furniture | Attack it with a tool in hand | Attack it with a tool in hand |
 | Sleep or wait | E at a bed, armchair, bench or the bus stop; any key gets you up | Pointing hand button; a tap gets you up |
 | Zoom | Mouse wheel, + and - | Pinch |
-| Pause, save, load, new game, your condition, notes you have read | Esc | Pause button, or Back |
+| Talk to Nomin, use the stove or the work bench | E beside her or it, then click or 1 to 9 for an answer | Pointing hand button, then tap |
+| Pause, save, load, new game, your condition, what is on your mind, the story so far, notes you have read | Esc | Pause button, or Back |
 | Inventory | I or Tab | Backpack button |
 | Debug overlay | F3 | |
 
@@ -69,6 +85,20 @@ Click or tap an item to read about it and to use, split or drop it.
 - **Pause** tells the rest: what every trouble does to you, why you are cold, how long your food and water will last. The bag shows it too while
   nothing is selected. Select food, and the bars show what it would bring.
 - The sign over a thing says what using it does. "Searched" and "empty" mark containers you have been to.
+
+## Looking after Nomin
+
+- **She stays in the house** and has her own day: she sleeps, reads, draws, plays, looks out of the window, sweeps, helps at the
+  stove. No two days are the same. She hides when something is at the door.
+- **Food, warmth, sleep, joy, calm, health.** You see all of it when you are with her. From elsewhere you only know whether
+  the fire is still burning and how long she has been alone. Cold and hunger make her ill, and illness costs health. If she dies, the story is over: load the last save.
+- **Food** she takes from the kitchen cupboards herself. Something hot, cooked on the stove, does more than something out of a tin.
+- **Talk, hug, tell a story, sit together, give her something** to play or draw with. The same thing twice in a row means less.
+- **Fill the stove before you go to bed.** It warms the children's room through the wall. In the morning you will know whether it was enough.
+- **The work bench** in the store room is for repairs and for building: a stronger door, shutters, felt on the walls, a better stove, warmer
+  beds, a big chest, nail boards, a line with bottles that rings when somebody comes, and snares for hares. It takes what is
+  in your bag and in the cupboards of the house.
+- **Smoke, light and noise draw visitors.** The more often you are away and the worse the house holds, the more it matters.
 
 ## Surviving the winter
 
@@ -116,7 +146,7 @@ For a store release, create your own keystore and keep it out of the repository,
 ## Tests
 
 ```sh
-tests/run.sh                 # everything, about 30 seconds
+tests/run.sh                 # everything, about 40 seconds
 tests/run.sh zombie save     # some suites
 godot --path . tests/capture.tscn -- --out=/tmp/shots --only=shop,shove
 ```
@@ -132,15 +162,17 @@ The tests play the real main scene with simulated keys and touches. The last com
 | `audio/` | Sound events, the `Sounds` autoload, ambience |
 | `components/` | Health, stamina, hunger and thirst, body temperature, held light, item use, animation, interaction |
 | `items/`, `inventory/` | What an item is, and the grids and equipment that hold them |
-| `data/` | Items, containers, loot tables, sounds, floors, weather and stoves as `.tres` files |
+| `data/` | Items, containers, loot tables, sounds, floors, weather, stoves, recipes and upgrades as `.tres` files; the story as JSON |
 | `loot/` | Containers and how they are filled |
 | `combat/` | Damage formulas and melee blows |
 | `save/`, `game/` | The save file, the session snapshot, sandbox settings, stable IDs |
-| `entities/` | Player, zombie and corpse; `*.tres` files hold their numbers |
+| `entities/` | Player, sister, zombie and corpse; `*.tres` files hold their numbers |
+| `home/` | The family house: stores, stove, work, upgrades, traps, visitors |
+| `narrative/` | Facts, conditions, dialogue, chapters and events; what is said and when is in `data/story/` |
 | `camera/` | Follow camera with zoom and bounds |
 | `world/` | Tilesets, props, buildings, the test district; `climate/` time, weather and rooms, `lights/`, `heat/` stoves and fires |
-| `ui/` | HUD, inventory, menu, touch controls, debug overlay, theme |
-| `locale/` | Texts: `ui.csv` and `items.csv` |
+| `ui/` | HUD, inventory, menu, panels for sister, stove and work, conversations, touch controls, debug overlay, theme |
+| `locale/` | Texts: `ui.csv`, `items.csv` and `story.csv` |
 | `assets/prototype/` | Generated temporary art and sounds |
 | `tools/art`, `tools/audio`, `tools/bake` | Generate the art and the sounds, then the scenes made from them |
 | `tests/` | Automated tests and screenshots |
