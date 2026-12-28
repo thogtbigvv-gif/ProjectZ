@@ -21,6 +21,7 @@ static func capture(main: Main) -> Dictionary:
 		fires = {},
 		windows = {},
 		containers = {},
+		furniture = {},
 	}
 	for fire: HeatSource in main.get_tree().get_nodes_in_group(&"heat_sources"):
 		if fire.fuel_minutes > 0.0:
@@ -31,6 +32,9 @@ static func capture(main: Main) -> Dictionary:
 	for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
 		if container.is_opened():
 			data.containers[EntityId.of(container)] = container.save_state()
+	for furniture: Breakable in main.get_tree().get_nodes_in_group(&"furniture"):
+		if furniture.damage > 0.0:
+			data.furniture[EntityId.of(furniture)] = furniture.save_state()
 	return data
 
 
@@ -54,6 +58,8 @@ static func restore(main: Main, data: Dictionary) -> void:
 		var id := EntityId.of(container)
 		if data.containers.has(id):
 			container.load_state(data.containers[id])
+	for furniture: Breakable in main.get_tree().get_nodes_in_group(&"furniture"):
+		furniture.load_state(data.furniture.get(EntityId.of(furniture), {}))
 	for pile: GroundPile in main.get_tree().get_nodes_in_group(&"ground_piles"):
 		pile.watch()
 	for door: Door in main.get_tree().get_nodes_in_group(&"doors"):
@@ -77,6 +83,7 @@ static func restore(main: Main, data: Dictionary) -> void:
 ## inside a cupboard: whoever is further than this from walkable ground is moved there.
 static func free_the_stuck(main: Main) -> void:
 	const TOLERANCE_M := 0.3
+	const GAP_M := 1.2                         # broken furniture leaves a hole in the map, too
 	var district := main.district
 	var map := district.get_world_2d().navigation_map
 	while not PathFollower.is_map_ready(map):
@@ -85,7 +92,10 @@ static func free_the_stuck(main: Main) -> void:
 			return
 	var bodies: Array[Node2D] = [main.player]
 	bodies.append_array(main.get_tree().get_nodes_in_group(&"zombies").filter(func(zombie: Node) -> bool: return zombie is Zombie))
+	var gaps := main.get_tree().get_nodes_in_group(&"furniture").filter(func(furniture: Breakable) -> bool: return furniture.is_broken)
 	for body in bodies:
+		if gaps.any(func(gap: Breakable) -> bool: return Iso.distance((gap.get_parent() as Node2D).global_position, body.global_position) < GAP_M):
+			continue
 		var free := NavigationServer2D.map_get_closest_point(map, body.global_position)
 		if Iso.distance(body.global_position, free) > TOLERANCE_M:
 			body.global_position = free

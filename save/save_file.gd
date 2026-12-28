@@ -9,7 +9,7 @@ extends RefCounted
 ## Raise this whenever the meaning of saved data changes, and add a step to _steps().
 const VERSION := 3
 const NAME := "session.json"
-const SECTIONS: Array[String] = ["settings", "player", "zombies", "corpses", "piles", "doors", "windows", "containers", "world", "rooms", "fires"]
+const SECTIONS: Array[String] = ["settings", "player", "zombies", "corpses", "piles", "doors", "windows", "containers", "world", "rooms", "fires", "furniture"]
 
 ## Tests and tools point this somewhere else, so that they never touch a real save.
 static var directory := "user://saves"
@@ -123,9 +123,10 @@ static func _from_1_to_2(data: Dictionary) -> void:
 	data.fires = {}
 
 
-## 3 (game 0.4) added tiredness and doors that are locked. Doors from before stay unlocked:
+## 3 (game 0.4) added tiredness, furniture that can be broken up and doors that are locked. Doors from before stay unlocked:
 ## nobody shall find themselves locked in.
 static func _from_2_to_3(data: Dictionary) -> void:
+	data.furniture = {}
 	if data.get("player") is Dictionary:
 		data.player.rest = RestComponent.MAXIMUM
 

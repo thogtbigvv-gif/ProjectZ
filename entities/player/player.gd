@@ -17,6 +17,9 @@ enum State { MOVE, SHOVE, HURT, DEAD, ATTACK, REST }
 ## Length of the swing animation at normal speed.
 const SWING_SECONDS := 0.5
 const FOOTING_SECONDS := 0.1
+## Off the map by more than this counts as standing in a gap, see get_reachable_point().
+const OFF_MAP_M := 0.05
+const DEEPEST_GAP_M := 1.6
 ## A blow asked for this shortly before the last one is over follows it at once.
 const BUFFER_SECONDS := 0.22
 ## The moment in which a blow that lands stands still.
@@ -42,6 +45,7 @@ var _next_strike := Callable()
 var _next_strike_left := 0.0
 var _invulnerable_left := 0.0
 var _step_distance := 0.0
+var _way_in := Vector2.INF
 var _footing_left := 0.0
 
 @onready var health: HealthComponent = $Health
@@ -83,6 +87,7 @@ func _physics_process(delta: float) -> void:
 	if _footing_left <= 0.0:
 		_footing_left = FOOTING_SECONDS
 		update_footing()
+		_remember_way_in()
 	match state:
 		State.MOVE:
 			_process_move(delta, 1.0)
@@ -106,6 +111,17 @@ func _physics_process(delta: float) -> void:
 		State.DEAD:
 			ground_velocity = Vector2.ZERO
 	_animate()
+
+
+## Where furniture has been broken up, the walkable map still has a hole, and what is closest
+## to somebody in there may be the room next door. So this is where they went in.
+func get_reachable_point() -> Vector2:
+	return _way_in if Iso.distance(_way_in, global_position) <= DEEPEST_GAP_M else global_position
+
+
+func _remember_way_in() -> void:
+	if Iso.distance(PathFollower.nearest_walkable(self, global_position), global_position) <= OFF_MAP_M or Iso.distance(_way_in, global_position) > DEEPEST_GAP_M:
+		_way_in = global_position
 
 
 func try_interact() -> bool:

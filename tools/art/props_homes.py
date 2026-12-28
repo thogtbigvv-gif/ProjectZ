@@ -198,8 +198,20 @@ def note():
                 size=(0.3, 0.38), height=0.02, sight=False, solids=[])
 
 
+def debris_wood():
+    """What is left of furniture once somebody needed the wood."""
+    rng = np.random.default_rng(14)
+
+    def board(x, y, z, turn, lng, wide):
+        c, d = np.cos(turn), np.sin(turn)
+        flat = box((lng, wide, 0.035))
+        return lambda q: flat(np.stack([(q[:, 0] - x) * c + (q[:, 1] - y) * d, (q[:, 1] - y) * c - (q[:, 0] - x) * d, q[:, 2] - z], -1))
+    boards = [board(rng.uniform(-0.40, 0.40), rng.uniform(-0.26, 0.26), 0.02 + 0.012 * i, rng.uniform(0, np.pi), rng.uniform(0.24, 0.62), rng.uniform(0.07, 0.15)) for i in range(9)]
+    return solid([tile_part(union(*boards[::2]), mat("wood", 0.9, 3, bias=0.6)), tile_part(union(*boards[1::2]), mat("wood", 0.9, 5, bias=-0.8))], (1.0, 0.7), 0.1)
+
+
 CATALOGUE = {
     "desk_x": lambda: desk("x"), "desk_y": lambda: desk("y"), "nightstand": nightstand, "washstand": washstand, "toilet_x": lambda: toilet("x"), "toilet_y": lambda: toilet("y"), "washer": washer,
     "stair_block": stair_block, "workbench": workbench, "mattress": mattress, "armchair_x": lambda: armchair("x"), "armchair_y": lambda: armchair("y"),
-    "ger_shelf_x": lambda: ger_shelf("x"), "ger_shelf_y": lambda: ger_shelf("y"), "note": note,
+    "ger_shelf_x": lambda: ger_shelf("x"), "ger_shelf_y": lambda: ger_shelf("y"), "note": note, "debris_wood": debris_wood,
 }

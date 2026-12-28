@@ -83,7 +83,7 @@ func close() -> void:
 func _process(delta: float) -> void:
 	if not is_open():
 		return
-	if not is_instance_valid(_spot) or not is_instance_valid(_player) or Iso.distance(_player.global_position, _spot.global_position) > CLOSE_DISTANCE_M:
+	if not is_instance_valid(_spot) or not _spot.enabled or not is_instance_valid(_player) or Iso.distance(_player.global_position, _spot.global_position) > CLOSE_DISTANCE_M:
 		close()
 		return
 	_refresh_left -= delta

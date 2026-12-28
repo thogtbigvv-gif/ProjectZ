@@ -38,3 +38,8 @@ func move_on_ground(wanted: Vector2, delta: float) -> void:
 		if remaining.dot(wanted) <= 0.0:
 			break
 	ground_velocity = Iso.to_ground(global_position - start) / delta
+
+
+## Where one has to go to get to them. See Player.
+func get_reachable_point() -> Vector2:
+	return global_position

@@ -31,18 +31,29 @@ const REST_SPOTS := {
 	armchair_x = ["REST_ARMCHAIR", 0.6, 5.0, 0.0], armchair_y = ["REST_ARMCHAIR", 0.6, 5.0, 0.0],
 	bench = ["REST_BENCH", 0.0, 0.0, 0.0], bus_stop = ["REST_BUS_STOP", 0.0, 0.0, 0.7],
 }
+## Wooden furniture: [toughness, firewood, planks, rags]. See Breakable.
+const BREAKABLES := {
+	table = [60.0, 1, 1, 0], wardrobe_x = [120.0, 2, 2, 0], wardrobe_y = [120.0, 2, 2, 0], cabinet_x = [90.0, 2, 1, 0], cabinet_y = [90.0, 2, 1, 0],
+	crates = [60.0, 1, 0, 0], desk_x = [90.0, 2, 1, 0], desk_y = [90.0, 2, 1, 0], nightstand = [40.0, 1, 0, 0], workbench = [160.0, 2, 2, 0],
+	bed_x = [90.0, 2, 0, 1], bed_y = [90.0, 2, 0, 1], armchair_x = [70.0, 1, 0, 2], armchair_y = [70.0, 1, 0, 2],
+	ger_shelf_x = [50.0, 1, 0, 0], ger_shelf_y = [50.0, 1, 0, 0], bench = [70.0, 2, 0, 0], doghouse = [70.0, 2, 0, 0],
+}
 ## Vehicles whose battery may have survived the frost, see CarAlarm.
 const ALARMS := ["car_blue_x", "car_blue_y", "car_white_x", "car_white_y", "car_red_y", "van_x", "van_y"]
 ## Parts of buildings, see BuildingBaker.bake_ger().
 const PARTS := ["ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
 
 
+var _debris_origin := Vector2.ZERO
+
+
 func run() -> bool:
 	var ok := true
 	var props := BakeUtil.read_json(BakeUtil.ART + "props/props.json")
+	_debris_origin = BakeUtil.vec(props.debris_wood.origin)
 	for prop_name: String in props:
 		var info: Dictionary = props[prop_name]
-		if prop_name.begins_with("door_") or prop_name == "item_pile" or prop_name in PARTS:
+		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood"] or prop_name in PARTS:
 			continue
 		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info)
 		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
@@ -94,6 +105,8 @@ func _solid(prop_name: String, info: Dictionary) -> Node2D:
 		_note(root)
 	if REST_SPOTS.has(prop_name):
 		_rest_spot(root, REST_SPOTS[prop_name])
+	if BREAKABLES.has(prop_name):
+		_breakable(root, BREAKABLES[prop_name], _debris_origin)
 	if FIRES.has(prop_name):
 		_fire(root, FIRES[prop_name], size.y)
 	root.cover_rect = Rect2(-origin, texture.get_size())
@@ -133,6 +146,19 @@ func _rest_spot(root: Node2D, info: Array) -> void:
 	var area := CollisionPolygon2D.new()
 	area.polygon = Iso.ground_circle(0.5)
 	BakeUtil.add(spot, area, "Shape")
+
+
+func _breakable(root: Node2D, info: Array, origin: Vector2) -> void:
+	var breakable := Breakable.new()
+	breakable.toughness = info[0]
+	for i in 3:
+		if info[i + 1] > 0:
+			breakable.yields[[&"firewood", &"wooden_plank", &"rag"][i]] = info[i + 1]
+	BakeUtil.add(root, breakable, "Breakable")
+	var debris := _sprite(_texture("debris_wood"), origin)
+	debris.visible = false
+	debris.z_index = RUBBLE_Z
+	BakeUtil.add(root, debris, "Debris")
 
 
 ## The handle sits just in front of the furniture, never inside the wall behind it.

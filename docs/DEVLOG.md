@@ -80,6 +80,14 @@ The map is as large as before (40x40 tiles). What was added has to be useful:
 - **No way around danger:** nobody can lie down while hunted or in company, and a visitor keeps searching after the sleeper is awake.
 - A visitor that started behind a fence had to walk 50 m around it, so starting points with a path longer than 28 m are not used.
 
+### Stage 7: furniture as firewood
+
+- **No menu, no recipe.** One hits the table with an axe. Strength, noise (9 to 12 m), wear and time are the price, all from systems that exist.
+- **74 pieces of firewood** in 47 pieces of furniture, about as much as lies around as loot. It costs the place to sleep and the storage.
+- **Loot is never lost:** contents fall out, and an unopened cupboard rolls the same loot it would have had.
+- **Found by a test:** somebody standing where a bed was could not be reached, because the closest walkable point was in the room next door.
+  Zombies now go to where the player entered the gap, take the last steps straight, and find their way out again.
+
 ## 2026-12-28 · Phase 3: living world
 
 Version 0.3.0. Written after the [plan](PHASE_3_PLAN.md), one feature at a time, each with its tests before the next: sound,

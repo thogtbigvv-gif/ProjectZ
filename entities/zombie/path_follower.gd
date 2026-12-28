@@ -11,6 +11,8 @@ const QUERIES_PER_FRAME := 6
 const WAYPOINT_REACHED_M := 0.22
 const STUCK_SECONDS := 1.0
 const STUCK_SPEED := 0.12
+## Closer to the map than this counts as being on it.
+const ON_MAP_M := 0.1
 
 static var _queue: Array[PathFollower] = []
 static var _served_frame := -1
@@ -18,11 +20,15 @@ static var _served_frame := -1
 var destination := Vector2.ZERO
 var is_active := false
 var is_stuck := false
+## On the last few steps, see go_straight().
+var is_straight := false
 var points := PackedVector2Array()
 
 var _body: Node2D
 var _index := 0
 var _slow_time := 0.0
+## Where it left the map, or INF. The way back leads through here.
+var _left_map_at := Vector2.INF
 var _is_queued := false
 
 
@@ -34,10 +40,26 @@ func go_to(target: Vector2) -> void:
 	destination = target
 	is_active = true
 	is_stuck = false
+	is_straight = false
 	_slow_time = 0.0
 	if not _is_queued:
 		_is_queued = true
 		_queue.append(self)
+
+
+## The last few steps, where the map has a hole but nothing is in the way any more, as where
+## furniture has been broken up. Costs no query.
+func go_straight(target: Vector2) -> void:
+	destination = target
+	if not is_straight:
+		_slow_time = 0.0
+		if _left_map_at == Vector2.INF:
+			_left_map_at = _body.global_position
+	is_straight = true
+	is_active = true
+	is_stuck = false
+	_index = 0
+	points = PackedVector2Array([target])
 
 
 func stop() -> void:
@@ -91,6 +113,12 @@ func _find_path() -> void:
 	var map := _body.get_world_2d().navigation_map
 	points = PackedVector2Array()
 	if NavigationServer2D.map_get_iteration_id(map) > 0:
-		points = NavigationServer2D.map_get_path(map, _body.global_position, destination, true)
+		var from := _body.global_position
+		if _left_map_at != Vector2.INF:
+			if Iso.distance(from, NavigationServer2D.map_get_closest_point(map, from)) > ON_MAP_M:
+				from = _left_map_at
+			else:
+				_left_map_at = Vector2.INF
+		points = NavigationServer2D.map_get_path(map, from, destination, true)
 	if points.is_empty():
 		points = PackedVector2Array([destination])

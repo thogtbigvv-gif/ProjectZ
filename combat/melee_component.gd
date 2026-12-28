@@ -6,7 +6,7 @@ extends Node
 signal weapon_broke(item: ItemDefinition)
 ## Emitted once, when little is left of it.
 signal weapon_worn(item: ItemDefinition)
-## `targets` is the number of zombies hit; doors and windows count as none.
+## `targets` is the number of zombies hit; doors, windows and furniture count as none.
 signal struck(targets: int, is_critical: bool)
 
 ## Condition below which the owner should be told.
@@ -34,7 +34,7 @@ func swing() -> void:
 
 
 ## One blow towards `direction` (ground space). Hits zombies first; if there are none,
-## a closed door or a window.
+## a closed door, a window or furniture.
 func strike(direction: Vector2) -> void:
 	var weapon := get_weapon()
 	if weapon == null:
@@ -57,7 +57,7 @@ func strike(direction: Vector2) -> void:
 	if not targets.is_empty():
 		Sounds.play(weapon.hit_sound, targets[0].global_position, _body, weapon.noise)
 	else:
-		var thing := _breakable_in_front(direction, weapon.reach)
+		var thing := _breakable_in_front(direction, weapon)
 		if thing != null:
 			thing.call(&"receive_hit", weapon.door_damage * Damage.condition_factor(stack.get_condition()) * Damage.energy_factor(energy), _body)
 			if thing is Door:
@@ -110,13 +110,15 @@ func _is_clear(point: Vector2) -> bool:
 	return _body.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 
-## A closed door or a whole window, or null.
-func _breakable_in_front(direction: Vector2, reach_m: float) -> Node2D:
-	var to := _body.global_position + Iso.to_screen(direction * reach_m)
+## A closed door, a whole window or wooden furniture this weapon can do something to, or null.
+func _breakable_in_front(direction: Vector2, weapon: WeaponProperties) -> Node:
+	var to := _body.global_position + Iso.to_screen(direction * weapon.reach)
 	var query := PhysicsRayQueryParameters2D.create(_body.global_position, to, CollisionLayers.DOOR | CollisionLayers.WORLD | CollisionLayers.BREAKABLE)
 	var hit := _body.get_world_2d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return null
 	if hit.collider is WindowPane:
 		return hit.collider
+	if hit.collider is Prop:
+		return (hit.collider as Prop).get_node_or_null(^"Breakable") if weapon.door_damage >= Breakable.LEAST_DAMAGE else null
 	return (hit.collider as Node).get_parent() as Door

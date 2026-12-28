@@ -97,7 +97,7 @@ func set_lead(position: Vector2, towards := Vector2.ZERO) -> void:
 
 ## Remembers where the target is and where it is going.
 func track(target: IsoBody) -> void:
-	set_lead(target.global_position, target.ground_velocity.normalized() if target.ground_velocity.length() > 0.3 else Vector2.ZERO)
+	set_lead(target.get_reachable_point(), target.ground_velocity.normalized() if target.ground_velocity.length() > 0.3 else Vector2.ZERO)
 
 
 func save_state() -> Dictionary:

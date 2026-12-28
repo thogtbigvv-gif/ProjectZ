@@ -1240,6 +1240,22 @@
    4
   ]
  },
+ "debris_wood": {
+  "size": [
+   1.0,
+   0.7
+  ],
+  "height": 0.1,
+  "sight": false,
+  "origin": [
+   12,
+   13
+  ],
+  "origin_shadow": [
+   10,
+   10
+  ]
+ },
  "bus_stop": {
   "size": [
    3.4,

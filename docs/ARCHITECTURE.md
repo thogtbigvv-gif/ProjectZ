@@ -143,6 +143,16 @@ broken windows, company, and the risk per hour, which comes from the zombies tha
 one of *those* zombies is put 9 to 14 m away with a lead and searches, like after any other noise. Nothing is ever spawned for a sleeper.
 Afterwards `Zombie.pass_time()` lets the others drift, but only those outdoors, unaware and more than 16 m away.
 
+## Breaking things
+
+Doors (`Door`), glass (`WindowPane`) and wooden furniture (`Breakable`, a child of the prop) all offer `receive_hit(amount, source)`;
+`MeleeComponent` finds them when no zombie is in front. What a tool does to them is `WeaponProperties.door_damage`. Furniture drops its contents
+and its wood through `ItemDrops`, and what is left of it is saved in the section `furniture`.
+
+The walkable map is not baked again. Where furniture stood it keeps a hole, which people can enter and zombies must be able to follow into:
+`Player.get_reachable_point()` is where they went in, `ZombieChaseState` walks the last two metres straight, and `PathFollower` remembers where
+a zombie left the map so that it finds back.
+
 ## Combat
 
 - `Damage` holds every formula as a pure function without dice, so each number can be tested.
@@ -229,7 +239,7 @@ save_state() / load_state()   each entity describes itself
   the list is updated on purpose.
 - Positions are saved in tiles, so new artwork or another zoom does not matter.
 - **Changing the format:** raise `SaveFile.VERSION`, add a step to `_steps()`, and keep `tests/data/save_v*.json`,
-  real saves of every version that all later ones must load. Version 2 added windows, world, rooms and fires, version 3 tiredness and locked doors.
+  real saves of every version that all later ones must load. Version 2 added windows, world, rooms and fires, version 3 tiredness, broken furniture and locked doors.
 - A save is written to a temporary file and then renamed; the previous one stays as a backup. Damaged files and files from a newer version
   are moved aside, never overwritten.
 - After loading a save from another version, whoever stands inside new furniture is moved to the nearest free spot (`SessionState.free_the_stuck`).

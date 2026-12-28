@@ -259,7 +259,7 @@ func try_bash() -> bool:
 func _lose_balance(impact: float, velocity_m: Vector2, stagger_time: float) -> void:
 	var target := get_target()
 	if target != null:
-		perception.alert(target.global_position)
+		perception.alert(target.get_reachable_point())
 	if is_down():
 		return
 	_since_blow = 0.0

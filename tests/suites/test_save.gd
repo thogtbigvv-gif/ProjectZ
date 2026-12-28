@@ -109,6 +109,8 @@ func _play(main: Main) -> void:
 	hunter.health.take_damage(33.0)
 	hunter.perception.alert(player.global_position)
 	hunter.change_state(&"chase")
+	var table := get_tree().get_nodes_in_group(&"furniture").filter(func(node: Node) -> bool: return "table" in EntityId.of(node))[0] as Breakable
+	table.receive_hit(1000.0, player)
 	main.clock.advance(95.0)
 	main.weather.set_type(WeatherType.find(&"snowstorm"), 5.0)
 	var stove := _fire("ger_a@5.60,32.40/ger_stove")
@@ -207,6 +209,12 @@ func test_every_persistent_thing_has_its_known_id() -> void:
 			var id := EntityId.of(node)
 			check(not id.is_empty() and not found.has(id), "%s has an ID of its own: '%s'" % [node.get_path(), id])
 			found[id] = true
+	var furniture := {}
+	for node in get_tree().get_nodes_in_group(&"furniture"):       # shares its ID with what is inside
+		var id := EntityId.of(node)
+		check(not id.is_empty() and not furniture.has(id), "%s has an ID of its own: '%s'" % [node.get_path(), id])
+		furniture[id] = true
+	found.merge(furniture)
 	check(main.district.get_spawn_points().size() == get_tree().get_node_count_in_group(&"zombies"), "every spawn point is used at most")
 	var known := FileAccess.get_file_as_string(IDS).split("\n", false)
 	for id in known:
@@ -261,7 +269,7 @@ func test_the_loaded_world_looks_and_works_the_same() -> void:
 	check(hunter.state_id == &"chase", "the hunter still hunts: %s" % hunter.state_id)
 	var corpses := get_tree().get_nodes_in_group(&"corpses")
 	check(corpses.size() == 1 and (corpses[0] as Corpse).animator.frame == 5, "one corpse, lying down")
-	check(get_tree().get_node_count_in_group(&"ground_piles") == 1, "one pile")
+	check(get_tree().get_node_count_in_group(&"ground_piles") == 2, "the hammer and the wood")
 	var from := hunter.global_position
 	player.health.current = 100.0
 	await seconds(2.0)
@@ -278,7 +286,7 @@ func test_the_loaded_world_looks_and_works_the_same() -> void:
 	await get_tree().process_frame
 	check(not is_instance_valid(pile), "an emptied pile goes away")
 	main.item_drops.drop(ItemDatabase.make(&"rag"), Iso.tile_to_screen(Vector2(20, 20)))
-	check(get_tree().get_node_count_in_group(&"ground_piles") == 1, "a new pile gets a new number")
+	check(get_tree().get_node_count_in_group(&"ground_piles") == 2, "a new pile gets a new number")
 
 
 func test_untouched_containers_keep_their_loot() -> void:

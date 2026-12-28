@@ -65,7 +65,8 @@ After the [plan](PHASE_4_PLAN.md). Done so far:
 - **Sleep and waiting** in beds, on mattresses and armchairs, on benches and in the bus shelter. Sleep needs closed doors; how safe it is depends on
   the zombies that are left nearby. Cold, thirst, hunger, pain and visitors wake the survivor.
 
-Still to come: sleeping and waiting, wood from furniture.
+- **Wooden furniture can be broken up** with an axe, hammer, crowbar or pipe: firewood, planks and rags against strength, noise and wear, and the bed
+  or cupboard is gone for good. 47 pieces hold as much firewood as the rest of the district together.
 
 ## Known gaps
 

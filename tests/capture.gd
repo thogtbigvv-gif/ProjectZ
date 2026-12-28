@@ -53,6 +53,7 @@ const SHOTS := {
 	note = {tile = Vector2(5.4, 9.0), stage = "note"},
 	bedtime = {tile = Vector2(5.0, 32.9), hour = 21.0, stage = "bedtime"},
 	asleep = {tile = Vector2(5.0, 32.9), hour = 21.0, stage = "asleep"},
+	splinters = {tile = Vector2(4.9, 5.9), stage = "splinters"},
 	downed = {tile = Vector2(12.0, 13.4), stage = "downed"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
@@ -107,6 +108,11 @@ func _stage(main: Main, stage: String) -> void:
 	var at := main.player.global_position
 	var config := load("res://entities/zombie/walker.tres") as ZombieConfig
 	match stage:
+		"splinters":
+			for piece: Breakable in get_tree().get_nodes_in_group(&"furniture"):
+				if Iso.distance((piece.get_parent() as Node2D).global_position, at) < 2.5:
+					piece.receive_hit(1000.0, main.player)
+			await _frames(60)
 		"bedtime", "asleep":
 			main.player.rest.set_value(25.0)
 			var spot := main.district.find_child("GerA", true, false).find_children("*", "RestSpot", true, false)[0] as RestSpot

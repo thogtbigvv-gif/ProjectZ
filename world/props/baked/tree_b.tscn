@@ -4,22 +4,22 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/tree_b_shadow.png" id="2_7qpur"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/tree_b.png" id="3_pihwt"]
 
-[node name="TreeB" type="StaticBody2D" unique_id=93271993]
+[node name="TreeB" type="StaticBody2D" unique_id=1305784781]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_c43ej")
 cover_rect = Rect2(-20, -96, 44, 98)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=951237691]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=952261328]
 z_index = -10
 texture = ExtResource("2_7qpur")
 centered = false
 offset = Vector2(-4, -33)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=2055157171]
+[node name="Visual" type="Sprite2D" parent="." unique_id=635643752]
 texture = ExtResource("3_pihwt")
 centered = false
 offset = Vector2(-20, -96)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=934029694]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1444936058]
 polygon = PackedVector2Array(6.4, 0, 5.5425625, 1.6, 3.1999998, 2.7712815, -2.797529e-07, 3.2, -3.2000005, 2.7712812, -5.5425625, 1.6000003, -6.4, -2.797529e-07, -5.5425625, -1.5999999, -3.1999996, -2.7712815, 7.631924e-08, -3.2, 3.1999996, -2.7712815, 5.542562, -1.6000006)

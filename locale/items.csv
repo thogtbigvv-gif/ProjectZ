@@ -46,7 +46,7 @@ ITEM_CROWBAR_DESC,Hardly breaks and opens almost any door.,"Бараг хуга�
 ITEM_WOODEN_PLANK,Wooden plank,Банз
 ITEM_WOODEN_PLANK_DESC,Splinters after a few good blows.,Хэдэн сайн цохилтын дараа хуваагдана.
 ITEM_AXE,Axe,Сүх
-ITEM_AXE_DESC,"Made for firewood. Slow, heavy, final.","Түлээнд зориулсан. Удаан, хүнд, шийдэмгий."
+ITEM_AXE_DESC,"Made for firewood. Turns any furniture into it. Slow, heavy, final.","Түлээнд зориулсан. Ямар ч тавилгыг түлээ болгоно. Удаан, хүнд, шийдэмгий."
 ITEM_DUCT_TAPE,Duct tape,Скоч
 ITEM_DUCT_TAPE_DESC,"Mends the weapon in your hand, for a while.",Гарт байгаа зэвсгийг түр засна.
 ITEM_FUR_HAT,Fur hat,Үслэг малгай

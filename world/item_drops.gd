@@ -9,6 +9,15 @@ const MERGE_DISTANCE_M := 1.2
 var parent: Node2D
 
 
+func _ready() -> void:
+	add_to_group(&"item_drops")
+
+
+## Null where nothing can be dropped, as in small tests.
+static func find(node: Node) -> ItemDrops:
+	return node.get_tree().get_first_node_in_group(&"item_drops") as ItemDrops
+
+
 ## Returns false, leaving `stack` untouched, if there is nothing to drop.
 func drop(stack: ItemStack, at: Vector2) -> bool:
 	if stack == null or stack.count <= 0:
