@@ -15,7 +15,9 @@ func after_each() -> void:
 
 ## The least that counts as a sound save.
 func _minimal(marker: String) -> Dictionary:
-	var data := {settings = {}, player = {}, zombies = {}, corpses = {}, piles = {}, doors = {}, containers = {}}
+	var data := {}
+	for section in SaveFile.SECTIONS:
+		data[section] = {}
 	data.marker = marker
 	return data
 
@@ -40,6 +42,13 @@ func _door(main: Main, tile: Vector2) -> Door:
 		if Iso.distance(door.get_centre(), Iso.tile_to_screen(tile)) < 1.0:
 			return door
 	assert(main != null)
+	return null
+
+
+func _window(id: StringName) -> WindowPane:
+	for window: WindowPane in get_tree().get_nodes_in_group(&"windows"):
+		if window.entity_id == id:
+			return window
 	return null
 
 
@@ -87,6 +96,7 @@ func _play(main: Main) -> void:
 	main.item_drops.drop(ItemDatabase.make(&"hammer", 1, 0.5), Iso.tile_to_screen(Vector2(12.0, 14.0)))
 	_door(main, Vector2(9.5, 10.0)).set_open(true)
 	_door(main, Vector2(4.5, 7.0)).receive_hit(1000.0, player)
+	_window(&"window_n@3.00,6.00").receive_hit(10.0, player)
 	var victim := _zombie(&"walker@14.50,20.60")
 	put(victim, Vector2(14.5, 14.0))
 	victim.face(Vector2.UP)
@@ -118,7 +128,7 @@ func test_a_damaged_file_falls_back_to_the_one_before() -> void:
 	SaveFile.write(_minimal("two"))
 	check(SaveFile.read().data.marker == "two", "the latest counts")
 	var text := FileAccess.get_file_as_string(SaveFile.file_path())
-	for broken: String in ["", "{", text.left(text.length() / 2), "[1, 2]", "{\"version\": 1}", "{\"version\": \"x\"}"]:
+	for broken: String in ["", "{", text.left(text.length() / 2), "[1, 2]", "{\"version\": %d}" % SaveFile.VERSION, "{\"version\": \"x\"}"]:
 		_overwrite(broken)
 		var result := SaveFile.read()
 		check(result.data.get("marker") == "one" and result.problem == "damaged", "fell back from '%s'" % broken.left(12))
@@ -172,7 +182,7 @@ func test_every_persistent_thing_has_its_known_id() -> void:
 	SandboxSettings.active.zombie_amount = 2.0
 	var main := await start_game()
 	var found := {}
-	for group: StringName in [&"doors", &"containers", &"zombies"]:
+	for group: StringName in [&"doors", &"windows", &"containers", &"zombies"]:
 		for node in get_tree().get_nodes_in_group(group):
 			var id := EntityId.of(node)
 			check(not id.is_empty() and not found.has(id), "%s has an ID of its own: '%s'" % [node.get_path(), id])
@@ -222,6 +232,7 @@ func test_the_loaded_world_looks_and_works_the_same() -> void:
 	check((main.hud.get_node(^"Safe/Weapon") as Control).visible, "and on the HUD")
 	check(player.inventory.grid.count_of(&"bandage") == 3, "bandages")
 	check(_door(main, Vector2(9.5, 10.0)).is_open and _door(main, Vector2(4.5, 7.0)).is_broken, "doors")
+	check(_window(&"window_n@3.00,6.00").is_broken and not _window(&"window_n@4.00,6.00").is_broken, "windows")
 	var zombies := get_tree().get_nodes_in_group(&"zombies")
 	check(zombies.size() == 9 and _zombie(&"walker@14.50,20.60") == null, "the dead stay dead")
 	check(Iso.distance(_zombie(&"walker@24.60,33.00").global_position, Iso.tile_to_screen(Vector2(25.0, 30.0))) < 0.1, "the others are where they were")
@@ -414,14 +425,14 @@ func test_a_new_game_with_other_rules() -> void:
 	main.save_game()
 	await tap_key(KEY_ESCAPE)
 	await _press(_button(main, "NewGame"))
-	check(main.menu.is_choosing_rules() and _button(main, "Start").is_visible_in_tree(), "rules")
+	check(main.menu.is_in_panel() and _button(main, "Start").is_visible_in_tree(), "rules")
 	check((main.menu.get_node(^"%Warning") as Control).visible, "warns about the save")
 	var amount := main.menu.get_node(^"%Choices").get_child(1) as Button
 	check(amount.text == "LEVEL_NORMAL", "shows the current level")
 	await _press(amount)
 	check(amount.text == "LEVEL_MANY", "next level")
 	await tap_key(KEY_ESCAPE)
-	check(get_tree().paused and not main.menu.is_choosing_rules(), "Esc goes one step back")
+	check(get_tree().paused and not main.menu.is_in_panel(), "Esc goes one step back")
 	await _press(_button(main, "NewGame"))
 	await _press(_button(main, "Start"))
 	check(not get_tree().paused, "runs")

@@ -21,6 +21,7 @@ total_time = 0.92
 noise = 7.0
 door_damage = 45.0
 look = &"axe"
+hit_sound = &"hit_blade"
 
 [resource]
 script = ExtResource("1")

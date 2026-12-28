@@ -5,19 +5,19 @@
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_pqv2b"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/bed_y.png" id="4_uafja"]
 
-[node name="BedY" type="StaticBody2D" unique_id=1296490410]
+[node name="BedY" type="StaticBody2D" unique_id=1789506461]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_ljbyl")
 cover_rect = Rect2(-34, -40, 68, 57)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1265807059]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1263245876]
 z_index = -10
 texture = ExtResource("2_5tcom")
 centered = false
 offset = Vector2(-34, -22)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1849031502]
+[node name="Visual" type="Node2D" parent="." unique_id=344733418]
 y_sort_enabled = true
 script = ExtResource("3_pqv2b")
 texture = ExtResource("4_uafja")
@@ -25,5 +25,5 @@ origin = Vector2(34, 40)
 slope = -0.5
 span = Vector2(-22.6274, 22.6274)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1741258673]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=345045188]
 polygon = PackedVector2Array(11.879394, -16.68772, 33.37544, -5.939697, -11.879394, 16.68772, -33.37544, 5.939697)

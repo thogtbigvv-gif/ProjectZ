@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/ger_a_shadow.png" id="2_jhtw6"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/ger_a.png" id="3_45ikt"]
 
-[node name="GerA" type="StaticBody2D" unique_id=1158290248]
+[node name="GerA" type="StaticBody2D" unique_id=1312017171]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -12,16 +12,16 @@ script = ExtResource("1_st57a")
 fades = true
 cover_rect = Rect2(-84, -96, 168, 137)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=898310792]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=2076479614]
 z_index = -10
 texture = ExtResource("2_jhtw6")
 centered = false
 offset = Vector2(-82, -51)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=465523553]
+[node name="Visual" type="Sprite2D" parent="." unique_id=2100255540]
 texture = ExtResource("3_45ikt")
 centered = false
 offset = Vector2(-84, -96)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1818223451]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1246033401]
 polygon = PackedVector2Array(83.2, 0, 72.05331, 20.8, 41.599995, 36.026657, -3.6367874e-06, 41.6, -41.600002, 36.026653, -72.05331, 20.800001, -83.2, -3.6367874e-06, -72.05331, -20.799997, -41.59999, -36.026657, 9.9215e-07, -41.6, 41.59999, -36.026657, 72.05331, -20.800007)

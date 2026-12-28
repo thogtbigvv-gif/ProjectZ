@@ -13,6 +13,8 @@ const WALLS_VISUAL_TILESET := "res://world/tilesets/walls_visual.tres"
 ## one full tile long cannot be y-sorted correctly against somebody standing at its
 ## far end; half a tile can, given the characters' collision radius.
 const WALL_GRID := Vector2i(32, 16)
+## Ground material -> FloorType.
+const FLOORS := {snow = "snow", trampled = "snow", asphalt = "hard", pavers = "hard", screed = "hard", boards = "wood", lino = "hard", rug = "soft", roof = "hard"}
 
 
 func run() -> bool:
@@ -73,6 +75,10 @@ func _ground() -> bool:
 	tiles.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
 	tiles.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
 	tiles.tile_size = Iso.TILE_SIZE
+	tiles.add_custom_data_layer()
+	tiles.set_custom_data_layer_name(0, "floor")
+	tiles.set_custom_data_layer_type(0, TYPE_STRING)
+	var materials: Array = BakeUtil.read_json(BakeUtil.ART + "tiles/tiles.json").ground_rows
 	for file: String in ["ground", "snow_overlay", "decals"]:
 		var source := _atlas("tiles/%s.png" % file, Iso.TILE_SIZE)
 		tiles.add_source(source)
@@ -82,6 +88,8 @@ func _ground() -> bool:
 				if file == "snow_overlay" and x == 0:
 					continue            # mask 0 is empty
 				source.create_tile(Vector2i(x, y))
+				if file == "ground":
+					source.get_tile_data(Vector2i(x, y), 0).set_custom_data("floor", FLOORS[materials[y]])
 	return BakeUtil.save(tiles, GROUND_TILESET)
 
 

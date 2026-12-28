@@ -12,7 +12,8 @@ const DAMAGED_BELOW := 0.6
 ## Stable ID, written by the bakers. See EntityId.
 @export var entity_id: StringName
 @export var is_open := false
-@export var noise_radius := 5.0
+## "wood" or "steel"; chooses its sounds.
+@export var style := "wood"
 
 var is_broken: bool:
 	get: return health.is_dead
@@ -54,6 +55,7 @@ func receive_hit(amount: float, source: Node2D) -> void:
 		return
 	health.take_damage(amount, source)
 	_apply()
+	Sounds.play(StringName("door_%s_%s" % ["break" if is_broken else "hit", style]), get_centre(), source)
 	if not is_broken:
 		var shake := create_tween()
 		for x: float in [1.5, -1.0, 0.0]:
@@ -94,7 +96,7 @@ func _apply() -> void:
 
 func _on_interacted(by: Node2D) -> void:
 	if set_open(not is_open):
-		NoiseBus.emit_noise(global_position, noise_radius, by)
+		Sounds.play(StringName("door_%s_%s" % [style, "open" if is_open else "close"]), get_centre(), by)
 
 
 func _on_broken() -> void:

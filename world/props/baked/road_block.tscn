@@ -5,24 +5,24 @@
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_ppsba"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/road_block.png" id="4_7qtsc"]
 
-[node name="RoadBlock" type="StaticBody2D" unique_id=1607302105]
+[node name="RoadBlock" type="StaticBody2D" unique_id=1435212640]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_kkf4w")
 cover_rect = Rect2(-29, -36, 58, 50)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=2021074072]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1639956172]
 z_index = -10
 texture = ExtResource("2_6m7lq")
 centered = false
 offset = Vector2(-29, -17)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1765614687]
+[node name="Visual" type="Node2D" parent="." unique_id=691758168]
 y_sort_enabled = true
 script = ExtResource("3_ppsba")
 texture = ExtResource("4_7qtsc")
 origin = Vector2(29, 36)
 span = Vector2(-21.496029, 21.496029)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1159526699]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1896586398]
 polygon = PackedVector2Array(-14.481546, -14.255273, 28.510546, 7.240773, 14.481546, 14.255273, -28.510546, -7.240773)

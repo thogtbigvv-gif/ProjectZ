@@ -4,7 +4,7 @@ extends Node
 ## The owner decides when a blow starts and lands.
 
 signal weapon_broke(item: ItemDefinition)
-## `targets` is the number of zombies hit; a door counts as none.
+## `targets` is the number of zombies hit; doors and windows count as none.
 signal struck(targets: int, is_critical: bool)
 
 const BLOOD := Color("5b2829")
@@ -24,15 +24,19 @@ func get_weapon() -> WeaponProperties:
 	return stack.item.find(WeaponProperties) as WeaponProperties if stack != null else null
 
 
+## The weapon whistles through the air. Call when a blow begins.
+func swing() -> void:
+	Sounds.play(&"swing", _body.global_position, _body)
+
+
 ## One blow towards `direction` (ground space). Hits zombies first; if there are none,
-## a closed door.
+## a closed door or a window.
 func strike(direction: Vector2) -> void:
 	var weapon := get_weapon()
 	if weapon == null:
 		return
 	var stack := inventory.get_equipped(ItemDefinition.Slot.HAND)
 	var energy := stamina.current / stamina.maximum
-	NoiseBus.emit_noise(_body.global_position, weapon.noise, _body)
 	var targets := zombies_in_front(direction, weapon.reach, weapon.half_angle_deg)
 	var any_critical := false
 	for zombie: Zombie in targets.slice(0, weapon.max_targets):
@@ -46,14 +50,18 @@ func strike(direction: Vector2) -> void:
 		if stack.durability <= 0.0:
 			break
 	struck.emit(mini(targets.size(), weapon.max_targets), any_critical)
-	if targets.is_empty():
-		var door := _door_in_front(direction, weapon.reach)
-		if door != null:
-			door.receive_hit(weapon.door_damage * Damage.condition_factor(stack.get_condition()) * Damage.energy_factor(energy), _body)
-			Burst.spawn(_body.get_parent(), _body.global_position + Iso.to_screen(direction * 0.5), -Iso.to_screen(direction).normalized(), SPLINTERS, 6)
+	if not targets.is_empty():
+		Sounds.play(weapon.hit_sound, targets[0].global_position, _body, weapon.noise)
+	else:
+		var thing := _breakable_in_front(direction, weapon.reach)
+		if thing != null:
+			thing.call(&"receive_hit", weapon.door_damage * Damage.condition_factor(stack.get_condition()) * Damage.energy_factor(energy), _body)
+			if thing is Door:
+				Burst.spawn(_body.get_parent(), _body.global_position + Iso.to_screen(direction * 0.5), -Iso.to_screen(direction).normalized(), SPLINTERS, 6)
 			_wear(stack)
 	if stack.durability <= 0.0:
 		inventory.destroy_equipped(ItemDefinition.Slot.HAND)
+		Sounds.play(&"weapon_break", _body.global_position, _body)
 		weapon_broke.emit(stack.item)
 
 
@@ -86,11 +94,16 @@ func _is_clear(point: Vector2) -> bool:
 	return _body.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 
-func _door_in_front(direction: Vector2, reach_m: float) -> Door:
+## A closed door or a whole window, or null.
+func _breakable_in_front(direction: Vector2, reach_m: float) -> Node2D:
 	var to := _body.global_position + Iso.to_screen(direction * reach_m)
-	var query := PhysicsRayQueryParameters2D.create(_body.global_position, to, CollisionLayers.DOOR | CollisionLayers.WORLD)
+	var query := PhysicsRayQueryParameters2D.create(_body.global_position, to, CollisionLayers.DOOR | CollisionLayers.WORLD | CollisionLayers.BREAKABLE)
 	var hit := _body.get_world_2d().direct_space_state.intersect_ray(query)
-	return (hit.collider as Node).get_parent() as Door if not hit.is_empty() else null
+	if hit.is_empty():
+		return null
+	if hit.collider is WindowPane:
+		return hit.collider
+	return (hit.collider as Node).get_parent() as Door
 
 
 func _wear(stack: ItemStack) -> void:

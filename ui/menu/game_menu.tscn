@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/menu/game_menu.gd" id="1"]
+[ext_resource type="Script" path="res://ui/menu/sound_panel.gd" id="2"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 10.0
@@ -60,6 +61,11 @@ text = "MENU_LOAD"
 unique_name_in_owner = true
 layout_mode = 2
 text = "MENU_NEW_GAME"
+
+[node name="Sound" type="Button" parent="Safe/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_SOUND"
 
 [node name="Quit" type="Button" parent="Safe/Buttons"]
 unique_name_in_owner = true
@@ -120,3 +126,39 @@ text = "MENU_BACK"
 unique_name_in_owner = true
 layout_mode = 2
 text = "MENU_START"
+
+[node name="SoundPanel" type="PanelContainer" parent="Safe"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("panel")
+script = ExtResource("2")
+
+[node name="Box" type="VBoxContainer" parent="Safe/SoundPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Safe/SoundPanel/Box"]
+layout_mode = 2
+text = "MENU_SOUND"
+horizontal_alignment = 1
+
+[node name="Volumes" type="GridContainer" parent="Safe/SoundPanel/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
+columns = 4
+
+[node name="Done" type="Button" parent="Safe/SoundPanel/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "MENU_BACK"

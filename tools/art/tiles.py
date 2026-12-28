@@ -324,7 +324,7 @@ def _slab(height, z0=0.0, s0=0.0, s1=TILE):
     return moved(box((s1 - s0, THICK, height)), ((s0 + s1) / 2, -THICK / 2, z0 + height / 2))
 
 
-def _window(s0, s1, z0, z1, frame="white", lit=False, boarded=False, barred=False):
+def _window(s0, s1, z0, z1, frame="white", lit=False, boarded=False, barred=False, broken=False):
     """Recessed glazing with a frame; returns (hole sdf, parts factory)."""
     hole = moved(box((s1 - s0, 1.0, z1 - z0)), ((s0 + s1) / 2, 0, (z0 + z1) / 2))
 
@@ -339,6 +339,14 @@ def _window(s0, s1, z0, z1, frame="white", lit=False, boarded=False, barred=Fals
         if barred:
             bar = ~fr & (((s - s0) % 0.19) < 0.035)
             r[bar], b[bar] = I["dark"], 0.6
+        if broken:                       # a dark hole with splinters left around the edge
+            edge = np.minimum(np.minimum(s - s0, s1 - s), np.minimum(z - z0, z1 - z))
+            along = np.where(np.minimum(s - s0, s1 - s) < np.minimum(z - z0, z1 - z), z, s)
+            tooth = 0.07 + 0.30 * noise.cells(along + 9, np.zeros(len(s)), 7, 64, 77) * (1 - 2 * np.abs((along * 7) % 1 - 0.5))
+            hole = ~fr & (edge > tooth)
+            r[hole], b[hole] = I["dark"], -1.4
+            rim = ~fr & ~hole & (edge > tooth - 0.05)
+            r[rim], b[rim] = I["glass"], 1.6
         if boarded:
             plank = ((z - z0 + (s - s0) * 0.10) % 0.34) < 0.24
             r[plank], b[plank] = I["wood"], 0.0 - ((z * 9) % 1 < 0.3)[plank] * 0.6
@@ -431,6 +439,9 @@ def wall_set() -> dict:
     add("panel_boarded", wall_parts(ext, "window", boarded=True))
     add("shop_display", wall_parts(shop, "window", z=(0.55, 2.15), s=(0.04, TILE - 0.04), barred=True), sight=False)
     add("fence_solid", wall_parts(fence, height=FENCE_H))
+    for name, skin, win in (("panel", ext, {}), ("shop", shop, {}), ("stair", stair, {}), ("flat", flat, {}), ("store", store, {})):
+        add(f"{name}_window_broken", wall_parts(skin, "window", broken=True, **win), sight=False)
+    add("shop_display_broken", wall_parts(shop, "window", z=(0.55, 2.15), s=(0.04, TILE - 0.04), broken=True), sight=False)
     return sets
 
 

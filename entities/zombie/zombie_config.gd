@@ -47,6 +47,18 @@ extends Resource
 @export var door_blow_time := 1.1
 @export var door_patience := 25.0
 
+@export_group("Voice")
+@export var groan_sound: StringName = &"zombie_groan"
+@export var growl_sound: StringName = &"zombie_growl"
+@export var attack_sound: StringName = &"zombie_attack"
+@export var hurt_sound: StringName = &"zombie_hurt"
+@export var death_sound: StringName = &"zombie_death"
+## Seconds between two groans. While chasing, a third of that.
+@export var groan_gap_min := 7.0
+@export var groan_gap_max := 20.0
+@export var step_length := 0.6
+@export var step_loudness_db := -3.0
+
 @export_group("Processing (s between decisions)")
 @export var think_interval := 0.12
 @export var think_interval_far := 0.5

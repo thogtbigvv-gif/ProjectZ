@@ -209,6 +209,42 @@
         "solid": true,
         "sight": true,
         "door": false
+      },
+      "panel_window_broken": {
+        "row": 28,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "shop_window_broken": {
+        "row": 29,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "stair_window_broken": {
+        "row": 30,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "flat_window_broken": {
+        "row": 31,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "store_window_broken": {
+        "row": 32,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "shop_display_broken": {
+        "row": 33,
+        "solid": true,
+        "sight": false,
+        "door": false
       }
     }
   }

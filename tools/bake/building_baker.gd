@@ -36,6 +36,7 @@ func bake(plan: Dictionary, path: String) -> bool:
 	var parts := _wall_layer(root, "Partitions")
 	parts.hide()
 	var part_stubs := _wall_layer(root, "PartitionStubs", false)
+	var windows := _group(root, "Windows")
 	var openings: Dictionary = plan.openings
 	for y in size.y:
 		for x in size.x:
@@ -48,12 +49,13 @@ func bake(plan: Dictionary, path: String) -> bool:
 				var feature: String = openings.get("%s %d %d" % [axis, x, y], "solid")
 				var skin: String = plan.rooms[room].skin
 				put(back if neighbour < 0 else parts, axis, Vector2i(x, y), "%s_%s" % [skin, feature])
+				_glaze(windows, back if neighbour < 0 else parts, axis, Vector2i(x, y), "%s_%s" % [skin, feature])
 				if neighbour >= 0:
 					put(part_stubs, axis, Vector2i(x, y), skin + ("_stub_door" if feature == "door" else "_stub"))
 	var stubs := _wall_layer(root, "FrontStubs", false)
 	var front := _wall_layer(root, "FrontWalls")
-	_facade(front, stubs, "n", size, plan.front_n, plan.skin)
-	_facade(front, stubs, "w", size, plan.front_w, plan.skin)
+	_facade(front, stubs, "n", size, plan.front_n, plan.skin, windows)
+	_facade(front, stubs, "w", size, plan.front_w, plan.skin, windows)
 	var fixtures := _group(root, "Fixtures")
 	for item: Array in plan.get("fixtures", []):
 		_place(fixtures, item[0], Iso.tile_to_screen(Vector2(item[1], item[2])))
@@ -71,19 +73,9 @@ func bake(plan: Dictionary, path: String) -> bool:
 	return ok
 
 
-## Paint one full-tile wall as two half tiles. `cell` is the map tile whose far
-## edge ("n" = up-right side, "w" = up-left side) carries the wall.
+## Paints one full-tile wall by the name of its tile. See Building.put_wall().
 func put(layer: TileMapLayer, axis: String, cell: Vector2i, tile: String) -> void:
-	var row := int(_rows[tile].row)
-	var sub := cell * 2
-	if axis == "n":
-		layer.set_cell(sub, 0, Vector2i(0, row))
-		layer.set_cell(sub + Vector2i(1, 0), 0, Vector2i(1, row))
-	else:
-		# The two axes share the corner cell, so west walls live in a sibling layer.
-		var west := layer.get_node(^"West") as TileMapLayer
-		west.set_cell(sub + Vector2i(0, 1), 0, Vector2i(2, row))
-		west.set_cell(sub, 0, Vector2i(3, row))
+	Building.put_wall(layer, axis, cell, int(_rows[tile].row))
 
 
 func make_wall_layer(collides := true) -> TileMapLayer:
@@ -104,11 +96,35 @@ func _wall_layer(root: Node, layer_name: String, collides := true) -> TileMapLay
 	return BakeUtil.add(root, make_wall_layer(collides), layer_name) as TileMapLayer
 
 
-func _facade(front: TileMapLayer, stubs: TileMapLayer, axis: String, size: Vector2i, features: Array, skin: String) -> void:
+func _facade(front: TileMapLayer, stubs: TileMapLayer, axis: String, size: Vector2i, features: Array, skin: String, windows: Node) -> void:
 	for i in features.size():
 		var cell := Vector2i(i, size.y) if axis == "n" else Vector2i(size.x, i)
 		put(front, axis, cell, "%s_%s" % [skin, features[i]])
+		_glaze(windows, front, axis, cell, "%s_%s" % [skin, features[i]])
 		put(stubs, axis, cell, skin + ("_stub_door" if features[i] == "door" else "_stub"))
+
+
+## Puts glass into a wall tile that has a broken version. Other tiles are left alone.
+func _glaze(windows: Node, layer: TileMapLayer, axis: String, cell: Vector2i, tile: String) -> void:
+	if not _rows.has(tile + "_broken"):
+		return
+	var pane := WindowPane.new()
+	pane.entity_id = EntityId.at("window_" + axis, Vector2(cell))
+	pane.position = Iso.tile_to_screen(Vector2(cell))
+	pane.layer_name = layer.name
+	pane.cell = cell
+	pane.axis = axis
+	pane.broken_row = int(_rows[tile + "_broken"].row)
+	BakeUtil.add(windows, pane, "Window")
+	# A little thicker than the wall, so that blows from either side meet the glass first.
+	var from := Vector2.ZERO if axis == "n" else Vector2(-32, 16)
+	var to := Vector2(32, 16) if axis == "n" else Vector2.ZERO
+	var back := Vector2(3.2, -1.6) if axis == "n" else Vector2(-3.2, -1.6)
+	var a := from.lerp(to, 0.08)
+	var b := from.lerp(to, 0.92)
+	var shape := CollisionPolygon2D.new()
+	shape.polygon = PackedVector2Array([a - back * 0.5, b - back * 0.5, b + back * 1.5, a + back * 1.5])
+	BakeUtil.add(pane, shape, "Shape")
 
 
 func _floor(root: Node, plan: Dictionary) -> void:

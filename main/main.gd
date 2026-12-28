@@ -29,6 +29,7 @@ var _touch_mode := false
 
 
 func _ready() -> void:
+	DeviceSettings.load_file()
 	inventory_screen.drop_requested.connect(drop_item)
 	inventory_screen.notice.connect(notices.show_toast)
 	inventory_screen.visibility_toggled.connect(func(is_open: bool) -> void:
@@ -54,7 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var tapped := event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed
 	if event.is_action_pressed(&"pause") and menu.go_back():
 		return
-	if menu.is_choosing_rules():
+	if menu.is_in_panel():
 		return
 	if not player.is_alive():
 		if hud.is_message_visible() and (tapped or event.is_action_pressed(&"interact")):
@@ -95,6 +96,7 @@ func _notification(what: int) -> void:
 ## Replaces the running session, if any, with a new one or, given `saved`, an old one.
 func start_session(settings: SandboxSettings, saved := {}) -> void:
 	inventory_screen.close()
+	Sounds.stop_all()
 	if district != null:
 		district.free()
 	SandboxSettings.active = settings
@@ -110,6 +112,7 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 		_spawn_zombies()
 	else:
 		SessionState.restore(self, saved)
+	Sounds.listener = player
 	camera.bounds_tiles = district.get_camera_bounds()
 	camera.target = player
 	camera.snap_to_target()
@@ -217,15 +220,20 @@ func _give_starting_kit() -> void:
 func drop_item(stack: ItemStack, from: InventoryGrid) -> void:
 	if from != null:
 		from.remove(stack)
-		item_drops.drop(stack, player.global_position)
+		_put_down(stack)
 		return
 	# Worn: move it into a grid of its own first, which fails if a bag is still needed.
 	var hand_over := InventoryGrid.new(4, 4, 1000.0)
 	if player.inventory.unequip(stack.item.slot, hand_over):
 		hand_over.remove(stack)
-		item_drops.drop(stack, player.global_position)
+		_put_down(stack)
 	else:
 		notices.show_toast(tr("NOTICE_BAG_IN_USE"))
+
+
+func _put_down(stack: ItemStack) -> void:
+	item_drops.drop(stack, player.global_position)
+	Sounds.play(&"drop", player.global_position, player)
 
 
 func _spawn_zombies() -> void:

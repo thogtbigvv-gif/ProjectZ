@@ -8,6 +8,7 @@ extends Node2D
 ##   Partitions  interior walls, collision only;  PartitionStubs  what is drawn
 ##   Fixtures    signs and canopies mounted on the facade
 ##   Upper       every storey above ground level plus the roof
+##   Floor       the ground floor's tiles;  Doors, Windows, Furniture  what stands in it
 
 enum View { OUTSIDE, INSIDE, BEHIND }
 
@@ -15,9 +16,9 @@ const CHECK_SECONDS := 0.1
 const FADE_SECONDS := 0.22
 const BEHIND_BACK_WALL_ALPHA := 0.35
 
-## Ground area in tiles, from this node's position.
 ## Stable ID, written by the bakers. See EntityId.
 @export var entity_id: StringName
+## Ground area in tiles, from this node's position.
 @export var footprint := Vector2i(4, 4)
 @export var storeys := 1
 
@@ -25,6 +26,10 @@ var view := View.OUTSIDE
 
 var _check_left := 0.0
 var _tween: Tween
+
+
+func _ready() -> void:
+	add_to_group(&"buildings")
 
 
 func _physics_process(delta: float) -> void:
@@ -37,11 +42,34 @@ func _physics_process(delta: float) -> void:
 		set_view(view_for(player.global_position))
 
 
+func contains(point: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, footprint).has_point(Iso.screen_to_tile(point - global_position))
+
+
+## What one walks on at `point`, or null where there is no floor.
+func get_floor(point: Vector2) -> FloorType:
+	return District.read_floor(get_node_or_null(^"Floor") as TileMapLayer, Vector2i(Iso.screen_to_tile(point - global_position).floor()))
+
+
+## Sets one full-tile wall as two half tiles. `cell` is the map tile whose far edge
+## ("n" = up-right side, "w" = up-left side) carries the wall, `row` its row in the atlas.
+static func put_wall(layer: TileMapLayer, axis: String, cell: Vector2i, row: int) -> void:
+	var sub := cell * 2
+	if axis == "n":
+		layer.set_cell(sub, 0, Vector2i(0, row))
+		layer.set_cell(sub + Vector2i(1, 0), 0, Vector2i(1, row))
+	else:
+		# The two axes share the corner cell, so west walls live in a sibling layer.
+		var west := layer.get_node(^"West") as TileMapLayer
+		west.set_cell(sub + Vector2i(0, 1), 0, Vector2i(2, row))
+		west.set_cell(sub, 0, Vector2i(3, row))
+
+
 ## How the building should be shown when the player stands at `point`.
 func view_for(point: Vector2) -> View:
-	var tile := Iso.screen_to_tile(point - global_position)
-	if Rect2(Vector2.ZERO, footprint).has_point(tile):
+	if contains(point):
 		return View.INSIDE
+	var tile := Iso.screen_to_tile(point - global_position)
 	# Moving straight down the screen adds the same amount to both tile axes, so the
 	# building hides `point` if that diagonal enters the footprint within its height.
 	var enter := maxf(-tile.x, -tile.y)

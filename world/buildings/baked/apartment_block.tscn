@@ -1,504 +1,708 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://world/buildings/building.gd" id="1_xsu76"]
-[ext_resource type="TileSet" path="res://world/tilesets/ground.tres" id="2_f64n6"]
-[ext_resource type="TileSet" path="res://world/tilesets/walls.tres" id="3_5e2op"]
-[ext_resource type="TileSet" path="res://world/tilesets/walls_visual.tres" id="4_f5hj1"]
-[ext_resource type="PackedScene" path="res://world/props/baked/canopy_n.tscn" id="5_bus0k"]
-[ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="6_0jdh6"]
-[ext_resource type="PackedScene" path="res://world/props/baked/sign_block.tscn" id="7_6gwxo"]
-[ext_resource type="PackedScene" path="res://world/props/baked/bed_y.tscn" id="8_3ndqa"]
-[ext_resource type="Script" path="res://world/props/prop.gd" id="9_o22en"]
-[ext_resource type="PackedScene" path="res://world/props/baked/cabinet_x.tscn" id="10_fw3hv"]
-[ext_resource type="PackedScene" path="res://world/props/baked/fridge.tscn" id="11_18oei"]
-[ext_resource type="PackedScene" path="res://world/props/baked/kitchen_cabinet_x.tscn" id="12_s1vud"]
-[ext_resource type="PackedScene" path="res://world/props/baked/wardrobe_y.tscn" id="13_6wd17"]
-[ext_resource type="PackedScene" path="res://world/props/baked/table.tscn" id="14_3es8m"]
-[ext_resource type="PackedScene" path="res://world/props/baked/stove.tscn" id="15_qenlr"]
-[ext_resource type="PackedScene" path="res://world/props/baked/cabinet_y.tscn" id="16_jh88f"]
-[ext_resource type="PackedScene" path="res://world/props/baked/bed_x.tscn" id="17_uc3p2"]
-[ext_resource type="PackedScene" path="res://world/props/baked/wardrobe_x.tscn" id="18_ykbtt"]
-[ext_resource type="PackedScene" path="res://world/props/baked/medical_cabinet_x.tscn" id="19_ykcn4"]
-[ext_resource type="PackedScene" path="res://world/props/baked/crates.tscn" id="20_6veq3"]
-[ext_resource type="PackedScene" path="res://world/props/baked/door_steel_n.tscn" id="21_nfppu"]
-[ext_resource type="Script" path="res://world/props/door.gd" id="22_7u1yj"]
-[ext_resource type="PackedScene" path="res://world/props/baked/door_wood_w.tscn" id="23_4ryw2"]
-[ext_resource type="PackedScene" path="res://world/props/baked/door_wood_n.tscn" id="24_bwsd7"]
-[ext_resource type="PackedScene" path="res://world/props/baked/balcony_glazed_n.tscn" id="25_3te4a"]
-[ext_resource type="PackedScene" path="res://world/props/baked/balcony_open_n.tscn" id="26_cy2he"]
-[ext_resource type="PackedScene" path="res://world/props/baked/balcony_glazed_w.tscn" id="27_jewnx"]
-[ext_resource type="PackedScene" path="res://world/props/baked/balcony_open_w.tscn" id="28_x7rep"]
+[ext_resource type="Script" path="res://world/buildings/building.gd" id="1_f64n6"]
+[ext_resource type="TileSet" path="res://world/tilesets/ground.tres" id="2_5e2op"]
+[ext_resource type="TileSet" path="res://world/tilesets/walls.tres" id="3_f5hj1"]
+[ext_resource type="TileSet" path="res://world/tilesets/walls_visual.tres" id="4_bus0k"]
+[ext_resource type="Script" path="res://world/props/window_pane.gd" id="5_0jdh6"]
+[ext_resource type="PackedScene" path="res://world/props/baked/canopy_n.tscn" id="6_6gwxo"]
+[ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="7_3ndqa"]
+[ext_resource type="PackedScene" path="res://world/props/baked/sign_block.tscn" id="8_o22en"]
+[ext_resource type="PackedScene" path="res://world/props/baked/bed_y.tscn" id="9_fw3hv"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="10_18oei"]
+[ext_resource type="PackedScene" path="res://world/props/baked/cabinet_x.tscn" id="11_s1vud"]
+[ext_resource type="PackedScene" path="res://world/props/baked/fridge.tscn" id="12_6wd17"]
+[ext_resource type="PackedScene" path="res://world/props/baked/kitchen_cabinet_x.tscn" id="13_3es8m"]
+[ext_resource type="PackedScene" path="res://world/props/baked/wardrobe_y.tscn" id="14_qenlr"]
+[ext_resource type="PackedScene" path="res://world/props/baked/table.tscn" id="15_jh88f"]
+[ext_resource type="PackedScene" path="res://world/props/baked/stove.tscn" id="16_uc3p2"]
+[ext_resource type="PackedScene" path="res://world/props/baked/cabinet_y.tscn" id="17_ykbtt"]
+[ext_resource type="PackedScene" path="res://world/props/baked/bed_x.tscn" id="18_ykcn4"]
+[ext_resource type="PackedScene" path="res://world/props/baked/wardrobe_x.tscn" id="19_6veq3"]
+[ext_resource type="PackedScene" path="res://world/props/baked/medical_cabinet_x.tscn" id="20_nfppu"]
+[ext_resource type="PackedScene" path="res://world/props/baked/crates.tscn" id="21_7u1yj"]
+[ext_resource type="PackedScene" path="res://world/props/baked/door_steel_n.tscn" id="22_4ryw2"]
+[ext_resource type="Script" path="res://world/props/door.gd" id="23_bwsd7"]
+[ext_resource type="PackedScene" path="res://world/props/baked/door_wood_w.tscn" id="24_3te4a"]
+[ext_resource type="PackedScene" path="res://world/props/baked/door_wood_n.tscn" id="25_cy2he"]
+[ext_resource type="PackedScene" path="res://world/props/baked/balcony_glazed_n.tscn" id="26_jewnx"]
+[ext_resource type="PackedScene" path="res://world/props/baked/balcony_open_n.tscn" id="27_x7rep"]
+[ext_resource type="PackedScene" path="res://world/props/baked/balcony_glazed_w.tscn" id="28_3d43c"]
+[ext_resource type="PackedScene" path="res://world/props/baked/balcony_open_w.tscn" id="29_4qjt3"]
 
-[node name="ApartmentBlock" type="Node2D" unique_id=339824461]
+[node name="ApartmentBlock" type="Node2D" unique_id=1434827112]
 y_sort_enabled = true
-script = ExtResource("1_xsu76")
+script = ExtResource("1_f64n6")
 footprint = Vector2i(14, 6)
 storeys = 5
 
-[node name="Floor" type="TileMapLayer" parent="." unique_id=1563837511]
+[node name="Floor" type="TileMapLayer" parent="." unique_id=584695322]
 z_index = -17
 position = Vector2(-32, 0)
 tile_map_data = PackedByteArray("AAAGAAAAAAACAAQAAAAHAAAAAAADAAQAAAAGAAEAAAAGAAQAAAAHAAEAAAAHAAQAAAAGAAIAAAAKAAQAAAAHAAIAAAALAAQAAAAGAAMAAAAOAAQAAAAHAAMAAAAPAAQAAAAGAAQAAAACAAQAAAAHAAQAAAADAAQAAAAGAAUAAAAGAAQAAAAHAAUAAAAHAAQAAAAAAAMAAAAMAAUAAAABAAMAAAANAAUAAAACAAMAAAAOAAUAAAADAAMAAAAPAAUAAAAEAAMAAAAMAAUAAAAFAAMAAAANAAUAAAAAAAQAAAAAAAUAAAABAAQAAAABAAUAAAACAAQAAAACAAcAAAADAAQAAAADAAcAAAAEAAQAAAAAAAUAAAAFAAQAAAABAAUAAAAAAAUAAAAEAAUAAAABAAUAAAAFAAUAAAACAAUAAAAGAAUAAAADAAUAAAAHAAUAAAAEAAUAAAAEAAUAAAAFAAUAAAAFAAUAAAAAAAAAAAAAAAYAAAABAAAAAAABAAYAAAACAAAAAAACAAYAAAAAAAEAAAAEAAYAAAABAAEAAAAFAAYAAAACAAEAAAAGAAYAAAAAAAIAAAAIAAYAAAABAAIAAAAJAAYAAAACAAIAAAAKAAYAAAADAAAAAAADAAUAAAAEAAAAAAAAAAUAAAAFAAAAAAABAAUAAAADAAEAAAAHAAUAAAAEAAEAAAAEAAUAAAAFAAEAAAAFAAUAAAADAAIAAAALAAUAAAAEAAIAAAAIAAUAAAAFAAIAAAAJAAUAAAAIAAMAAAAMAAUAAAAJAAMAAAANAAUAAAAKAAMAAAAOAAUAAAALAAMAAAAPAAUAAAAMAAMAAAAMAAUAAAANAAMAAAANAAUAAAAIAAQAAAAAAAUAAAAJAAQAAAABAAUAAAAKAAQAAAACAAcAAAALAAQAAAADAAcAAAAMAAQAAAAAAAUAAAANAAQAAAABAAUAAAAIAAUAAAAEAAUAAAAJAAUAAAAFAAUAAAAKAAUAAAAGAAUAAAALAAUAAAAHAAUAAAAMAAUAAAAEAAUAAAANAAUAAAAFAAUAAAAIAAAAAAAAAAUAAAAJAAAAAAABAAUAAAAKAAAAAAACAAUAAAAIAAEAAAAEAAUAAAAJAAEAAAAFAAUAAAAKAAEAAAAGAAUAAAAIAAIAAAAIAAUAAAAJAAIAAAAJAAUAAAAKAAIAAAAKAAUAAAALAAAAAAADAAYAAAAMAAAAAAAAAAYAAAANAAAAAAABAAYAAAALAAEAAAAHAAYAAAAMAAEAAAAEAAYAAAANAAEAAAAFAAYAAAALAAIAAAALAAYAAAAMAAIAAAAIAAYAAAANAAIAAAAJAAYAAAA=")
-tile_set = ExtResource("2_f64n6")
+tile_set = ExtResource("2_5e2op")
 collision_enabled = false
 navigation_enabled = false
 
-[node name="BackWalls" type="TileMapLayer" parent="." unique_id=1107219053]
+[node name="BackWalls" type="TileMapLayer" parent="." unique_id=1471988556]
 visible = false
 modulate = Color(1, 1, 1, 0)
 y_sort_enabled = true
 position = Vector2(-16, 0)
 tile_map_data = PackedByteArray("AAAAAAAAAAAAABQAAAABAAAAAAABABQAAAACAAAAAAAAABUAAAADAAAAAAABABUAAAAEAAAAAAAAABQAAAAFAAAAAAABABQAAAAGAAAAAAAAAA8AAAAHAAAAAAABAA8AAAAIAAAAAAAAABAAAAAJAAAAAAABABAAAAAKAAAAAAAAAA8AAAALAAAAAAABAA8AAAAMAAAAAAAAAAoAAAANAAAAAAABAAoAAAAOAAAAAAAAAAsAAAAPAAAAAAABAAsAAAAQAAAAAAAAAA8AAAARAAAAAAABAA8AAAASAAAAAAAAABAAAAATAAAAAAABABAAAAAUAAAAAAAAAA8AAAAVAAAAAAABAA8AAAAWAAAAAAAAABQAAAAXAAAAAAABABQAAAAYAAAAAAAAABUAAAAZAAAAAAABABUAAAAaAAAAAAAAABQAAAAbAAAAAAABABQAAAA=")
-tile_set = ExtResource("3_5e2op")
+tile_set = ExtResource("3_f5hj1")
 navigation_enabled = false
 
-[node name="West" type="TileMapLayer" parent="BackWalls" unique_id=1540205319]
+[node name="West" type="TileMapLayer" parent="BackWalls" unique_id=1421025147]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAAAAAEAAAACABQAAAAAAAAAAAADABQAAAAAAAMAAAACABUAAAAAAAIAAAADABUAAAAAAAUAAAACABQAAAAAAAQAAAADABQAAAAAAAcAAAACAA8AAAAAAAYAAAADAA8AAAAAAAkAAAACABAAAAAAAAgAAAADABAAAAAAAAsAAAACAA8AAAAAAAoAAAADAA8AAAA=")
-tile_set = ExtResource("3_5e2op")
+tile_set = ExtResource("3_f5hj1")
 navigation_enabled = false
 
-[node name="Partitions" type="TileMapLayer" parent="." unique_id=1673545595]
+[node name="Partitions" type="TileMapLayer" parent="." unique_id=407520526]
 visible = false
 y_sort_enabled = true
 position = Vector2(-16, 0)
 tile_map_data = PackedByteArray("AAAAAAYAAAAAAA8AAAABAAYAAAABAA8AAAACAAYAAAAAABEAAAADAAYAAAABABEAAAAEAAYAAAAAAA8AAAAFAAYAAAABAA8AAAAGAAYAAAAAAA8AAAAHAAYAAAABAA8AAAAIAAYAAAAAABEAAAAJAAYAAAABABEAAAAKAAYAAAAAAA8AAAALAAYAAAABAA8AAAAQAAYAAAAAAA8AAAARAAYAAAABAA8AAAASAAYAAAAAABEAAAATAAYAAAABABEAAAAUAAYAAAAAAA8AAAAVAAYAAAABAA8AAAAWAAYAAAAAAA8AAAAXAAYAAAABAA8AAAAYAAYAAAAAABEAAAAZAAYAAAABABEAAAAaAAYAAAAAAA8AAAAbAAYAAAABAA8AAAA=")
-tile_set = ExtResource("3_5e2op")
+tile_set = ExtResource("3_f5hj1")
 navigation_enabled = false
 
-[node name="West" type="TileMapLayer" parent="Partitions" unique_id=430926813]
+[node name="West" type="TileMapLayer" parent="Partitions" unique_id=1325584247]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAAGAAEAAAACAA8AAAAGAAAAAAADAA8AAAAMAAEAAAACAAoAAAAMAAAAAAADAAoAAAAQAAEAAAACAA8AAAAQAAAAAAADAA8AAAAWAAEAAAACABQAAAAWAAAAAAADABQAAAAGAAMAAAACAA8AAAAGAAIAAAADAA8AAAAMAAMAAAACAAoAAAAMAAIAAAADAAoAAAAQAAMAAAACAA8AAAAQAAIAAAADAA8AAAAWAAMAAAACABQAAAAWAAIAAAADABQAAAAGAAUAAAACAA8AAAAGAAQAAAADAA8AAAAMAAUAAAACAAoAAAAMAAQAAAADAAoAAAAQAAUAAAACAA8AAAAQAAQAAAADAA8AAAAWAAUAAAACABQAAAAWAAQAAAADABQAAAAMAAcAAAACAAoAAAAMAAYAAAADAAoAAAAQAAcAAAACAA8AAAAQAAYAAAADAA8AAAAMAAkAAAACAAwAAAAMAAgAAAADAAwAAAAQAAkAAAACABEAAAAQAAgAAAADABEAAAAMAAsAAAACAAoAAAAMAAoAAAADAAoAAAAQAAsAAAACAA8AAAAQAAoAAAADAA8AAAA=")
-tile_set = ExtResource("3_5e2op")
+tile_set = ExtResource("3_f5hj1")
 navigation_enabled = false
 
-[node name="PartitionStubs" type="TileMapLayer" parent="." unique_id=1853155601]
+[node name="PartitionStubs" type="TileMapLayer" parent="." unique_id=887382566]
 y_sort_enabled = true
 position = Vector2(-16, 0)
 tile_map_data = PackedByteArray("AAAAAAYAAAAAABIAAAABAAYAAAABABIAAAACAAYAAAAAABMAAAADAAYAAAABABMAAAAEAAYAAAAAABIAAAAFAAYAAAABABIAAAAGAAYAAAAAABIAAAAHAAYAAAABABIAAAAIAAYAAAAAABMAAAAJAAYAAAABABMAAAAKAAYAAAAAABIAAAALAAYAAAABABIAAAAQAAYAAAAAABIAAAARAAYAAAABABIAAAASAAYAAAAAABMAAAATAAYAAAABABMAAAAUAAYAAAAAABIAAAAVAAYAAAABABIAAAAWAAYAAAAAABIAAAAXAAYAAAABABIAAAAYAAYAAAAAABMAAAAZAAYAAAABABMAAAAaAAYAAAAAABIAAAAbAAYAAAABABIAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 collision_enabled = false
 navigation_enabled = false
 
-[node name="West" type="TileMapLayer" parent="PartitionStubs" unique_id=842795757]
+[node name="West" type="TileMapLayer" parent="PartitionStubs" unique_id=316762438]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAAGAAEAAAACABIAAAAGAAAAAAADABIAAAAMAAEAAAACAA0AAAAMAAAAAAADAA0AAAAQAAEAAAACABIAAAAQAAAAAAADABIAAAAWAAEAAAACABcAAAAWAAAAAAADABcAAAAGAAMAAAACABIAAAAGAAIAAAADABIAAAAMAAMAAAACAA0AAAAMAAIAAAADAA0AAAAQAAMAAAACABIAAAAQAAIAAAADABIAAAAWAAMAAAACABcAAAAWAAIAAAADABcAAAAGAAUAAAACABIAAAAGAAQAAAADABIAAAAMAAUAAAACAA0AAAAMAAQAAAADAA0AAAAQAAUAAAACABIAAAAQAAQAAAADABIAAAAWAAUAAAACABcAAAAWAAQAAAADABcAAAAMAAcAAAACAA0AAAAMAAYAAAADAA0AAAAQAAcAAAACABIAAAAQAAYAAAADABIAAAAMAAkAAAACAA4AAAAMAAgAAAADAA4AAAAQAAkAAAACABMAAAAQAAgAAAADABMAAAAMAAsAAAACAA0AAAAMAAoAAAADAA0AAAAQAAsAAAACABIAAAAQAAoAAAADABIAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 collision_enabled = false
 navigation_enabled = false
 
-[node name="FrontStubs" type="TileMapLayer" parent="." unique_id=72323712]
+[node name="Windows" type="Node2D" parent="." unique_id=150972148]
+y_sort_enabled = true
+
+[node name="Window" type="StaticBody2D" parent="Windows" unique_id=595825336]
+position = Vector2(32, 16)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_n@1.00,0.00"
+layer_name = &"BackWalls"
+cell = Vector2i(1, 0)
+broken_row = 32
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window" unique_id=646273093]
+polygon = PackedVector2Array(0.9599999, 2.08, 27.84, 15.52, 34.24, 12.32, 7.36, -1.1200001)
+
+[node name="Window2" type="StaticBody2D" parent="Windows" unique_id=24958960]
+position = Vector2(128, 64)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_n@4.00,0.00"
+layer_name = &"BackWalls"
+cell = Vector2i(4, 0)
+broken_row = 31
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window2" unique_id=1756416161]
+polygon = PackedVector2Array(0.9599999, 2.08, 27.84, 15.52, 34.24, 12.32, 7.36, -1.1200001)
+
+[node name="Window3" type="StaticBody2D" parent="Windows" unique_id=1494672535]
+position = Vector2(224, 112)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_n@7.00,0.00"
+layer_name = &"BackWalls"
+cell = Vector2i(7, 0)
+broken_row = 30
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window3" unique_id=303079789]
+polygon = PackedVector2Array(0.9599999, 2.08, 27.84, 15.52, 34.24, 12.32, 7.36, -1.1200001)
+
+[node name="Window4" type="StaticBody2D" parent="Windows" unique_id=1044530793]
+position = Vector2(288, 144)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_n@9.00,0.00"
+layer_name = &"BackWalls"
+cell = Vector2i(9, 0)
+broken_row = 31
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window4" unique_id=891440566]
+polygon = PackedVector2Array(0.9599999, 2.08, 27.84, 15.52, 34.24, 12.32, 7.36, -1.1200001)
+
+[node name="Window5" type="StaticBody2D" parent="Windows" unique_id=2074110787]
+position = Vector2(384, 192)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_n@12.00,0.00"
+layer_name = &"BackWalls"
+cell = Vector2i(12, 0)
+broken_row = 32
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window5" unique_id=1571101491]
+polygon = PackedVector2Array(0.9599999, 2.08, 27.84, 15.52, 34.24, 12.32, 7.36, -1.1200001)
+
+[node name="Window6" type="StaticBody2D" parent="Windows" unique_id=251957205]
+position = Vector2(-32, 16)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_w@0.00,1.00"
+layer_name = &"BackWalls"
+cell = Vector2i(0, 1)
+axis = "w"
+broken_row = 32
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window6" unique_id=609296695]
+polygon = PackedVector2Array(-27.84, 15.52, -0.95999944, 2.0799997, -7.3599997, -1.1200004, -34.24, 12.32)
+
+[node name="Window7" type="StaticBody2D" parent="Windows" unique_id=1099911527]
+position = Vector2(-128, 64)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_w@0.00,4.00"
+layer_name = &"BackWalls"
+cell = Vector2i(0, 4)
+axis = "w"
+broken_row = 31
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window7" unique_id=552151833]
+polygon = PackedVector2Array(-27.84, 15.52, -0.95999944, 2.0799997, -7.3599997, -1.1200004, -34.24, 12.32)
+
+[node name="Window8" type="StaticBody2D" parent="Windows" unique_id=37080780]
+position = Vector2(-160, 112)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_n@1.00,6.00"
+layer_name = &"FrontWalls"
+cell = Vector2i(1, 6)
+broken_row = 28
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window8" unique_id=1285741623]
+polygon = PackedVector2Array(0.9599999, 2.08, 27.84, 15.52, 34.24, 12.32, 7.36, -1.1200001)
+
+[node name="Window9" type="StaticBody2D" parent="Windows" unique_id=1943751319]
+position = Vector2(-96, 144)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_n@3.00,6.00"
+layer_name = &"FrontWalls"
+cell = Vector2i(3, 6)
+broken_row = 28
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window9" unique_id=1843792900]
+polygon = PackedVector2Array(0.9599999, 2.08, 27.84, 15.52, 34.24, 12.32, 7.36, -1.1200001)
+
+[node name="Window10" type="StaticBody2D" parent="Windows" unique_id=1679102869]
+position = Vector2(-64, 160)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_n@4.00,6.00"
+layer_name = &"FrontWalls"
+cell = Vector2i(4, 6)
+broken_row = 28
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window10" unique_id=2105670299]
+polygon = PackedVector2Array(0.9599999, 2.08, 27.84, 15.52, 34.24, 12.32, 7.36, -1.1200001)
+
+[node name="Window11" type="StaticBody2D" parent="Windows" unique_id=1412945820]
+position = Vector2(96, 240)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_n@9.00,6.00"
+layer_name = &"FrontWalls"
+cell = Vector2i(9, 6)
+broken_row = 28
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window11" unique_id=849573201]
+polygon = PackedVector2Array(0.9599999, 2.08, 27.84, 15.52, 34.24, 12.32, 7.36, -1.1200001)
+
+[node name="Window12" type="StaticBody2D" parent="Windows" unique_id=1875994723]
+position = Vector2(128, 256)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_n@10.00,6.00"
+layer_name = &"FrontWalls"
+cell = Vector2i(10, 6)
+broken_row = 28
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window12" unique_id=298498940]
+polygon = PackedVector2Array(0.9599999, 2.08, 27.84, 15.52, 34.24, 12.32, 7.36, -1.1200001)
+
+[node name="Window13" type="StaticBody2D" parent="Windows" unique_id=1867007661]
+position = Vector2(192, 288)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_n@12.00,6.00"
+layer_name = &"FrontWalls"
+cell = Vector2i(12, 6)
+broken_row = 28
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window13" unique_id=51987876]
+polygon = PackedVector2Array(0.9599999, 2.08, 27.84, 15.52, 34.24, 12.32, 7.36, -1.1200001)
+
+[node name="Window14" type="StaticBody2D" parent="Windows" unique_id=140451524]
+position = Vector2(416, 240)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_w@14.00,1.00"
+layer_name = &"FrontWalls"
+cell = Vector2i(14, 1)
+axis = "w"
+broken_row = 28
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window14" unique_id=1911199731]
+polygon = PackedVector2Array(-27.84, 15.52, -0.95999944, 2.0799997, -7.3599997, -1.1200004, -34.24, 12.32)
+
+[node name="Window15" type="StaticBody2D" parent="Windows" unique_id=508925788]
+position = Vector2(320, 288)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_0jdh6")
+entity_id = &"window_w@14.00,4.00"
+layer_name = &"FrontWalls"
+cell = Vector2i(14, 4)
+axis = "w"
+broken_row = 28
+
+[node name="Shape" type="CollisionPolygon2D" parent="Windows/Window15" unique_id=164085809]
+polygon = PackedVector2Array(-27.84, 15.52, -0.95999944, 2.0799997, -7.3599997, -1.1200004, -34.24, 12.32)
+
+[node name="FrontStubs" type="TileMapLayer" parent="." unique_id=354384059]
 y_sort_enabled = true
 position = Vector2(-16, 0)
 tile_map_data = PackedByteArray("AAAAAAwAAAAAAAMAAAABAAwAAAABAAMAAAACAAwAAAAAAAMAAAADAAwAAAABAAMAAAAEAAwAAAAAAAMAAAAFAAwAAAABAAMAAAAGAAwAAAAAAAMAAAAHAAwAAAABAAMAAAAIAAwAAAAAAAMAAAAJAAwAAAABAAMAAAAKAAwAAAAAAAMAAAALAAwAAAABAAMAAAAMAAwAAAAAAAQAAAANAAwAAAABAAQAAAAOAAwAAAAAAAMAAAAPAAwAAAABAAMAAAAQAAwAAAAAAAMAAAARAAwAAAABAAMAAAASAAwAAAAAAAMAAAATAAwAAAABAAMAAAAUAAwAAAAAAAMAAAAVAAwAAAABAAMAAAAWAAwAAAAAAAMAAAAXAAwAAAABAAMAAAAYAAwAAAAAAAMAAAAZAAwAAAABAAMAAAAaAAwAAAAAAAMAAAAbAAwAAAABAAMAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 collision_enabled = false
 navigation_enabled = false
 
-[node name="West" type="TileMapLayer" parent="FrontStubs" unique_id=635751252]
+[node name="West" type="TileMapLayer" parent="FrontStubs" unique_id=1915304631]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAAcAAEAAAACAAMAAAAcAAAAAAADAAMAAAAcAAMAAAACAAMAAAAcAAIAAAADAAMAAAAcAAUAAAACAAMAAAAcAAQAAAADAAMAAAAcAAcAAAACAAMAAAAcAAYAAAADAAMAAAAcAAkAAAACAAMAAAAcAAgAAAADAAMAAAAcAAsAAAACAAMAAAAcAAoAAAADAAMAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 collision_enabled = false
 navigation_enabled = false
 
-[node name="FrontWalls" type="TileMapLayer" parent="." unique_id=1648814342]
+[node name="FrontWalls" type="TileMapLayer" parent="." unique_id=656974225]
 y_sort_enabled = true
 position = Vector2(-16, 0)
 tile_map_data = PackedByteArray("AAAAAAwAAAAAAAAAAAABAAwAAAABAAAAAAACAAwAAAAAAAEAAAADAAwAAAABAAEAAAAEAAwAAAAAAAAAAAAFAAwAAAABAAAAAAAGAAwAAAAAAAEAAAAHAAwAAAABAAEAAAAIAAwAAAAAAAEAAAAJAAwAAAABAAEAAAAKAAwAAAAAAAAAAAALAAwAAAABAAAAAAAMAAwAAAAAAAIAAAANAAwAAAABAAIAAAAOAAwAAAAAAAAAAAAPAAwAAAABAAAAAAAQAAwAAAAAAAAAAAARAAwAAAABAAAAAAASAAwAAAAAAAEAAAATAAwAAAABAAEAAAAUAAwAAAAAAAEAAAAVAAwAAAABAAEAAAAWAAwAAAAAAAAAAAAXAAwAAAABAAAAAAAYAAwAAAAAAAEAAAAZAAwAAAABAAEAAAAaAAwAAAAAAAAAAAAbAAwAAAABAAAAAAA=")
-tile_set = ExtResource("3_5e2op")
+tile_set = ExtResource("3_f5hj1")
 navigation_enabled = false
 
-[node name="West" type="TileMapLayer" parent="FrontWalls" unique_id=2079243476]
+[node name="West" type="TileMapLayer" parent="FrontWalls" unique_id=998651215]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAAcAAEAAAACAAAAAAAcAAAAAAADAAAAAAAcAAMAAAACAAEAAAAcAAIAAAADAAEAAAAcAAUAAAACAAAAAAAcAAQAAAADAAAAAAAcAAcAAAACAAAAAAAcAAYAAAADAAAAAAAcAAkAAAACAAEAAAAcAAgAAAADAAEAAAAcAAsAAAACAAAAAAAcAAoAAAADAAAAAAA=")
-tile_set = ExtResource("3_5e2op")
+tile_set = ExtResource("3_f5hj1")
 navigation_enabled = false
 
-[node name="Fixtures" type="Node2D" parent="." unique_id=570128388]
+[node name="Fixtures" type="Node2D" parent="." unique_id=108155543]
 y_sort_enabled = true
 
-[node name="CanopyN" type="Node2D" parent="Fixtures" unique_id=542441498 instance=ExtResource("5_bus0k")]
+[node name="CanopyN" type="Node2D" parent="Fixtures" unique_id=1709927809 instance=ExtResource("6_6gwxo")]
 y_sort_enabled = true
 position = Vector2(0, 192)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 base_offset = Vector2(-32, -90)
 
-[node name="SignBlock" type="Node2D" parent="Fixtures" unique_id=1012983287 instance=ExtResource("7_6gwxo")]
+[node name="SignBlock" type="Node2D" parent="Fixtures" unique_id=444599736 instance=ExtResource("8_o22en")]
 y_sort_enabled = true
 position = Vector2(352, 272)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 base_offset = Vector2(-30, -105)
 
-[node name="Furniture" type="Node2D" parent="." unique_id=467447262]
+[node name="Furniture" type="Node2D" parent="." unique_id=1576127658]
 y_sort_enabled = true
 
-[node name="BedY" type="StaticBody2D" parent="Furniture" unique_id=1296490410 instance=ExtResource("8_3ndqa")]
+[node name="BedY" type="StaticBody2D" parent="Furniture" unique_id=1789506461 instance=ExtResource("9_fw3hv")]
 y_sort_enabled = true
 position = Vector2(140.79999, 104)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"bed_y@5.45,1.05"
 cover_rect = Rect2(-34, -40, 68, 57)
 
-[node name="CabinetX" type="StaticBody2D" parent="Furniture" unique_id=1812780116 instance=ExtResource("10_fw3hv")]
+[node name="CabinetX" type="StaticBody2D" parent="Furniture" unique_id=1278692587 instance=ExtResource("11_s1vud")]
 y_sort_enabled = true
 position = Vector2(110.4, 64.8)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"cabinet_x@3.75,0.30"
 cover_rect = Rect2(-19, -36, 38, 45)
 
-[node name="Fridge" type="StaticBody2D" parent="Furniture" unique_id=722067541 instance=ExtResource("11_18oei")]
+[node name="Fridge" type="StaticBody2D" parent="Furniture" unique_id=1924937267 instance=ExtResource("12_6wd17")]
 y_sort_enabled = true
 position = Vector2(0, 11.2)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"fridge@0.35,0.35"
 cover_rect = Rect2(-15, -54, 30, 61)
 
-[node name="KitchenCabinetX" type="StaticBody2D" parent="Furniture" unique_id=891564139 instance=ExtResource("12_s1vud")]
+[node name="KitchenCabinetX" type="StaticBody2D" parent="Furniture" unique_id=57835740 instance=ExtResource("13_3es8m")]
 y_sort_enabled = true
 position = Vector2(34.559998, 27.52)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"kitchen_cabinet_x@1.40,0.32"
 cover_rect = Rect2(-21, -36, 42, 46)
 
-[node name="WardrobeY" type="StaticBody2D" parent="Furniture" unique_id=635824547 instance=ExtResource("13_6wd17")]
+[node name="WardrobeY" type="StaticBody2D" parent="Furniture" unique_id=2069232708 instance=ExtResource("14_qenlr")]
 y_sort_enabled = true
 position = Vector2(48.64, 80.32)
 collision_layer = 17
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"wardrobe_y@3.27,1.75"
 fades = true
 cover_rect = Rect2(-21, -65, 42, 75)
 
-[node name="Table" type="StaticBody2D" parent="Furniture" unique_id=421147825 instance=ExtResource("14_3es8m")]
+[node name="Table" type="StaticBody2D" parent="Furniture" unique_id=1010936812 instance=ExtResource("15_jh88f")]
 y_sort_enabled = true
 position = Vector2(-4.799999, 53.6)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"table@1.60,1.75"
 cover_rect = Rect2(-20, -31, 40, 40)
 
-[node name="Stove" type="StaticBody2D" parent="Furniture" unique_id=1237695110 instance=ExtResource("15_qenlr")]
+[node name="Stove" type="StaticBody2D" parent="Furniture" unique_id=1299817593 instance=ExtResource("16_uc3p2")]
 y_sort_enabled = true
 position = Vector2(68.799995, 47.2)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"stove@2.55,0.40"
 cover_rect = Rect2(-12, -67, 24, 72)
 
-[node name="CabinetY" type="StaticBody2D" parent="Furniture" unique_id=737464609 instance=ExtResource("16_jh88f")]
+[node name="CabinetY" type="StaticBody2D" parent="Furniture" unique_id=201687588 instance=ExtResource("17_ykbtt")]
 y_sort_enabled = true
 position = Vector2(-115.200005, 67.200005)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"cabinet_y@0.30,3.90"
 cover_rect = Rect2(-19, -32, 38, 41)
 
-[node name="Table2" type="StaticBody2D" parent="Furniture" unique_id=1313137411 instance=ExtResource("14_3es8m")]
+[node name="Table2" type="StaticBody2D" parent="Furniture" unique_id=265446237 instance=ExtResource("15_jh88f")]
 y_sort_enabled = true
 position = Vector2(-75.2, 133.6)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"table@3.00,5.35"
 cover_rect = Rect2(-20, -31, 40, 40)
 
-[node name="BedX" type="StaticBody2D" parent="Furniture" unique_id=2005829023 instance=ExtResource("17_uc3p2")]
+[node name="BedX" type="StaticBody2D" parent="Furniture" unique_id=66354431 instance=ExtResource("18_ykcn4")]
 y_sort_enabled = true
 position = Vector2(-142.40001, 106.4)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"bed_x@1.10,5.55"
 cover_rect = Rect2(-34, -40, 68, 57)
 
-[node name="BedY2" type="StaticBody2D" parent="Furniture" unique_id=656338247 instance=ExtResource("8_3ndqa")]
+[node name="BedY2" type="StaticBody2D" parent="Furniture" unique_id=1137880295 instance=ExtResource("9_fw3hv")]
 y_sort_enabled = true
 position = Vector2(238.4, 152.8)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"bed_y@8.50,1.05"
 cover_rect = Rect2(-34, -40, 68, 57)
 
-[node name="Fridge2" type="StaticBody2D" parent="Furniture" unique_id=26773992 instance=ExtResource("11_18oei")]
+[node name="Fridge2" type="StaticBody2D" parent="Furniture" unique_id=1013763642 instance=ExtResource("12_6wd17")]
 y_sort_enabled = true
 position = Vector2(422.4, 222.40001)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"fridge@13.55,0.35"
 cover_rect = Rect2(-15, -54, 30, 61)
 
-[node name="Stove2" type="StaticBody2D" parent="Furniture" unique_id=1778865170 instance=ExtResource("15_qenlr")]
+[node name="Stove2" type="StaticBody2D" parent="Furniture" unique_id=1047416354 instance=ExtResource("16_uc3p2")]
 y_sort_enabled = true
 position = Vector2(355.2, 190.4)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"stove@11.50,0.40"
 cover_rect = Rect2(-12, -67, 24, 72)
 
-[node name="KitchenCabinetX2" type="StaticBody2D" parent="Furniture" unique_id=856876696 instance=ExtResource("12_s1vud")]
+[node name="KitchenCabinetX2" type="StaticBody2D" parent="Furniture" unique_id=1554773843 instance=ExtResource("13_3es8m")]
 y_sort_enabled = true
 position = Vector2(392.96002, 206.72)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"kitchen_cabinet_x@12.60,0.32"
 cover_rect = Rect2(-21, -36, 42, 46)
 
-[node name="WardrobeX" type="StaticBody2D" parent="Furniture" unique_id=207717251 instance=ExtResource("18_ykbtt")]
+[node name="WardrobeX" type="StaticBody2D" parent="Furniture" unique_id=397729120 instance=ExtResource("19_6veq3")]
 y_sort_enabled = true
 position = Vector2(321.6, 170.40001)
 collision_layer = 17
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"wardrobe_x@10.35,0.30"
 fades = true
 cover_rect = Rect2(-21, -67, 42, 77)
 
-[node name="MedicalCabinetX" type="StaticBody2D" parent="Furniture" unique_id=1732062820 instance=ExtResource("19_ykcn4")]
+[node name="MedicalCabinetX" type="StaticBody2D" parent="Furniture" unique_id=1115012471 instance=ExtResource("20_nfppu")]
 y_sort_enabled = true
 position = Vector2(263.04, 236.48)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"medical_cabinet_x@11.50,3.28"
 cover_rect = Rect2(-14, -51, 28, 57)
 
-[node name="CabinetY2" type="StaticBody2D" parent="Furniture" unique_id=968032252 instance=ExtResource("16_jh88f")]
+[node name="CabinetY2" type="StaticBody2D" parent="Furniture" unique_id=108084501 instance=ExtResource("17_ykbtt")]
 y_sort_enabled = true
 position = Vector2(310.4, 283.2)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"cabinet_y@13.70,4.00"
 cover_rect = Rect2(-19, -32, 38, 41)
 
-[node name="BedX2" type="StaticBody2D" parent="Furniture" unique_id=1444306030 instance=ExtResource("17_uc3p2")]
+[node name="BedX2" type="StaticBody2D" parent="Furniture" unique_id=1744578108 instance=ExtResource("18_ykcn4")]
 y_sort_enabled = true
 position = Vector2(232, 293.6)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"bed_x@12.80,5.55"
 cover_rect = Rect2(-34, -40, 68, 57)
 
-[node name="Crates" type="StaticBody2D" parent="Furniture" unique_id=520819546 instance=ExtResource("20_6veq3")]
+[node name="Crates" type="StaticBody2D" parent="Furniture" unique_id=373300211 instance=ExtResource("21_7u1yj")]
 y_sort_enabled = true
 position = Vector2(115.2, 230.4)
 collision_mask = 0
-script = ExtResource("9_o22en")
+script = ExtResource("10_18oei")
 entity_id = &"crates@9.00,5.40"
 cover_rect = Rect2(-23, -38, 46, 47)
 
-[node name="Doors" type="Node2D" parent="." unique_id=490185209]
+[node name="Doors" type="Node2D" parent="." unique_id=1567840116]
 y_sort_enabled = true
 
-[node name="DoorSteelN" type="Node2D" parent="Doors" unique_id=1749214580 instance=ExtResource("21_nfppu")]
+[node name="DoorSteelN" type="Node2D" parent="Doors" unique_id=778467331 instance=ExtResource("22_4ryw2")]
 y_sort_enabled = true
 position = Vector2(0, 192)
-script = ExtResource("22_7u1yj")
+script = ExtResource("23_bwsd7")
 entity_id = &"door@6.00,6.00"
+style = "steel"
 
-[node name="DoorWoodW" type="Node2D" parent="Doors" unique_id=1753433399 instance=ExtResource("23_4ryw2")]
+[node name="DoorWoodW" type="Node2D" parent="Doors" unique_id=165591855 instance=ExtResource("24_3te4a")]
 y_sort_enabled = true
 position = Vector2(64, 160)
-script = ExtResource("22_7u1yj")
+script = ExtResource("23_bwsd7")
 entity_id = &"door@6.00,4.00"
 
-[node name="DoorWoodW2" type="Node2D" parent="Doors" unique_id=423344893 instance=ExtResource("23_4ryw2")]
+[node name="DoorWoodW2" type="Node2D" parent="Doors" unique_id=1612854230 instance=ExtResource("24_3te4a")]
 y_sort_enabled = true
 position = Vector2(128, 192)
-script = ExtResource("22_7u1yj")
+script = ExtResource("23_bwsd7")
 entity_id = &"door@8.00,4.00"
 
-[node name="DoorWoodN" type="Node2D" parent="Doors" unique_id=260369716 instance=ExtResource("24_bwsd7")]
+[node name="DoorWoodN" type="Node2D" parent="Doors" unique_id=1479261659 instance=ExtResource("25_cy2he")]
 y_sort_enabled = true
 position = Vector2(-64, 64)
-script = ExtResource("22_7u1yj")
+script = ExtResource("23_bwsd7")
 entity_id = &"door@1.00,3.00"
 
-[node name="DoorWoodN2" type="Node2D" parent="Doors" unique_id=1004998839 instance=ExtResource("24_bwsd7")]
+[node name="DoorWoodN2" type="Node2D" parent="Doors" unique_id=1085192466 instance=ExtResource("25_cy2he")]
 y_sort_enabled = true
 position = Vector2(192, 192)
-script = ExtResource("22_7u1yj")
+script = ExtResource("23_bwsd7")
 entity_id = &"door@9.00,3.00"
 
-[node name="Upper" type="Node2D" parent="." unique_id=1952270432]
+[node name="Upper" type="Node2D" parent="." unique_id=1392793788]
 y_sort_enabled = true
 
-[node name="Storey1" type="TileMapLayer" parent="Upper" unique_id=2061636004]
+[node name="Storey1" type="TileMapLayer" parent="Upper" unique_id=1538277573]
 y_sort_enabled = true
 position = Vector2(-16, -72)
 tile_map_data = PackedByteArray("AAAAAAwAAAAAAAAAAAABAAwAAAABAAAAAAACAAwAAAAAABkAAAADAAwAAAABABkAAAAEAAwAAAAAAAAAAAAFAAwAAAABAAAAAAAGAAwAAAAAAAEAAAAHAAwAAAABAAEAAAAIAAwAAAAAAAEAAAAJAAwAAAABAAEAAAAKAAwAAAAAAAAAAAALAAwAAAABAAAAAAAMAAwAAAAAAAEAAAANAAwAAAABAAEAAAAOAAwAAAAAAAAAAAAPAAwAAAABAAAAAAAQAAwAAAAAAAAAAAARAAwAAAABAAAAAAASAAwAAAAAAAEAAAATAAwAAAABAAEAAAAUAAwAAAAAAAEAAAAVAAwAAAABAAEAAAAWAAwAAAAAAAAAAAAXAAwAAAABAAAAAAAYAAwAAAAAAAEAAAAZAAwAAAABAAEAAAAaAAwAAAAAAAAAAAAbAAwAAAABAAAAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 y_sort_origin = 72
 collision_enabled = false
 navigation_enabled = false
 
-[node name="West" type="TileMapLayer" parent="Upper/Storey1" unique_id=2010048041]
+[node name="West" type="TileMapLayer" parent="Upper/Storey1" unique_id=1590224901]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAAcAAEAAAACAAAAAAAcAAAAAAADAAAAAAAcAAMAAAACABkAAAAcAAIAAAADABkAAAAcAAUAAAACAAAAAAAcAAQAAAADAAAAAAAcAAcAAAACAAAAAAAcAAYAAAADAAAAAAAcAAkAAAACAAEAAAAcAAgAAAADAAEAAAAcAAsAAAACAAAAAAAcAAoAAAADAAAAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 y_sort_origin = 72
 collision_enabled = false
 navigation_enabled = false
 
-[node name="BalconyGlazedN" type="Node2D" parent="Upper" unique_id=1067982944 instance=ExtResource("25_3te4a")]
+[node name="BalconyGlazedN" type="Node2D" parent="Upper" unique_id=760009203 instance=ExtResource("26_jewnx")]
 y_sort_enabled = true
 position = Vector2(-96, 144)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 lift_px = 72
 base_offset = Vector2(-20, -74)
 
-[node name="BalconyOpenN" type="Node2D" parent="Upper" unique_id=626883346 instance=ExtResource("26_cy2he")]
+[node name="BalconyOpenN" type="Node2D" parent="Upper" unique_id=275517737 instance=ExtResource("27_x7rep")]
 y_sort_enabled = true
 position = Vector2(96, 240)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 lift_px = 72
 base_offset = Vector2(-19, -49)
 
-[node name="BalconyGlazedW" type="Node2D" parent="Upper" unique_id=577718700 instance=ExtResource("27_jewnx")]
+[node name="BalconyGlazedW" type="Node2D" parent="Upper" unique_id=468167174 instance=ExtResource("28_3d43c")]
 y_sort_enabled = true
 position = Vector2(320, 288)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 lift_px = 72
 base_offset = Vector2(-33, -74)
 
-[node name="Storey2" type="TileMapLayer" parent="Upper" unique_id=363514724]
+[node name="Storey2" type="TileMapLayer" parent="Upper" unique_id=554584561]
 y_sort_enabled = true
 position = Vector2(-16, -144)
 tile_map_data = PackedByteArray("AAAAAAwAAAAAAAAAAAABAAwAAAABAAAAAAACAAwAAAAAAAEAAAADAAwAAAABAAEAAAAEAAwAAAAAAAAAAAAFAAwAAAABAAAAAAAGAAwAAAAAAAEAAAAHAAwAAAABAAEAAAAIAAwAAAAAABkAAAAJAAwAAAABABkAAAAKAAwAAAAAAAAAAAALAAwAAAABAAAAAAAMAAwAAAAAAAEAAAANAAwAAAABAAEAAAAOAAwAAAAAAAAAAAAPAAwAAAABAAAAAAAQAAwAAAAAAAAAAAARAAwAAAABAAAAAAASAAwAAAAAAAEAAAATAAwAAAABAAEAAAAUAAwAAAAAAAEAAAAVAAwAAAABAAEAAAAWAAwAAAAAAAAAAAAXAAwAAAABAAAAAAAYAAwAAAAAAAEAAAAZAAwAAAABAAEAAAAaAAwAAAAAAAAAAAAbAAwAAAABAAAAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 y_sort_origin = 144
 collision_enabled = false
 navigation_enabled = false
 
-[node name="West" type="TileMapLayer" parent="Upper/Storey2" unique_id=1801063852]
+[node name="West" type="TileMapLayer" parent="Upper/Storey2" unique_id=1773391723]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAAcAAEAAAACAAAAAAAcAAAAAAADAAAAAAAcAAMAAAACAAEAAAAcAAIAAAADAAEAAAAcAAUAAAACAAAAAAAcAAQAAAADAAAAAAAcAAcAAAACAAAAAAAcAAYAAAADAAAAAAAcAAkAAAACAAEAAAAcAAgAAAADAAEAAAAcAAsAAAACAAAAAAAcAAoAAAADAAAAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 y_sort_origin = 144
 collision_enabled = false
 navigation_enabled = false
 
-[node name="BalconyOpenN2" type="Node2D" parent="Upper" unique_id=2131630508 instance=ExtResource("26_cy2he")]
+[node name="BalconyOpenN2" type="Node2D" parent="Upper" unique_id=1949091108 instance=ExtResource("27_x7rep")]
 y_sort_enabled = true
 position = Vector2(-96, 144)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 lift_px = 144
 base_offset = Vector2(-19, -49)
 
-[node name="BalconyGlazedN2" type="Node2D" parent="Upper" unique_id=1422678343 instance=ExtResource("25_3te4a")]
+[node name="BalconyGlazedN2" type="Node2D" parent="Upper" unique_id=1611119346 instance=ExtResource("26_jewnx")]
 y_sort_enabled = true
 position = Vector2(96, 240)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 lift_px = 144
 base_offset = Vector2(-20, -74)
 
-[node name="BalconyGlazedW2" type="Node2D" parent="Upper" unique_id=2050760960 instance=ExtResource("27_jewnx")]
+[node name="BalconyGlazedW2" type="Node2D" parent="Upper" unique_id=2093210243 instance=ExtResource("28_3d43c")]
 y_sort_enabled = true
 position = Vector2(320, 288)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 lift_px = 144
 base_offset = Vector2(-33, -74)
 
-[node name="Storey3" type="TileMapLayer" parent="Upper" unique_id=581587629]
+[node name="Storey3" type="TileMapLayer" parent="Upper" unique_id=1384097273]
 y_sort_enabled = true
 position = Vector2(-16, -216)
 tile_map_data = PackedByteArray("AAAAAAwAAAAAAAAAAAABAAwAAAABAAAAAAACAAwAAAAAAAEAAAADAAwAAAABAAEAAAAEAAwAAAAAAAAAAAAFAAwAAAABAAAAAAAGAAwAAAAAAAEAAAAHAAwAAAABAAEAAAAIAAwAAAAAAAEAAAAJAAwAAAABAAEAAAAKAAwAAAAAAAAAAAALAAwAAAABAAAAAAAMAAwAAAAAAAEAAAANAAwAAAABAAEAAAAOAAwAAAAAAAAAAAAPAAwAAAABAAAAAAAQAAwAAAAAAAAAAAARAAwAAAABAAAAAAASAAwAAAAAAAEAAAATAAwAAAABAAEAAAAUAAwAAAAAAAEAAAAVAAwAAAABAAEAAAAWAAwAAAAAAAAAAAAXAAwAAAABAAAAAAAYAAwAAAAAAAEAAAAZAAwAAAABAAEAAAAaAAwAAAAAAAAAAAAbAAwAAAABAAAAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 y_sort_origin = 216
 collision_enabled = false
 navigation_enabled = false
 
-[node name="West" type="TileMapLayer" parent="Upper/Storey3" unique_id=2039443689]
+[node name="West" type="TileMapLayer" parent="Upper/Storey3" unique_id=2141694363]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAAcAAEAAAACAAAAAAAcAAAAAAADAAAAAAAcAAMAAAACAAEAAAAcAAIAAAADAAEAAAAcAAUAAAACAAAAAAAcAAQAAAADAAAAAAAcAAcAAAACAAAAAAAcAAYAAAADAAAAAAAcAAkAAAACAAEAAAAcAAgAAAADAAEAAAAcAAsAAAACAAAAAAAcAAoAAAADAAAAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 y_sort_origin = 216
 collision_enabled = false
 navigation_enabled = false
 
-[node name="BalconyGlazedN3" type="Node2D" parent="Upper" unique_id=1668602882 instance=ExtResource("25_3te4a")]
+[node name="BalconyGlazedN3" type="Node2D" parent="Upper" unique_id=1635196647 instance=ExtResource("26_jewnx")]
 y_sort_enabled = true
 position = Vector2(-96, 144)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 lift_px = 216
 base_offset = Vector2(-20, -74)
 
-[node name="BalconyGlazedN4" type="Node2D" parent="Upper" unique_id=1914152087 instance=ExtResource("25_3te4a")]
+[node name="BalconyGlazedN4" type="Node2D" parent="Upper" unique_id=866430709 instance=ExtResource("26_jewnx")]
 y_sort_enabled = true
 position = Vector2(96, 240)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 lift_px = 216
 base_offset = Vector2(-20, -74)
 
-[node name="BalconyOpenW" type="Node2D" parent="Upper" unique_id=16592483 instance=ExtResource("28_x7rep")]
+[node name="BalconyOpenW" type="Node2D" parent="Upper" unique_id=1699453681 instance=ExtResource("29_4qjt3")]
 y_sort_enabled = true
 position = Vector2(320, 288)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 lift_px = 216
 base_offset = Vector2(-32, -49)
 
-[node name="Storey4" type="TileMapLayer" parent="Upper" unique_id=566098719]
+[node name="Storey4" type="TileMapLayer" parent="Upper" unique_id=142576020]
 y_sort_enabled = true
 position = Vector2(-16, -288)
 tile_map_data = PackedByteArray("AAAAAAwAAAAAAAAAAAABAAwAAAABAAAAAAACAAwAAAAAAAEAAAADAAwAAAABAAEAAAAEAAwAAAAAAAAAAAAFAAwAAAABAAAAAAAGAAwAAAAAAAEAAAAHAAwAAAABAAEAAAAIAAwAAAAAAAEAAAAJAAwAAAABAAEAAAAKAAwAAAAAAAAAAAALAAwAAAABAAAAAAAMAAwAAAAAAAEAAAANAAwAAAABAAEAAAAOAAwAAAAAAAAAAAAPAAwAAAABAAAAAAAQAAwAAAAAAAAAAAARAAwAAAABAAAAAAASAAwAAAAAAAEAAAATAAwAAAABAAEAAAAUAAwAAAAAABkAAAAVAAwAAAABABkAAAAWAAwAAAAAAAAAAAAXAAwAAAABAAAAAAAYAAwAAAAAAAEAAAAZAAwAAAABAAEAAAAaAAwAAAAAAAAAAAAbAAwAAAABAAAAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 y_sort_origin = 288
 collision_enabled = false
 navigation_enabled = false
 
-[node name="West" type="TileMapLayer" parent="Upper/Storey4" unique_id=1496594220]
+[node name="West" type="TileMapLayer" parent="Upper/Storey4" unique_id=1525790701]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAAcAAEAAAACAAAAAAAcAAAAAAADAAAAAAAcAAMAAAACAAEAAAAcAAIAAAADAAEAAAAcAAUAAAACAAAAAAAcAAQAAAADAAAAAAAcAAcAAAACAAAAAAAcAAYAAAADAAAAAAAcAAkAAAACAAEAAAAcAAgAAAADAAEAAAAcAAsAAAACAAAAAAAcAAoAAAADAAAAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 y_sort_origin = 288
 collision_enabled = false
 navigation_enabled = false
 
-[node name="BalconyGlazedN5" type="Node2D" parent="Upper" unique_id=858546576 instance=ExtResource("25_3te4a")]
+[node name="BalconyGlazedN5" type="Node2D" parent="Upper" unique_id=2114368830 instance=ExtResource("26_jewnx")]
 y_sort_enabled = true
 position = Vector2(-96, 144)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 lift_px = 288
 base_offset = Vector2(-20, -74)
 
-[node name="BalconyOpenN3" type="Node2D" parent="Upper" unique_id=1342528170 instance=ExtResource("26_cy2he")]
+[node name="BalconyOpenN3" type="Node2D" parent="Upper" unique_id=1354437024 instance=ExtResource("27_x7rep")]
 y_sort_enabled = true
 position = Vector2(96, 240)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 lift_px = 288
 base_offset = Vector2(-19, -49)
 
-[node name="BalconyOpenW2" type="Node2D" parent="Upper" unique_id=1590717505 instance=ExtResource("28_x7rep")]
+[node name="BalconyOpenW2" type="Node2D" parent="Upper" unique_id=375440174 instance=ExtResource("29_4qjt3")]
 y_sort_enabled = true
 position = Vector2(320, 288)
-script = ExtResource("6_0jdh6")
+script = ExtResource("7_3ndqa")
 lift_px = 288
 base_offset = Vector2(-32, -49)
 
-[node name="Roof" type="TileMapLayer" parent="Upper" unique_id=1333906899]
+[node name="Roof" type="TileMapLayer" parent="Upper" unique_id=1352623724]
 y_sort_enabled = true
 position = Vector2(-32, -360)
 tile_map_data = PackedByteArray("AAAAAAAAAAAAAAgAAAABAAAAAAABAAgAAAACAAAAAAACAAgAAAADAAAAAAADAAgAAAAEAAAAAAAAAAgAAAAFAAAAAAABAAgAAAAGAAAAAAACAAgAAAAHAAAAAAADAAgAAAAIAAAAAAAAAAgAAAAJAAAAAAABAAgAAAAKAAAAAAACAAgAAAALAAAAAAADAAgAAAAMAAAAAAAAAAgAAAANAAAAAAABAAgAAAAAAAEAAAAEAAgAAAABAAEAAAAFAAgAAAACAAEAAAAGAAgAAAADAAEAAAAHAAgAAAAEAAEAAAAEAAgAAAAFAAEAAAAFAAgAAAAGAAEAAAAGAAgAAAAHAAEAAAAHAAgAAAAIAAEAAAAEAAgAAAAJAAEAAAAFAAgAAAAKAAEAAAAGAAgAAAALAAEAAAAHAAgAAAAMAAEAAAAEAAgAAAANAAEAAAAFAAgAAAAAAAIAAAAIAAgAAAABAAIAAAAJAAgAAAACAAIAAAAKAAgAAAADAAIAAAALAAgAAAAEAAIAAAAIAAgAAAAFAAIAAAAJAAgAAAAGAAIAAAAKAAgAAAAHAAIAAAALAAgAAAAIAAIAAAAIAAgAAAAJAAIAAAAJAAgAAAAKAAIAAAAKAAgAAAALAAIAAAALAAgAAAAMAAIAAAAIAAgAAAANAAIAAAAJAAgAAAAAAAMAAAAMAAgAAAABAAMAAAANAAgAAAACAAMAAAAOAAgAAAADAAMAAAAPAAgAAAAEAAMAAAAMAAgAAAAFAAMAAAANAAgAAAAGAAMAAAAOAAgAAAAHAAMAAAAPAAgAAAAIAAMAAAAMAAgAAAAJAAMAAAANAAgAAAAKAAMAAAAOAAgAAAALAAMAAAAPAAgAAAAMAAMAAAAMAAgAAAANAAMAAAANAAgAAAAAAAQAAAAAAAgAAAABAAQAAAABAAgAAAACAAQAAAACAAgAAAADAAQAAAADAAgAAAAEAAQAAAAAAAgAAAAFAAQAAAABAAgAAAAGAAQAAAACAAgAAAAHAAQAAAADAAgAAAAIAAQAAAAAAAgAAAAJAAQAAAABAAgAAAAKAAQAAAACAAgAAAALAAQAAAADAAgAAAAMAAQAAAAAAAgAAAANAAQAAAABAAgAAAAAAAUAAAAEAAgAAAABAAUAAAAFAAgAAAACAAUAAAAGAAgAAAADAAUAAAAHAAgAAAAEAAUAAAAEAAgAAAAFAAUAAAAFAAgAAAAGAAUAAAAGAAgAAAAHAAUAAAAHAAgAAAAIAAUAAAAEAAgAAAAJAAUAAAAFAAgAAAAKAAUAAAAGAAgAAAALAAUAAAAHAAgAAAAMAAUAAAAEAAgAAAANAAUAAAAFAAgAAAA=")
-tile_set = ExtResource("2_f64n6")
+tile_set = ExtResource("2_5e2op")
 y_sort_origin = 360
 collision_enabled = false
 navigation_enabled = false
 
-[node name="Parapet" type="TileMapLayer" parent="Upper" unique_id=1643282829]
+[node name="Parapet" type="TileMapLayer" parent="Upper" unique_id=2040597313]
 y_sort_enabled = true
 position = Vector2(-16, -360)
 tile_map_data = PackedByteArray("AAAAAAAAAAAAAAMAAAABAAAAAAABAAMAAAAAAAwAAAAAAAMAAAABAAwAAAABAAMAAAACAAAAAAAAAAMAAAADAAAAAAABAAMAAAACAAwAAAAAAAMAAAADAAwAAAABAAMAAAAEAAAAAAAAAAMAAAAFAAAAAAABAAMAAAAEAAwAAAAAAAMAAAAFAAwAAAABAAMAAAAGAAAAAAAAAAMAAAAHAAAAAAABAAMAAAAGAAwAAAAAAAMAAAAHAAwAAAABAAMAAAAIAAAAAAAAAAMAAAAJAAAAAAABAAMAAAAIAAwAAAAAAAMAAAAJAAwAAAABAAMAAAAKAAAAAAAAAAMAAAALAAAAAAABAAMAAAAKAAwAAAAAAAMAAAALAAwAAAABAAMAAAAMAAAAAAAAAAMAAAANAAAAAAABAAMAAAAMAAwAAAAAAAMAAAANAAwAAAABAAMAAAAOAAAAAAAAAAMAAAAPAAAAAAABAAMAAAAOAAwAAAAAAAMAAAAPAAwAAAABAAMAAAAQAAAAAAAAAAMAAAARAAAAAAABAAMAAAAQAAwAAAAAAAMAAAARAAwAAAABAAMAAAASAAAAAAAAAAMAAAATAAAAAAABAAMAAAASAAwAAAAAAAMAAAATAAwAAAABAAMAAAAUAAAAAAAAAAMAAAAVAAAAAAABAAMAAAAUAAwAAAAAAAMAAAAVAAwAAAABAAMAAAAWAAAAAAAAAAMAAAAXAAAAAAABAAMAAAAWAAwAAAAAAAMAAAAXAAwAAAABAAMAAAAYAAAAAAAAAAMAAAAZAAAAAAABAAMAAAAYAAwAAAAAAAMAAAAZAAwAAAABAAMAAAAaAAAAAAAAAAMAAAAbAAAAAAABAAMAAAAaAAwAAAAAAAMAAAAbAAwAAAABAAMAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 y_sort_origin = 360
 collision_enabled = false
 navigation_enabled = false
 
-[node name="West" type="TileMapLayer" parent="Upper/Parapet" unique_id=646585057]
+[node name="West" type="TileMapLayer" parent="Upper/Parapet" unique_id=1692656697]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAAAAAEAAAACAAMAAAAAAAAAAAADAAMAAAAcAAEAAAACAAMAAAAcAAAAAAADAAMAAAAAAAMAAAACAAMAAAAAAAIAAAADAAMAAAAcAAMAAAACAAMAAAAcAAIAAAADAAMAAAAAAAUAAAACAAMAAAAAAAQAAAADAAMAAAAcAAUAAAACAAMAAAAcAAQAAAADAAMAAAAAAAcAAAACAAMAAAAAAAYAAAADAAMAAAAcAAcAAAACAAMAAAAcAAYAAAADAAMAAAAAAAkAAAACAAMAAAAAAAgAAAADAAMAAAAcAAkAAAACAAMAAAAcAAgAAAADAAMAAAAAAAsAAAACAAMAAAAAAAoAAAADAAMAAAAcAAsAAAACAAMAAAAcAAoAAAADAAMAAAA=")
-tile_set = ExtResource("4_f5hj1")
+tile_set = ExtResource("4_bus0k")
 y_sort_origin = 360
 collision_enabled = false
 navigation_enabled = false

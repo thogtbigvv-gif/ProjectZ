@@ -95,6 +95,7 @@ func _mounted(prop_name: String, info: Dictionary) -> Node2D:
 func _door(style: String, axis: String, props: Dictionary) -> Node2D:
 	var root := Door.new()
 	root.name = "Door"
+	root.style = style
 	root.y_sort_enabled = true
 	var north := axis == "n"
 	var closed_name := "door_%s_%s_closed" % [style, axis]

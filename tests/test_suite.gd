@@ -18,6 +18,8 @@ func after_each() -> void:
 	for child in get_children():
 		child.queue_free()
 	SaveFile.delete()
+	Sounds.stop_all()
+	Sounds.listener = null
 	release_all_input()
 	get_tree().paused = false
 	await get_tree().process_frame

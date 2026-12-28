@@ -23,6 +23,7 @@ var entity_id: StringName
 
 var perception: ZombiePerception
 var path := PathFollower.new(self)
+var voice: ZombieVoice
 var state: ZombieState
 var state_id: StringName
 var facing: int = Facing.S
@@ -49,6 +50,7 @@ func _ready() -> void:
 	add_to_group(&"zombies")
 	home = global_position
 	perception = ZombiePerception.new(self, config)
+	voice = ZombieVoice.new(self)
 	health.maximum = config.max_health * SandboxSettings.active.zombie_toughness
 	health.current = health.maximum
 	health.died.connect(_on_died)
@@ -85,12 +87,14 @@ func _physics_process(delta: float) -> void:
 		_velocity = ground_velocity
 	else:
 		_follow_path(delta)
+	voice.walk(ground_velocity.length() * delta)
 	_animate()
 
 
 func change_state(new_id: StringName) -> void:
 	if state != null:
 		state.exit()
+	voice.on_state_changed(state_id, new_id)
 	state_id = new_id
 	state = _states[new_id]
 	state.time = 0.0
@@ -152,6 +156,7 @@ func receive_hit(amount: float, velocity_m: Vector2, stagger_time: float, source
 	health.take_damage(amount, source)
 	if health.is_dead:
 		return
+	voice.say(config.hurt_sound)
 	animator.modulate = FLASH
 	create_tween().tween_property(animator, "modulate", Color.WHITE, 0.14)
 	_stagger(velocity_m, stagger_time)
@@ -192,6 +197,7 @@ func _stagger(velocity_m: Vector2, duration: float) -> void:
 
 
 func _on_died() -> void:
+	voice.say(config.death_sound)
 	died.emit(Corpse.replace(self))
 	remove_from_group(&"zombies")
 	collision_layer = 0
@@ -202,6 +208,7 @@ func _on_died() -> void:
 func _think(elapsed: float) -> void:
 	var target := get_target()
 	perception.think(elapsed, target, look)
+	voice.think(elapsed)
 	_update_separation()
 	state.think(elapsed)
 	var far := target == null or Iso.distance(global_position, target.global_position) > config.far_distance

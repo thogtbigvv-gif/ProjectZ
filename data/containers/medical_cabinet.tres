@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"medical_cabinet"
 name_key = "CONTAINER_MEDICAL_CABINET"
+open_sound = &"container_metal"
 columns = 5
 rows = 4
 capacity_kg = 30.0

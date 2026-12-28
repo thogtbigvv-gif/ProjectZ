@@ -5,24 +5,24 @@
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_8cg8l"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/woodpile.png" id="4_vimmb"]
 
-[node name="Woodpile" type="StaticBody2D" unique_id=160774021]
+[node name="Woodpile" type="StaticBody2D" unique_id=514093901]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_gxert")
 cover_rect = Rect2(-33, -36, 60, 48)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=755833308]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=548918011]
 z_index = -10
 texture = ExtResource("2_wkx63")
 centered = false
 offset = Vector2(-31, -18)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1589055573]
+[node name="Visual" type="Node2D" parent="." unique_id=1693247257]
 y_sort_enabled = true
 script = ExtResource("3_8cg8l")
 texture = ExtResource("4_vimmb")
 origin = Vector2(33, 36)
 span = Vector2(-22.061714, 22.061714)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=39698729]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=2136601348]
 polygon = PackedVector2Array(-12.445081, -15.839193, 31.678387, 6.2225404, 12.445081, 15.839193, -31.678387, -6.2225404)

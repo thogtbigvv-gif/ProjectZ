@@ -4,6 +4,7 @@ extends ItemProperties
 
 @export_range(0, 1) var restores := 0.3
 @export var use_seconds := 2.5
+@export var use_sound: StringName = &"repair"
 
 
 func describe() -> PackedStringArray:

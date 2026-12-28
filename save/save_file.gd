@@ -7,9 +7,9 @@ extends RefCounted
 ## Older versions are brought up to date step by step; newer ones are left alone.
 
 ## Raise this whenever the meaning of saved data changes, and add a step to _steps().
-const VERSION := 1
+const VERSION := 2
 const NAME := "session.json"
-const SECTIONS: Array[String] = ["settings", "player", "zombies", "corpses", "piles", "doors", "containers"]
+const SECTIONS: Array[String] = ["settings", "player", "zombies", "corpses", "piles", "doors", "windows", "containers"]
 
 ## Tests and tools point this somewhere else, so that they never touch a real save.
 static var directory := "user://saves"
@@ -109,9 +109,14 @@ static func unpack_point(value: Variant, fallback := Vector2.ZERO) -> Vector2:
 	return fallback
 
 
-## Version n -> n + 1. Empty as long as there is only one version.
+## Version n -> n + 1.
 static func _steps() -> Dictionary[int, Callable]:
-	return {}
+	return {1: _from_1_to_2}
+
+
+## 2 (game 0.3) added windows that can break.
+static func _from_1_to_2(data: Dictionary) -> void:
+	data.windows = {}
 
 
 static func _read_one(path: String) -> Result:

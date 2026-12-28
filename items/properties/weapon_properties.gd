@@ -15,7 +15,9 @@ extends ItemProperties
 ## From the click to the moment it connects, and to the end of the swing.
 @export var hit_time := 0.2
 @export var total_time := 0.6
+## How far zombies hear a blow that lands, in metres. A swing at nothing is quieter.
 @export var noise := 5.0
+@export var hit_sound: StringName = &"hit_blunt"
 ## Damage per blow against doors.
 @export var door_damage := 8.0
 ## Which overlay is drawn in the survivor's hand: assets/prototype/characters/held/<look>.

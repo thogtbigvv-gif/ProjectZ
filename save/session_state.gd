@@ -16,8 +16,12 @@ static func capture(main: Main) -> Dictionary:
 		corpses = _collect(main, &"corpses"),
 		piles = _collect(main, &"ground_piles"),
 		doors = _collect(main, &"doors"),
+		windows = {},
 		containers = {},
 	}
+	for window: WindowPane in main.get_tree().get_nodes_in_group(&"windows"):
+		if window.is_broken:
+			data.windows[EntityId.of(window)] = window.save_state()
 	for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
 		if container.is_opened():
 			data.containers[EntityId.of(container)] = container.save_state()
@@ -44,6 +48,8 @@ static func restore(main: Main, data: Dictionary) -> void:
 		var id := EntityId.of(door)
 		if data.doors.has(id):
 			door.load_state(data.doors[id])
+	for window: WindowPane in main.get_tree().get_nodes_in_group(&"windows"):
+		window.load_state(data.windows.get(EntityId.of(window), {}))
 	for stack in main.player.load_state(data.player):
 		main.item_drops.drop(stack, main.player.global_position)
 	for id: String in data.zombies:

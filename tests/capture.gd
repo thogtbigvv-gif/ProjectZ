@@ -22,6 +22,10 @@ const SHOTS := {
 	shove = {tile = Vector2(20.0, 20.0), stage = "shove"},
 	fight = {tile = Vector2(20.0, 20.0), stage = "fight"},
 	door = {tile = Vector2(4.6, 8.3), stage = "door"},
+	windows = {tile = Vector2(6.6, 10.9), stage = "windows"},
+	windows_inside = {tile = Vector2(4.6, 5.6)},
+	shop_windows = {tile = Vector2(29.5, 16.5)},
+	volumes = {tile = Vector2(20.0, 20.0), stage = "volumes"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
@@ -39,6 +43,7 @@ func _ready() -> void:
 		elif argument.begins_with("--only="):
 			only = argument.trim_prefix("--only=").split(",")
 	SaveFile.directory = out.path_join("saves")
+	DeviceSettings.path = out.path_join("settings.cfg")
 	SaveFile.delete()
 	DirAccess.make_dir_recursive_absolute(out)
 	var main := (load("res://main/main.tscn") as PackedScene).instantiate() as Main
@@ -98,6 +103,16 @@ func _stage(main: Main, stage: String) -> void:
 			for i in doors.size():
 				(doors[i] as Door).receive_hit(1000.0 if i % 2 == 0 else (doors[i] as Door).health.maximum * 0.7, main.player)
 			await _frames(30)
+		"windows":
+			for window: WindowPane in get_tree().get_nodes_in_group(&"windows"):
+				if window.cell.x % 2 == 1:
+					window.receive_hit(10.0, main.player)
+			await _frames(4)
+		"volumes":
+			main.set_paused(true)
+			(main.menu.get_node(^"%Sound") as Button).pressed.emit()
+			await _frames(3)
+			main.set_paused(false)
 		"inventory", "container":
 			_fill_bag(main.player.inventory)
 			var box: InventoryGrid = null

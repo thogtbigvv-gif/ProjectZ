@@ -79,6 +79,7 @@ func try_attack(aim := Vector2.ZERO) -> bool:
 	if not _begin_strike(State.ATTACK, aim, weapon.reach, weapon.stamina):
 		return false
 	animator.trigger(&"swing", facing, SWING_SECONDS / weapon.total_time)
+	melee.swing()
 	return true
 
 
@@ -170,7 +171,7 @@ func _process_strike(delta: float, hit_time: float, total_time: float) -> void:
 
 
 func _land_shove() -> void:
-	NoiseBus.emit_noise(global_position, config.shove_noise, self)
+	Sounds.play(&"shove", global_position, self, config.shove_noise)
 	for zombie in melee.zombies_in_front(_strike_direction, config.shove_reach, config.shove_half_angle_deg):
 		zombie.receive_shove(Iso.direction(global_position, zombie.global_position) * config.shove_knockback_speed)
 
@@ -190,7 +191,9 @@ func _emit_steps(delta: float) -> void:
 	_step_distance += ground_velocity.length() * delta
 	if _step_distance >= config.step_length:
 		_step_distance = 0.0
-		NoiseBus.emit_noise(global_position, config.run_noise if is_running else config.walk_noise, self)
+		var floor_type := District.floor_at(self)
+		Sounds.play(floor_type.step_sound, global_position, self,
+				(config.run_noise if is_running else config.walk_noise) * floor_type.noise_factor, config.run_loudness_db if is_running else 0.0)
 
 
 func _set_facing(direction: Vector2) -> void:

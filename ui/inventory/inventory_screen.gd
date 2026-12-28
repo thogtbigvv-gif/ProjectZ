@@ -196,6 +196,7 @@ func _use_selected() -> void:
 
 func _put_on(stack: ItemStack, from: InventoryGrid) -> void:
 	if player.inventory.equip(stack, from):
+		_sound(&"equip")
 		_select(stack, null)
 	else:
 		notice.emit(tr("NOTICE_NO_ROOM"))
@@ -204,6 +205,7 @@ func _put_on(stack: ItemStack, from: InventoryGrid) -> void:
 func _take_off(slot: ItemDefinition.Slot) -> void:
 	var stack := player.inventory.get_equipped(slot)
 	if player.inventory.unequip(slot):
+		_sound(&"equip")
 		_select(stack, player.inventory.grid)
 	else:
 		notice.emit(tr("NOTICE_NO_ROOM"))
@@ -219,13 +221,17 @@ func _transfer_selected() -> void:
 	else:
 		moved = _selected_grid.transfer(_selected, own if _selected_grid == other else other)
 	if moved:
+		_sound(&"pickup")
 		_select(null, null)
 	else:
 		notice.emit(tr("NOTICE_TOO_HEAVY" if _is_too_heavy(_selected, own if _selected_grid == other else other) else "NOTICE_NO_ROOM"))
 
 
 func _take_all() -> void:
-	if other != null and not other.transfer_all(player.inventory.grid):
+	if other == null:
+		return
+	_sound(&"pickup")
+	if not other.transfer_all(player.inventory.grid):
 		notice.emit(tr("NOTICE_NOT_EVERYTHING"))
 
 
@@ -241,7 +247,13 @@ func _on_dropped(drag: ItemDrag, cell: Vector2i, onto_own: bool) -> void:
 			notice.emit(tr("NOTICE_NO_ROOM"))
 	else:
 		drag.grid.move(drag.stack, target, cell, drag.rotated)
+	_sound(&"pickup")
 	_select(drag.stack if drag.stack in target.stacks else null, target)
+
+
+## Handling things is a real, if quiet, noise at the player's place.
+func _sound(id: StringName) -> void:
+	Sounds.play(id, player.global_position, player)
 
 
 func _is_too_heavy(stack: ItemStack, target: InventoryGrid) -> bool:

@@ -23,6 +23,7 @@ config/icon="res://assets/icon/icon_256.png"
 [autoload]
 
 NoiseBus="*res://core/noise_bus.gd"
+Sounds="*res://audio/sounds.gd"
 
 [debug]
 
@@ -483,6 +484,7 @@ locale/translations=PackedStringArray("res://locale/ui.en.translation", "res://l
 2d_physics/layer_4="interactable"
 2d_physics/layer_5="sight"
 2d_physics/layer_6="door"
+2d_physics/layer_7="breakable"
 
 [physics]
 

@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://components/item_use_component.gd" id="12"]
 [ext_resource type="Script" path="res://combat/melee_component.gd" id="13"]
 [ext_resource type="Script" path="res://components/held_item_sprite.gd" id="14"]
+[ext_resource type="Script" path="res://components/survivor_sounds.gd" id="15"]
 
 [sub_resource type="ConvexPolygonShape2D" id="feet"]
 points = PackedVector2Array(8.000, 0.000, 6.928, 2.000, 4.000, 3.464, 0.000, 4.000, -4.000, 3.464, -6.928, 2.000, -8.000, 0.000, -6.928, -2.000, -4.000, -3.464, -0.000, -4.000, 4.000, -3.464, 6.928, -2.000)
@@ -75,3 +76,8 @@ inventory = NodePath("../Inventory")
 script = ExtResource("13")
 inventory = NodePath("../Inventory")
 stamina = NodePath("../Stamina")
+
+[node name="Sounds" type="Node" parent="." node_paths=PackedStringArray("health", "item_use")]
+script = ExtResource("15")
+health = NodePath("../Health")
+item_use = NodePath("../ItemUse")

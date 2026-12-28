@@ -4,6 +4,8 @@ extends Resource
 
 @export var id: StringName
 @export var name_key := ""
+## Heard when it is opened.
+@export var open_sound: StringName = &"container_wood"
 @export var columns := 6
 @export var rows := 4
 @export var capacity_kg := 40.0

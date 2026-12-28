@@ -8,6 +8,7 @@ extends ItemProperties
 @export var use_seconds := 1.5
 ## Translation key of the button and the progress text.
 @export var action_key := "ACTION_EAT"
+@export var use_sound: StringName = &"eat"
 
 
 func describe() -> PackedStringArray:

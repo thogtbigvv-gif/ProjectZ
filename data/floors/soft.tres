@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="FloorType" format=3]
+
+[ext_resource type="Script" path="res://world/floors/floor_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"soft"
+step_sound = &"step_soft"
+noise_factor = 0.6

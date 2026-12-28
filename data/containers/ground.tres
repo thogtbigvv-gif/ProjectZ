@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = &"ground"
 name_key = "CONTAINER_GROUND"
+open_sound = &"rustle"
 columns = 6
 rows = 6
 capacity_kg = 1000.0
