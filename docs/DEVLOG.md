@@ -1,8 +1,8 @@
 # Development log
 
-## Phase 4: dense district, deeper survival (in progress)
+## 2026-12-28 · Phase 4: dense district, deeper survival
 
-After the [plan](PHASE_4_PLAN.md). One stage at a time, each tested before the next.
+Version 0.4.0. After the [plan](PHASE_4_PLAN.md). One stage at a time, each tested before the next.
 
 ### Stage 1: loot and scarcity
 
@@ -105,8 +105,11 @@ The map is as large as before (40x40 tiles). What was added has to be useful:
   The test now holds its gaze. Twelve repetitions passed.
 
 **What was tested.** All 20 suites pass on Godot 4.8 (24,735 checks) and on 4.7.2 (24,738). The numbers differ because worlds are random.
-Saves of versions 1, 2 and 3 load from recorded files. With 200 zombies a frame of game logic takes 2.3 ms when they are calm and 2.6 to 3.4 ms when
-all hunt, on this development machine; version 0.3 was in the same range. The panels fit at both text sizes in both languages.
+Saves of versions 1, 2 and 3 load from recorded files. The panels fit at both text sizes in both languages.
+
+**Performance.** Versions 0.3 and 0.4 were measured in turns, three times each, with 200 zombies on the same machine. Script and physics per frame,
+on average: calm 2.3 ms before and 3.1 ms now, all hunting 3.3 ms before and 3.6 ms now. Turning heads, groups and drifting cost about a third more
+for calm zombies. The district has 10 of them, 17 at most, so this is far below what a phone would notice, but it counts for bigger maps.
 
 **Builds.** Windows `.exe` and Android `.apk` (arm64 and armv7, debug key) were exported; the signature and version of the APK were checked.
 The game data of both packages was started on Linux, played, closed and started again: the position, bag, clock and weather were kept.

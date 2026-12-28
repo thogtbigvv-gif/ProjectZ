@@ -19,6 +19,10 @@ There is no crafting yet. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done 
 | --- | --- |
 | ![Ger](docs/screenshots/ger.png) | ![Storm](docs/screenshots/storm.png) |
 
+| A garage somebody lived in |
+| --- |
+| ![Garage](docs/screenshots/garage.png) |
+
 | Fighting, with touch controls | Going to bed, with touch controls |
 | --- | --- |
 | ![Touch](docs/screenshots/touch.png) | ![Bed](docs/screenshots/bedtime.png) |
