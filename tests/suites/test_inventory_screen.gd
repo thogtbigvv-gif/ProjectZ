@@ -190,8 +190,21 @@ func test_a_failed_drop_changes_nothing() -> void:
 	var before := JSON.stringify(carried.to_dict())
 	await _drag_mouse(_own(), get_centre(&"canned_beef"), _part("Head"), Vector2(20, 10))
 	check(JSON.stringify(carried.to_dict()) == before, "a can is not a hat")
-	await _drag_mouse(_own(), get_centre(&"canned_beef"), _own(), Vector2(300, 300))
-	check(JSON.stringify(carried.to_dict()) == before, "dropped outside the grid")
+	await _drag_mouse(_own(), get_centre(&"canned_beef"), _part("Weight"), Vector2(4, 4))
+	check(JSON.stringify(carried.to_dict()) == before, "let go over the panel's title")
+	check(get_tree().get_node_count_in_group(&"ground_piles") == 0, "nothing fell down")
+
+
+func test_dragging_out_of_the_panel_drops_it() -> void:
+	carried.grid.add(ItemDatabase.make(&"canned_beef", 2))
+	carried.grid.add(ItemDatabase.make(&"hammer"))
+	screen.open()
+	await get_tree().process_frame
+	await _drag_mouse(_own(), get_centre(&"canned_beef"), _part("Backdrop"), Vector2(6, 100))
+	check(carried.grid.count_of(&"canned_beef") == 0 and get_tree().get_node_count_in_group(&"ground_piles") == 1, "lies on the ground")
+	await _click(_own(), get_centre(&"hammer"))
+	await _click(_part("Drop"))
+	check(carried.grid.is_empty() and get_tree().get_node_count_in_group(&"ground_piles") == 1, "the button does the same")
 
 
 func get_centre(id: StringName) -> Vector2:

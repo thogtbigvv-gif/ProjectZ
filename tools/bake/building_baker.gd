@@ -59,10 +59,12 @@ func bake(plan: Dictionary, path: String) -> bool:
 		_place(fixtures, item[0], Iso.tile_to_screen(Vector2(item[1], item[2])))
 	var furniture := _group(root, "Furniture")
 	for item: Array in plan.get("furniture", []):
-		_place(furniture, item[0], Iso.tile_to_screen(Vector2(item[1], item[2])))
+		var prop := _place(furniture, item[0], Iso.tile_to_screen(Vector2(item[1], item[2]))) as Prop
+		prop.entity_id = EntityId.at(item[0], Vector2(item[1], item[2]))
 	var doors := _group(root, "Doors")
 	for item: Array in plan.get("doors", []):
-		_place(doors, "door_%s_%s" % [item[0], item[1]], Iso.tile_to_screen(Vector2(item[2], item[3])))
+		var door := _place(doors, "door_%s_%s" % [item[0], item[1]], Iso.tile_to_screen(Vector2(item[2], item[3]))) as Door
+		door.entity_id = EntityId.at("door", Vector2(item[2], item[3]))
 	_upper(root, plan)
 	var ok := BakeUtil.save_scene(root, path)
 	root.free()

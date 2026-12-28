@@ -5,7 +5,7 @@ extends Node
 ##
 ## Exit code 0 only if every check passed. tests/run.sh also fails on engine errors.
 
-const SUITES := ["project", "iso", "items", "inventory", "player", "camera", "zombie", "touch", "inventory_screen", "session", "performance"]
+const SUITES := ["project", "iso", "items", "inventory", "player", "camera", "zombie", "touch", "inventory_screen", "loot", "session", "performance"]
 
 
 func _ready() -> void:
@@ -19,7 +19,12 @@ func _run() -> void:
 	for suite_name: String in SUITES:
 		if not wanted.is_empty() and suite_name not in wanted:
 			continue
-		var suite := (load("res://tests/suites/test_%s.gd" % suite_name) as GDScript).new() as TestSuite
+		var script := load("res://tests/suites/test_%s.gd" % suite_name) as GDScript
+		if script == null or not script.can_instantiate():
+			print("RESULT: suite %s does not compile" % suite_name)
+			get_tree().quit(1)
+			return
+		var suite := script.new() as TestSuite
 		suite.name = suite_name
 		add_child(suite)
 		for method in suite.get_method_list():

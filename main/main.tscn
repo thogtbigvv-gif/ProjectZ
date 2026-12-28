@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://ui/debug/debug_overlay.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://ui/inventory/inventory_screen.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://ui/notices/notices.tscn" id="10"]
+[ext_resource type="Script" path="res://world/item_drops.gd" id="11"]
 
 [node name="Main" type="Node"]
 process_mode = 3
@@ -17,6 +18,10 @@ script = ExtResource("1")
 district_scene = ExtResource("2")
 player_scene = ExtResource("3")
 zombie_scene = ExtResource("4")
+
+[node name="ItemDrops" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("11")
 
 [node name="Camera" type="Camera2D" parent="."]
 process_mode = 1

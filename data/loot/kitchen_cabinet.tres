@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/canned_beef.tres" id="canned_beef"]
+[ext_resource type="Resource" path="res://data/items/canned_peas.tres" id="canned_peas"]
+[ext_resource type="Resource" path="res://data/items/instant_noodles.tres" id="instant_noodles"]
+[ext_resource type="Resource" path="res://data/items/aaruul.tres" id="aaruul"]
+[ext_resource type="Resource" path="res://data/items/jam_jar.tres" id="jam_jar"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://data/items/kitchen_knife.tres" id="kitchen_knife"]
+[ext_resource type="Resource" path="res://data/items/frying_pan.tres" id="frying_pan"]
+
+[sub_resource type="Resource" id="entry_canned_beef"]
+script = ExtResource("entry")
+item = ExtResource("canned_beef")
+weight = 3.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_canned_peas"]
+script = ExtResource("entry")
+item = ExtResource("canned_peas")
+weight = 3.0
+count_max = 3
+
+[sub_resource type="Resource" id="entry_instant_noodles"]
+script = ExtResource("entry")
+item = ExtResource("instant_noodles")
+weight = 4.0
+count_max = 3
+
+[sub_resource type="Resource" id="entry_aaruul"]
+script = ExtResource("entry")
+item = ExtResource("aaruul")
+weight = 2.0
+count_min = 2
+count_max = 5
+
+[sub_resource type="Resource" id="entry_jam_jar"]
+script = ExtResource("entry")
+item = ExtResource("jam_jar")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 2.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_water_bottle"]
+script = ExtResource("entry")
+item = ExtResource("water_bottle")
+weight = 1.2
+
+[sub_resource type="Resource" id="entry_kitchen_knife"]
+script = ExtResource("entry")
+item = ExtResource("kitchen_knife")
+weight = 1.6
+
+[sub_resource type="Resource" id="entry_frying_pan"]
+script = ExtResource("entry")
+item = ExtResource("frying_pan")
+weight = 1.4
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.1
+rolls_min = 2
+rolls_max = 5
+entries = Array[ExtResource("entry")]([SubResource("entry_canned_beef"), SubResource("entry_canned_peas"), SubResource("entry_instant_noodles"), SubResource("entry_aaruul"), SubResource("entry_jam_jar"), SubResource("entry_rag"), SubResource("entry_water_bottle"), SubResource("entry_kitchen_knife"), SubResource("entry_frying_pan")])

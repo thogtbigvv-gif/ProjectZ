@@ -5,19 +5,19 @@
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_u4ynm"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/counter_y.png" id="4_asrk3"]
 
-[node name="CounterY" type="StaticBody2D" unique_id=422785449]
+[node name="CounterY" type="StaticBody2D" unique_id=787207525]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_6j6l2")
 cover_rect = Rect2(-39, -48, 78, 66)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1395517445]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=628178560]
 z_index = -10
 texture = ExtResource("2_jhjo4")
 centered = false
 offset = Vector2(-36, -26)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1440760563]
+[node name="Visual" type="Node2D" parent="." unique_id=346678770]
 y_sort_enabled = true
 script = ExtResource("3_u4ynm")
 texture = ExtResource("4_asrk3")
@@ -25,5 +25,5 @@ origin = Vector2(39, 48)
 slope = -0.5
 span = Vector2(-30.54699, 30.54699)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1514557384]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1615547397]
 polygon = PackedVector2Array(23.532515, -18.780758, 37.561516, -11.766257, -23.532515, 18.780758, -37.561516, 11.766257)

@@ -16,6 +16,11 @@ func _init() -> void:
 	monitoring = false
 
 
+## Translated text for the prompt.
+func get_prompt() -> String:
+	return tr(prompt_key)
+
+
 func interact(by: Node2D) -> void:
 	if enabled:
 		interacted.emit(by)

@@ -40,3 +40,14 @@ NOTICE_HUNGRY,You are getting hungry,Өлсөж эхэллээ
 NOTICE_THIRSTY,You are getting thirsty,Цангаж эхэллээ
 NOTICE_STARVING,You are starving,Чи өлсөж үхэх нь
 NOTICE_PARCHED,You are dying of thirst,Чи цангаж үхэх нь
+CONTAINER_REFRIGERATOR,Refrigerator,Хөргөгч
+CONTAINER_KITCHEN_CABINET,Kitchen cabinet,Гал тогооны шүүгээ
+CONTAINER_WARDROBE,Wardrobe,Хувцасны шүүгээ
+CONTAINER_STORAGE_BOX,Storage box,Хадгалалтын хайрцаг
+CONTAINER_SHOP_SHELF,Shop shelf,Дэлгүүрийн лангуу
+CONTAINER_MEDICAL_CABINET,Medical cabinet,Эмийн шүүгээ
+CONTAINER_CHEST,Painted chest,Авдар
+CONTAINER_CORPSE,Corpse,Цогцос
+CONTAINER_GROUND,On the ground,Газар дээр
+CONTAINER_EMPTY,empty,хоосон
+NOTICE_BAG_IN_USE,Empty the bag first,Эхлээд цүнхээ хоосло

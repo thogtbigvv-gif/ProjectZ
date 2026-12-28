@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LootContainerType" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_container_type.gd" id="1"]
+[ext_resource type="Resource" path="res://data/loot/refrigerator.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"refrigerator"
+name_key = "CONTAINER_REFRIGERATOR"
+columns = 5
+rows = 5
+capacity_kg = 40.0
+loot = ExtResource("2")

@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_vnq46"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/canopy_n.png" id="2_g6c1a"]
 
-[node name="CanopyN" type="Node2D" unique_id=830272613]
+[node name="CanopyN" type="Node2D" unique_id=1503014666]
 y_sort_enabled = true
 script = ExtResource("1_vnq46")
 base_offset = Vector2(-32, -90)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=968732278]
+[node name="Visual" type="Sprite2D" parent="." unique_id=54161737]
 position = Vector2(0, 22)
 texture = ExtResource("2_g6c1a")
 centered = false

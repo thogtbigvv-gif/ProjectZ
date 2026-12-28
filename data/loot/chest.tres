@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/aaruul.tres" id="aaruul"]
+[ext_resource type="Resource" path="res://data/items/borts.tres" id="borts"]
+[ext_resource type="Resource" path="res://data/items/milk_tea.tres" id="milk_tea"]
+[ext_resource type="Resource" path="res://data/items/fur_hat.tres" id="fur_hat"]
+[ext_resource type="Resource" path="res://data/items/winter_deel.tres" id="winter_deel"]
+[ext_resource type="Resource" path="res://data/items/kitchen_knife.tres" id="kitchen_knife"]
+[ext_resource type="Resource" path="res://data/items/bandage.tres" id="bandage"]
+[ext_resource type="Resource" path="res://data/items/chocolate.tres" id="chocolate"]
+
+[sub_resource type="Resource" id="entry_aaruul"]
+script = ExtResource("entry")
+item = ExtResource("aaruul")
+weight = 3.0
+count_min = 2
+count_max = 6
+
+[sub_resource type="Resource" id="entry_borts"]
+script = ExtResource("entry")
+item = ExtResource("borts")
+weight = 2.5
+count_max = 4
+
+[sub_resource type="Resource" id="entry_milk_tea"]
+script = ExtResource("entry")
+item = ExtResource("milk_tea")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_fur_hat"]
+script = ExtResource("entry")
+item = ExtResource("fur_hat")
+weight = 1.2
+
+[sub_resource type="Resource" id="entry_winter_deel"]
+script = ExtResource("entry")
+item = ExtResource("winter_deel")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_kitchen_knife"]
+script = ExtResource("entry")
+item = ExtResource("kitchen_knife")
+weight = 0.6
+
+[sub_resource type="Resource" id="entry_bandage"]
+script = ExtResource("entry")
+item = ExtResource("bandage")
+weight = 1.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_chocolate"]
+script = ExtResource("entry")
+item = ExtResource("chocolate")
+weight = 1.5
+count_max = 2
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.25
+rolls_min = 1
+rolls_max = 2
+entries = Array[ExtResource("entry")]([SubResource("entry_aaruul"), SubResource("entry_borts"), SubResource("entry_milk_tea"), SubResource("entry_fur_hat"), SubResource("entry_winter_deel"), SubResource("entry_kitchen_knife"), SubResource("entry_bandage"), SubResource("entry_chocolate")])

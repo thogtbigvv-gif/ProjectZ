@@ -5,6 +5,8 @@ extends StaticBody2D
 const CHECK_SECONDS := 0.12
 const FADED_ALPHA := 0.38
 
+## Stable ID, written by the bakers. See EntityId.
+@export var entity_id: StringName
 @export var fades := false
 ## Sprite area relative to this node, used to tell whether it covers the player.
 @export var cover_rect := Rect2()

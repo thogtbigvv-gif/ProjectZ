@@ -4,6 +4,8 @@ extends IsoBody
 ## interaction and animation are separate components.
 
 signal died
+## The player opened something that holds items.
+signal container_opened(container: LootContainer)
 
 enum State { MOVE, SHOVE, HURT, DEAD }
 

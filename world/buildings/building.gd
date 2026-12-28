@@ -16,6 +16,8 @@ const FADE_SECONDS := 0.22
 const BEHIND_BACK_WALL_ALPHA := 0.35
 
 ## Ground area in tiles, from this node's position.
+## Stable ID, written by the bakers. See EntityId.
+@export var entity_id: StringName
 @export var footprint := Vector2i(4, 4)
 @export var storeys := 1
 

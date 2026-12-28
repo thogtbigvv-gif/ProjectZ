@@ -7,6 +7,11 @@ extends CanvasLayer
 signal visibility_toggled(is_open: bool)
 ## A short text for the player, e.g. why something did not work.
 signal notice(text: String)
+## The player wants to put `stack` on the ground. It lies in `grid`, or is worn if that is null.
+signal drop_requested(stack: ItemStack, grid: InventoryGrid)
+
+## Walking further away than this from an opened container closes it.
+const CLOSE_DISTANCE_M := 2.3
 
 ## Font sizes for mouse and finger. Phone pixels are much smaller.
 const TEXT_PC := 8
@@ -17,6 +22,9 @@ var player: Player
 var other: InventoryGrid
 
 var _touch := false
+var _container: LootContainer
+## Tells "opened without a container" from "the container is gone": both look like null.
+var _has_container := false
 var _selected: ItemStack
 var _selected_grid: InventoryGrid    ## Null if the selected stack is worn.
 
@@ -34,6 +42,8 @@ var _selected_grid: InventoryGrid    ## Null if the selected stack is worn.
 @onready var _use: Button = %Use
 @onready var _transfer: Button = %Transfer
 @onready var _split: Button = %Split
+@onready var _drop: Button = %Drop
+@onready var _backdrop: DropArea = %Backdrop
 @onready var _slots: Array[EquipmentSlotView] = [%Head, %Body, %Hand, %Back]
 
 
@@ -46,6 +56,8 @@ func _ready() -> void:
 	_use.pressed.connect(_use_selected)
 	_transfer.pressed.connect(_transfer_selected)
 	_split.pressed.connect(_split_selected)
+	_drop.pressed.connect(func() -> void: drop_requested.emit(_selected, _selected_grid))
+	_backdrop.dropped.connect(func(drag: ItemDrag) -> void: drop_requested.emit(drag.stack, drag.grid))
 	for view: ItemGridView in [_own_view, _other_view]:
 		view.stack_selected.connect(func(stack: ItemStack) -> void: _select(stack, view.grid))
 		view.stack_activated.connect(_activate)
@@ -78,8 +90,16 @@ func set_touch(enabled: bool) -> void:
 	_fit()
 
 
-## `container` is what is being looted, if anything.
+func open_container(container: LootContainer) -> void:
+	open(container.get_grid(), container.type.name_key)
+	_container = container
+	_has_container = true
+
+
+## Shows the backpack and, if given, `container` beside it.
 func open(container: InventoryGrid = null, title_key := "") -> void:
+	_container = null
+	_has_container = false
 	if other != null and other.changed.is_connected(_refresh):
 		other.changed.disconnect(_refresh)
 	other = container
@@ -99,6 +119,8 @@ func close() -> void:
 	if not visible:
 		return
 	hide()
+	_container = null
+	_has_container = false
 	get_viewport().gui_cancel_drag()
 	if other != null:
 		other.changed.disconnect(_refresh)
@@ -110,6 +132,10 @@ func close() -> void:
 
 func _process(_delta: float) -> void:
 	if visible and player != null:
+		if _has_container and not is_instance_valid(_container):
+			open()                      # a pile that has been picked up completely
+		elif _has_container and Iso.distance(_container.global_position, player.global_position) > CLOSE_DISTANCE_M:
+			close()
 		_progress.visible = player.item_use.is_busy()
 		_progress.reset(player.item_use.progress)
 
@@ -256,6 +282,7 @@ func _show_details() -> void:
 	_item_text.text = tr(stack.item.description_key if stack != null else "HINT_ITEMS_TOUCH" if _touch else "HINT_ITEMS_KEYS")
 	_use.visible = stack != null
 	_transfer.visible = stack != null and other != null
+	_drop.visible = stack != null
 	_split.visible = stack != null and stack.count > 1 and _selected_grid != null
 	if stack == null:
 		return
@@ -291,4 +318,4 @@ func _fit() -> void:
 	var factor := 1.0 if _touch or pixels < 3.0 else roundf(pixels * 0.67) / pixels
 	scale = Vector2.ONE * factor
 	ScreenArea.apply(_safe, factor)
-	%Backdrop.size = get_viewport().get_visible_rect().size / factor
+	_backdrop.size = get_viewport().get_visible_rect().size / factor

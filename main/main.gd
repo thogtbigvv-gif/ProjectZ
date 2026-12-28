@@ -5,12 +5,15 @@ extends Node
 @export var district_scene: PackedScene
 @export var player_scene: PackedScene
 @export var zombie_scene: PackedScene
+## What a new survivor has in their pockets: item ID -> number.
+@export var starting_kit: Dictionary[StringName, int] = {&"water_bottle": 1, &"boortsog": 2, &"bandage": 1}
 
 var district: District
 var player: Player
 
 var _touch_mode := false
 
+@onready var item_drops: ItemDrops = $ItemDrops
 @onready var camera: IsoCamera = $Camera
 @onready var hud: Hud = $Hud
 @onready var touch_controls: TouchControls = $TouchControls
@@ -24,7 +27,9 @@ func _ready() -> void:
 	district.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(district)
 	move_child(district, 0)
+	item_drops.parent = district.sorted
 	_spawn_player()
+	_give_starting_kit()
 	_spawn_zombies()
 	camera.bounds_tiles = district.get_camera_bounds()
 	camera.target = player
@@ -34,6 +39,8 @@ func _ready() -> void:
 	hud.bind(player)
 	notices.bind(player)
 	inventory_screen.bind(player)
+	player.container_opened.connect(inventory_screen.open_container)
+	inventory_screen.drop_requested.connect(drop_item)
 	inventory_screen.notice.connect(notices.show_toast)
 	inventory_screen.visibility_toggled.connect(func(is_open: bool) -> void:
 		notices.show_progress = not is_open
@@ -103,6 +110,26 @@ func _spawn_player() -> void:
 	player.position = district.player_start.position
 	player.died.connect(_on_player_died)
 	district.sorted.add_child(player)
+
+
+func _give_starting_kit() -> void:
+	for id: StringName in starting_kit:
+		player.inventory.grid.add(ItemDatabase.make(id, starting_kit[id]))
+
+
+## Puts something the player carries, or that lies in an open container, at their feet.
+func drop_item(stack: ItemStack, from: InventoryGrid) -> void:
+	if from != null:
+		from.remove(stack)
+		item_drops.drop(stack, player.global_position)
+		return
+	# Worn: move it into a grid of its own first, which fails if a bag is still needed.
+	var hand_over := InventoryGrid.new(4, 4, 1000.0)
+	if player.inventory.unequip(stack.item.slot, hand_over):
+		hand_over.remove(stack)
+		item_drops.drop(stack, player.global_position)
+	else:
+		notices.show_toast(tr("NOTICE_BAG_IN_USE"))
 
 
 func _spawn_zombies() -> void:

@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/outhouse_shadow.png" id="2_yp7wq"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/outhouse.png" id="3_e36ln"]
 
-[node name="Outhouse" type="StaticBody2D" unique_id=814884595]
+[node name="Outhouse" type="StaticBody2D" unique_id=1815050129]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -12,16 +12,16 @@ script = ExtResource("1_7axf3")
 fades = true
 cover_rect = Rect2(-33, -78, 66, 91)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=137799175]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=910990981]
 z_index = -10
 texture = ExtResource("2_yp7wq")
 centered = false
 offset = Vector2(-25, -30)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1483417868]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1438015857]
 texture = ExtResource("3_e36ln")
 centered = false
 offset = Vector2(-33, -78)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1736466486]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1583203293]
 polygon = PackedVector2Array(0, -13.576451, 27.152903, 0, 0, 13.576451, -27.152903, 0)

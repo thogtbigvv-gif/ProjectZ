@@ -7,7 +7,7 @@ const HINT_SECONDS := 9.0
 
 var _touch := false
 var _prompt_target: Interactable
-var _prompt_key := ""
+var _prompt_text := ""
 
 @onready var _safe: Control = $Safe
 @onready var _health: StatBar = $Safe/Bars/Health
@@ -67,15 +67,15 @@ func is_message_visible() -> bool:
 func _on_focus_changed(target: Interactable) -> void:
 	_prompt_target = target
 	_prompt.visible = target != null
-	_prompt_key = ""
+	_prompt_text = ""
 
 
 ## A door's own text changes when it is used, so watch it while it is on show.
 func _process(_delta: float) -> void:
-	if _prompt_target == null or _prompt_target.prompt_key == _prompt_key:
+	if not is_instance_valid(_prompt_target) or _prompt_target.get_prompt() == _prompt_text:
 		return
-	_prompt_key = _prompt_target.prompt_key
-	_prompt_label.text = tr(_prompt_key) if _touch else "[%s]  %s" % [_key_name(&"interact"), tr(_prompt_key)]
+	_prompt_text = _prompt_target.get_prompt()
+	_prompt_label.text = _prompt_text if _touch else "[%s]  %s" % [_key_name(&"interact"), _prompt_text]
 
 
 ## The key as printed on this player's keyboard layout.

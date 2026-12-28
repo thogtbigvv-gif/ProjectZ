@@ -6,18 +6,18 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/door_steel_n_open.png" id="4_8g0n3"]
 [ext_resource type="Script" path="res://components/interactable.gd" id="5_vtm0u"]
 
-[node name="Door" type="Node2D" unique_id=499861267]
+[node name="Door" type="Node2D" unique_id=1358885100]
 y_sort_enabled = true
 script = ExtResource("1_s6mk3")
 
-[node name="Closed" type="Node2D" parent="." unique_id=1164507344]
+[node name="Closed" type="Node2D" parent="." unique_id=1735397148]
 y_sort_enabled = true
 script = ExtResource("2_4gvv5")
 texture = ExtResource("3_r56tw")
 origin = Vector2(-6, 53)
 span = Vector2(0, 32)
 
-[node name="Open" type="Node2D" parent="." unique_id=1799439476]
+[node name="Open" type="Node2D" parent="." unique_id=1938982865]
 visible = false
 y_sort_enabled = true
 script = ExtResource("2_4gvv5")
@@ -27,14 +27,14 @@ slope = -0.5
 span = Vector2(5.6, 26.4)
 base_y = 5.6
 
-[node name="Leaf" type="StaticBody2D" parent="." unique_id=1726233279]
+[node name="Leaf" type="StaticBody2D" parent="." unique_id=1723234660]
 collision_layer = 48
 collision_mask = 0
 
-[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=1602063821]
+[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=1200392464]
 polygon = PackedVector2Array(4.16, 2.08, 27.84, 13.92, 31.04, 12.32, 7.3599997, 0.4799999)
 
-[node name="Interactable" type="Area2D" parent="." unique_id=733808325]
+[node name="Interactable" type="Area2D" parent="." unique_id=409115748]
 position = Vector2(16, 8)
 collision_layer = 8
 collision_mask = 0
@@ -42,5 +42,5 @@ monitoring = false
 script = ExtResource("5_vtm0u")
 prompt_key = "ACTION_OPEN_DOOR"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=1326331331]
+[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=709845421]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

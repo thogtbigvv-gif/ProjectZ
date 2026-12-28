@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_1klqt"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/wardrobe_y_shadow.png" id="2_tecgh"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_rndjl"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/wardrobe_y.png" id="4_tn2f8"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="5_o38j3"]
+[ext_resource type="Resource" path="res://data/containers/wardrobe.tres" id="6_t4clv"]
+
+[node name="WardrobeY" type="StaticBody2D" unique_id=1773830069]
+y_sort_enabled = true
+collision_layer = 17
+collision_mask = 0
+script = ExtResource("1_1klqt")
+fades = true
+cover_rect = Rect2(-21, -65, 42, 75)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1995650672]
+z_index = -10
+texture = ExtResource("2_tecgh")
+centered = false
+offset = Vector2(-20, -23)
+
+[node name="Visual" type="Node2D" parent="." unique_id=521016967]
+y_sort_enabled = true
+script = ExtResource("3_rndjl")
+texture = ExtResource("4_tn2f8")
+origin = Vector2(21, 65)
+slope = -0.5
+span = Vector2(-13.350165, 13.350165)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1526342379]
+polygon = PackedVector2Array(7.014499, -9.842926, 19.685852, -3.5072496, -7.014499, 9.842926, -19.685852, 3.5072496)
+
+[node name="Container" type="Area2D" parent="." unique_id=89286627]
+position = Vector2(9.050967, 4.5254836)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("5_o38j3")
+type = ExtResource("6_t4clv")
+
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1425321680]
+polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

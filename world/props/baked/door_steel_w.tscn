@@ -6,11 +6,11 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/door_steel_w_open.png" id="4_swn8c"]
 [ext_resource type="Script" path="res://components/interactable.gd" id="5_1v3gd"]
 
-[node name="Door" type="Node2D" unique_id=605978715]
+[node name="Door" type="Node2D" unique_id=1770157274]
 y_sort_enabled = true
 script = ExtResource("1_xrrh4")
 
-[node name="Closed" type="Node2D" parent="." unique_id=1983758883]
+[node name="Closed" type="Node2D" parent="." unique_id=595327116]
 y_sort_enabled = true
 script = ExtResource("2_002cd")
 texture = ExtResource("3_xcnqd")
@@ -18,7 +18,7 @@ origin = Vector2(29, 53)
 slope = -0.5
 span = Vector2(-32, 0)
 
-[node name="Open" type="Node2D" parent="." unique_id=716908454]
+[node name="Open" type="Node2D" parent="." unique_id=834934089]
 visible = false
 y_sort_enabled = true
 script = ExtResource("2_002cd")
@@ -27,14 +27,14 @@ origin = Vector2(49, 53)
 span = Vector2(-47.2, -26.4)
 base_y = 26.4
 
-[node name="Leaf" type="StaticBody2D" parent="." unique_id=1098761510]
+[node name="Leaf" type="StaticBody2D" parent="." unique_id=659239304]
 collision_layer = 48
 collision_mask = 0
 
-[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=751258037]
+[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=1638313197]
 polygon = PackedVector2Array(-27.84, 13.92, -4.16, 2.08, -7.3599997, 0.4799999, -31.04, 12.32)
 
-[node name="Interactable" type="Area2D" parent="." unique_id=1953950057]
+[node name="Interactable" type="Area2D" parent="." unique_id=63012883]
 position = Vector2(-16, 8)
 collision_layer = 8
 collision_mask = 0
@@ -42,5 +42,5 @@ monitoring = false
 script = ExtResource("5_1v3gd")
 prompt_key = "ACTION_OPEN_DOOR"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=1549779439]
+[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=2079003522]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

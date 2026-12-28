@@ -4,6 +4,8 @@ extends Node2D
 
 signal toggled(is_open: bool)
 
+## Stable ID, written by the bakers. See EntityId.
+@export var entity_id: StringName
 @export var is_open := false
 @export var noise_radius := 5.0
 

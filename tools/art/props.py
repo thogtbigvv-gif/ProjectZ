@@ -469,6 +469,83 @@ def cabinet(axis):
                 size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=0.8, sight=False)
 
 
+def kitchen_cabinet(axis):
+    """Low unit with a sink; stands under windows."""
+    lng, dep, h = 1.22, 0.54, 0.86
+
+    def m(q, n):
+        r = np.full(len(q), I["ornament"])
+        b = (n3(q, 6, 5) - 0.5) * 0.8 - 0.1
+        front, x, z = n[:, 1] > 0.5, q[:, 0], q[:, 2]
+        gaps = front & (z > 0.10) & ((np.abs(np.abs(x) - 0.20) < 0.018) | (np.abs(z - 0.64) < 0.016))
+        b[gaps] -= 1.7
+        knob = front & (((np.abs(np.abs(x) - 0.27) < 0.022) & (np.abs(z - 0.50) < 0.05)) | ((np.abs(x) < 0.05) & (np.abs(z - 0.72) < 0.018)))
+        r[knob], b[knob] = I["metal"], 1.4
+        r[z < 0.08], b[z < 0.08] = I["dark"], 0.2
+        return r, b
+    top = cut(moved(box((lng + 0.05, dep + 0.05, 0.05), 0.01), (0, 0, h + 0.02)), moved(box((0.42, 0.32, 0.2), 0.03), (0.28, 0.02, h + 0.10)))
+    tap = union(limb((0.28, -0.20, h), (0.28, -0.20, h + 0.24), 0.022), limb((0.28, -0.20, h + 0.24), (0.28, -0.06, h + 0.22), 0.02))
+    things = union(moved(cylinder(0.11, 0.12, 0.01), (-0.34, -0.04, h + 0.10)), moved(box((0.10, 0.10, 0.20), 0.01), (-0.10, -0.12, h + 0.14)))
+    return dict(parts=[_front(axis, moved(box((lng, dep, h), 0.01), (0, 0, h / 2)), m), _front(axis, top, mat("metal", 0.4, 4, bias=0.5)),
+                       _front(axis, tap, mat("metal", 0.2, 4, bias=1.0)), _front(axis, things, mat("red", 0.6, 7, bias=0.4))],
+                size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=0.9, sight=False)
+
+
+def wardrobe(axis):
+    lng, dep, h = 1.18, 0.56, 1.92
+
+    def m(q, n):
+        r = np.full(len(q), I["wood"])
+        x, z = q[:, 0], q[:, 2]
+        b = (noise.value(x * 4 + 9, z * 0.7 + 4, 6, 32, 7) - 0.5) * 1.2 + 0.1
+        front = n[:, 1] > 0.5
+        b[front & ((np.abs(x) < 0.018) | (np.abs(z - 0.34) < 0.016))] -= 1.8
+        panel = front & (z > 0.44) & (z < 1.80) & (np.abs(np.abs(x) - 0.30) < 0.20)
+        edge = panel & ~((z > 0.50) & (z < 1.74) & (np.abs(np.abs(x) - 0.30) < 0.155))
+        b[edge] -= 0.9
+        knob = front & (np.abs(np.abs(x) - 0.07) < 0.024) & (np.abs(z - 1.05) < 0.07)
+        r[knob], b[knob] = I["sash"], 0.8
+        return r, b
+    trim = union(moved(box((lng + 0.08, dep + 0.06, 0.06), 0.01), (0, 0, h + 0.02)), moved(box((lng + 0.03, dep + 0.03, 0.09)), (0, 0, 0.045)))
+    case = union(moved(box((0.56, 0.32, 0.20), 0.03), (-0.18, 0, h + 0.15)))
+    return dict(parts=[_front(axis, moved(box((lng, dep, h), 0.01), (0, 0, h / 2)), m), _front(axis, trim, mat("wood", 0.5, 4, bias=-0.7)), _front(axis, case, mat("pack", 0.8, 6))],
+                size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=1.95, sight=True)
+
+
+def medical_cabinet(axis):
+    """White steel cabinet with glass doors. The sign is a green cross: the red one is
+    a protected emblem."""
+    lng, dep, h = 0.78, 0.42, 1.62
+
+    def m(q, n):
+        r = np.full(len(q), I["white"])
+        x, z = q[:, 0], q[:, 2]
+        b = (n3(q, 5, 3) - 0.5) * 0.7 + 0.1
+        front = n[:, 1] > 0.5
+        glass = front & (np.abs(np.abs(x) - 0.18) < 0.135) & (z > 0.66) & (z < 1.46)
+        r[glass], b[glass] = I["glass"], -0.3
+        shelf_line = glass & (np.abs(((z - 0.66) % 0.27) - 0.02) < 0.022)
+        r[shelf_line], b[shelf_line] = I["white"], -0.6
+        jars = glass & ~shelf_line & (((z - 0.66) % 0.27) < 0.16) & (noise.cells(np.floor(x * 16) / 16 + 9, np.floor((z - 0.66) / 0.27) + 5, 16, 64, 9) > 0.45)
+        r[jars], b[jars] = I["rust"], 0.6
+        cross = front & (((np.abs(x) < 0.045) & (np.abs(z - 0.36) < 0.15)) | ((np.abs(z - 0.36) < 0.045) & (np.abs(x) < 0.15)))
+        r[cross], b[cross] = I["green"], 0.6
+        b[front & (np.abs(x) < 0.014) & (z > 0.60)] -= 1.6
+        b[front & (np.abs(z - 0.60) < 0.014)] -= 1.6
+        r[z < 0.07], b[z < 0.07] = I["dark"], 0.2
+        return r, b
+    return dict(parts=[_front(axis, moved(box((lng, dep, h), 0.015), (0, 0, h / 2)), m)], size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=1.6, sight=False)
+
+
+def item_pile():
+    """Stands for anything lying on the ground."""
+    sack = union(moved(ellipsoid((0.23, 0.20, 0.15)), (-0.04, 0.0, 0.11)), moved(ellipsoid((0.07, 0.07, 0.09)), (0.02, -0.06, 0.26)), k=0.05)
+    can_ = moved(cylinder(0.065, 0.16, 0.01), (0.24, 0.10, 0.08))
+    stick = limb((-0.34, 0.20, 0.03), (0.16, 0.30, 0.05), 0.028)
+    return dict(parts=[tile_part(sack, mat("pack", 0.8, 3, bias=0.3)), tile_part(can_, mat("red", 0.4, 4, bias=0.8)), tile_part(stick, mat("metal", 0.4, 5, bias=0.8))],
+                size=(0.5, 0.5), height=0.3, sight=False)
+
+
 def stove():
     body = moved(box((0.62, 0.46, 0.50), 0.03), (0, 0, 0.40))
     pipe = moved(cylinder(0.065, 1.7), (-0.18, 0, 1.45))
@@ -594,6 +671,8 @@ CATALOGUE = {
     "shelf_x": lambda: shelf("x"), "shelf_y": lambda: shelf("y"), "counter_x": lambda: counter("x"), "counter_y": lambda: counter("y"),
     "fridge": fridge, "bed_x": lambda: bed("x"), "bed_y": lambda: bed("y"), "table": table,
     "cabinet_x": lambda: cabinet("x"), "cabinet_y": lambda: cabinet("y"), "stove": stove,
+    "kitchen_cabinet_x": lambda: kitchen_cabinet("x"), "wardrobe_x": lambda: wardrobe("x"), "wardrobe_y": lambda: wardrobe("y"),
+    "medical_cabinet_x": lambda: medical_cabinet("x"), "item_pile": item_pile,
     "sign_shop": lambda: sign("n", "ДЭЛГҮҮР", 4, "red", "white"),
     "sign_bread": lambda: sign("w", "ХҮНС 24", 3, "ornament", "white"),
     "sign_block": lambda: sign("w", "14-р БАЙР", 3, "ornament", "white", 8, 0.42, 1.95),

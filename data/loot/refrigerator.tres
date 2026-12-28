@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/juice_carton.tres" id="juice_carton"]
+[ext_resource type="Resource" path="res://data/items/soda_can.tres" id="soda_can"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://data/items/jam_jar.tres" id="jam_jar"]
+[ext_resource type="Resource" path="res://data/items/milk_tea.tres" id="milk_tea"]
+[ext_resource type="Resource" path="res://data/items/borts.tres" id="borts"]
+[ext_resource type="Resource" path="res://data/items/boortsog.tres" id="boortsog"]
+[ext_resource type="Resource" path="res://data/items/chocolate.tres" id="chocolate"]
+
+[sub_resource type="Resource" id="entry_juice_carton"]
+script = ExtResource("entry")
+item = ExtResource("juice_carton")
+weight = 3.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_soda_can"]
+script = ExtResource("entry")
+item = ExtResource("soda_can")
+weight = 3.0
+count_max = 3
+
+[sub_resource type="Resource" id="entry_water_bottle"]
+script = ExtResource("entry")
+item = ExtResource("water_bottle")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_jam_jar"]
+script = ExtResource("entry")
+item = ExtResource("jam_jar")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_milk_tea"]
+script = ExtResource("entry")
+item = ExtResource("milk_tea")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_borts"]
+script = ExtResource("entry")
+item = ExtResource("borts")
+weight = 2.0
+count_max = 3
+
+[sub_resource type="Resource" id="entry_boortsog"]
+script = ExtResource("entry")
+item = ExtResource("boortsog")
+weight = 2.0
+count_max = 3
+
+[sub_resource type="Resource" id="entry_chocolate"]
+script = ExtResource("entry")
+item = ExtResource("chocolate")
+weight = 1.5
+count_max = 2
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.1
+rolls_min = 2
+rolls_max = 4
+entries = Array[ExtResource("entry")]([SubResource("entry_juice_carton"), SubResource("entry_soda_can"), SubResource("entry_water_bottle"), SubResource("entry_jam_jar"), SubResource("entry_milk_tea"), SubResource("entry_borts"), SubResource("entry_boortsog"), SubResource("entry_chocolate")])

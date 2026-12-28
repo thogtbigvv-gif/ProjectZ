@@ -157,6 +157,8 @@ func _ground_layer(root: Node, layer_name: String, z: int) -> TileMapLayer:
 func _place(parent: Node, path: String, tile: Vector2) -> void:
 	var node := (load(path) as PackedScene).instantiate() as Node2D
 	node.position = Iso.tile_to_screen(tile).round()
+	if node is Building or node is Prop:
+		node.set(&"entity_id", EntityId.at(path.get_file().get_basename(), tile))
 	BakeUtil.add(parent, node, path.get_file().get_basename().to_pascal_case())
 
 
