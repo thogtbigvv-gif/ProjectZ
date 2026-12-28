@@ -3,16 +3,27 @@ extends CanvasLayer
 ## On-screen controls for phones and tablets, plus pinch to zoom.
 
 const PINCH_STEP := 1.22
+const ICON_ATTACK := preload("res://assets/prototype/ui/icon_attack.png")
+const ICON_SHOVE := preload("res://assets/prototype/ui/icon_shove.png")
 
 var _fingers: Dictionary[int, Vector2] = {}
 var _pinch_reference := 0.0
 
 @onready var _safe: Control = $Safe
+@onready var _attack: TouchActionButton = $Safe/Attack
+@onready var _shove: TouchActionButton = $Safe/Shove
 
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 	_fit()
+
+
+## With empty hands the large button shoves; with a weapon it strikes and shoving gets
+## a button of its own.
+func set_armed(is_armed: bool) -> void:
+	_attack.set_icon(ICON_ATTACK if is_armed else ICON_SHOVE)
+	_shove.visible = is_armed
 
 
 ## Fingers that no button or joystick claimed arrive here.

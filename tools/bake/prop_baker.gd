@@ -5,6 +5,8 @@ extends RefCounted
 const DIR := "res://world/props/baked/"
 const PX_PER_AXIS_M := 22.6274      # screen x per metre along a tile axis
 const SHADOW_Z := -10
+const RUBBLE_Z := -8                 # on the floor, above shadows
+const DOOR_HEALTH := {wood = 120.0, steel = 600.0}
 const TALL_ENOUGH_TO_HIDE := 1.6
 const CONTAINERS := {
 	fridge = "refrigerator", kitchen_cabinet_x = "kitchen_cabinet", wardrobe_x = "wardrobe", wardrobe_y = "wardrobe",
@@ -104,6 +106,19 @@ func _door(style: String, axis: String, props: Dictionary) -> Node2D:
 			-0.5 if north else 0.5, Vector2(5.6, 26.4) if north else Vector2(-47.2, -26.4), 5.6 if north else 26.4)
 	open.visible = false
 	BakeUtil.add(root, open, "Open")
+	var damaged_name := "door_%s_%s_damaged" % [style, axis]
+	var damaged := _sliced(_texture(damaged_name), BakeUtil.vec(props[damaged_name].origin),
+			0.5 if north else -0.5, Vector2(0, 32) if north else Vector2(-32, 0), 0.0)
+	damaged.visible = false
+	BakeUtil.add(root, damaged, "Damaged")
+	var broken_name := "door_%s_%s_broken" % [style, axis]
+	var broken := _sprite(_texture(broken_name), BakeUtil.vec(props[broken_name].origin))
+	broken.visible = false
+	broken.z_index = RUBBLE_Z
+	BakeUtil.add(root, broken, "Broken")
+	var health := HealthComponent.new()
+	health.maximum = DOOR_HEALTH[style]
+	BakeUtil.add(root, health, "Health")
 	var from := Vector2.ZERO if north else Vector2(-32, 16)
 	var to := Vector2(32, 16) if north else Vector2.ZERO
 	var back := Vector2(3.2, -1.6) if north else Vector2(-3.2, -1.6)

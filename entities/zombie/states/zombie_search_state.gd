@@ -18,6 +18,8 @@ func enter() -> void:
 func think(elapsed: float) -> void:
 	if react_to_target():
 		return
+	if time < zombie.config.search_time and zombie.try_bash():
+		return
 	if not _arrived:
 		if zombie.path.is_active and not zombie.path.is_stuck:
 			time = 0.0                  # the clock starts on arrival

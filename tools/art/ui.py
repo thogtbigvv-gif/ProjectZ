@@ -50,6 +50,13 @@ def _shove(d):
     d.point((3, 21), fill=(0, 0, 0, 0))
 
 
+def _attack(d):
+    d.line((4, 20, 15, 9), fill=LIGHT, width=3)
+    d.polygon([(12, 6), (16, 2), (22, 8), (18, 12)], fill=LIGHT)
+    d.line((13, 17, 18, 21), fill=LIGHT, width=1)
+    d.line((5, 6, 9, 10), fill=LIGHT, width=1)
+
+
 def _hand(d):
     d.rectangle((9, 1, 11, 13), fill=LIGHT)
     d.rectangle((8, 9, 19, 19), fill=LIGHT)
@@ -144,7 +151,7 @@ def build_all(ui: Path, icon_dir: Path, fx: Path):
     for name, d in (("button", 48), ("button_large", 62)):
         disc(d, 2, 120, 150).save(ui / f"{name}.png")
         disc(d, 3, 170, 255, True).save(ui / f"{name}_pressed.png")
-    for name, fn in (("run", _run), ("shove", _shove), ("interact", _hand), ("bag", _bag)):
+    for name, fn in (("run", _run), ("attack", _attack), ("shove", _shove), ("interact", _hand), ("bag", _bag)):
         icon(fn).save(ui / f"icon_{name}.png")
     for name in STATS:
         stat(name).save(ui / f"stat_{name}.png")

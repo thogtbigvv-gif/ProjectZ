@@ -139,7 +139,8 @@ func test_inventory_button_opens_the_inventory() -> void:
 
 
 func test_layout_on_real_device_shapes() -> void:
-	var names := ["Joystick", "Attack", "Interact", "Run", "Inventory"]
+	var names := ["Joystick", "Attack", "Interact", "Run", "Inventory", "Shove"]
+	main.touch_controls.set_armed(true)
 	for device: String in DEVICES:
 		var info: Array = DEVICES[device]
 		get_window().size = info[0]

@@ -700,6 +700,21 @@
    63
   ]
  },
+ "door_wood_n_damaged": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -6,
+   53
+  ]
+ },
+ "door_wood_n_broken": {
+  "wall": "n",
+  "origin": [
+   -8,
+   7
+  ]
+ },
  "door_steel_n_closed": {
   "wall": "n",
   "slice_wall": true,
@@ -714,6 +729,21 @@
   "origin": [
    -7,
    63
+  ]
+ },
+ "door_steel_n_damaged": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -6,
+   53
+  ]
+ },
+ "door_steel_n_broken": {
+  "wall": "n",
+  "origin": [
+   1,
+   9
   ]
  },
  "balcony_open_w": {
@@ -746,6 +776,21 @@
    53
   ]
  },
+ "door_wood_w_damaged": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   29,
+   53
+  ]
+ },
+ "door_wood_w_broken": {
+  "wall": "w",
+  "origin": [
+   37,
+   7
+  ]
+ },
  "door_steel_w_closed": {
   "wall": "w",
   "slice_wall": true,
@@ -760,6 +805,21 @@
   "origin": [
    49,
    53
+  ]
+ },
+ "door_steel_w_damaged": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   29,
+   53
+  ]
+ },
+ "door_steel_w_broken": {
+  "wall": "w",
+  "origin": [
+   48,
+   7
   ]
  }
 }

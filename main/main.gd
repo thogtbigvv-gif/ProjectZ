@@ -39,6 +39,10 @@ func _ready() -> void:
 	hud.bind(player)
 	notices.bind(player)
 	inventory_screen.bind(player)
+	player.inventory.equipment_changed.connect(func(_slot: ItemDefinition.Slot) -> void:
+		touch_controls.set_armed(player.melee.get_weapon() != null))
+	player.melee.weapon_broke.connect(func(item: ItemDefinition) -> void:
+		notices.show_toast(tr("NOTICE_BROKE") % tr(item.name_key)))
 	player.container_opened.connect(inventory_screen.open_container)
 	inventory_screen.drop_requested.connect(drop_item)
 	inventory_screen.notice.connect(notices.show_toast)
@@ -134,12 +138,13 @@ func drop_item(stack: ItemStack, from: InventoryGrid) -> void:
 
 func _spawn_zombies() -> void:
 	for point in district.get_spawn_points():
-		spawn_zombie(point.position, point.config)
+		spawn_zombie(point.position, point.config, point.entity_id)
 
 
-func spawn_zombie(at: Vector2, config: ZombieConfig) -> Zombie:
+func spawn_zombie(at: Vector2, config: ZombieConfig, id := &"") -> Zombie:
 	var zombie := zombie_scene.instantiate() as Zombie
 	zombie.config = config
+	zombie.entity_id = id
 	zombie.position = at
 	district.sorted.add_child(zombie)
 	return zombie

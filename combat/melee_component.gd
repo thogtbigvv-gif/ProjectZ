@@ -1,0 +1,98 @@
+class_name MeleeComponent
+extends Node
+## Blows with the weapon in hand: who is hit, how hard, and what that does to the weapon.
+## The owner decides when a blow starts and lands.
+
+signal weapon_broke(item: ItemDefinition)
+## `targets` is the number of zombies hit; a door counts as none.
+signal struck(targets: int, is_critical: bool)
+
+const BLOOD := Color("5b2829")
+const SPLINTERS := Color("8a6d52")
+
+@export var inventory: InventoryComponent
+@export var stamina: StaminaComponent
+
+var rng := RandomNumberGenerator.new()
+
+@onready var _body: Node2D = get_parent()
+
+
+## The weapon's numbers, or null with empty hands.
+func get_weapon() -> WeaponProperties:
+	var stack := inventory.get_equipped(ItemDefinition.Slot.HAND)
+	return stack.item.find(WeaponProperties) as WeaponProperties if stack != null else null
+
+
+## One blow towards `direction` (ground space). Hits zombies first; if there are none,
+## a closed door.
+func strike(direction: Vector2) -> void:
+	var weapon := get_weapon()
+	if weapon == null:
+		return
+	var stack := inventory.get_equipped(ItemDefinition.Slot.HAND)
+	var energy := stamina.current / stamina.maximum
+	NoiseBus.emit_noise(_body.global_position, weapon.noise, _body)
+	var targets := zombies_in_front(direction, weapon.reach, weapon.half_angle_deg)
+	var any_critical := false
+	for zombie: Zombie in targets.slice(0, weapon.max_targets):
+		var is_critical := rng.randf() < weapon.critical_chance
+		any_critical = any_critical or is_critical
+		var amount := Damage.from_weapon(weapon, rng.randf(), stack.get_condition(), energy, is_critical)
+		var push := Iso.direction(_body.global_position, zombie.global_position) * weapon.knockback_speed
+		Burst.spawn(zombie.get_parent(), zombie.global_position, Iso.to_screen(push).normalized(), BLOOD, 14 if is_critical else 8)
+		zombie.receive_hit(amount, push, weapon.stagger_time, _body)
+		_wear(stack)
+		if stack.durability <= 0.0:
+			break
+	struck.emit(mini(targets.size(), weapon.max_targets), any_critical)
+	if targets.is_empty():
+		var door := _door_in_front(direction, weapon.reach)
+		if door != null:
+			door.receive_hit(weapon.door_damage * Damage.condition_factor(stack.get_condition()) * Damage.energy_factor(energy), _body)
+			Burst.spawn(_body.get_parent(), _body.global_position + Iso.to_screen(direction * 0.5), -Iso.to_screen(direction).normalized(), SPLINTERS, 6)
+			_wear(stack)
+	if stack.durability <= 0.0:
+		inventory.destroy_equipped(ItemDefinition.Slot.HAND)
+		weapon_broke.emit(stack.item)
+
+
+## Living zombies in reach and inside the arc with nothing in between, closest first.
+func zombies_in_front(direction: Vector2, reach_m: float, half_angle_deg: float) -> Array[Zombie]:
+	var found := zombies_within(reach_m).filter(func(zombie: Zombie) -> bool:
+		var offset := Iso.direction(_body.global_position, zombie.global_position)
+		return absf(direction.angle_to(offset)) <= deg_to_rad(half_angle_deg) and _is_clear(zombie.global_position))
+	found.sort_custom(func(a: Zombie, b: Zombie) -> bool:
+		return Iso.distance(_body.global_position, a.global_position) < Iso.distance(_body.global_position, b.global_position))
+	return found
+
+
+func zombies_within(radius_m: float) -> Array[Zombie]:
+	var shape := ConvexPolygonShape2D.new()
+	shape.points = Iso.ground_circle(radius_m)
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, _body.global_position)
+	query.collision_mask = CollisionLayers.ZOMBIE
+	var found: Array[Zombie] = []
+	for hit in _body.get_world_2d().direct_space_state.intersect_shape(query):
+		if hit.collider is Zombie:
+			found.append(hit.collider)
+	return found
+
+
+func _is_clear(point: Vector2) -> bool:
+	var query := PhysicsRayQueryParameters2D.create(_body.global_position, point, CollisionLayers.SIGHT)
+	return _body.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _door_in_front(direction: Vector2, reach_m: float) -> Door:
+	var to := _body.global_position + Iso.to_screen(direction * reach_m)
+	var query := PhysicsRayQueryParameters2D.create(_body.global_position, to, CollisionLayers.DOOR | CollisionLayers.WORLD)
+	var hit := _body.get_world_2d().direct_space_state.intersect_ray(query)
+	return (hit.collider as Node).get_parent() as Door if not hit.is_empty() else null
+
+
+func _wear(stack: ItemStack) -> void:
+	stack.durability = maxf(stack.durability - 1.0, 0.0)
+	inventory.notify_equipment(ItemDefinition.Slot.HAND)

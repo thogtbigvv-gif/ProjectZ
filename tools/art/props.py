@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import noise
 import palette as pal
-from render import TILE, Part, box, cone, cut, cylinder, despeckle, ellipsoid, limb, moved, render, tile_part, union
+from render import TILE, Part, box, cone, cut, cylinder, despeckle, ellipsoid, limb, moved, render, tile_part, union, yaw_basis
 from tiles import DOOR_H, DOOR_W, THICK, WALL_H, _wall_basis
 
 I = pal.INDEX
@@ -567,10 +567,21 @@ def wall_prop(items, axis, lift=0.0, **meta):
     return dict(parts=parts, wall=axis, no_shadow=True, **meta)
 
 
-def door_leaf(axis, style, is_open):
+def door_leaf(axis, style, state):
+    """`state`: closed, damaged, open or broken (rubble on the floor)."""
     s0 = (TILE - DOOR_W) / 2 + 0.07
     w, h, t = DOOR_W - 0.14, DOOR_H - 0.08, 0.05
-    if is_open:                                     # swung inwards, hinged on the left jamb
+    name = {"wood": "wood", "steel": "blue"}[style]
+    if state == "broken":
+        rng = np.random.default_rng(4 if style == "wood" else 5)
+        pieces = []
+        for i in range(7 if style == "wood" else 3):
+            size = (rng.uniform(0.35, 0.75), rng.uniform(0.07, 0.16), 0.035) if style == "wood" else (rng.uniform(0.5, 0.8), rng.uniform(0.35, 0.55), 0.04)
+            turn = yaw_basis(rng.uniform(0, 180))
+            at = np.array([s0 + w / 2 + rng.uniform(-0.22, 0.22), rng.uniform(-0.75, 0.05), 0.03 + 0.02 * i])
+            pieces.append(lambda q, size=size, turn=turn, at=at: box(size)((q - at) @ turn.T))
+        return wall_prop([(union(*pieces), mat(name, 1.2, 5, bias=0.3))], axis)
+    if state == "open":                             # swung inwards, hinged on the left jamb
         shape = moved(box((t, w, h)), (s0 + t / 2, -THICK / 2 - w / 2, h / 2))
         along = lambda q: -(q[:, 1] + THICK / 2)
         face = lambda n: np.abs(n[:, 0]) > 0.5
@@ -581,7 +592,6 @@ def door_leaf(axis, style, is_open):
 
     def m(q, n):
         a, z, f = along(q), q[:, 2], face(n)
-        name = {"wood": "wood", "steel": "blue"}[style]
         r = np.full(len(q), I[name])
         b = (noise.value(a * 3 + 4, z * 0.7 + 4, 6, 32, 5) - 0.5) * 1.1 + 0.3
         if style == "wood":
@@ -594,6 +604,14 @@ def door_leaf(axis, style, is_open):
             b[f & ((np.abs(z - 0.25) < 0.02) | (np.abs(z - 1.75) < 0.02))] -= 1.2
         knob = f & (np.abs(a - w + 0.10) < 0.035) & (np.abs(z - 1.0) < 0.05)
         r[knob], b[knob] = I["sash"], 0.8
+        if state == "damaged":
+            ragged = noise.value(a * 5 + 3, z * 5 + 3, 6, 64, 9) * 0.16
+            hole = f & (np.hypot((a - w * 0.55) * 1.2, z - 1.34) < 0.12 + ragged)
+            rim = f & ~hole & (np.hypot((a - w * 0.55) * 1.2, z - 1.34) < 0.19 + ragged)
+            crack = f & (np.abs(a - w * 0.45 - 0.10 * np.sin(z * 9) - 0.12 * (z - 1.0)) < 0.020) & (z > 0.3)
+            b[rim] += 1.4 if style == "wood" else -1.6
+            b[crack] -= 2.4
+            r[hole], b[hole] = I["dark"], -2.0
         return r, b
     return wall_prop([(shape, m)], axis, slice_wall=True)
 
@@ -682,8 +700,8 @@ for _a in ("n", "w"):
     for _e in (0, 1):
         CATALOGUE[f"balcony_{'glazed' if _e else 'open'}_{_a}"] = lambda a=_a, e=_e: balcony(a, bool(e))
     for _s in ("wood", "steel"):
-        for _o in (0, 1):
-            CATALOGUE[f"door_{_s}_{_a}_{'open' if _o else 'closed'}"] = lambda a=_a, s=_s, o=_o: door_leaf(a, s, bool(o))
+        for _o in ("closed", "open", "damaged", "broken"):
+            CATALOGUE[f"door_{_s}_{_a}_{_o}"] = lambda a=_a, s=_s, o=_o: door_leaf(a, s, o)
 
 
 def make(args):

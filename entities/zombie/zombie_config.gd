@@ -5,6 +5,8 @@ extends Resource
 @export var id: StringName = &"walker"
 @export var frames: SpriteFrames
 
+@export var max_health := 100.0
+
 @export_group("Movement (m/s)")
 @export var roam_speed := 0.6
 @export var search_speed := 0.95
@@ -38,6 +40,12 @@ extends Resource
 
 @export_group("Shoved")
 @export var stagger_time := 0.75
+
+@export_group("Doors")
+## Damage per blow, seconds between blows, and how long it keeps at one door.
+@export var door_damage := 8.0
+@export var door_blow_time := 1.1
+@export var door_patience := 25.0
 
 @export_group("Processing (s between decisions)")
 @export var think_interval := 0.12

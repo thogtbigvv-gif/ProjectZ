@@ -1,8 +1,9 @@
 class_name ZombieStaggerState
 extends ZombieState
-## Knocked back by a shove, helpless for a moment.
+## Knocked back by a shove or a blow, helpless for a moment.
 
 var push := Vector2.ZERO
+var duration := 0.0
 
 
 func enter() -> void:
@@ -22,5 +23,5 @@ func physics(delta: float) -> void:
 	super(delta)
 	push = push.move_toward(Vector2.ZERO, 7.0 * delta)
 	zombie.move_on_ground(push, delta)
-	if time >= zombie.config.stagger_time:
+	if time >= duration:
 		zombie.change_state(&"chase" if zombie.perception.has_lead else &"idle")

@@ -20,6 +20,8 @@ const SHOTS := {
 	debug = {tile = Vector2(12.0, 18.0), debug = true},
 	chase = {tile = Vector2(20.0, 20.0), stage = "chase"},
 	shove = {tile = Vector2(20.0, 20.0), stage = "shove"},
+	fight = {tile = Vector2(20.0, 20.0), stage = "fight"},
+	door = {tile = Vector2(4.6, 8.3), stage = "door"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
@@ -76,6 +78,22 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(2)
 			Input.parse_input_event(press)
 			await _frames(12)
+		"fight":
+			_arm(main.player, &"axe")
+			for offset: Vector2 in [Vector2(-1.6, 1.2), Vector2(1.9, 1.7), Vector2(0.2, -2.2)]:
+				main.spawn_zombie(at + Iso.tile_to_screen(offset), config).health.take_damage(500.0)
+			await _frames(70)
+			for offset: Vector2 in [Vector2(0.75, 0.15), Vector2(2.2, -0.6)]:
+				main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
+			await _frames(3)
+			main.player.try_attack(Vector2(0.9, 0.4))
+			await _frames(24)
+		"door":
+			_arm(main.player, &"crowbar")
+			var doors: Array[Node] = main.district.find_children("*", "Door", true, false)
+			for i in doors.size():
+				(doors[i] as Door).receive_hit(1000.0 if i % 2 == 0 else (doors[i] as Door).health.maximum * 0.7, main.player)
+			await _frames(30)
 		"inventory", "container":
 			_fill_bag(main.player.inventory)
 			var box: InventoryGrid = null
@@ -96,6 +114,12 @@ func _stage(main: Main, stage: String) -> void:
 			main.set_paused(false)
 			main.player.health.take_damage(1000.0)
 			await _frames(130)
+
+
+func _arm(player: Player, weapon: StringName) -> void:
+	player.inventory.load_dict({})
+	player.inventory.grid.add(ItemDatabase.make(weapon, 1, 0.6))
+	player.inventory.equip(player.inventory.grid.stacks[0])
 
 
 func _fill_bag(carried: InventoryComponent) -> void:

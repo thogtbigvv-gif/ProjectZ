@@ -2,7 +2,7 @@ keys,en,mn
 ACTION_USE,Use,Ашиглах
 ACTION_OPEN_DOOR,Open door,Хаалга нээх
 ACTION_CLOSE_DOOR,Close door,Хаалга хаах
-HINT_CONTROLS,"WASD move   Shift run   Left click shove   E use   I inventory   Wheel zoom   Esc pause","WASD явах   Shift гүйх   Зүүн товч түлхэх   E ашиглах   I үүргэвч   Дугуй томруулах   Esc зогсоох"
+HINT_CONTROLS,"WASD move   Shift run   Left click attack   Right click shove   E use   I inventory   Esc pause","WASD явах   Shift гүйх   Зүүн товч цохих   Баруун товч түлхэх   E ашиглах   I үүргэвч   Esc зогсоох"
 PAUSED_TITLE,PAUSED,ТҮР ЗОГССОН
 PAUSED_KEYS,Press Esc to continue,Үргэлжлүүлэх бол Esc дар
 PAUSED_TOUCH,Tap to continue,Үргэлжлүүлэх бол дэлгэцэд хүр
@@ -51,3 +51,4 @@ CONTAINER_CORPSE,Corpse,Цогцос
 CONTAINER_GROUND,On the ground,Газар дээр
 CONTAINER_EMPTY,empty,хоосон
 NOTICE_BAG_IN_USE,Empty the bag first,Эхлээд цүнхээ хоосло
+NOTICE_BROKE,%s broke,%s хугарлаа

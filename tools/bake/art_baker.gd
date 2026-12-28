@@ -16,7 +16,7 @@ const WALL_GRID := Vector2i(32, 16)
 
 
 func run() -> bool:
-	return _frames("survivor") and _frames("walker") and _ground() and _walls(true) and _walls(false)
+	return _frames("survivor") and _frames("walker") and _held() and _ground() and _walls(true) and _walls(false)
 
 
 func _frames(character: String) -> bool:
@@ -39,6 +39,33 @@ func _frames(character: String) -> bool:
 				frames.add_frame(animation, region)
 	frames.remove_animation(&"default")
 	return BakeUtil.save(frames, dir + character + "_frames.tres")
+
+
+## Overlays for the survivor's hand: same animation names and frame counts as the body.
+func _held() -> bool:
+	var dir := BakeUtil.ART + "characters/held/"
+	var sheet := BakeUtil.read_json(dir + "sheet.json")
+	var body := load(BakeUtil.ART + "characters/survivor/survivor_frames.tres") as SpriteFrames
+	var cell := int(sheet.cell)
+	var ok := true
+	for look: String in sheet.looks:
+		var frames := SpriteFrames.new()
+		var first := 0
+		for entry: Array in sheet.actions:
+			for row in Facing.COUNT:
+				var animation := StringName("%s_%s" % [entry[0], Facing.SUFFIXES[row]])
+				frames.add_animation(animation)
+				frames.set_animation_speed(animation, body.get_animation_speed(animation))
+				frames.set_animation_loop(animation, body.get_animation_loop(animation))
+				for column in int(entry[1]):
+					var region := AtlasTexture.new()
+					region.atlas = load(dir + look + ".png") as Texture2D
+					region.region = Rect2((first + column) * cell, row * cell, cell, cell)
+					frames.add_frame(animation, region)
+			first += int(entry[1])
+		frames.remove_animation(&"default")
+		ok = BakeUtil.save(frames, dir + look + "_frames.tres") and ok
+	return ok
 
 
 func _ground() -> bool:

@@ -9,6 +9,9 @@ var sees_target := false
 var lead := Vector2.ZERO
 var has_lead := false
 var time_since_seen := INF
+## True if the lead comes from having clearly seen the target, not from a mere noise.
+## Only then is it worth breaking down a door.
+var is_sure := false
 
 var _body: Node2D
 var _config: ZombieConfig
@@ -26,6 +29,7 @@ func think(delta: float, target: Node2D, look: Vector2) -> void:
 		var closeness := Iso.distance(_body.global_position, target.global_position) / _config.vision_range
 		var notice_time := lerpf(_config.notice_time_near, _config.notice_time_far, clampf(closeness, 0.0, 1.0))
 		awareness = minf(awareness + delta / notice_time, 1.0)
+		is_sure = is_sure or awareness >= 1.0
 		set_lead(target.global_position)
 	else:
 		time_since_seen += delta
@@ -63,6 +67,13 @@ func hear(position: Vector2, radius_m: float) -> bool:
 	return true
 
 
+## It has just been attacked and knows exactly by whom.
+func alert(position: Vector2) -> void:
+	awareness = 1.0
+	is_sure = true
+	set_lead(position)
+
+
 func set_lead(position: Vector2) -> void:
 	lead = position
 	has_lead = true
@@ -71,4 +82,5 @@ func set_lead(position: Vector2) -> void:
 func forget() -> void:
 	awareness = 0.0
 	has_lead = false
+	is_sure = false
 	time_since_seen = INF

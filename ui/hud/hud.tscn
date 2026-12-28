@@ -92,6 +92,29 @@ mouse_filter = 2
 script = ExtResource("2")
 fill = Color(0.42, 0.565, 0.647, 1)
 
+[node name="Weapon" type="PanelContainer" parent="Safe"]
+visible = false
+layout_mode = 0
+offset_top = 42.0
+offset_right = 72.0
+offset_bottom = 60.0
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Safe/Weapon"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Safe/Weapon/Rows"]
+layout_mode = 2
+
+[node name="Condition" type="Control" parent="Safe/Weapon/Rows"]
+custom_minimum_size = Vector2(60, 4)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+script = ExtResource("2")
+
 [node name="Prompt" type="PanelContainer" parent="Safe"]
 layout_mode = 1
 anchors_preset = 7

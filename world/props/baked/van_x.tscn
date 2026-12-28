@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_u6dwb"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/van_x.png" id="4_4rdjp"]
 
-[node name="VanX" type="StaticBody2D" unique_id=52293987]
+[node name="VanX" type="StaticBody2D" unique_id=1295170034]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -13,18 +13,18 @@ script = ExtResource("1_ba4g1")
 fades = true
 cover_rect = Rect2(-67, -85, 134, 111)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=76226854]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1635919362]
 z_index = -10
 texture = ExtResource("2_3tid0")
 centered = false
 offset = Vector2(-55, -45)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1023025180]
+[node name="Visual" type="Node2D" parent="." unique_id=2140479621]
 y_sort_enabled = true
 script = ExtResource("3_u6dwb")
 texture = ExtResource("4_4rdjp")
 origin = Vector2(67, 85)
 span = Vector2(-49.214592, 49.214592)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=686087532]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=731608848]
 polygon = PackedVector2Array(-27.944859, -35.242203, 70.484406, 13.972429, 27.944859, 35.242203, -70.484406, -13.972429)

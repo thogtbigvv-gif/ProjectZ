@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/zombie/zombie.gd" id="1"]
 [ext_resource type="Resource" path="res://entities/zombie/walker.tres" id="2"]
 [ext_resource type="Script" path="res://components/directional_animator.gd" id="3"]
 [ext_resource type="SpriteFrames" path="res://assets/prototype/characters/walker/walker_frames.tres" id="4"]
 [ext_resource type="Texture2D" path="res://assets/prototype/fx/blob_shadow.png" id="5"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="6"]
 
 [sub_resource type="ConvexPolygonShape2D" id="feet"]
 points = PackedVector2Array(8.000, 0.000, 6.928, 2.000, 4.000, 3.464, 0.000, 4.000, -4.000, 3.464, -6.928, 2.000, -8.000, 0.000, -6.928, -2.000, -4.000, -3.464, -0.000, -4.000, 4.000, -3.464, 6.928, -2.000)
@@ -32,3 +33,6 @@ shape = SubResource("feet")
 
 [node name="OnScreen" type="VisibleOnScreenNotifier2D" parent="."]
 rect = Rect2(-24, -52, 48, 60)
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("6")

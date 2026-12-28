@@ -53,6 +53,7 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 	for at: Vector2 in plan.zombies:
 		var point := SpawnPoint.new()
 		point.position = Iso.tile_to_screen(at)
+		point.entity_id = EntityId.at("walker", at)
 		point.config = load(WALKER) as ZombieConfig
 		BakeUtil.add(points, point, "Walker")
 	tree.root.add_child(root)
