@@ -15,7 +15,7 @@ signal died(corpse: Corpse)
 
 const SEPARATION_RADIUS_M := 0.55
 ## States that belong to one and the same hunt.
-const HUNTING: Array[StringName] = [&"chase", &"attack", &"bash", &"stagger"]
+const HUNTING: Array[StringName] = [&"chase", &"attack", &"bash", &"stagger", &"down"]
 ## Physics frames per step while far from the player and off the screen.
 const FAR_STEP := 4
 ## Slightly different looks, one of them for each individual.
@@ -41,6 +41,8 @@ var look := Vector2.DOWN
 var home := Vector2.ZERO
 var wanted_speed := 0.0
 var attack_ready_in := 0.0
+## What is left of config.balance.
+var balance := 0.0
 var rng := RandomNumberGenerator.new()
 
 var _states: Dictionary[StringName, ZombieState] = {}
@@ -48,6 +50,7 @@ var _think_left := 0.0
 var _think_elapsed := 0.0
 var _is_far := false
 var _waited := 0.0
+var _since_blow := INF
 var _step_offset := randi() % FAR_STEP
 var _velocity := Vector2.ZERO
 var _separation := Vector2.ZERO
@@ -67,6 +70,7 @@ func _ready() -> void:
 	voice = ZombieVoice.new(self)
 	health.maximum = config.max_health * SandboxSettings.active.zombie_toughness
 	health.current = health.maximum
+	balance = config.balance
 	health.died.connect(_on_died)
 	if config.frames != null:
 		animator.sprite_frames = config.frames
@@ -83,6 +87,7 @@ func _ready() -> void:
 		&"attack": ZombieAttackState.new(self),
 		&"search": ZombieSearchState.new(self),
 		&"stagger": ZombieStaggerState.new(self),
+		&"down": ZombieDownState.new(self),
 		&"bash": ZombieBashState.new(self),
 	}
 	NoiseBus.noise_made.connect(_on_noise_made)
@@ -134,7 +139,7 @@ func load_state(data: Dictionary) -> void:
 	health.restore(maxf(data.get("health", health.maximum), 1.0))
 	perception.load_state(data.get("senses", {}))
 	var id := StringName(data.get("state", "idle"))
-	if id in [&"attack", &"stagger", &"bash"]:
+	if id in [&"attack", &"stagger", &"down", &"bash"]:
 		id = &"chase"                   # over in a moment; the chase leads back to it
 	if not _states.has(id) or (id in [&"chase", &"search"] and not perception.has_lead):
 		id = &"idle"
@@ -174,13 +179,13 @@ func face(direction: Vector2) -> void:
 	facing = Facing.from_ground(look, facing)
 
 
-## Called by the player's shove. `velocity_m` is a ground velocity.
-func receive_shove(velocity_m: Vector2) -> void:
-	_stagger(velocity_m, config.stagger_time)
+## Called by the player's shove. `velocity_m` is a ground velocity, `impact` what it costs in balance.
+func receive_shove(velocity_m: Vector2, impact := 40.0) -> void:
+	_lose_balance(impact, velocity_m, config.stagger_time)
 
 
 ## A blow. `velocity_m` is the ground velocity it is knocked back with.
-func receive_hit(amount: float, velocity_m: Vector2, stagger_time: float, source: Node2D) -> void:
+func receive_hit(amount: float, velocity_m: Vector2, stagger_time: float, source: Node2D, impact := 40.0) -> void:
 	if health.is_dead:
 		return
 	health.take_damage(amount, source)
@@ -189,7 +194,11 @@ func receive_hit(amount: float, velocity_m: Vector2, stagger_time: float, source
 	voice.say(config.hurt_sound)
 	animator.modulate = FLASH
 	create_tween().tween_property(animator, "modulate", Color.WHITE, 0.14)
-	_stagger(velocity_m, stagger_time)
+	_lose_balance(impact, velocity_m, stagger_time)
+
+
+func is_down() -> bool:
+	return state_id == &"down"
 
 
 ## Growls at the sight of prey: whoever is near and has nothing better to do comes along.
@@ -230,14 +239,23 @@ func try_bash() -> bool:
 	return true
 
 
-func _stagger(velocity_m: Vector2, duration: float) -> void:
-	var stagger := _states[&"stagger"] as ZombieStaggerState
-	stagger.push = velocity_m
-	stagger.duration = duration
+## Falls, staggers, or is not impressed.
+func _lose_balance(impact: float, velocity_m: Vector2, stagger_time: float) -> void:
 	var target := get_target()
 	if target != null:
 		perception.alert(target.global_position)
-	change_state(&"stagger")
+	if is_down():
+		return
+	_since_blow = 0.0
+	balance -= impact
+	if balance <= 0.0:
+		(_states[&"down"] as ZombieDownState).push = velocity_m
+		change_state(&"down")
+	elif state_id != &"attack" or impact >= config.steadiness:
+		var stagger := _states[&"stagger"] as ZombieStaggerState
+		stagger.push = velocity_m
+		stagger.duration = stagger_time
+		change_state(&"stagger")
 
 
 func _on_died() -> void:
@@ -256,6 +274,9 @@ func _think(elapsed: float) -> void:
 	else:
 		perception.think(elapsed, null, look)
 	voice.think(elapsed)
+	_since_blow += elapsed
+	if _since_blow > config.balance_delay:
+		balance = minf(balance + config.balance_per_second * elapsed, config.balance)
 	update_footing()
 	visible = building == null or not building.hides_inside()
 	_update_separation()

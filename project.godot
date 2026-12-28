@@ -485,6 +485,7 @@ locale/translations=PackedStringArray("res://locale/ui.en.translation", "res://l
 2d_physics/layer_5="sight"
 2d_physics/layer_6="door"
 2d_physics/layer_7="breakable"
+2d_physics/layer_8="downed"
 
 [physics]
 

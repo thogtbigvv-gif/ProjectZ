@@ -232,6 +232,14 @@ func _spawn_player() -> void:
 	player.item_use.left_over.connect(_put_down)
 	player.melee.weapon_broke.connect(func(item: ItemDefinition) -> void:
 		notices.show_toast(tr("NOTICE_BROKE") % tr(item.name_key)))
+	player.melee.weapon_worn.connect(func(item: ItemDefinition) -> void:
+		notices.show_toast(tr("NOTICE_WORN") % tr(item.name_key)))
+	player.melee.struck.connect(func(targets: int, is_critical: bool) -> void:
+		if targets > 0:
+			camera.jolt(Facing.to_ground(player.facing), 2.0 if is_critical else 1.0))
+	player.health.damaged.connect(func(_amount: float, source: Node2D) -> void:
+		if source != null:
+			camera.jolt(Iso.direction(source.global_position, player.global_position), 2.0))
 
 
 func _give_starting_kit() -> void:

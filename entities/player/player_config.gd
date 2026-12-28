@@ -18,6 +18,8 @@ extends Resource
 @export var shove_reach := 1.35
 @export_range(0, 180) var shove_half_angle_deg := 65.0
 @export var shove_knockback_speed := 3.2
+## What a shove costs a zombie in balance (100).
+@export var shove_impact := 40.0
 @export var shove_stamina := 14.0
 @export var shove_hit_time := 0.14
 @export var shove_total_time := 0.42

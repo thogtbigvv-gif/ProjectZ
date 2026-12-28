@@ -18,7 +18,10 @@ static func replace(zombie: Zombie) -> Corpse:
 	var corpse := create(zombie.config, zombie.facing, id_for(zombie.entity_id))
 	corpse.position = zombie.position
 	zombie.add_sibling(corpse)
-	corpse.animator.trigger(&"death", corpse.facing)
+	if zombie.is_down():
+		corpse.lie_still()
+	else:
+		corpse.animator.trigger(&"death", corpse.facing)
 	return corpse
 
 
@@ -49,6 +52,11 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	position = SaveFile.unpack_point(state.get("position"))
 	facing = posmod(int(state.get("facing", facing)), Facing.COUNT)
+	lie_still()
+
+
+## Skips the fall.
+func lie_still() -> void:
 	animator.show_action(&"death", facing)
 	animator.pause()
 	animator.frame = animator.sprite_frames.get_frame_count(animator.animation) - 1

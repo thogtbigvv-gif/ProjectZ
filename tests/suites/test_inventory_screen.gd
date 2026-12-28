@@ -251,7 +251,7 @@ func test_inspecting_an_item() -> void:
 	var facts := (_part("ItemFacts") as Label).text
 	check((_part("ItemName") as Label).text == "Kitchen knife", "name")
 	check((_part("ItemText") as Label).text.begins_with("Fast and quiet"), "description")
-	check("50%" in facts and "20-34" in facts and "0.20 kg" in facts, "condition, damage and weight: " + facts)
+	check("50%" in facts and "17-27" in facts and "0.20 kg" in facts, "condition, damage and weight: " + facts)
 	check(_part("Use").visible and not _part("Transfer").visible and not _part("Split").visible, "only the buttons that make sense")
 	await _click(_part("Use"))
 	check(carried.get_equipped(ItemDefinition.Slot.HAND) != null, "taken in hand")

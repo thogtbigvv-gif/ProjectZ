@@ -124,6 +124,11 @@ Door, WindowPane ─┘                 wind, fire close by, exertion, clothes �
 - `Damage` holds every formula as a pure function without dice, so each number can be tested.
 - `MeleeComponent` finds out who is hit: in reach, inside the arc, nothing in between, closest first.
   If there is no zombie, the blow lands on a closed door.
+- **Balance:** every shove and blow takes some of a zombie's 100 points (`WeaponProperties.impact`). Without any left it goes down
+  (`ZombieDownState`): harmless for three seconds, hit half as hard again, and one can step over it, because it moves to the layer *Downed*.
+  Left alone it regains its balance. Light weapons do not stop a lunge that has begun.
+- **Rhythm:** a blow asked for within the last 0.2 seconds of the one before follows it at once (`Player._is_too_early`), so timing pays and
+  hammering the button does not. Tired arms swing up to a third slower. A hit stands still for three frames and knocks the camera by one or two whole pixels.
 - The weapon in the survivor's hand is a second sprite with only the visible pixels of the weapon,
   played in step with the body. It is drawn on top, and yet arms and body cover the weapon correctly.
 - A dead zombie is replaced by a `Corpse`, a much cheaper node with a container.
@@ -183,6 +188,7 @@ What keeps large groups cheap:
 | Player, Zombie | characters |
 | Interactable | areas the player can use |
 | Sight | what blocks view and muffles sound; low objects are left out |
+| Downed | zombies lying on the ground: blows find them, nobody bumps into them |
 | Door | closed doors. Not in *World*, so paths lead through doors |
 
 ## Saving

@@ -55,8 +55,16 @@ extends Resource
 @export var attack_total_time := 0.70
 @export var attack_cooldown := 0.55
 
-@export_group("Shoved")
+@export_group("Shoved and struck")
 @export var stagger_time := 0.75
+## Shoves and blows use this up; at zero it falls. It comes back when it is left alone.
+@export var balance := 100.0
+@export var balance_per_second := 22.0
+@export var balance_delay := 1.2
+## A blow with less impact than this does not stop a lunge that has begun.
+@export var steadiness := 20.0
+## Seconds on the ground, getting up included.
+@export var down_time := 3.0
 
 @export_group("Doors")
 ## Damage per blow, seconds between blows, and how long it keeps at one door.
@@ -113,7 +121,9 @@ func individual(number: int) -> ZombieConfig:
 	var strength := _vary(rng, vary_strength)
 	one.attack_damage *= strength
 	one.door_damage *= strength
-	one.max_health *= _vary(rng, vary_health)
+	var sturdiness := _vary(rng, vary_health)
+	one.max_health *= sturdiness
+	one.balance *= sturdiness
 	var calm := _vary(rng, vary_restlessness)
 	one.idle_time_min *= calm
 	one.idle_time_max *= calm

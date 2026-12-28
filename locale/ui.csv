@@ -51,6 +51,7 @@ CONTAINER_CORPSE,Corpse,Цогцос
 CONTAINER_GROUND,On the ground,Газар дээр
 CONTAINER_EMPTY,empty,хоосон
 NOTICE_BAG_IN_USE,Empty the bag first,Эхлээд цүнхээ хоосло
+NOTICE_WORN,%s is about to break,%s хугарах дөхлөө
 NOTICE_BROKE,%s broke,%s хугарлаа
 GAME_TITLE,LAST DAWN,СҮҮЛЧИЙН ҮҮР
 MENU_CONTINUE,Continue,Үргэлжлүүлэх

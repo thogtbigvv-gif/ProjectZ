@@ -4,6 +4,8 @@ extends Node
 ## which stops run/walk stuttering at zero.
 
 signal changed(current: float, maximum: float)
+## Somebody wanted to do something and had not enough left.
+signal refused
 
 @export var maximum := 100.0
 @export var regen_per_second := 14.0
@@ -50,6 +52,14 @@ func restore(value: float, exhausted: bool) -> void:
 
 func can_spend(amount: float) -> bool:
 	return not is_exhausted and current >= amount
+
+
+## Like can_spend(), for somebody who wants to do it now.
+func demand(amount: float) -> bool:
+	if can_spend(amount):
+		return true
+	refused.emit()
+	return false
 
 
 func spend(amount: float) -> void:

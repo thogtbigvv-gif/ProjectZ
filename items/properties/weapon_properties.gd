@@ -11,6 +11,8 @@ extends ItemProperties
 @export var max_targets := 1
 @export var knockback_speed := 1.4
 @export var stagger_time := 0.4
+## How much of a zombie's balance (100) one blow takes. Without any left it falls down.
+@export var impact := 40.0
 @export var stamina := 10.0
 ## From the click to the moment it connects, and to the end of the swing.
 @export var hit_time := 0.2
@@ -29,5 +31,6 @@ extends ItemProperties
 func describe() -> PackedStringArray:
 	return PackedStringArray([
 		"%s %d-%d" % [TranslationServer.translate("STAT_DAMAGE"), roundi(damage_min), roundi(damage_max)],
+		"%s %d" % [TranslationServer.translate("STAT_IMPACT"), roundi(impact)],
 		"%s %.1f m" % [TranslationServer.translate("STAT_REACH"), reach],
 		"%s %.1f s" % [TranslationServer.translate("STAT_SPEED"), total_time]])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundEvent" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_event.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/body_fall_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/body_fall_2.wav" id="s2"]
+
+[resource]
+script = ExtResource("1")
+id = &"body_fall"
+streams = Array[AudioStream]([ExtResource("s1"), ExtResource("s2")])
+volume_db = -6.0
+pitch_spread = 0.1
+range_m = 16.0
+max_voices = 3
+priority = 3

@@ -4,9 +4,13 @@ extends Node
 ## The owner decides when a blow starts and lands.
 
 signal weapon_broke(item: ItemDefinition)
+## Emitted once, when little is left of it.
+signal weapon_worn(item: ItemDefinition)
 ## `targets` is the number of zombies hit; doors and windows count as none.
 signal struck(targets: int, is_critical: bool)
 
+## Condition below which the owner should be told.
+const WORN_AT := 0.2
 const BLOOD := Color("5b2829")
 const SPLINTERS := Color("8a6d52")
 
@@ -42,10 +46,10 @@ func strike(direction: Vector2) -> void:
 	for zombie: Zombie in targets.slice(0, weapon.max_targets):
 		var is_critical := rng.randf() < weapon.critical_chance
 		any_critical = any_critical or is_critical
-		var amount := Damage.from_weapon(weapon, rng.randf(), stack.get_condition(), energy, is_critical)
+		var amount := Damage.from_weapon(weapon, rng.randf(), stack.get_condition(), energy, is_critical) * (Damage.DOWNED_FACTOR if zombie.is_down() else 1.0)
 		var push := Iso.direction(_body.global_position, zombie.global_position) * weapon.knockback_speed
 		Burst.spawn(zombie.get_parent(), zombie.global_position, Iso.to_screen(push).normalized(), BLOOD, 14 if is_critical else 8)
-		zombie.receive_hit(amount, push, weapon.stagger_time, _body)
+		zombie.receive_hit(amount, push, weapon.stagger_time, _body, weapon.impact)
 		wear()
 		if stack.durability <= 0.0:
 			break
@@ -66,12 +70,15 @@ func wear(blows := 1.0) -> void:
 	var stack := inventory.get_equipped(ItemDefinition.Slot.HAND)
 	if stack == null:
 		return
+	var before := stack.get_condition()
 	stack.durability = maxf(stack.durability - blows, 0.0)
 	inventory.notify_equipment(ItemDefinition.Slot.HAND)
 	if stack.durability <= 0.0:
 		inventory.destroy_equipped(ItemDefinition.Slot.HAND)
 		Sounds.play(&"weapon_break", _body.global_position, _body)
 		weapon_broke.emit(stack.item)
+	elif before >= WORN_AT and stack.get_condition() < WORN_AT:
+		weapon_worn.emit(stack.item)
 
 
 ## Living zombies in reach and inside the arc with nothing in between, closest first.
@@ -90,7 +97,7 @@ func zombies_within(radius_m: float) -> Array[Zombie]:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = shape
 	query.transform = Transform2D(0.0, _body.global_position)
-	query.collision_mask = CollisionLayers.ZOMBIE
+	query.collision_mask = CollisionLayers.ZOMBIE | CollisionLayers.DOWNED
 	var found: Array[Zombie] = []
 	for hit in _body.get_world_2d().direct_space_state.intersect_shape(query):
 		if hit.collider is Zombie:

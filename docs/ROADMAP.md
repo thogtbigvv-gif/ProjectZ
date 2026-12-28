@@ -56,7 +56,10 @@ After the [plan](PHASE_4_PLAN.md). Done so far:
 - **Zombies differ** in speed, senses, patience, strength and restlessness. They follow the way their prey went, search in wider
   circles, call their neighbours, form small groups and slowly drift through the district.
 
-Still to come: combat, fatigue, sleeping and waiting, wood from furniture.
+- **Combat:** zombies lose their balance and fall, weapons differ in weight and not only in damage, blows follow each other in rhythm,
+  tired arms are slow, hits can be felt, and a worn weapon gives a warning.
+
+Still to come: fatigue, sleeping and waiting, wood from furniture.
 
 ## Known gaps
 

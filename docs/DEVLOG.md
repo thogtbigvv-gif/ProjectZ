@@ -52,6 +52,17 @@ The map is as large as before (40x40 tiles). What was added has to be useful:
 - **Drifting was simulated** for 24 minutes in three worlds with 17 zombies: groups of 3 to 5, homes up to 35 m away from
   where they began, no crowd that swallows everybody.
 
+### Stage 4: combat
+
+- **Balance instead of more damage.** A shove used to be a pause button. Three in a row now knock a zombie down, for almost half the stamina.
+  That is a way out of a kitchen, not a way to win.
+- **Weapons have a character:** the pan hardly wounds but knocks over, the knife is quick and quiet but stops nobody, the axe does everything
+  and is slow.
+- **Checked with a bot** that stands still and strikes whatever comes close, 6 fights each against individuals. One zombie: never lost, no
+  wounds with most weapons. Two: won, for 27 to 57 health points. Three: with a good weapon, barely. Four: hardly ever.
+  The knife had been the best weapon against groups and was made weaker.
+- A downed zombie twitches. Without that it looked like a corpse, which one can search.
+
 ## 2026-12-28 · Phase 3: living world
 
 Version 0.3.0. Written after the [plan](PHASE_3_PLAN.md), one feature at a time, each with its tests before the next: sound,

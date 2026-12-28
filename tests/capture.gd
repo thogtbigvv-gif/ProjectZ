@@ -51,6 +51,7 @@ const SHOTS := {
 	gap = {tile = Vector2(12.2, 32.6)},
 	kiosk = {tile = Vector2(30.6, 18.9)},
 	note = {tile = Vector2(5.4, 9.0), stage = "note"},
+	downed = {tile = Vector2(12.0, 13.4), stage = "downed"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
@@ -127,6 +128,15 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(3)
 			main.player.try_attack(Vector2(0.9, 0.4))
 			await _frames(24)
+		"downed":
+			_arm(main.player, &"frying_pan")
+			for offset: Vector2 in [Vector2(0.8, 0.5), Vector2(-0.4, 1.0), Vector2(2.6, 0.2)]:
+				var zombie := main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
+				if offset.x < 2.0:
+					zombie.receive_shove(offset, 500.0)
+			await _frames(50)
+			main.player.try_attack(Vector2(0.9, 0.4))
+			await _frames(20)
 		"door":
 			_arm(main.player, &"crowbar")
 			var doors: Array[Node] = main.district.find_children("*", "Door", true, false)

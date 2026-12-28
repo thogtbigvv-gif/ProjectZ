@@ -15,6 +15,10 @@ enum State { MOVE, SHOVE, HURT, DEAD, ATTACK }
 ## Length of the swing animation at normal speed.
 const SWING_SECONDS := 0.5
 const FOOTING_SECONDS := 0.1
+## A blow asked for this shortly before the last one is over follows it at once.
+const BUFFER_SECONDS := 0.22
+## The moment in which a blow that lands stands still.
+const IMPACT_SECONDS := 0.05
 const PRY_SECONDS := 3.0
 ## Prying wears the tool as much as this many blows.
 const PRY_WEAR := 4.0
@@ -29,6 +33,11 @@ var _velocity := Vector2.ZERO
 var _state_time := 0.0
 var _strike_landed := false
 var _strike_direction := Vector2.ZERO
+## Above 1 the arms are tired and everything takes longer.
+var _strike_slowness := 1.0
+var _impact_left := 0.0
+var _next_strike := Callable()
+var _next_strike_left := 0.0
 var _invulnerable_left := 0.0
 var _step_distance := 0.0
 var _footing_left := 0.0
@@ -52,12 +61,16 @@ func _ready() -> void:
 	input.shove_requested.connect(try_shove)
 	input.interact_requested.connect(try_interact)
 	health.died.connect(_on_died)
+	melee.struck.connect(func(targets: int, _is_critical: bool) -> void:
+		if targets > 0:
+			_impact_left = IMPACT_SECONDS)
 	item_use.started.connect(func(_stack: ItemStack) -> void: task.cancel())
 
 
 func _physics_process(delta: float) -> void:
 	_state_time += delta
 	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
+	_next_strike_left -= delta
 	_footing_left -= delta
 	if _footing_left <= 0.0:
 		_footing_left = FOOTING_SECONDS
@@ -65,6 +78,7 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.MOVE:
 			_process_move(delta, 1.0)
+			_follow_up()
 		State.HURT:
 			_process_move(delta, config.hurt_speed_factor)
 			if _state_time >= config.hurt_time:
@@ -92,17 +106,19 @@ func try_attack(aim := Vector2.ZERO) -> bool:
 	var weapon := melee.get_weapon()
 	if weapon == null:
 		return try_shove(aim)
+	if _is_too_early(try_attack.bind(aim)):
+		return false
 	if not _begin_strike(State.ATTACK, aim, weapon.reach, weapon.stamina):
 		return false
-	animator.trigger(&"swing", facing, SWING_SECONDS / weapon.total_time)
+	animator.trigger(&"swing", facing, SWING_SECONDS / (weapon.total_time * _strike_slowness))
 	melee.swing()
 	return true
 
 
 func try_shove(aim := Vector2.ZERO) -> bool:
-	if not _begin_strike(State.SHOVE, aim, config.shove_reach, config.shove_stamina):
+	if _is_too_early(try_shove.bind(aim)) or not _begin_strike(State.SHOVE, aim, config.shove_reach, config.shove_stamina):
 		return false
-	animator.trigger(&"shove", facing)
+	animator.trigger(&"shove", facing, 1.0 / _strike_slowness)
 	return true
 
 
@@ -195,9 +211,12 @@ func _process_move(delta: float, speed_factor: float) -> void:
 
 
 func _begin_strike(as_state: State, aim: Vector2, reach_m: float, cost: float) -> bool:
-	if state != State.MOVE or not stamina.can_spend(cost):
+	if state != State.MOVE or not stamina.demand(cost):
 		return false
 	stop_work()
+	_next_strike = Callable()
+	_impact_left = 0.0
+	_strike_slowness = Damage.swing_time_factor(stamina.current / stamina.maximum)
 	_strike_direction = aim if not aim.is_zero_approx() else _auto_aim(reach_m)
 	_set_facing(_strike_direction)
 	stamina.spend(cost)
@@ -210,20 +229,46 @@ func _process_strike(delta: float, hit_time: float, total_time: float) -> void:
 	is_running = false
 	_velocity = _velocity.move_toward(Vector2.ZERO, config.acceleration * delta)
 	move_on_ground(_velocity, delta)
-	if not _strike_landed and _state_time >= hit_time:
+	if _impact_left > 0.0:
+		_impact_left -= delta
+		_state_time -= delta
+		animator.pause()
+		if _impact_left <= 0.0:
+			animator.play()
+		return
+	if not _strike_landed and _state_time >= hit_time * _strike_slowness:
 		_strike_landed = true
 		if state == State.SHOVE:
 			_land_shove()
 		else:
 			melee.strike(_strike_direction)
-	if _state_time >= total_time:
+	if _state_time >= total_time * _strike_slowness:
 		_enter(State.MOVE)
+
+
+## Remembers `strike` if somebody is still busy with the last one, so that a click a moment
+## too early is not lost. Hammering the button gains nothing: only the last click counts.
+func _is_too_early(strike: Callable) -> bool:
+	if state not in [State.ATTACK, State.SHOVE, State.HURT]:
+		return false
+	_next_strike = strike
+	_next_strike_left = BUFFER_SECONDS
+	return true
+
+
+func _follow_up() -> void:
+	if not _next_strike.is_valid():
+		return
+	var strike := _next_strike
+	_next_strike = Callable()
+	if _next_strike_left > 0.0:
+		strike.call()
 
 
 func _land_shove() -> void:
 	Sounds.play(&"shove", global_position, self, config.shove_noise)
 	for zombie in melee.zombies_in_front(_strike_direction, config.shove_reach, config.shove_half_angle_deg):
-		zombie.receive_shove(Iso.direction(global_position, zombie.global_position) * config.shove_knockback_speed)
+		zombie.receive_shove(Iso.direction(global_position, zombie.global_position) * config.shove_knockback_speed, config.shove_impact)
 
 
 func _auto_aim(reach_m: float) -> Vector2:
