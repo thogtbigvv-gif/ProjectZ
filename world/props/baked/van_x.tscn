@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://data/containers/van.tres" id="6_ah2ic"]
 [ext_resource type="Script" path="res://world/props/car_alarm.gd" id="7_f661j"]
 
-[node name="VanX" type="StaticBody2D" unique_id=2085699995]
+[node name="VanX" type="StaticBody2D" unique_id=1837706524]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -16,23 +16,23 @@ script = ExtResource("1_4rdjp")
 fades = true
 cover_rect = Rect2(-67, -85, 134, 111)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=931654877]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1878807335]
 z_index = -10
 texture = ExtResource("2_kb85a")
 centered = false
 offset = Vector2(-55, -45)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1388005297]
+[node name="Visual" type="Node2D" parent="." unique_id=1847497085]
 y_sort_enabled = true
 script = ExtResource("3_ru64d")
 texture = ExtResource("4_nn2g7")
 origin = Vector2(67, 85)
 span = Vector2(-49.214592, 49.214592)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=849563508]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1595898003]
 polygon = PackedVector2Array(-27.944859, -35.242203, 70.484406, 13.972429, 27.944859, 35.242203, -70.484406, -13.972429)
 
-[node name="Container" type="Area2D" parent="." unique_id=476603306]
+[node name="Container" type="Area2D" parent="." unique_id=1270377402]
 position = Vector2(-23.985062, 11.992531)
 collision_layer = 8
 collision_mask = 0
@@ -40,8 +40,8 @@ monitoring = false
 script = ExtResource("5_mvufm")
 type = ExtResource("6_ah2ic")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=67123620]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1693425781]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
 
-[node name="Alarm" type="Node2D" parent="." unique_id=894450019]
+[node name="Alarm" type="Node2D" parent="." unique_id=733237170]
 script = ExtResource("7_f661j")

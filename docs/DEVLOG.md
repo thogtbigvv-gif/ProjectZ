@@ -66,7 +66,7 @@ The map is as large as before (40x40 tiles). What was added has to be useful:
 ### Stage 5: the body
 
 - **Tiredness lowers the ceiling of stamina.** Slower blows, less running and longer rests all follow from that, without rules of their own.
-- **It runs in game time,** unlike hunger and cold: whoever sets days of 30 minutes should also be tired in the evening. 14 quiet hours or
+- **It runs in game time,** unlike hunger and cold: whoever sets days of 30 minutes should also be tired in the evening. 13 quiet hours or
   about 11 busy ones, so that the first evening ends with looking for a bed.
 - **It never wounds.** Somebody who cannot find a safe place shall be weak, not dead.
 - **Save format 3.** Games from 0.2 and 0.3 load with a rested survivor and unlocked doors.
@@ -87,6 +87,31 @@ The map is as large as before (40x40 tiles). What was added has to be useful:
 - **Loot is never lost:** contents fall out, and an unopened cupboard rolls the same loot it would have had.
 - **Found by a test:** somebody standing where a bed was could not be reached, because the closest walkable point was in the room next door.
   Zombies now go to where the player entered the gap, take the last steps straight, and find their way out again.
+
+### Stage 8: release 0.4.0
+
+- **Balance of the night,** measured by letting the game sleep through it. At first quilts were worth 14 degrees, and one could sleep until morning in
+  thin clothes at -16 °C. Now they are worth 7:
+
+  | In a ger, -25 °C outside | Result |
+  | --- | --- |
+  | No fire, thin clothes | The cold wakes after 4.6 hours |
+  | No fire, deel and fur hat | 7.7 hours, rested |
+  | 3 pieces of firewood, thin clothes | 7.7 hours, rested, chilled in the morning |
+  | 6 pieces of firewood, thin clothes | 7.7 hours, rested, 18 °C in the room |
+
+  A night costs about 25 points of food and 40 of water.
+- **A test that failed now and then** (sneaking past at night) was not a bug of the game: since stage 3 a zombie may turn away before it notices anybody.
+  The test now holds its gaze. Twelve repetitions passed.
+
+**What was tested.** All 20 suites pass on Godot 4.8 (24,735 checks) and on 4.7.2 (24,738). The numbers differ because worlds are random.
+Saves of versions 1, 2 and 3 load from recorded files. With 200 zombies a frame of game logic takes 2.3 ms when they are calm and 2.6 to 3.4 ms when
+all hunt, on this development machine; version 0.3 was in the same range. The panels fit at both text sizes in both languages.
+
+**Builds.** Windows `.exe` and Android `.apk` (arm64 and armv7, debug key) were exported; the signature and version of the APK were checked.
+The game data of both packages was started on Linux, played, closed and started again: the position, bag, clock and weather were kept.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. Nobody has listened to the sounds or played for hours.
 
 ## 2026-12-28 · Phase 3: living world
 

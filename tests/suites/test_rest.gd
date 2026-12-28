@@ -394,6 +394,54 @@ func test_the_world_goes_on() -> void:
 	check(moved > 0, "%d of %d moved" % [moved, before.size()])
 
 
+## The question every evening: is there enough wood for the night?
+func test_nights_with_and_without_a_fire() -> void:
+	var slept := {}
+	for case: Array in [["GerA", 0, false], ["GerA", 0, true], ["GerA", 3, false], ["GerA", 6, false], ["ApartmentBlock", 0, true]]:
+		var main := await start_game()
+		await remove_zombies(main)
+		var player := main.player
+		var building := main.district.find_child(case[0], true, false) as Building
+		for door: Door in building.find_children("*", "Door", true, false):
+			door.set_open(false)
+		var climate := building.get_climate()
+		var fire := building.find_children("*", "HeatSource", true, false)[0] as HeatSource
+		var spot: RestSpot = null
+		for candidate: RestSpot in building.find_children("*", "RestSpot", true, false):
+			if candidate.quality == 1.0 and (spot == null or Iso.distance(candidate.global_position, fire.global_position) < Iso.distance(spot.global_position, fire.global_position)):
+				spot = candidate
+		main.clock.advance(fposmod(21.0 - main.clock.hour, 24.0) * 60.0)
+		main.weather.set_type(WeatherType.find(&"overcast"), 100000.0, true)
+		if case[1] > 0:
+			fire.add_fuel(90.0 * case[1])
+			fire.ignite()
+			main.clock.advance(60.0)
+		_go_to(main, spot)
+		await seconds(0.2)
+		if case[2]:
+			for id: StringName in [&"winter_deel", &"fur_hat"]:
+				player.inventory.grid.add(ItemDatabase.make(id))
+				player.inventory.equip(player.inventory.grid.stacks.back())
+			check(player.inventory.get_insulation() >= 23.0, "dressed for winter")
+		player.needs.set_values(90.0, 90.0)
+		player.body_temperature.set_value(37.0)
+		player.rest.set_value(15.0)
+		var reasons: Array[String] = []
+		player.sleep.ended.connect(func(reason: String) -> void: reasons.append(reason))
+		var before := main.clock.day * 24.0 + main.clock.hour
+		check(player.sleep.fall_asleep(spot), "%s falls asleep: %s" % [case, player.sleep.get_sleep_problem(Shelter.around(player))])
+		await wait_for(func() -> bool: return not player.sleep.is_active(), 30.0)
+		var hours := main.clock.day * 24.0 + main.clock.hour - before
+		slept[case] = hours
+		print("        %s, %d pieces of wood, %s: %.1f h, %s; room %.0f, outside %.0f, body %.1f, food %.0f, water %.0f, rest %.0f" % [case[0], case[1], "deel and hat" if case[2] else "thin clothes", hours, reasons, climate.get_temperature_at(player.global_position),
+			main.weather.outdoor_temperature, player.body_temperature.value, player.needs.satiety, player.needs.hydration, player.rest.value])
+		main.free()
+		await get_tree().physics_frame
+	check(slept[["GerA", 0, false]] < 5.0, "no fire and no coat, no night")
+	check(slept[["GerA", 0, true]] > 6.0, "warm clothes help")
+	check(slept[["GerA", 6, false]] > 7.0, "enough wood for a whole one")
+
+
 # --- the screen -----------------------------------------------------------------------------------------
 
 func test_the_panel() -> void:

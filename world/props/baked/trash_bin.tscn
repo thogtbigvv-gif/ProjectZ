@@ -6,27 +6,27 @@
 [ext_resource type="Script" path="res://loot/loot_container.gd" id="4_ef2ck"]
 [ext_resource type="Resource" path="res://data/containers/trash.tres" id="5_cwvw4"]
 
-[node name="TrashBin" type="StaticBody2D" unique_id=1980730447]
+[node name="TrashBin" type="StaticBody2D" unique_id=1029957264]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_wxjte")
 cover_rect = Rect2(-9, -23, 20, 30)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=57964360]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1252872662]
 z_index = -10
 texture = ExtResource("2_t57u8")
 centered = false
 offset = Vector2(-6, -8)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=800056755]
+[node name="Visual" type="Sprite2D" parent="." unique_id=295103623]
 texture = ExtResource("3_eiuqv")
 centered = false
 offset = Vector2(-9, -23)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1294314233]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=2092823676]
 polygon = PackedVector2Array(8.96, 0, 7.7595873, 2.24, 4.4799995, 3.8797941, -3.9165403e-07, 4.48, -4.4800005, 3.8797936, -7.7595873, 2.2400002, -8.96, -3.9165403e-07, -7.7595873, -2.2399998, -4.479999, -3.8797941, 1.0684693e-07, -4.48, 4.479999, -3.8797941, 7.759587, -2.2400007)
 
-[node name="Container" type="Area2D" parent="." unique_id=527268865]
+[node name="Container" type="Area2D" parent="." unique_id=1477493107]
 position = Vector2(-9.050967, 4.5254836)
 collision_layer = 8
 collision_mask = 0
@@ -34,5 +34,5 @@ monitoring = false
 script = ExtResource("4_ef2ck")
 type = ExtResource("5_cwvw4")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=952914854]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1266072784]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

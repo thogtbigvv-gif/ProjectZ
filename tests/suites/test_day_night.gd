@@ -231,9 +231,13 @@ func test_sneaking_past_at_night() -> void:
 			_hold(main, item)
 			main.player.health.current = 100.0
 			var zombie := main.spawn_zombie(Iso.tile_to_screen(Vector2(17.5, 21.0)), ZombieConfig.find(&"walker"))
-			zombie.face(Iso.direction(zombie.global_position, main.player.global_position))
-			await seconds(2.0)
-			var noticed := zombie.state_id not in [&"idle", &"roam"]
+			var noticed := false
+			for _i in 120:                      # it would look around or walk off by itself
+				noticed = noticed or zombie.state_id not in [&"idle", &"roam"]
+				if not noticed:
+					zombie.halt()
+					zombie.face(Iso.direction(zombie.global_position, main.player.global_position))
+				await get_tree().physics_frame
 			check(noticed == (hour == 12.0 or item == &"flashlight"), "%.0f h with %s: %s" % [hour, item, zombie.state_id])
 
 

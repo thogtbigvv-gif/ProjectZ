@@ -27,8 +27,8 @@ const FIRES := {
 }
 ## Where one can lie or sit down: [name, how well one sleeps, bedding in degrees, share of the wind kept off].
 const REST_SPOTS := {
-	bed_x = ["REST_BED", 1.0, 14.0, 0.0], bed_y = ["REST_BED", 1.0, 14.0, 0.0], mattress = ["REST_MATTRESS", 0.8, 8.0, 0.0],
-	armchair_x = ["REST_ARMCHAIR", 0.6, 5.0, 0.0], armchair_y = ["REST_ARMCHAIR", 0.6, 5.0, 0.0],
+	bed_x = ["REST_BED", 1.0, 7.0, 0.0], bed_y = ["REST_BED", 1.0, 7.0, 0.0], mattress = ["REST_MATTRESS", 0.8, 5.0, 0.0],
+	armchair_x = ["REST_ARMCHAIR", 0.6, 3.0, 0.0], armchair_y = ["REST_ARMCHAIR", 0.6, 3.0, 0.0],
 	bench = ["REST_BENCH", 0.0, 0.0, 0.0], bus_stop = ["REST_BUS_STOP", 0.0, 0.0, 0.7],
 }
 ## Wooden furniture: [toughness, firewood, planks, rags]. See Breakable.

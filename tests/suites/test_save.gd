@@ -3,6 +3,7 @@ extends TestSuite
 
 const FIXTURE := "res://tests/data/save_v1.json"
 const FIXTURE_2 := "res://tests/data/save_v2.json"
+const FIXTURE_3 := "res://tests/data/save_v3.json"
 const IDS := "res://tests/data/entity_ids.txt"
 ## In a new world with normal rules, and with the most.
 const ZOMBIES := 10
@@ -118,6 +119,7 @@ func _play(main: Main) -> void:
 	stove.ignite()
 	_fire("fire_barrel@12.90,17.40").add_fuel(45.0)           # laid but not lit
 	main.clock.advance(40.0)
+	player.rest.set_value(48.5)
 	player.body_temperature.set_value(34.5)
 	var walker := _zombie(&"walker@24.60,33.00")
 	put(walker, Vector2(25.0, 30.0))
@@ -384,6 +386,34 @@ func test_a_real_save_from_version_2_loads() -> void:
 	check(ger.temperatures[0] > main.weather.outdoor_temperature + 15.0, "warm in the ger: %.1f" % ger.temperatures[0])
 	check(_window(&"window_n@3.00,6.00").is_broken, "a broken window")
 	check(main.player.inventory.get_equipped(ItemDefinition.Slot.BODY).item.id == &"winter_deel", "a deel")
+
+
+func test_a_real_save_from_version_3_loads() -> void:
+	_overwrite(FileAccess.get_file_as_string(FIXTURE_3))
+	var main := await start_game()
+	check_near(main.player.rest.value, 48.5, 0.5, "half tired")
+	var broken := get_tree().get_nodes_in_group(&"furniture").filter(func(node: Breakable) -> bool: return node.is_broken)
+	check(broken.size() == 1 and "table" in EntityId.of(broken[0]), "one table less")
+	check(get_tree().get_node_count_in_group(&"ground_piles") == 2, "the hammer and the wood")
+	check(_door(main, Vector2(9.5, 10.0)).is_open and _door(main, Vector2(4.5, 7.0)).is_broken, "doors")
+	check(get_tree().get_nodes_in_group(&"doors").any(func(door: Door) -> bool: return door.is_locked), "some doors are still locked")
+	check(_window(&"window_n@3.00,6.00").is_broken, "a broken window")
+	check(_fire("ger_a@5.60,32.40/ger_stove").is_burning, "a burning stove")
+	check(main.player.inventory.get_equipped(ItemDefinition.Slot.HAND).item.id == &"axe", "axe")
+
+
+## Both older versions: rested, whole furniture, nobody locked in.
+func test_old_saves_know_nothing_of_the_new() -> void:
+	for fixture: String in [FIXTURE, FIXTURE_2]:
+		_overwrite(FileAccess.get_file_as_string(fixture))
+		var main := await start_game()
+		check(main.player.rest.value > 99.0, "rested")
+		check(get_tree().get_nodes_in_group(&"furniture").all(func(node: Breakable) -> bool: return not node.is_broken), "furnished")
+		var known: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(fixture)).doors
+		check(known.size() >= 8, "%s knows %d doors" % [fixture, known.size()])
+		check(get_tree().get_nodes_in_group(&"doors").all(func(door: Door) -> bool: return not door.is_locked or not known.has(EntityId.of(door))), "doors they knew are not locked")
+		main.free()
+		await get_tree().physics_frame
 
 
 ## New furniture may stand where somebody was standing when an older version saved.
