@@ -71,6 +71,7 @@ MENU_QUIT_DEAD,Quit,Гарах
 MENU_BACK,Back,Буцах
 MENU_SOUND,Sound,Дуу
 MENU_CONDITION,Your condition,Биеийн байдал
+MENU_NOTES,Notes you have read: %d,Уншсан захиас: %d
 MENU_CONTROLS,Controls,Удирдлага
 VOLUME_MASTER,Everything,Бүх дуу
 VOLUME_EFFECTS,Sounds,Чимээ
@@ -178,6 +179,7 @@ WOKE_HUNGER,Hunger wakes you up,Өлсгөлөн чамайг сэрээлээ
 WOKE_RESTED,You feel rested,Чи сайхан амарлаа
 WOKE_WAITED,Time has passed,Цаг өнгөрлөө
 ACTION_READ,Read,Унших
+NOTE_READ,(read),(уншсан)
 ACTION_PUT_DOWN,Put down,Тавих
 ACTION_LOCKED_DOOR,Locked door,Түгжээтэй хаалга
 NOTICE_LOCKED,"Locked. A crowbar would open it, or a lot of noise.","Түгжээтэй. Лоомоор онгойлгоно, эсвэл цохиж эвдэнэ."

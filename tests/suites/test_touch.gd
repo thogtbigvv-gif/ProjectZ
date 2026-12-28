@@ -180,6 +180,8 @@ func test_the_menus_fit_on_real_device_shapes() -> void:
 	check(main.save_game(), "there is something to load, so that every button shows")
 	main.player.needs.set_values(5.0, 5.0)
 	main.player.rest.set_value(5.0)
+	for note: Note in main.district.find_children("*", "Note", true, false):
+		main.player.remember_note(note.text_key)
 	for locale: String in ["en", "mn"]:
 		TranslationServer.set_locale(locale)
 		for device: String in DEVICES:
@@ -192,9 +194,20 @@ func test_the_menus_fit_on_real_device_shapes() -> void:
 				await get_tree().process_frame
 				await get_tree().process_frame
 				var safe := (main.menu.get_node(^"Safe") as Control).get_global_rect().grow(0.5)
+				var side := main.menu.get_node(^"Side") as Control
+				var column := (main.menu.get_node(^"%Column") as Control).get_global_rect()
+				check(side.size.x >= column.end.x and side.size.x < column.end.x + 20.0, "%s, %s: the sidebar (%s) is as wide as the menu (%s)" % [locale, device, side.size.x, column])
 				for part: Control in [main.menu.get_node(^"%Column"), main.menu.get_node(^"%State")]:
 					var needed := Rect2(part.global_position, part.get_combined_minimum_size())
 					check(not part.is_visible_in_tree() or safe.encloses(needed) and safe.encloses(part.get_global_rect()),
 							"%s, %s, %s: %s does not fit (%s in %s)" % [locale, device, GameMenu.Mode.find_key(mode), part.name, part.get_global_rect(), safe])
+				if mode == GameMenu.Mode.PAUSED:
+					(main.menu.get_node(^"%Notes") as Button).pressed.emit()
+					var reader := main.menu.get_node(^"%Reader") as Control
+					for _note in main.player.notes_read:
+						await get_tree().process_frame
+						await get_tree().process_frame
+						check(safe.encloses(reader.get_global_rect()), "%s, %s: a note does not fit (%s in %s)" % [locale, device, reader.get_global_rect(), safe])
+						(reader.get_node(^"Box/Row/Older") as Button).pressed.emit()
 				main.set_paused(false)
 	TranslationServer.set_locale("en")

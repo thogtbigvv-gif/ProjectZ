@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://ui/menu/sound_panel.gd" id="2"]
 [ext_resource type="Script" path="res://ui/condition_report.gd" id="3"]
 [ext_resource type="Script" path="res://ui/controls_list.gd" id="4"]
+[ext_resource type="Script" path="res://ui/notes/note_reader.gd" id="5"]
 
 [node name="GameMenu" type="CanvasLayer"]
 layer = 16
@@ -162,6 +163,13 @@ mouse_filter = 2
 theme_override_constants/separation = 4
 script = ExtResource("3")
 
+[node name="Notes" type="Button" parent="Safe/Page/State/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"ListButton"
+
 [node name="Controls" type="VBoxContainer" parent="Safe/Page/State/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -276,3 +284,52 @@ custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "MENU_BACK"
+
+[node name="Reader" type="PanelContainer" parent="Safe"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Paper"
+script = ExtResource("5")
+
+[node name="Box" type="VBoxContainer" parent="Safe/Reader"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Text" type="Label" parent="Safe/Reader/Box"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_type_variation = &"PaperText"
+autowrap_mode = 3
+
+[node name="Row" type="HBoxContainer" parent="Safe/Reader/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Older" type="Button" parent="Safe/Reader/Box/Row"]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+text = "<"
+
+[node name="Page" type="Label" parent="Safe/Reader/Box/Row"]
+layout_mode = 2
+theme_type_variation = &"PaperText"
+
+[node name="Newer" type="Button" parent="Safe/Reader/Box/Row"]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+text = ">"
+
+[node name="Done" type="Button" parent="Safe/Reader/Box/Row"]
+layout_mode = 2
+size_flags_horizontal = 10
+text = "ACTION_PUT_DOWN"

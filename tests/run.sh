@@ -5,7 +5,7 @@ set -u
 cd "$(dirname "$0")/.."
 godot="${GODOT:-godot}"
 suites=("$@")
-[ ${#suites[@]} -eq 0 ] && suites=(project iso items inventory player camera zombie combat rest furniture touch inventory_screen loot district sound day_night winter save session performance)
+[ ${#suites[@]} -eq 0 ] && suites=(project iso items inventory player camera zombie combat rest furniture touch inventory_screen loot district condition sound day_night winter save session performance)
 limit="${LIMIT:-150}"                                # seconds; a suite that hangs has failed
 logs="$(mktemp -d)"
 "$godot" --headless --path . --import >"$logs/import" 2>&1

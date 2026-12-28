@@ -45,6 +45,8 @@ var _choice_buttons: Dictionary[String, Button] = {}
 @onready var _subtitle: Label = %Subtitle
 @onready var _hint: Label = %Hint
 @onready var _saved: Label = %Saved
+@onready var _notes: Button = %Notes
+@onready var _reader: NoteReader = %Reader
 @onready var _state: Control = %State
 @onready var _report: ConditionReport = %Report
 @onready var _controls: Control = %Controls
@@ -68,6 +70,8 @@ func _ready() -> void:
 	%Back.pressed.connect(_show_rules.bind(false))
 	%Sound.pressed.connect(_show_sound.bind(true))
 	_sound.closed.connect(_show_sound.bind(false))
+	_notes.pressed.connect(_show_notes.bind(true))
+	_reader.closed.connect(_show_notes.bind(false))
 	%Start.pressed.connect(func() -> void: new_game_requested.emit(_chosen.with_new_seed()))
 	for property: String in SandboxSettings.CHOICES:
 		var label := Label.new()
@@ -104,6 +108,8 @@ func open(mode: Mode, subtitle := "") -> void:
 	_state.visible = mode == Mode.PAUSED
 	if _state.visible:
 		_report.show_state(_player)
+		_notes.visible = not _player.notes_read.is_empty()
+		_notes.text = tr("MENU_NOTES") % _player.notes_read.size()
 	_hint.text = "" if mode != Mode.DEAD else tr("DEATH_TOUCH" if _touch else "DEATH_KEYS")
 	_hint.visible = mode == Mode.DEAD
 	_show_saved_at()
@@ -126,6 +132,7 @@ func set_touch(enabled: bool) -> void:
 	_column.custom_minimum_size.x = COLUMN_TOUCH if enabled else COLUMN_PC
 	_column.add_theme_constant_override(&"separation", 3 if enabled else 8)     # six buttons for fingers fill the height
 	_sound.set_touch(enabled)
+	_reader.set_touch(enabled)
 	_controls.visible = not enabled
 	_rules.custom_minimum_size.x = 540.0 if enabled else 380.0
 	for property in _choice_buttons:
@@ -144,12 +151,12 @@ func show_saved(worked: bool) -> void:
 	_focus(_continue)
 
 
-## True while the rules or the volumes cover the buttons.
+## True while the rules, the volumes or a note cover the buttons.
 func is_in_panel() -> bool:
 	return visible and not _page.visible
 
 
-## Leaves the rules or the volumes. False if neither was open.
+## Leaves whatever covers the buttons. False if nothing does.
 func go_back() -> bool:
 	if not is_in_panel():
 		return false
@@ -184,8 +191,21 @@ func _show_sound(open_sound: bool) -> void:
 	_focus(_sound.get_first_button() if open_sound else %Sound as Button)
 
 
+func _show_notes(open_notes: bool) -> void:
+	_reader.visible = open_notes
+	_page.visible = not open_notes
+	_side.visible = not open_notes
+	if open_notes:
+		_reader.show_notes(_player.notes_read)
+		Sounds.play_interface(&"paper")
+		_focus(_reader.get_first_button())
+	else:
+		_focus(_notes)
+
+
 func _show_rules(open_rules: bool) -> void:
 	_sound.hide()
+	_reader.hide()
 	_rules.visible = open_rules
 	_page.visible = not open_rules
 	_side.visible = not open_rules
@@ -221,22 +241,22 @@ func _focus(button: Button) -> void:
 
 func _fit() -> void:
 	ScreenArea.apply(_safe)
-	_fit_title()
-	var width := roundf(_safe.position.x + _column.get_combined_minimum_size().x + 2.0 * (%Margin as Control).get_theme_constant(&"margin_left"))
+	var column := maxf(_column.custom_minimum_size.x, _fit_title())
+	var width := roundf(_safe.position.x + column + 2.0 * (%Margin as Control).get_theme_constant(&"margin_left"))
 	_side.size = Vector2(width, get_viewport().get_visible_rect().size.y)
 
 
 ## The name of the game stands in letters as large as the column allows, one word to a line.
-func _fit_title() -> void:
-	if _mode != Mode.START:
-		_title.add_theme_font_size_override(&"font_size", TITLE_SIZES[-1])
-		return
-	var words := tr(TITLES[_mode]).split(" ")
-	_title.text = "\n".join(words)
-	for size: int in TITLE_SIZES:
+## Returns how wide the title is.
+func _fit_title() -> float:
+	var lines := tr(TITLES[_mode]).split(" ") if _mode == Mode.START else PackedStringArray([tr(TITLES[_mode])])
+	_title.text = "\n".join(lines)
+	var longest := 0.0
+	for size: int in TITLE_SIZES if _mode == Mode.START else [TITLE_SIZES[-1]]:
 		_title.add_theme_font_size_override(&"font_size", size)
-		var longest := 0.0
-		for word in words:
-			longest = maxf(longest, _title.get_theme_font(&"font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+		longest = 0.0
+		for line in lines:
+			longest = maxf(longest, _title.get_theme_font(&"font").get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
 		if longest <= _column.custom_minimum_size.x:
 			break
+	return longest

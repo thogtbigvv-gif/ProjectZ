@@ -33,6 +33,8 @@ const PRY_WEAR := 4.0
 var state := State.MOVE
 var facing: int = Facing.S
 var is_running := false
+## Translation keys of the notes read so far, in the order in which they were found.
+var notes_read: Array[String] = []
 
 var _velocity := Vector2.ZERO
 var _state_time := 0.0
@@ -176,6 +178,11 @@ func begin_task(name_key: String, seconds: float, work: Callable, sound := &"", 
 	return task.start(name_key, seconds, work, sound, sound_gap)
 
 
+func remember_note(text_key: String) -> void:
+	if text_key not in notes_read:
+		notes_read.append(text_key)
+
+
 ## For SleepComponent, which also says when it is over.
 func lie_down() -> bool:
 	if state != State.MOVE:
@@ -216,7 +223,7 @@ func save_state() -> Dictionary:
 	return {position = SaveFile.pack_point(global_position), facing = facing, health = snappedf(health.current, 0.01),
 		stamina = snappedf(stamina.current, 0.01), is_exhausted = stamina.is_exhausted,
 		satiety = snappedf(needs.satiety, 0.01), hydration = snappedf(needs.hydration, 0.01),
-		rest = snappedf(rest.value, 0.01), body_temperature = snappedf(body_temperature.value, 0.001), inventory = inventory.to_dict()}
+		rest = snappedf(rest.value, 0.01), body_temperature = snappedf(body_temperature.value, 0.001), notes = notes_read, inventory = inventory.to_dict()}
 
 
 ## Returns items that no longer fit into the bag.
@@ -229,6 +236,10 @@ func load_state(data: Dictionary) -> Array[ItemStack]:
 	rest.set_value(data.get("rest", RestComponent.MAXIMUM))
 	stamina.restore(data.get("stamina", stamina.maximum), data.get("is_exhausted", false))
 	body_temperature.set_value(data.get("body_temperature", BodyTemperatureComponent.NORMAL))
+	notes_read.clear()
+	for key: Variant in data.get("notes", []):
+		if key is String and tr(key as String) != key:       # a text this version of the game has
+			remember_note(key as String)
 	return inventory.load_dict(data.get("inventory", {}))
 
 

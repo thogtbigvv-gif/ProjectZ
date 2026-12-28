@@ -63,6 +63,7 @@ const SHOTS := {
 	summary = {tile = Vector2(20.0, 20.0), hour = 15.2, stage = "summary"},
 	title = {tile = Vector2(20.0, 20.0), stage = "title"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
+	reader = {tile = Vector2(20.0, 20.0), stage = "reader"},
 	rules = {tile = Vector2(20.0, 20.0), stage = "rules"},
 	dead = {tile = Vector2(20.0, 20.0), stage = "dead"},
 }
@@ -242,9 +243,15 @@ func _stage(main: Main, stage: String) -> void:
 			main.set_paused(true, GameMenu.Mode.START)
 			await _frames(3)
 		"paused":
+			main.player.remember_note("NOTE_BUS")
 			main.inventory_screen.close()
 			main.set_paused(true)
 			await _frames(3)
+		"reader":
+			for note: Note in main.district.find_children("*", "Note", true, false).slice(0, 3):
+				main.player.remember_note(note.text_key)
+			main.set_paused(true)
+			(main.menu.get_node(^"%Notes") as Button).pressed.emit()
 		"rules":
 			main.save_game()
 			main.set_paused(true)
