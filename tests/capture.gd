@@ -20,6 +20,8 @@ const SHOTS := {
 	debug = {tile = Vector2(12.0, 18.0), debug = true},
 	chase = {tile = Vector2(20.0, 20.0), stage = "chase"},
 	shove = {tile = Vector2(20.0, 20.0), stage = "shove"},
+	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
+	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
 	dead = {tile = Vector2(20.0, 20.0), stage = "dead"},
 }
@@ -74,13 +76,35 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(2)
 			Input.parse_input_event(press)
 			await _frames(12)
+		"inventory", "container":
+			_fill_bag(main.player.inventory)
+			var box: InventoryGrid = null
+			if stage == "container":
+				box = InventoryGrid.new(6, 5, 60.0)
+				for id: StringName in [&"axe", &"canned_beef", &"milk_tea", &"boortsog", &"hard_hat", &"painkillers"]:
+					box.add(ItemDatabase.make(id, 3))
+			main.inventory_screen.open(box, "INVENTORY_TITLE")
+			main.inventory_screen.call(&"_select", main.player.inventory.grid.stacks[0], main.player.inventory.grid)
+			main.player.needs.set_values(30.0, 65.0)
+			main.player.item_use.start(main.player.inventory.grid.stacks[0], main.player.inventory.grid)
+			await _frames(30)
 		"paused":
+			main.inventory_screen.close()
 			main.set_paused(true)
 			await _frames(3)
 		"dead":
 			main.set_paused(false)
 			main.player.health.take_damage(1000.0)
 			await _frames(130)
+
+
+func _fill_bag(carried: InventoryComponent) -> void:
+	carried.load_dict({})
+	for id: StringName in [&"rucksack", &"kitchen_knife", &"winter_deel", &"fur_hat"]:
+		carried.grid.add(ItemDatabase.make(id, 1, 0.7))
+		carried.equip(carried.grid.stacks[0])
+	for id: StringName in [&"bandage", &"water_bottle", &"crowbar", &"aaruul", &"canned_peas", &"duct_tape", &"leather_jacket", &"steel_pipe"]:
+		carried.grid.add(ItemDatabase.make(id, 3, 0.4))
 
 
 func _frames(count: int) -> void:

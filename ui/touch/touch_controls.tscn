@@ -115,4 +115,3 @@ action = &"inventory"
 icon = ExtResource("13")
 normal = ExtResource("6")
 pressed = ExtResource("7")
-disabled = true

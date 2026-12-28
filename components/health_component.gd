@@ -25,3 +25,10 @@ func take_damage(amount: float, source: Node2D = null) -> void:
 	damaged.emit(amount, source)
 	if is_dead:
 		died.emit()
+
+
+func heal(amount: float) -> void:
+	if is_dead or amount <= 0.0 or current >= maximum:
+		return
+	current = minf(current + amount, maximum)
+	changed.emit(current, maximum)

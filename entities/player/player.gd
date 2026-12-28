@@ -25,6 +25,9 @@ var _step_distance := 0.0
 @onready var input: PlayerInput = $Input
 @onready var interactor: InteractionDetector = $Interactor
 @onready var animator: DirectionalAnimator = $Animator
+@onready var inventory: InventoryComponent = $Inventory
+@onready var needs: NeedsComponent = $Needs
+@onready var item_use: ItemUseComponent = $ItemUse
 
 
 func _ready() -> void:
@@ -58,6 +61,7 @@ func try_interact() -> bool:
 func try_shove(aim := Vector2.ZERO) -> bool:
 	if state != State.MOVE or not stamina.can_spend(config.shove_stamina):
 		return false
+	item_use.cancel()
 	_shove_direction = aim if not aim.is_zero_approx() else _auto_aim()
 	_set_facing(_shove_direction)
 	stamina.spend(config.shove_stamina)
@@ -72,7 +76,8 @@ func receive_hit(amount: float, source: Node2D) -> bool:
 	if state == State.DEAD or _invulnerable_left > 0.0:
 		return false
 	_invulnerable_left = config.invulnerable_time
-	health.take_damage(amount, source)
+	item_use.cancel()
+	health.take_damage(amount * (1.0 - inventory.get_protection()), source)
 	if state != State.DEAD:
 		_enter(State.HURT)
 		animator.trigger(&"hurt", facing)
@@ -83,10 +88,17 @@ func is_alive() -> bool:
 	return state != State.DEAD
 
 
+## 1 with a light load, less the closer the load gets to the limit.
+func get_load_factor() -> float:
+	return remap(clampf(inventory.get_load_ratio(), config.light_load, 1.0), config.light_load, 1.0, 1.0, config.full_load_speed)
+
+
 func _process_move(delta: float, speed_factor: float) -> void:
 	var move := input.get_move()
 	is_running = input.wants_run() and not stamina.is_exhausted and move.length() > 0.5 and state == State.MOVE
-	var speed := (config.run_speed if is_running else config.walk_speed) * speed_factor
+	if is_running:
+		item_use.cancel()
+	var speed := (config.run_speed if is_running else config.walk_speed) * speed_factor * get_load_factor()
 	_velocity = _velocity.move_toward(move.limit_length() * speed, config.acceleration * delta)
 	move_on_ground(_velocity, delta)
 	if is_running and ground_velocity.length() > 0.5:
@@ -171,6 +183,7 @@ func _animate() -> void:
 
 func _on_died() -> void:
 	_enter(State.DEAD)
+	item_use.cancel()
 	is_running = false
 	_velocity = Vector2.ZERO
 	collision_layer = 0

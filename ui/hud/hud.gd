@@ -12,6 +12,8 @@ var _prompt_key := ""
 @onready var _safe: Control = $Safe
 @onready var _health: StatBar = $Safe/Bars/Health
 @onready var _stamina: StatBar = $Safe/Bars/Stamina
+@onready var _satiety: StatBar = $Safe/Bars/Satiety
+@onready var _hydration: StatBar = $Safe/Bars/Hydration
 @onready var _prompt: PanelContainer = $Safe/Prompt
 @onready var _prompt_label: Label = $Safe/Prompt/Label
 @onready var _hint: PanelContainer = $Safe/Hint
@@ -32,6 +34,9 @@ func bind(player: Player) -> void:
 	player.health.changed.connect(_health.set_value)
 	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: _flash())
 	player.stamina.changed.connect(_stamina.set_value)
+	player.needs.changed.connect(func(satiety: float, hydration: float) -> void:
+		_satiety.reset(satiety / NeedsComponent.MAXIMUM)
+		_hydration.reset(hydration / NeedsComponent.MAXIMUM))
 	player.interactor.focus_changed.connect(_on_focus_changed)
 
 

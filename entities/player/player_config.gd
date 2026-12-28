@@ -8,6 +8,12 @@ extends Resource
 @export var acceleration := 14.0
 @export var run_stamina_per_second := 11.0
 
+@export_group("Load")
+## Share of the carrying capacity that does not slow you down.
+@export_range(0, 1) var light_load := 0.6
+## Speed factor when carrying all you can.
+@export_range(0, 1) var full_load_speed := 0.6
+
 @export_group("Shove")
 @export var shove_reach := 1.35
 @export_range(0, 180) var shove_half_angle_deg := 65.0

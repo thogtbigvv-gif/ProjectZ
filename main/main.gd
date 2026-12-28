@@ -9,9 +9,13 @@ extends Node
 var district: District
 var player: Player
 
+var _touch_mode := false
+
 @onready var camera: IsoCamera = $Camera
 @onready var hud: Hud = $Hud
 @onready var touch_controls: TouchControls = $TouchControls
+@onready var inventory_screen: InventoryScreen = $InventoryScreen
+@onready var notices: Notices = $Notices
 @onready var debug: DebugOverlay = $Debug
 
 
@@ -28,6 +32,12 @@ func _ready() -> void:
 	debug.player = player
 	debug.camera = camera
 	hud.bind(player)
+	notices.bind(player)
+	inventory_screen.bind(player)
+	inventory_screen.notice.connect(notices.show_toast)
+	inventory_screen.visibility_toggled.connect(func(is_open: bool) -> void:
+		notices.show_progress = not is_open
+		_update_touch_controls())
 	set_touch_mode(_wants_touch())
 
 
@@ -48,7 +58,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED and player != null and player.is_alive():
 		set_paused(true)
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if get_tree().paused:
+		if inventory_screen.visible and not get_tree().paused:
+			inventory_screen.close()
+		elif get_tree().paused:
 			get_tree().quit()
 		else:
 			set_paused(true)
@@ -56,16 +68,23 @@ func _notification(what: int) -> void:
 
 func set_paused(paused: bool) -> void:
 	get_tree().paused = paused
-	touch_controls.visible = _wants_touch() and not paused
+	_update_touch_controls()
 	if paused:
-		hud.show_message("PAUSED_TITLE", "PAUSED_TOUCH" if _wants_touch() else "PAUSED_KEYS")
+		hud.show_message("PAUSED_TITLE", "PAUSED_TOUCH" if _touch_mode else "PAUSED_KEYS")
 	else:
 		hud.hide_message()
 
 
 func set_touch_mode(enabled: bool) -> void:
-	touch_controls.visible = enabled
+	_touch_mode = enabled
 	hud.set_touch(enabled)
+	notices.set_touch(enabled)
+	inventory_screen.set_touch(enabled)
+	_update_touch_controls()
+
+
+func _update_touch_controls() -> void:
+	touch_controls.visible = _touch_mode and player.is_alive() and not get_tree().paused and not inventory_screen.visible
 
 
 func restart() -> void:
@@ -100,6 +119,7 @@ func spawn_zombie(at: Vector2, config: ZombieConfig) -> Zombie:
 
 
 func _on_player_died() -> void:
-	touch_controls.hide()
+	inventory_screen.close()
+	_update_touch_controls()
 	await get_tree().create_timer(1.4).timeout
-	hud.show_message("DEATH_TITLE", "DEATH_TOUCH" if _wants_touch() else "DEATH_KEYS")
+	hud.show_message("DEATH_TITLE", "DEATH_TOUCH" if _touch_mode else "DEATH_KEYS")

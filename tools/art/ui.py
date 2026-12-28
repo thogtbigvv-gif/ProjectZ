@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 
 import noise
 import palette as pal
@@ -70,6 +70,26 @@ def _bag(d):
     d.rectangle((11, 10, 12, 13), fill=(*DARK, 255))
 
 
+# 7x7 icons beside the bars on the HUD
+STATS = {
+    "health": ("red", "..#.#..,.#####.,.#####.,.#####.,..###..,...#...,......."),
+    "stamina": ("green", "...##..,..##...,.##....,.#####.,...##..,..##...,.##...."),
+    "food": ("sash", "...##..,..####.,..####.,..####.,...##..,..#....,##....."),
+    "water": ("ornament", "...#...,...#...,..###..,.#####.,.#####.,.#####.,..###.."),
+}
+
+
+def stat(name):
+    ramp, rows = STATS[name]
+    color = (*ImageColor.getrgb(pal.RAMPS[ramp][-2]), 255)
+    im = Image.new("RGBA", (7, 7))
+    for y, row in enumerate(rows.split(",")):
+        for x, c in enumerate(row):
+            if c == "#":
+                im.putpixel((x, y), color)
+    return im
+
+
 def blob_shadow():
     w, h = 26, 13
     ys, xs = np.mgrid[0:h, 0:w]
@@ -126,6 +146,8 @@ def build_all(ui: Path, icon_dir: Path, fx: Path):
         disc(d, 3, 170, 255, True).save(ui / f"{name}_pressed.png")
     for name, fn in (("run", _run), ("shove", _shove), ("interact", _hand), ("bag", _bag)):
         icon(fn).save(ui / f"icon_{name}.png")
+    for name in STATS:
+        stat(name).save(ui / f"stat_{name}.png")
     blob_shadow().save(fx / "blob_shadow.png")
     bg, fg, full = app_icon()
     full.crop((6, 6, 102, 102)).resize((192, 192), Image.NEAREST).save(icon_dir / "icon_192.png")

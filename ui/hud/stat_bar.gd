@@ -16,6 +16,13 @@ func set_value(current: float, maximum: float) -> void:
 	queue_redraw()
 
 
+## Shows a value at once, without the "recently lost" part.
+func reset(ratio: float) -> void:
+	_ratio = clampf(ratio, 0.0, 1.0)
+	_shown_loss = _ratio
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
 	if _shown_loss > _ratio:
 		var speed := maxf(0.35, (_shown_loss - _ratio) * 3.0)     # big hits drain faster

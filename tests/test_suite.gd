@@ -7,6 +7,8 @@ var failures := PackedStringArray()
 var checks := 0
 var current := ""
 
+var _finger_at: Dictionary[int, Vector2] = {}
+
 
 func before_each() -> void:
 	pass
@@ -69,6 +71,7 @@ func touch(index: int, at: Vector2, down: bool) -> void:
 	event.index = index
 	event.position = get_viewport().get_stretch_transform() * at
 	event.pressed = down
+	_finger_at[index] = event.position
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 
@@ -77,6 +80,8 @@ func drag(index: int, at: Vector2) -> void:
 	var event := InputEventScreenDrag.new()
 	event.index = index
 	event.position = get_viewport().get_stretch_transform() * at
+	event.relative = event.position - _finger_at.get(index, event.position)
+	_finger_at[index] = event.position
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 

@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/notices/notices.gd" id="1"]
+[ext_resource type="Script" path="res://ui/hud/stat_bar.gd" id="2"]
+
+[node name="Notices" type="CanvasLayer"]
+layer = 14
+script = ExtResource("1")
+
+[node name="Safe" type="Control" parent="."]
+theme = ExtResource("theme")
+layout_mode = 3
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="Toast" type="PanelContainer" parent="Safe"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -38.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Safe/Toast"]
+layout_mode = 2
+
+[node name="Progress" type="PanelContainer" parent="Safe"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -112.0
+offset_bottom = -88.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="Safe/Progress"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Label" type="Label" parent="Safe/Progress/Box"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Bar" type="Control" parent="Safe/Progress/Box"]
+custom_minimum_size = Vector2(96, 5)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2")
+fill = Color(0.773, 0.627, 0.353, 1)
