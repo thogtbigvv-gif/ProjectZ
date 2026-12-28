@@ -109,7 +109,7 @@ Saves of versions 1, 2 and 3 load from recorded files. The panels fit at both te
 
 **Performance.** Versions 0.3 and 0.4 were measured in turns, three times each, with 200 zombies on the same machine. Script and physics per frame,
 on average: calm 2.3 ms before and 3.1 ms now, all hunting 3.3 ms before and 3.6 ms now. Turning heads, groups and drifting cost about a third more
-for calm zombies. The district has 10 of them, 17 at most, so this is far below what a phone would notice, but it counts for bigger maps.
+for calm zombies. The district has 10 of them, 17 at most, so it should hardly matter there. It has not been measured on a phone.
 
 **Builds.** Windows `.exe` and Android `.apk` (arm64 and armv7, debug key) were exported; the signature and version of the APK were checked.
 The game data of both packages was started on Linux, played, closed and started again: the position, bag, clock and weather were kept.
