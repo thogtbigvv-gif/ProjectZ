@@ -27,6 +27,12 @@ func take_damage(amount: float, source: Node2D = null) -> void:
 		died.emit()
 
 
+## Sets the value without anybody being hurt or healed, e.g. after loading.
+func restore(value: float) -> void:
+	current = clampf(value, 0.0, maximum)
+	changed.emit(current, maximum)
+
+
 func heal(amount: float) -> void:
 	if is_dead or amount <= 0.0 or current >= maximum:
 		return

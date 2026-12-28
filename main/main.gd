@@ -1,6 +1,7 @@
 class_name Main
 extends Node
-## Runs one session: loads the district, places everybody, wires camera and UI.
+## Runs the session: loads the district, places everybody, wires camera and UI, and
+## starts, saves and loads games.
 
 @export var district_scene: PackedScene
 @export var player_scene: PackedScene
@@ -11,6 +12,10 @@ extends Node
 var district: District
 var player: Player
 
+## Rules of the very first game, before there is a save. Null = the normal ones in a
+## random world.
+var first_settings: SandboxSettings
+
 var _touch_mode := false
 
 @onready var item_drops: ItemDrops = $ItemDrops
@@ -20,17 +25,91 @@ var _touch_mode := false
 @onready var inventory_screen: InventoryScreen = $InventoryScreen
 @onready var notices: Notices = $Notices
 @onready var debug: DebugOverlay = $Debug
+@onready var menu: GameMenu = $GameMenu
 
 
 func _ready() -> void:
+	inventory_screen.drop_requested.connect(drop_item)
+	inventory_screen.notice.connect(notices.show_toast)
+	inventory_screen.visibility_toggled.connect(func(is_open: bool) -> void:
+		notices.show_progress = not is_open
+		_update_touch_controls())
+	menu.continued.connect(set_paused.bind(false))
+	menu.save_requested.connect(func() -> void: menu.show_saved(save_game()))
+	menu.load_requested.connect(load_game)
+	menu.new_game_requested.connect(start_session)
+	menu.quit_requested.connect(_quit)
+	($Autosave as Timer).timeout.connect(_autosave)
+	_touch_mode = _wants_touch()
+	if load_game():
+		set_paused(true)
+		hud.show_message("GAME_TITLE", "PAUSED_TOUCH" if _touch_mode else "PAUSED_KEYS")
+		menu.open(GameMenu.Mode.START)
+	else:
+		start_session(first_settings if first_settings != null else SandboxSettings.new().with_new_seed())
+	set_touch_mode(_touch_mode)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var tapped := event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed
+	if event.is_action_pressed(&"pause") and menu.go_back():
+		return
+	if menu.is_choosing_rules():
+		return
+	if not player.is_alive():
+		if hud.is_message_visible() and (tapped or event.is_action_pressed(&"interact")):
+			get_viewport().set_input_as_handled()
+			restart()
+	elif event.is_action_pressed(&"pause"):
+		set_paused(not get_tree().paused)
+	elif get_tree().paused and tapped:
+		set_paused(false)
+
+
+func _notification(what: int) -> void:
+	if player == null:
+		return
+	match what:
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			_autosave()
+		NOTIFICATION_APPLICATION_PAUSED:
+			# Phones: a call or app switch must not cost the player their life, and the
+			# system may end the game at any time from here on.
+			if player.is_alive():
+				if not get_tree().paused:
+					set_paused(true)
+				_autosave()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			if menu.go_back():
+				return
+			if inventory_screen.visible and not get_tree().paused:
+				inventory_screen.close()
+			elif get_tree().paused or not player.is_alive():
+				_quit()
+			else:
+				set_paused(true)
+
+
+# --- games ---------------------------------------------------------------------------------
+
+## Replaces the running session, if any, with a new one or, given `saved`, an old one.
+func start_session(settings: SandboxSettings, saved := {}) -> void:
+	inventory_screen.close()
+	if district != null:
+		district.free()
+	SandboxSettings.active = settings
+	EntityId.next_number = 1
 	district = district_scene.instantiate() as District
 	district.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(district)
 	move_child(district, 0)
 	item_drops.parent = district.sorted
 	_spawn_player()
-	_give_starting_kit()
-	_spawn_zombies()
+	if saved.is_empty():
+		_give_starting_kit()
+		_spawn_zombies()
+	else:
+		SessionState.restore(self, saved)
 	camera.bounds_tiles = district.get_camera_bounds()
 	camera.target = player
 	camera.snap_to_target()
@@ -39,51 +118,62 @@ func _ready() -> void:
 	hud.bind(player)
 	notices.bind(player)
 	inventory_screen.bind(player)
-	player.inventory.equipment_changed.connect(func(_slot: ItemDefinition.Slot) -> void:
-		touch_controls.set_armed(player.melee.get_weapon() != null))
-	player.melee.weapon_broke.connect(func(item: ItemDefinition) -> void:
-		notices.show_toast(tr("NOTICE_BROKE") % tr(item.name_key)))
-	player.container_opened.connect(inventory_screen.open_container)
-	inventory_screen.drop_requested.connect(drop_item)
-	inventory_screen.notice.connect(notices.show_toast)
-	inventory_screen.visibility_toggled.connect(func(is_open: bool) -> void:
-		notices.show_progress = not is_open
-		_update_touch_controls())
-	set_touch_mode(_wants_touch())
+	touch_controls.set_armed(player.melee.get_weapon() != null)
+	($Autosave as Timer).start()
+	set_paused(false)
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func save_game() -> bool:
 	if not player.is_alive():
-		var tapped := event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed
-		if hud.is_message_visible() and (tapped or event.is_action_pressed(&"interact")):
-			get_viewport().set_input_as_handled()
-			restart()
-	elif event.is_action_pressed(&"pause"):
-		set_paused(not get_tree().paused)
-	elif get_tree().paused and event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
-		set_paused(false)
+		return false
+	var error := SaveFile.write(SessionState.capture(self))
+	if error != OK:
+		push_warning("Saving failed: " + error_string(error))
+	return error == OK
 
 
-func _notification(what: int) -> void:
-	# Phones: a call or app switch must not cost the player their life.
-	if what == NOTIFICATION_APPLICATION_PAUSED and player != null and player.is_alive():
-		set_paused(true)
-	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if inventory_screen.visible and not get_tree().paused:
-			inventory_screen.close()
-		elif get_tree().paused:
-			get_tree().quit()
-		else:
-			set_paused(true)
+## False if there is nothing that can be loaded; the running session then goes on.
+func load_game() -> bool:
+	var result := SaveFile.read()
+	if not result.data.is_empty():
+		start_session(SandboxSettings.from_dict(result.data.settings), result.data)
+	match result.problem:
+		"newer":
+			notices.show_toast(tr("NOTICE_SAVE_NEWER"))
+		"damaged":
+			notices.show_toast(tr("NOTICE_SAVE_LOST" if result.data.is_empty() else "NOTICE_SAVE_DAMAGED"))
+	return not result.data.is_empty()
+
+
+## After death: back to the last save, or a new world with the same rules.
+func restart() -> void:
+	if not SaveFile.exists() or not load_game():
+		start_session(SandboxSettings.active.with_new_seed())
 
 
 func set_paused(paused: bool) -> void:
+	if paused:
+		inventory_screen.close()
 	get_tree().paused = paused
 	_update_touch_controls()
 	if paused:
 		hud.show_message("PAUSED_TITLE", "PAUSED_TOUCH" if _touch_mode else "PAUSED_KEYS")
+		menu.open(GameMenu.Mode.PAUSED)
 	else:
 		hud.hide_message()
+		menu.hide()
+
+
+func _autosave() -> void:
+	if player.is_alive() and not save_game():
+		notices.show_toast(tr("NOTICE_SAVE_FAILED"))
+
+
+func _quit() -> void:
+	if player.is_alive() and not save_game():
+		menu.show_saved(false)          # stay, rather than lose the game without a word
+		return
+	get_tree().quit()
 
 
 func set_touch_mode(enabled: bool) -> void:
@@ -91,16 +181,12 @@ func set_touch_mode(enabled: bool) -> void:
 	hud.set_touch(enabled)
 	notices.set_touch(enabled)
 	inventory_screen.set_touch(enabled)
+	menu.set_touch(enabled)
 	_update_touch_controls()
 
 
 func _update_touch_controls() -> void:
 	touch_controls.visible = _touch_mode and player.is_alive() and not get_tree().paused and not inventory_screen.visible
-
-
-func restart() -> void:
-	get_tree().paused = false
-	get_tree().reload_current_scene()
 
 
 ## Touch UI on phones, or on a PC with `-- --touch` for testing.
@@ -112,8 +198,14 @@ func _wants_touch() -> bool:
 func _spawn_player() -> void:
 	player = player_scene.instantiate() as Player
 	player.position = district.player_start.position
-	player.died.connect(_on_player_died)
+	player.died.connect(_on_player_died.bind(player))
+	player.container_opened.connect(inventory_screen.open_container)
 	district.sorted.add_child(player)
+	player.needs.rate = SandboxSettings.active.needs_rate
+	player.inventory.equipment_changed.connect(func(_slot: ItemDefinition.Slot) -> void:
+		touch_controls.set_armed(player.melee.get_weapon() != null))
+	player.melee.weapon_broke.connect(func(item: ItemDefinition) -> void:
+		notices.show_toast(tr("NOTICE_BROKE") % tr(item.name_key)))
 
 
 func _give_starting_kit() -> void:
@@ -138,20 +230,23 @@ func drop_item(stack: ItemStack, from: InventoryGrid) -> void:
 
 func _spawn_zombies() -> void:
 	for point in district.get_spawn_points():
-		spawn_zombie(point.position, point.config, point.entity_id)
+		if point.is_wanted():
+			spawn_zombie(point.position, point.config, point.entity_id)
 
 
 func spawn_zombie(at: Vector2, config: ZombieConfig, id := &"") -> Zombie:
 	var zombie := zombie_scene.instantiate() as Zombie
 	zombie.config = config
-	zombie.entity_id = id
+	zombie.entity_id = id if not id.is_empty() else EntityId.create("zombie")
 	zombie.position = at
 	district.sorted.add_child(zombie)
 	return zombie
 
 
-func _on_player_died() -> void:
+func _on_player_died(who: Player) -> void:
 	inventory_screen.close()
 	_update_touch_controls()
 	await get_tree().create_timer(1.4).timeout
-	hud.show_message("DEATH_TITLE", "DEATH_TOUCH" if _touch_mode else "DEATH_KEYS")
+	if player == who:                   # otherwise another game was started meanwhile
+		hud.show_message("DEATH_TITLE", "DEATH_TOUCH" if _touch_mode else "DEATH_KEYS")
+		menu.open(GameMenu.Mode.DEAD)

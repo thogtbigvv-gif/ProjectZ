@@ -17,6 +17,7 @@ func before_each() -> void:
 func after_each() -> void:
 	for child in get_children():
 		child.queue_free()
+	SaveFile.delete()
 	release_all_input()
 	get_tree().paused = false
 	await get_tree().process_frame
@@ -96,6 +97,7 @@ func release_all_input() -> void:
 
 func start_game() -> Main:
 	var main := (load("res://main/main.tscn") as PackedScene).instantiate() as Main
+	main.first_settings = SandboxSettings.active       # a known world
 	add_child(main)
 	await get_tree().physics_frame
 	# The navigation map is built on a worker thread, which needs real time while the

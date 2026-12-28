@@ -98,6 +98,25 @@ func change_state(new_id: StringName) -> void:
 	state_changed.emit(new_id)
 
 
+func save_state() -> Dictionary:
+	return {type = String(config.id), position = SaveFile.pack_point(global_position), home = SaveFile.pack_point(home),
+		look = snappedf(look.angle(), 0.001), health = snappedf(health.current, 0.01), state = String(state_id), senses = perception.save_state()}
+
+
+## Its position was set when it was spawned.
+func load_state(data: Dictionary) -> void:
+	home = SaveFile.unpack_point(data.get("home"), global_position)
+	face(Vector2.from_angle(data.get("look", 0.0)))
+	health.restore(maxf(data.get("health", health.maximum), 1.0))
+	perception.load_state(data.get("senses", {}))
+	var id := StringName(data.get("state", "idle"))
+	if id in [&"attack", &"stagger", &"bash"]:
+		id = &"chase"                   # over in a moment; the chase leads back to it
+	if not _states.has(id) or (id in [&"chase", &"search"] and not perception.has_lead):
+		id = &"idle"
+	change_state(id)
+
+
 ## The living player, or null.
 func get_target() -> Player:
 	var player := get_tree().get_first_node_in_group(&"player") as Player

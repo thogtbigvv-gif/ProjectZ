@@ -5,7 +5,7 @@ extends Node
 ##
 ## Exit code 0 only if every check passed. tests/run.sh also fails on engine errors.
 
-const SUITES := ["project", "iso", "items", "inventory", "player", "camera", "zombie", "combat", "touch", "inventory_screen", "loot", "session", "performance"]
+const SUITES := ["project", "iso", "items", "inventory", "player", "camera", "zombie", "combat", "touch", "inventory_screen", "loot", "save", "session", "performance"]
 
 
 func _ready() -> void:
@@ -13,6 +13,7 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	SaveFile.directory = "user://test_saves/%d" % OS.get_process_id()
 	var wanted := OS.get_cmdline_user_args()
 	var failed := 0
 	var total := 0
@@ -44,5 +45,7 @@ func _run() -> void:
 		total += suite.checks
 		suite.queue_free()
 		await get_tree().process_frame
+	SaveFile.delete()
+	DirAccess.remove_absolute(SaveFile.directory)
 	print("RESULT: %d checks, %d failed" % [total, failed])
 	get_tree().quit(1 if failed > 0 or total == 0 else 0)

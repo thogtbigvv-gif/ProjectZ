@@ -7,6 +7,17 @@ extends RefCounted
 ##   apartment_block@3.00,4.00/fridge@0.35,0.35
 
 
+## Number of the next thing that comes into being during play. Saved with the session,
+## so that a number is never given out twice.
+static var next_number := 1
+
+
+## A new ID for something that no blueprint placed, e.g. "pile#12".
+static func create(kind: String) -> StringName:
+	next_number += 1
+	return StringName("%s#%d" % [kind, next_number - 1])
+
+
 static func of(node: Node) -> String:
 	var parts := PackedStringArray()
 	while node != null:

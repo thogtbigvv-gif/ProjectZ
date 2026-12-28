@@ -1,0 +1,126 @@
+class_name GameMenu
+extends CanvasLayer
+## Buttons under the title that the HUD shows at the start, in a pause and after death,
+## and the rules for a new game. Only reports what was chosen; Main acts on it.
+
+signal continued
+signal save_requested
+signal load_requested
+signal new_game_requested(settings: SandboxSettings)
+signal quit_requested
+
+enum Mode { START, PAUSED, DEAD }
+
+const BUTTON_PC := Vector2(120, 20)
+const BUTTON_TOUCH := Vector2(150, 40)
+
+var _touch := false
+var _chosen := SandboxSettings.new()
+var _choice_buttons: Dictionary[String, Button] = {}
+
+@onready var _safe: Control = $Safe
+@onready var _buttons: GridContainer = %Buttons
+@onready var _continue: Button = %Continue
+@onready var _save: Button = %Save
+@onready var _load: Button = %Load
+@onready var _rules: PanelContainer = %Rules
+@onready var _choices: GridContainer = %Choices
+@onready var _warning: Label = %Warning
+
+
+func _ready() -> void:
+	hide()
+	_continue.pressed.connect(continued.emit)
+	_save.pressed.connect(save_requested.emit)
+	_load.pressed.connect(load_requested.emit)
+	%NewGame.pressed.connect(_show_rules.bind(true))
+	%Quit.pressed.connect(quit_requested.emit)
+	%Back.pressed.connect(_show_rules.bind(false))
+	%Start.pressed.connect(func() -> void: new_game_requested.emit(_chosen.with_new_seed()))
+	for property: String in SandboxSettings.CHOICES:
+		var label := Label.new()
+		label.text = "SETTING_" + property.to_upper()
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_choices.add_child(label)
+		var button := Button.new()
+		button.pressed.connect(_next_choice.bind(property))
+		_choices.add_child(button)
+		_choice_buttons[property] = button
+	set_touch(false)
+	get_viewport().size_changed.connect(_fit)
+	_fit()
+
+
+func open(mode: Mode) -> void:
+	_continue.visible = mode != Mode.DEAD
+	_save.visible = mode == Mode.PAUSED
+	_save.text = "MENU_SAVE"
+	_save.disabled = false
+	(%Quit as Button).text = "MENU_QUIT_DEAD" if mode == Mode.DEAD else "MENU_QUIT"
+	_load.visible = mode != Mode.START and SaveFile.exists()
+	_chosen = SandboxSettings.active.duplicate() as SandboxSettings
+	for property in _choice_buttons:
+		_show_choice(property)
+	show()
+	_show_rules(false)
+
+
+func set_touch(enabled: bool) -> void:
+	_touch = enabled
+	_buttons.columns = 2 if enabled else 1
+	for node: Control in find_children("*", "Label", true, false) + find_children("*", "Button", true, false):
+		node.add_theme_font_size_override(&"font_size", 16 if enabled else 8)
+		if node is Button:
+			node.custom_minimum_size = BUTTON_TOUCH if enabled else BUTTON_PC
+
+
+## Tells the player whether saving worked.
+func show_saved(worked: bool) -> void:
+	_save.text = "MENU_SAVED" if worked else "MENU_SAVE_FAILED"
+	_save.disabled = worked
+	_load.visible = SaveFile.exists()
+	_focus(_continue)
+
+
+func is_choosing_rules() -> bool:
+	return visible and _rules.visible
+
+
+## Leaves the rules for a new game. False if they were not open.
+func go_back() -> bool:
+	if not is_choosing_rules():
+		return false
+	_show_rules(false)
+	return true
+
+
+func _show_rules(open_rules: bool) -> void:
+	_rules.visible = open_rules
+	_buttons.visible = not open_rules
+	_warning.visible = SaveFile.exists()
+	if open_rules:
+		_focus(%Start as Button)
+	else:
+		_focus(_continue if _continue.visible else _load if _load.visible else %NewGame as Button)
+
+
+func _next_choice(property: String) -> void:
+	var values: Array = SandboxSettings.CHOICES[property].values()
+	_chosen.set(property, values[(values.find(_chosen.get(property)) + 1) % values.size()])
+	_show_choice(property)
+
+
+func _show_choice(property: String) -> void:
+	var levels: Dictionary = SandboxSettings.CHOICES[property]
+	var level: Variant = levels.find_key(_chosen.get(property))
+	_choice_buttons[property].text = level if level != null else "LEVEL_CUSTOM"
+
+
+## Keyboard players can use arrows and Enter. On a phone the frame would only confuse.
+func _focus(button: Button) -> void:
+	if not _touch:
+		button.grab_focus()
+
+
+func _fit() -> void:
+	ScreenArea.apply(_safe)

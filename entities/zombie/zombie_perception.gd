@@ -79,6 +79,19 @@ func set_lead(position: Vector2) -> void:
 	has_lead = true
 
 
+func save_state() -> Dictionary:
+	return {awareness = snappedf(awareness, 0.01), lead = SaveFile.pack_point(lead) if has_lead else [], is_sure = is_sure,
+		time_since_seen = snappedf(minf(time_since_seen, 9999.0), 0.01)}
+
+
+func load_state(state: Dictionary) -> void:
+	awareness = clampf(state.get("awareness", 0.0), 0.0, 1.0)
+	is_sure = state.get("is_sure", false)
+	time_since_seen = state.get("time_since_seen", INF)
+	has_lead = not (state.get("lead", []) as Array).is_empty()
+	lead = SaveFile.unpack_point(state.get("lead"))
+
+
 func forget() -> void:
 	awareness = 0.0
 	has_lead = false

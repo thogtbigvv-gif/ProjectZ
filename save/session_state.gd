@@ -1,0 +1,67 @@
+class_name SessionState
+extends RefCounted
+## Turns the running session into plain data and back. Every entity describes itself
+## with save_state() and load_state(); this only decides who is asked and in what order.
+##
+## Everything is stored under its EntityId, so the district can change between versions:
+## what is missing from the save stays as the district has it.
+
+
+static func capture(main: Main) -> Dictionary:
+	var data := {
+		settings = SandboxSettings.active.to_dict(),
+		next_id = EntityId.next_number,
+		player = main.player.save_state(),
+		zombies = _collect(main, &"zombies"),
+		corpses = _collect(main, &"corpses"),
+		piles = _collect(main, &"ground_piles"),
+		doors = _collect(main, &"doors"),
+		containers = {},
+	}
+	for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
+		if container.is_opened():
+			data.containers[EntityId.of(container)] = container.save_state()
+	return data
+
+
+## Fills a freshly loaded district that has a player but nobody else.
+static func restore(main: Main, data: Dictionary) -> void:
+	EntityId.next_number = int(data.get("next_id", 1))
+	for id: String in data.piles:
+		main.item_drops.create_pile(SaveFile.unpack_point(data.piles[id].get("position")), StringName(id))
+	for id: String in data.corpses:
+		var corpse := Corpse.create(_config(data.corpses[id]), 0, StringName(id))
+		main.district.sorted.add_child(corpse)
+		corpse.load_state(data.corpses[id])
+	# Containers include those of piles and corpses, so these must exist by now.
+	for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
+		var id := EntityId.of(container)
+		if data.containers.has(id):
+			container.load_state(data.containers[id])
+	for pile: GroundPile in main.get_tree().get_nodes_in_group(&"ground_piles"):
+		pile.watch()
+	for door: Door in main.get_tree().get_nodes_in_group(&"doors"):
+		var id := EntityId.of(door)
+		if data.doors.has(id):
+			door.load_state(data.doors[id])
+	for stack in main.player.load_state(data.player):
+		main.item_drops.drop(stack, main.player.global_position)
+	for id: String in data.zombies:
+		var state: Dictionary = data.zombies[id]
+		main.spawn_zombie(SaveFile.unpack_point(state.get("position")), _config(state), StringName(id)).load_state(state)
+	# A spawn point that is neither alive nor dead in the save is new in this version.
+	for point in main.district.get_spawn_points():
+		if point.is_wanted() and not data.zombies.has(String(point.entity_id)) and not data.corpses.has(Corpse.id_for(point.entity_id)):
+			main.spawn_zombie(point.position, point.config, point.entity_id)
+
+
+static func _collect(main: Main, group: StringName) -> Dictionary:
+	var result := {}
+	for node in main.get_tree().get_nodes_in_group(group):
+		if not node.is_queued_for_deletion():
+			result[EntityId.of(node)] = node.call(&"save_state")
+	return result
+
+
+static func _config(state: Dictionary) -> ZombieConfig:
+	return ZombieConfig.find(StringName(state.get("type", "walker")))

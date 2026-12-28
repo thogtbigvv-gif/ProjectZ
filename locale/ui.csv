@@ -7,8 +7,8 @@ PAUSED_TITLE,PAUSED,ТҮР ЗОГССОН
 PAUSED_KEYS,Press Esc to continue,Үргэлжлүүлэх бол Esc дар
 PAUSED_TOUCH,Tap to continue,Үргэлжлүүлэх бол дэлгэцэд хүр
 DEATH_TITLE,YOU DIED,ЧИ ҮХЛЭЭ
-DEATH_KEYS,Press E to try again,Дахин эхлэх бол E дар
-DEATH_TOUCH,Tap to try again,Дахин эхлэх бол дэлгэцэд хүр
+DEATH_KEYS,Press E to try again,Дахин оролдох бол E дар
+DEATH_TOUCH,Tap to try again,Дахин оролдох бол дэлгэцэд хүр
 INVENTORY_TITLE,Inventory,Үүргэвч
 SLOT_HEAD,Head,Толгой
 SLOT_BODY,Body,Бие
@@ -52,3 +52,34 @@ CONTAINER_GROUND,On the ground,Газар дээр
 CONTAINER_EMPTY,empty,хоосон
 NOTICE_BAG_IN_USE,Empty the bag first,Эхлээд цүнхээ хоосло
 NOTICE_BROKE,%s broke,%s хугарлаа
+GAME_TITLE,LAST DAWN,СҮҮЛЧИЙН ҮҮР
+MENU_CONTINUE,Continue,Үргэлжлүүлэх
+MENU_SAVE,Save,Хадгалах
+MENU_SAVED,Saved,Хадгалсан
+MENU_SAVE_FAILED,Could not save,Хадгалж чадсангүй
+MENU_LOAD,Load last save,Сүүлийн хадгалалт
+MENU_NEW_GAME,New game,Шинэ тоглоом
+MENU_QUIT,Save and quit,Хадгалаад гарах
+MENU_QUIT_DEAD,Quit,Гарах
+MENU_BACK,Back,Буцах
+MENU_START,Start,Эхлэх
+MENU_REPLACES_SAVE,Your current save will be replaced.,Одоогийн хадгалалт солигдоно.
+SETTING_ZOMBIE_AMOUNT,Zombies,Зомбины тоо
+SETTING_ZOMBIE_TOUGHNESS,Zombie health,Зомбины тэсвэр
+SETTING_LOOT_AMOUNT,Loot,Олдоц
+SETTING_NEEDS_RATE,Hunger and thirst,Өлсөх ба цангах
+LEVEL_FEW,Few,Цөөн
+LEVEL_NORMAL,Normal,Дунд
+LEVEL_MANY,Many,Олон
+LEVEL_WEAK,Weak,Сул
+LEVEL_TOUGH,Tough,Хатуу
+LEVEL_SCARCE,Scarce,Ховор
+LEVEL_PLENTY,Plenty,Элбэг
+LEVEL_OFF,Off,Унтраасан
+LEVEL_SLOW,Slow,Удаан
+LEVEL_FAST,Fast,Хурдан
+LEVEL_CUSTOM,Custom,Өөр
+NOTICE_SAVE_DAMAGED,The last save was damaged. An older one was loaded.,Сүүлийн хадгалалт эвдэрсэн тул өмнөхийг нь ачааллаа.
+NOTICE_SAVE_LOST,The save was damaged and could not be loaded.,Хадгалалт эвдэрсэн тул ачаалж чадсангүй.
+NOTICE_SAVE_NEWER,This save needs a newer version of the game.,Энэ хадгалалтад тоглоомын шинэ хувилбар хэрэгтэй.
+NOTICE_SAVE_FAILED,Could not save the game,Тоглоомыг хадгалж чадсангүй

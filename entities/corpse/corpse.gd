@@ -14,11 +14,15 @@ var facing: int = Facing.S
 
 ## Takes the place of `zombie`, falling over where it stood.
 static func replace(zombie: Zombie) -> Corpse:
-	var corpse := create(zombie.config, zombie.facing, StringName("corpse:" + zombie.entity_id))
+	var corpse := create(zombie.config, zombie.facing, id_for(zombie.entity_id))
 	corpse.position = zombie.position
 	zombie.add_sibling(corpse)
 	corpse.animator.trigger(&"death", corpse.facing)
 	return corpse
+
+
+static func id_for(zombie_id: StringName) -> StringName:
+	return StringName("corpse:" + zombie_id)
 
 
 static func create(of_config: ZombieConfig, towards: int, id: StringName) -> Corpse:
@@ -35,7 +39,14 @@ func _ready() -> void:
 	animator.show_action(&"death", facing)
 
 
-## Already lying there, e.g. after loading.
-func settle() -> void:
+func save_state() -> Dictionary:
+	return {type = String(config.id), position = SaveFile.pack_point(position), facing = facing}
+
+
+## It fell some time ago and is lying there already.
+func load_state(state: Dictionary) -> void:
+	position = SaveFile.unpack_point(state.get("position"))
+	facing = posmod(int(state.get("facing", facing)), Facing.COUNT)
+	animator.show_action(&"death", facing)
 	animator.pause()
 	animator.frame = animator.sprite_frames.get_frame_count(animator.animation) - 1

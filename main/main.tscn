@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://ui/inventory/inventory_screen.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://ui/notices/notices.tscn" id="10"]
 [ext_resource type="Script" path="res://world/item_drops.gd" id="11"]
+[ext_resource type="PackedScene" path="res://ui/menu/game_menu.tscn" id="12"]
 
 [node name="Main" type="Node"]
 process_mode = 3
@@ -42,3 +43,10 @@ process_mode = 1
 
 [node name="Notices" parent="." instance=ExtResource("10")]
 process_mode = 1
+
+[node name="GameMenu" parent="." instance=ExtResource("12")]
+
+[node name="Autosave" type="Timer" parent="."]
+process_mode = 1
+wait_time = 300.0
+autostart = true

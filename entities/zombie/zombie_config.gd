@@ -51,3 +51,8 @@ extends Resource
 @export var think_interval := 0.12
 @export var think_interval_far := 0.5
 @export var far_distance := 24.0
+
+
+static func find(type: StringName) -> ZombieConfig:
+	var path := "res://entities/zombie/%s.tres" % type
+	return load(path if ResourceLoader.exists(path) else "res://entities/zombie/walker.tres") as ZombieConfig

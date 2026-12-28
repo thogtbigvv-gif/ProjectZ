@@ -128,5 +128,10 @@ static func test_district() -> Dictionary:
 			["steps_x", 5, 27], ["steps_y", 6, 28], ["steps_y", 6, 25], ["steps_x", 31, 31], ["steps_x", 32, 31], ["blood", 33, 31],
 		],
 		player = Vector2(10.0, 12.6),
-		zombies = [Vector2(14.5, 20.6), Vector2(33.5, 7.8), Vector2(8.2, 34.6), Vector2(24.6, 33.0), Vector2(31.8, 32.6)],
+		# Needed zombie_amount -> places. Each level adds to the ones before it.
+		zombies = {
+			0.25: [Vector2(14.5, 20.6), Vector2(33.5, 7.8), Vector2(8.2, 34.6), Vector2(24.6, 33.0), Vector2(31.8, 32.6)],
+			1.0: [Vector2(36.5, 21.0), Vector2(23.5, 4.5), Vector2(15.6, 30.5), Vector2(3.0, 22.5)],
+			1.5: [Vector2(25.0, 28.0), Vector2(37.0, 14.5), Vector2(36.8, 36.8), Vector2(15.5, 37.2), Vector2(28.0, 21.5), Vector2(24.0, 11.0), Vector2(37.5, 2.5)],
+		},
 	}

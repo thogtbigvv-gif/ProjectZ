@@ -102,6 +102,23 @@ func receive_hit(amount: float, source: Node2D) -> bool:
 	return true
 
 
+func save_state() -> Dictionary:
+	return {position = SaveFile.pack_point(global_position), facing = facing, health = snappedf(health.current, 0.01),
+		stamina = snappedf(stamina.current, 0.01), is_exhausted = stamina.is_exhausted,
+		satiety = snappedf(needs.satiety, 0.01), hydration = snappedf(needs.hydration, 0.01), inventory = inventory.to_dict()}
+
+
+## Returns items that no longer fit into the bag.
+func load_state(data: Dictionary) -> Array[ItemStack]:
+	global_position = SaveFile.unpack_point(data.get("position"), global_position)
+	reset_physics_interpolation()
+	_set_facing(Facing.to_ground(posmod(int(data.get("facing", facing)), Facing.COUNT)))
+	health.restore(maxf(data.get("health", health.maximum), 1.0))
+	stamina.restore(data.get("stamina", stamina.maximum), data.get("is_exhausted", false))
+	needs.set_values(data.get("satiety", NeedsComponent.MAXIMUM), data.get("hydration", NeedsComponent.MAXIMUM))
+	return inventory.load_dict(data.get("inventory", {}))
+
+
 func is_alive() -> bool:
 	return state != State.DEAD
 

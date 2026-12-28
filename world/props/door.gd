@@ -24,6 +24,7 @@ var is_broken: bool:
 
 
 func _ready() -> void:
+	add_to_group(&"doors")
 	_interactable.interacted.connect(_on_interacted)
 	health.died.connect(_on_broken)
 	_apply()
@@ -65,7 +66,7 @@ func save_state() -> Dictionary:
 
 func load_state(state: Dictionary) -> void:
 	is_open = state.get("open", false)
-	health.current = clampf(state.get("health", health.maximum), 0.0, health.maximum)
+	health.restore(state.get("health", health.maximum))
 	_apply()
 
 

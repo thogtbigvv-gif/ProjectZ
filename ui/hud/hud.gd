@@ -34,6 +34,11 @@ func _ready() -> void:
 
 
 func bind(player: Player) -> void:
+	_health.reset(player.health.current / player.health.maximum)
+	_stamina.reset(player.stamina.current / player.stamina.maximum)
+	_satiety.reset(player.needs.satiety / NeedsComponent.MAXIMUM)
+	_hydration.reset(player.needs.hydration / NeedsComponent.MAXIMUM)
+	_on_focus_changed(null)
 	player.health.changed.connect(_health.set_value)
 	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: _flash())
 	player.stamina.changed.connect(_stamina.set_value)
@@ -49,7 +54,7 @@ func bind(player: Player) -> void:
 
 func set_touch(enabled: bool) -> void:
 	_touch = enabled
-	for label: Label in [_weapon_name, _prompt_label]:
+	for label: Label in [_weapon_name, _prompt_label, _subtitle]:
 		label.add_theme_font_size_override(&"font_size", 16 if enabled else 8)
 	_hint.visible = not enabled
 	if not enabled:

@@ -25,6 +25,7 @@ const SHOTS := {
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
+	rules = {tile = Vector2(20.0, 20.0), stage = "rules"},
 	dead = {tile = Vector2(20.0, 20.0), stage = "dead"},
 }
 
@@ -37,8 +38,11 @@ func _ready() -> void:
 			out = argument.trim_prefix("--out=")
 		elif argument.begins_with("--only="):
 			only = argument.trim_prefix("--only=").split(",")
+	SaveFile.directory = out.path_join("saves")
+	SaveFile.delete()
 	DirAccess.make_dir_recursive_absolute(out)
 	var main := (load("res://main/main.tscn") as PackedScene).instantiate() as Main
+	main.first_settings = SandboxSettings.new()
 	add_child(main)
 	await get_tree().physics_frame
 	for shot: String in SHOTS:
@@ -109,6 +113,11 @@ func _stage(main: Main, stage: String) -> void:
 		"paused":
 			main.inventory_screen.close()
 			main.set_paused(true)
+			await _frames(3)
+		"rules":
+			main.save_game()
+			main.set_paused(true)
+			(main.menu.get_node(^"%NewGame") as Button).pressed.emit()
 			await _frames(3)
 		"dead":
 			main.set_paused(false)

@@ -18,6 +18,10 @@ func watch() -> void:
 	container.get_grid().changed.connect(_on_changed)
 
 
+func save_state() -> Dictionary:
+	return {position = SaveFile.pack_point(global_position)}
+
+
 func _on_changed() -> void:
 	if container.get_grid().is_empty():
 		container.enabled = false

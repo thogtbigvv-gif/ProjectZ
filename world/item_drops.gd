@@ -8,8 +8,6 @@ const MERGE_DISTANCE_M := 1.2
 ## Y-sorted node the piles go into.
 var parent: Node2D
 
-var _next_id := 1
-
 
 ## Returns false, leaving `stack` untouched, if there is nothing to drop.
 func drop(stack: ItemStack, at: Vector2) -> bool:
@@ -26,8 +24,7 @@ func drop(stack: ItemStack, at: Vector2) -> bool:
 
 func create_pile(at: Vector2, id := &"") -> GroundPile:
 	var pile := PILE.instantiate() as GroundPile
-	pile.entity_id = id if not id.is_empty() else StringName("pile#%d" % _next_id)
-	_next_id = maxi(_next_id, String(pile.entity_id).get_slice("#", 1).to_int()) + 1
+	pile.entity_id = id if not id.is_empty() else EntityId.create("pile")
 	pile.position = at
 	parent.add_child(pile)
 	return pile

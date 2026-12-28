@@ -50,12 +50,14 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 	start.position = Iso.tile_to_screen(plan.player)
 	BakeUtil.add(root, start, "PlayerStart")
 	var points := BakeUtil.add(root, Node2D.new(), "SpawnPoints")
-	for at: Vector2 in plan.zombies:
-		var point := SpawnPoint.new()
-		point.position = Iso.tile_to_screen(at)
-		point.entity_id = EntityId.at("walker", at)
-		point.config = load(WALKER) as ZombieConfig
-		BakeUtil.add(points, point, "Walker")
+	for amount: float in plan.zombies:
+		for at: Vector2 in plan.zombies[amount]:
+			var point := SpawnPoint.new()
+			point.position = Iso.tile_to_screen(at)
+			point.entity_id = EntityId.at("walker", at)
+			point.config = load(WALKER) as ZombieConfig
+			point.from_amount = amount
+			BakeUtil.add(points, point, "Walker")
 	tree.root.add_child(root)
 	await tree.physics_frame
 	nav.navigation_polygon = _bake_navigation(root, size)
