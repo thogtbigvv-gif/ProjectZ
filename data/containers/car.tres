@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="LootContainerType" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_container_type.gd" id="1"]
+[ext_resource type="Resource" path="res://data/loot/car.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"car"
+name_key = "CONTAINER_CAR"
+open_sound = &"container_metal"
+columns = 7
+rows = 4
+capacity_kg = 80.0
+loot = ExtResource("2")

@@ -7,6 +7,8 @@ extends Resource
 
 enum Category { FOOD, DRINK, MEDICAL, WEAPON, TOOL, CLOTHING, BAG }
 enum Slot { NONE, HAND, BACK, HEAD, BODY }
+## How often it turns up, compared to other things that belong in the same place.
+enum Rarity { COMMON, UNCOMMON, RARE, EXCEPTIONAL }
 
 ## Written into save files, so it must never change once released. If it has to, add
 ## the old name to ItemDatabase.RENAMED.
@@ -14,6 +16,7 @@ enum Slot { NONE, HAND, BACK, HEAD, BODY }
 @export var name_key := ""
 @export var description_key := ""
 @export var category := Category.FOOD
+@export var rarity := Rarity.COMMON
 @export var icon: Texture2D
 @export var weight_kg := 0.1
 @export_range(1, 99) var max_stack := 1

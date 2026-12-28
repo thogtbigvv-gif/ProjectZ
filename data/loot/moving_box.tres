@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/jam_jar.tres" id="jam_jar"]
+[ext_resource type="Resource" path="res://data/items/frying_pan.tres" id="frying_pan"]
+[ext_resource type="Resource" path="res://data/items/kitchen_knife.tres" id="kitchen_knife"]
+[ext_resource type="Resource" path="res://data/items/lighter.tres" id="lighter"]
+[ext_resource type="Resource" path="res://data/items/flashlight.tres" id="flashlight"]
+[ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="duct_tape"]
+[ext_resource type="Resource" path="res://data/items/instant_noodles.tres" id="instant_noodles"]
+[ext_resource type="Resource" path="res://data/items/rucksack.tres" id="rucksack"]
+[ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
+[ext_resource type="Resource" path="res://data/items/painkillers.tres" id="painkillers"]
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 2.0
+count_max = 3
+
+[sub_resource type="Resource" id="entry_jam_jar"]
+script = ExtResource("entry")
+item = ExtResource("jam_jar")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_frying_pan"]
+script = ExtResource("entry")
+item = ExtResource("frying_pan")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_kitchen_knife"]
+script = ExtResource("entry")
+item = ExtResource("kitchen_knife")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_lighter"]
+script = ExtResource("entry")
+item = ExtResource("lighter")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_flashlight"]
+script = ExtResource("entry")
+item = ExtResource("flashlight")
+weight = 2.5
+
+[sub_resource type="Resource" id="entry_duct_tape"]
+script = ExtResource("entry")
+item = ExtResource("duct_tape")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_instant_noodles"]
+script = ExtResource("entry")
+item = ExtResource("instant_noodles")
+weight = 1.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_rucksack"]
+script = ExtResource("entry")
+item = ExtResource("rucksack")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_empty_bottle"]
+script = ExtResource("entry")
+item = ExtResource("empty_bottle")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_painkillers"]
+script = ExtResource("entry")
+item = ExtResource("painkillers")
+weight = 1.0
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.15
+rolls_min = 1
+rolls_max = 3
+entries = Array[ExtResource("entry")]([SubResource("entry_rag"), SubResource("entry_jam_jar"), SubResource("entry_frying_pan"), SubResource("entry_kitchen_knife"), SubResource("entry_lighter"), SubResource("entry_flashlight"), SubResource("entry_duct_tape"), SubResource("entry_instant_noodles"), SubResource("entry_rucksack"), SubResource("entry_empty_bottle"), SubResource("entry_painkillers")])

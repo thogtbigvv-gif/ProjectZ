@@ -28,6 +28,18 @@ func _ready() -> void:
 	_apply()
 
 
+## The closest burning fire within `reach_m` that no wall separates from `who`, or null.
+static func find_burning(who: Node2D, reach_m: float) -> HeatSource:
+	var best: HeatSource = null
+	var here := District.building_at(who)
+	for fire: HeatSource in who.get_tree().get_nodes_in_group(&"heat_sources"):
+		var distance := Iso.distance(fire.global_position, who.global_position)
+		if fire.is_burning and distance <= reach_m and District.building_at(fire) == here:
+			reach_m = distance
+			best = fire
+	return best
+
+
 ## Degrees per game minute for a room of nine tiles.
 func get_warmth() -> float:
 	return type.room_warmth if is_burning else 0.0
@@ -83,6 +95,11 @@ func has_room() -> bool:
 
 func add_fuel(minutes: float) -> void:
 	fuel_minutes += minutes
+
+
+## Melting and cooking use up fuel faster.
+func draw_heat(minutes: float) -> void:
+	fuel_minutes = maxf(fuel_minutes - minutes, 0.0)       # goes out with the next tick
 
 
 func ignite(by: Node = null) -> void:

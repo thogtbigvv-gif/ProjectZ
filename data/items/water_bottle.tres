@@ -13,6 +13,7 @@ health = 0.0
 use_seconds = 1.6
 action_key = "ACTION_DRINK"
 use_sound = &"drink"
+leaves = &"empty_bottle"
 
 [resource]
 script = ExtResource("1")
@@ -20,6 +21,7 @@ id = &"water_bottle"
 name_key = "ITEM_WATER_BOTTLE"
 description_key = "ITEM_WATER_BOTTLE_DESC"
 category = 1
+rarity = 1
 icon = ExtResource("4")
 weight_kg = 1.0
 grid_size = Vector2i(1, 2)

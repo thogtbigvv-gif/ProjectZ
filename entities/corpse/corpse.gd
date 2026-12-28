@@ -2,6 +2,7 @@ class_name Corpse
 extends Node2D
 ## What is left of a zombie. Can be searched like any container.
 
+const PREFIX := "corpse:"
 const SCENE := "res://entities/corpse/corpse.tscn"
 
 var entity_id: StringName
@@ -17,12 +18,15 @@ static func replace(zombie: Zombie) -> Corpse:
 	var corpse := create(zombie.config, zombie.facing, id_for(zombie.entity_id))
 	corpse.position = zombie.position
 	zombie.add_sibling(corpse)
-	corpse.animator.trigger(&"death", corpse.facing)
+	if zombie.is_down():
+		corpse.lie_still()
+	else:
+		corpse.animator.trigger(&"death", corpse.facing)
 	return corpse
 
 
 static func id_for(zombie_id: StringName) -> StringName:
-	return StringName("corpse:" + zombie_id)
+	return StringName(PREFIX + zombie_id)
 
 
 static func create(of_config: ZombieConfig, towards: int, id: StringName) -> Corpse:
@@ -36,6 +40,7 @@ static func create(of_config: ZombieConfig, towards: int, id: StringName) -> Cor
 func _ready() -> void:
 	add_to_group(&"corpses")
 	animator.sprite_frames = config.frames
+	animator.self_modulate = Zombie.tint_of(entity_id.trim_prefix(PREFIX))
 	animator.show_action(&"death", facing)
 
 
@@ -47,6 +52,11 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	position = SaveFile.unpack_point(state.get("position"))
 	facing = posmod(int(state.get("facing", facing)), Facing.COUNT)
+	lie_still()
+
+
+## Skips the fall.
+func lie_still() -> void:
 	animator.show_action(&"death", facing)
 	animator.pause()
 	animator.frame = animator.sprite_frames.get_frame_count(animator.animation) - 1

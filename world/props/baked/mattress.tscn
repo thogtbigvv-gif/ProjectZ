@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_147fx"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/mattress_shadow.png" id="2_n47bf"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_o62yh"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/mattress.png" id="4_7gie1"]
+[ext_resource type="Script" path="res://world/props/rest_spot.gd" id="5_mfihk"]
+
+[node name="Mattress" type="StaticBody2D" unique_id=426251443]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_147fx")
+cover_rect = Rect2(-31, -19, 62, 34)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1292626849]
+z_index = -10
+texture = ExtResource("2_n47bf")
+centered = false
+offset = Vector2(-30, -16)
+
+[node name="Visual" type="Node2D" parent="." unique_id=1785276406]
+y_sort_enabled = true
+script = ExtResource("3_o62yh")
+texture = ExtResource("4_7gie1")
+origin = Vector2(31, 19)
+span = Vector2(-21.496029, 21.496029)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=2128209644]
+polygon = PackedVector2Array(-11.766256, -15.612918, 31.225836, 5.883128, 11.766256, 15.612918, -31.225836, -5.883128)
+
+[node name="Rest" type="Area2D" parent="." unique_id=608855132]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("5_mfihk")
+name_key = "REST_MATTRESS"
+quality = 0.8
+bedding = 5.0
+
+[node name="Shape" type="CollisionPolygon2D" parent="Rest" unique_id=52895367]
+polygon = PackedVector2Array(16, 0, 13.856406, 4, 7.9999995, 6.9282036, -6.993822e-07, 8, -8.000001, 6.928203, -13.856406, 4.0000005, -16, -6.993822e-07, -13.856406, -3.9999998, -7.9999986, -6.9282036, 1.9079809e-07, -8, 7.9999986, -6.9282036, 13.856405, -4.0000014)

@@ -64,6 +64,8 @@ func bake(plan: Dictionary, path: String) -> bool:
 	for item: Array in plan.get("doors", []):
 		var door := _place(doors, "door_%s_%s" % [item[0], item[1]], Iso.tile_to_screen(Vector2(item[2], item[3]))) as Door
 		door.entity_id = EntityId.at("door", Vector2(item[2], item[3]))
+		if item.size() > 4:
+			_lock(door, item[4], item[5] if item.size() > 5 else 0)
 	_upper(root, plan)
 	_climate(root, plan)
 	var ok := BakeUtil.save_scene(root, path)
@@ -118,6 +120,8 @@ func bake_ger(plan: Dictionary, path: String) -> bool:
 	var at := (RADIUS + 0.12) / Iso.TILE_SIDE_M
 	var door := _place(_group(root, "Doors"), "door_ger_" + plan.door, Iso.tile_to_screen(Vector2(-0.5, at) if plan.door == "n" else Vector2(at, -0.5))) as Door
 	door.entity_id = &"door"
+	if plan.has("lock"):
+		_lock(door, plan.lock, 0)
 	var climate := RoomClimate.new()
 	climate.rooms = [Rect2i(-2, -2, 4, 4)] as Array[Rect2i]
 	climate.areas = [PI * pow(RADIUS / Iso.TILE_SIDE_M, 2.0)]
@@ -132,6 +136,10 @@ func _climate(root: Node, plan: Dictionary) -> void:
 	var climate := RoomClimate.new()
 	for room: Dictionary in plan.rooms:
 		climate.rooms.append(room.rect)
+		climate.areas.append(0.0)
+	for y in (plan.size as Vector2i).y:
+		for x in (plan.size as Vector2i).x:
+			climate.areas[_room_at(plan, Vector2i(x, y))] += 1.0
 	climate.holds_warmth_for = plan.get("holds_warmth_for", climate.holds_warmth_for)
 	for key: String in plan.openings:
 		var parts := key.split(" ")
@@ -265,6 +273,26 @@ func _furnish(root: Node, plan: Dictionary) -> void:
 	for item: Array in plan.get("furniture", []):
 		var prop := _place(furniture, item[0], Iso.tile_to_screen(Vector2(item[1], item[2]))) as Prop
 		prop.entity_id = EntityId.at(item[0], Vector2(item[1], item[2]))
+		stock_up(prop, item)
+
+
+## `how` is "locked" or "boarded"; for `bolt_side` see Door.
+func _lock(door: Door, how: String, bolt_side: int) -> void:
+	door.is_locked = true
+	door.is_boarded = how == "boarded"
+	door.bolt_side = bolt_side
+
+
+## The optional 4th and 5th part of an entry: which loot table, and how much of it is left.
+## For things to read the 4th is the text.
+static func stock_up(prop: Prop, item: Array) -> void:
+	if prop.has_node(^"Note"):
+		prop.text_key = item[3]
+		return
+	if item.size() > 3 and not (item[3] as String).is_empty():
+		prop.loot = load("res://data/loot/%s.tres" % item[3]) as LootTable
+	if item.size() > 4:
+		prop.stock = item[4]
 
 
 func _lift(layer: TileMapLayer, pixels: int) -> void:
@@ -286,7 +314,7 @@ func _place(parent: Node, prop: String, at: Vector2) -> Node2D:
 
 
 func _room_at(plan: Dictionary, cell: Vector2i) -> int:
-	for i in (plan.rooms as Array).size():
+	for i in range((plan.rooms as Array).size() - 1, -1, -1):
 		if (plan.rooms[i].rect as Rect2i).has_point(cell):
 			return i
 	return -1

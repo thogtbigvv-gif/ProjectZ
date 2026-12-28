@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/frozen_buuz.png" id="4"]
+[ext_resource type="Script" path="res://items/properties/transform_properties.gd" id="5"]
+
+[sub_resource type="Resource" id="transform"]
+script = ExtResource("5")
+use_seconds = 9.0
+action_key = "ACTION_HEAT"
+use_sound = &"fire_feed"
+becomes = &"buuz"
+place = 1
+
+[resource]
+script = ExtResource("1")
+id = &"frozen_buuz"
+name_key = "ITEM_FROZEN_BUUZ"
+description_key = "ITEM_FROZEN_BUUZ_DESC"
+icon = ExtResource("4")
+weight_kg = 0.35
+max_stack = 3
+properties = Array[ExtResource("3")]([SubResource("transform")])

@@ -20,6 +20,7 @@ id = &"painkillers"
 name_key = "ITEM_PAINKILLERS"
 description_key = "ITEM_PAINKILLERS_DESC"
 category = 2
+rarity = 1
 icon = ExtResource("4")
 weight_kg = 0.05
 max_stack = 4

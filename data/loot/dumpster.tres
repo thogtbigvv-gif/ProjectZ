@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/wooden_plank.tres" id="wooden_plank"]
+[ext_resource type="Resource" path="res://data/items/canned_beef.tres" id="canned_beef"]
+[ext_resource type="Resource" path="res://data/items/steel_pipe.tres" id="steel_pipe"]
+[ext_resource type="Resource" path="res://data/items/kitchen_knife.tres" id="kitchen_knife"]
+[ext_resource type="Resource" path="res://data/items/frying_pan.tres" id="frying_pan"]
+[ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="duct_tape"]
+
+[sub_resource type="Resource" id="entry_empty_bottle"]
+script = ExtResource("entry")
+item = ExtResource("empty_bottle")
+weight = 2.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 2.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_wooden_plank"]
+script = ExtResource("entry")
+item = ExtResource("wooden_plank")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_canned_beef"]
+script = ExtResource("entry")
+item = ExtResource("canned_beef")
+weight = 0.6
+
+[sub_resource type="Resource" id="entry_steel_pipe"]
+script = ExtResource("entry")
+item = ExtResource("steel_pipe")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_kitchen_knife"]
+script = ExtResource("entry")
+item = ExtResource("kitchen_knife")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_frying_pan"]
+script = ExtResource("entry")
+item = ExtResource("frying_pan")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_duct_tape"]
+script = ExtResource("entry")
+item = ExtResource("duct_tape")
+weight = 0.8
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.3
+rolls_min = 1
+rolls_max = 2
+entries = Array[ExtResource("entry")]([SubResource("entry_empty_bottle"), SubResource("entry_rag"), SubResource("entry_wooden_plank"), SubResource("entry_canned_beef"), SubResource("entry_steel_pipe"), SubResource("entry_kitchen_knife"), SubResource("entry_frying_pan"), SubResource("entry_duct_tape")])

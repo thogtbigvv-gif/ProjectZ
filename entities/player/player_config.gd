@@ -13,11 +13,20 @@ extends Resource
 @export_range(0, 1) var light_load := 0.6
 ## Speed factor when carrying all you can.
 @export_range(0, 1) var full_load_speed := 0.6
+## How much more stamina running costs with all you can carry.
+@export var full_load_effort := 1.8
+
+@export_group("Wounds")
+## Health below which one begins to limp, and the speed with hardly any left.
+@export var limp_below := 30.0
+@export_range(0, 1) var limp_speed := 0.75
 
 @export_group("Shove")
 @export var shove_reach := 1.35
 @export_range(0, 180) var shove_half_angle_deg := 65.0
 @export var shove_knockback_speed := 3.2
+## What a shove costs a zombie in balance (100).
+@export var shove_impact := 40.0
 @export var shove_stamina := 14.0
 @export var shove_hit_time := 0.14
 @export var shove_total_time := 0.42

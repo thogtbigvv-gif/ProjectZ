@@ -251,7 +251,7 @@ func test_inspecting_an_item() -> void:
 	var facts := (_part("ItemFacts") as Label).text
 	check((_part("ItemName") as Label).text == "Kitchen knife", "name")
 	check((_part("ItemText") as Label).text.begins_with("Fast and quiet"), "description")
-	check("50%" in facts and "20-34" in facts and "0.20 kg" in facts, "condition, damage and weight: " + facts)
+	check("50%" in facts and "17-27" in facts and "0.20 kg" in facts, "condition, damage and weight: " + facts)
 	check(_part("Use").visible and not _part("Transfer").visible and not _part("Split").visible, "only the buttons that make sense")
 	await _click(_part("Use"))
 	check(carried.get_equipped(ItemDefinition.Slot.HAND) != null, "taken in hand")
@@ -333,6 +333,8 @@ func test_repairing_the_weapon_in_hand() -> void:
 
 func test_needs_run_down_and_hurt() -> void:
 	var needs := main.player.needs
+	main.player.body_temperature.set_physics_process(false)
+	needs.hunger_factor = 1.0            # the cold may have raised it while the map was loading
 	needs.set_values(100.0, 100.0)
 	for _i in 60:
 		needs.advance(1.0)

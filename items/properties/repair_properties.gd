@@ -1,10 +1,14 @@
 class_name RepairProperties
-extends ItemProperties
-## Restores the weapon in the hand. One unit of the stack is used up.
+extends UsableProperties
+## Restores the weapon in the hand.
 
 @export_range(0, 1) var restores := 0.3
-@export var use_seconds := 2.5
-@export var use_sound: StringName = &"repair"
+
+
+func _init() -> void:
+	action_key = "ACTION_REPAIR"
+	use_seconds = 2.5
+	use_sound = &"repair"
 
 
 func describe() -> PackedStringArray:

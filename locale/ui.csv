@@ -51,6 +51,10 @@ CONTAINER_CORPSE,Corpse,Цогцос
 CONTAINER_GROUND,On the ground,Газар дээр
 CONTAINER_EMPTY,empty,хоосон
 NOTICE_BAG_IN_USE,Empty the bag first,Эхлээд цүнхээ хоосло
+NOTICE_TIRED,You are getting tired,Ядарч байна
+NOTICE_WORN_OUT,You can hardly keep your eyes open,Нүд чинь анилдаж байна
+NOTICE_LIMPING,You are badly wounded and slow,Хүнд шархадсан тул удаан алхана
+NOTICE_WORN,%s is about to break,%s хугарах дөхлөө
 NOTICE_BROKE,%s broke,%s хугарлаа
 GAME_TITLE,LAST DAWN,СҮҮЛЧИЙН ҮҮР
 MENU_CONTINUE,Continue,Үргэлжлүүлэх
@@ -72,7 +76,7 @@ MENU_REPLACES_SAVE,Your current save will be replaced.,Одоогийн хадг
 SETTING_ZOMBIE_AMOUNT,Zombies,Зомбины тоо
 SETTING_ZOMBIE_TOUGHNESS,Zombie health,Зомбины тэсвэр
 SETTING_LOOT_AMOUNT,Loot,Олдоц
-SETTING_NEEDS_RATE,Hunger and thirst,Өлсөх ба цангах
+SETTING_NEEDS_RATE,"Hunger, thirst, tiredness","Өлсөх, цангах, ядрах"
 LEVEL_FEW,Few,Цөөн
 LEVEL_NORMAL,Normal,Дунд
 LEVEL_MANY,Many,Олон
@@ -110,3 +114,72 @@ NOTICE_CHILLED,You are getting cold,Чи даарч эхэллээ
 NOTICE_COLD,You are shivering with cold,Чи дааран чичирч байна
 NOTICE_FREEZING,You are freezing. Find warmth!,Чи хөлдөж байна. Дулаан газар хай!
 NOTICE_DYING,You are freezing to death,Чи хөлдөж үхэх нь
+CONTAINER_DESK,Desk,Бичгийн ширээ
+CONTAINER_NIGHTSTAND,Nightstand,Орны шүүгээ
+CONTAINER_BATHROOM_CABINET,Bathroom cabinet,Угаалтуурын шүүгээ
+CONTAINER_CISTERN,Toilet cistern,Суултуурын сав
+CONTAINER_WASHING_MACHINE,Washing machine,Угаалгын машин
+CONTAINER_WORKBENCH,Workbench,Ажлын ширээ
+CONTAINER_DISH_SHELF,Dish shelf,Аяга тавгийн шүүгээ
+CONTAINER_COUNTER,Shop counter,Кассын лангуу
+CONTAINER_CAR,Car,Машин
+CONTAINER_VAN,Van,Фургон
+CONTAINER_KIOSK,Kiosk,ТҮЦ
+CONTAINER_SHED,Shed,Амбаар
+CONTAINER_OUTHOUSE,Outhouse,Жорлон
+CONTAINER_DOGHOUSE,Doghouse,Нохойн үүр
+CONTAINER_WATER_CART,Water cart,Усны тэрэг
+CONTAINER_COAL_BIN,Coal bin,Нүүрсний сав
+CONTAINER_DUMPSTER,Dumpster,Хогийн контейнер
+CONTAINER_TRASH,Rubbish,Хог
+ACTION_REST,Rest,Амрах
+ACTION_WAIT,Wait,Хүлээх
+REST_BED,Bed,Ор
+REST_MATTRESS,Mattress,Матрас
+REST_ARMCHAIR,Armchair,Түшлэгтэй сандал
+REST_BENCH,Bench,Вандан сандал
+REST_BUS_STOP,Bus stop,Автобусны буудал
+REST_SLEEP,Sleep (%d h),Унтах (%d ц)
+REST_WAIT_HOUR,Wait an hour,Нэг цаг хүлээх
+REST_WAIT_MORNING,Wait until morning,Өглөө болтол хүлээх
+REST_NOT_NOW,Not now,Одоо биш
+REST_WAKE_KEYS,Press any key to get up,Босохын тулд дурын товч дар
+REST_WAKE_TOUCH,Tap to get up,Босохын тулд дэлгэцэнд хүр
+REST_STATE_RESTED,You are well rested.,Чи сайн амарсан байна.
+REST_STATE_TIRED,You are tired.,Чи ядарсан байна.
+REST_STATE_WORN_OUT,You can hardly stay awake.,Чи арай ядан сэрүүн байна.
+REST_HUNTED,They are looking for you.,Тэд чамайг хайж байна.
+REST_NOT_ALONE,You are not alone here.,Чи энд ганцаараа биш байна.
+REST_FREEZING,You would freeze to death.,Чи хөлдөж үхнэ.
+REST_OUTSIDE,You cannot sleep out in the open.,Ил задгай газар унтаж болохгүй.
+REST_OPEN,Anyone could walk in. Close the doors first.,Хэн ч орж ирж чадна. Эхлээд хаалгаа хаа.
+REST_NEEDS,Too hungry or thirsty to fall asleep.,Өлсөж цангаад нойр хүрэхгүй байна.
+REST_NOT_TIRED,Not tired enough to sleep.,Унтахаар ядраагүй байна.
+REST_RISK_LOW,It is quiet around here.,Энд эргэн тойрон нам гүм байна.
+REST_RISK_SOME,Some of them are around. They may find you.,Ойр хавьд цөөн хэд нь байна. Чамайг олж магадгүй.
+REST_RISK_HIGH,Many of them are close. They will probably find you.,Ойрхон олон нь байна. Чамайг олох нь бараг гарцаагүй.
+REST_WARN_WINDOW,A broken window lets in the cold and lets out every sound.,Хагархай цонхоор хүйтэн орж чимээ гадагш гарна.
+REST_WARN_COLD,It is too cold here for you.,Энд чамд хэтэрхий хүйтэн байна.
+REST_WARN_FIRE,The fire will not last that long.,Гал тийм удаан асахгүй.
+REST_WARN_THIRST,Drink something first.,Эхлээд ус уу.
+WOKE_PAIN,Pain wakes you up,Өвдөлт чамайг сэрээлээ
+WOKE_DANGER,They are here!,Тэд ирчихлээ!
+WOKE_NOISE,You heard something outside,Гаднаас чимээ сонсогдлоо
+WOKE_COLD,The cold wakes you up,Хүйтэн чамайг сэрээлээ
+WOKE_THIRST,Thirst wakes you up,Цангаа чамайг сэрээлээ
+WOKE_HUNGER,Hunger wakes you up,Өлсгөлөн чамайг сэрээлээ
+WOKE_RESTED,You feel rested,Чи сайхан амарлаа
+WOKE_WAITED,Time has passed,Цаг өнгөрлөө
+ACTION_READ,Read,Унших
+ACTION_PUT_DOWN,Put down,Тавих
+ACTION_LOCKED_DOOR,Locked door,Түгжээтэй хаалга
+NOTICE_LOCKED,"Locked. A crowbar would open it, or a lot of noise.","Түгжээтэй. Лоомоор онгойлгоно, эсвэл цохиж эвдэнэ."
+NOTICE_BOARDED,"Nailed up. A crowbar would open it, or a lot of noise.","Хадаасаар хадсан. Лоомоор хуулна, эсвэл цохиж эвдэнэ."
+TASK_PRY,Prying it open,Лоомдож байна
+NOTE_FAMILY,"Saraa, we could not wait any longer. Father got the car started and we are driving to grandmother in the countryside. What we could not carry is in the sideboard and in the kitchen. Do not open to anybody who only knocks and does not speak. Mother","Сараа, бид цаашид хүлээж чадсангүй. Аав нь машинаа асаасан, бид хөдөө эмээгийнд чинь явлаа. Авч явж чадаагүй юм тавиур, гал тогоонд байгаа. Зүгээр тогшоод дуугардаггүй хүнд хаалга бүү онгойлго. Ээж нь"
+NOTE_CARETAKER,"To all residents of block 14. The heating will not come back. I have put the last wood and the tools in the room behind the stairs and nailed it up, because of the thefts. Whoever needs something brings a crowbar and asks me first. Caretaker Dorj","14-р байрны оршин суугчдад. Халаалт дахиж ирэхгүй. Хулгайгаас болоод сүүлийн түлээ, багажаа шатны ард өрөөнд хийж хаалгыг нь хадсан. Хэрэгтэй хүн лоом авчраад, эхлээд надаас асуугаарай. Жижүүр Дорж"
+NOTE_SHOP,"Day 5. Sold the last bread. Day 6. They broke in at night and took what was on the shelves. The medicine and the stock are in the back, and both doors are locked. If you come through the yard, be quiet. Noise brings them.","5 дахь өдөр. Сүүлийн талхаа зарлаа. 6 дахь өдөр. Шөнө дайрч орж ирээд лангуун дээрхийг авч явсан. Эм, бараа хойд өрөөнд, хоёр хаалга нь түгжээтэй. Хашаагаар орвол чимээгүй бай. Чимээ тэднийг дууддаг."
+NOTE_GER,"The stove draws well if you open the lid a little. Melt the snow over it before you drink it, or it makes you ill. Close the door behind you and the warmth stays for hours. We will be back in spring.","Зуухны таглааг бага зэрэг онгойлговол сайн татна. Цасыг уухаасаа өмнө гал дээр хайлуул, эс бөгөөс өвдөнө. Хаалгаа хаавал дулаан нь хэдэн цаг барина. Бид хавар эргэж ирнэ."
+NOTE_GARAGE,"The battery is dead, like everything else. I slept here three nights with the fire going. The neighbour has jam, coal and tins next door, but the lock held. A steel door takes a crowbar, or half the night and the whole street.","Аккумулятор суусан, бусад бүхэн шиг. Гал түлээд энд гурван шөнө хонолоо. Хажуугийн гаражид чанамал, нүүрс, лааз бий, гэхдээ цоож нь даасан. Төмөр хаалгыг лоомоор онгойлгоно, эсвэл хагас шөнөжин цохиж бүх гудамжийг сэрээнэ."
+NOTE_BUS,"They said the bus comes at six. It is nine now. In the storm they cannot see you, but you cannot see them. If you have to walk at night, put the flashlight out when one turns its head. Do not wait here for long.","Автобус зургаан цагт ирнэ гэсэн. Одоо есөн цаг болж байна. Шуурганд тэд чамайг харахгүй, гэвч чи ч тэднийг харахгүй. Шөнө явах болбол нэг нь толгойгоо эргүүлмэгц гэрлээ унтраа. Энд удаан бүү хүлээ."
+NOTE_NAILED,"Bat was bitten. He told us to nail the door and go. There is wood and food for the whole winter in here, and he will not need any of it. If you read this, you have met him. Forgive us.","Батыг хазчихсан. Тэр өөрөө хаалгыг хадаад яв гэсэн. Энд бүтэн өвлийн түлээ, хоол бий, түүнд хэрэг болохгүй. Үүнийг уншиж байгаа бол чи түүнтэй уулзсан байх. Биднийг уучлаарай."

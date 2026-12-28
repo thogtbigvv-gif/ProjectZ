@@ -20,6 +20,7 @@ id = &"juice_carton"
 name_key = "ITEM_JUICE_CARTON"
 description_key = "ITEM_JUICE_CARTON_DESC"
 category = 1
+rarity = 1
 icon = ExtResource("4")
 weight_kg = 0.5
 max_stack = 2

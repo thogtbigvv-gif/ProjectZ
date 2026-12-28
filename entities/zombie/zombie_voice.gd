@@ -1,11 +1,10 @@
 class_name ZombieVoice
 extends RefCounted
 ## Groans, growls and dragging feet, so that the player can hear them coming. None of it
-## goes to NoiseBus: the dead do not listen to each other.
+## goes to NoiseBus: only the growl at the sight of prey means something to the others, see
+## Zombie.call_others().
 
 const STEP_RANGE_M := 10.0
-## States that belong to one and the same hunt.
-const HUNTING: Array[StringName] = [&"chase", &"attack", &"bash", &"stagger"]
 
 var _zombie: Zombie
 var _next_groan := 0.0
@@ -24,7 +23,7 @@ func say(sound: StringName) -> void:
 func think(elapsed: float) -> void:
 	_next_groan -= elapsed
 	if _next_groan <= 0.0:
-		var hunting := _zombie.state_id in HUNTING
+		var hunting := _zombie.state_id in Zombie.HUNTING
 		_next_groan = _zombie.rng.randf_range(_zombie.config.groan_gap_min, _zombie.config.groan_gap_max) * (0.33 if hunting else 1.0)
 		say(_zombie.config.growl_sound if hunting else _zombie.config.groan_sound)
 
@@ -32,7 +31,7 @@ func think(elapsed: float) -> void:
 func on_state_changed(from: StringName, to: StringName) -> void:
 	if to == &"attack":
 		say(_zombie.config.attack_sound)
-	elif to == &"chase" and from not in HUNTING:
+	elif to == &"chase" and from not in Zombie.HUNTING:
 		say(_zombie.config.growl_sound)
 
 

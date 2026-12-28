@@ -764,6 +764,13 @@
    68
   ]
  },
+ "door_n_boards": {
+  "wall": "n",
+  "origin": [
+   1,
+   33
+  ]
+ },
  "balcony_open_n": {
   "wall": "n",
   "origin": [
@@ -871,6 +878,13 @@
    7
   ]
  },
+ "door_w_boards": {
+  "wall": "w",
+  "origin": [
+   32,
+   39
+  ]
+ },
  "balcony_open_w": {
   "wall": "w",
   "origin": [
@@ -976,6 +990,443 @@
   "origin": [
    37,
    7
+  ]
+ },
+ "desk_x": {
+  "size": [
+   1.1,
+   0.52
+  ],
+  "slice": "x",
+  "height": 0.8,
+  "sight": false,
+  "origin": [
+   18,
+   31
+  ],
+  "origin_shadow": [
+   17,
+   14
+  ]
+ },
+ "desk_y": {
+  "size": [
+   0.52,
+   1.1
+  ],
+  "slice": "y",
+  "height": 0.8,
+  "sight": false,
+  "origin": [
+   18,
+   35
+  ],
+  "origin_shadow": [
+   17,
+   14
+  ]
+ },
+ "nightstand": {
+  "size": [
+   0.46,
+   0.4
+  ],
+  "height": 0.55,
+  "sight": false,
+  "origin": [
+   9,
+   18
+  ],
+  "origin_shadow": [
+   9,
+   8
+  ]
+ },
+ "washstand": {
+  "size": [
+   0.58,
+   0.46
+  ],
+  "height": 1.68,
+  "sight": false,
+  "origin": [
+   11,
+   52
+  ],
+  "origin_shadow": [
+   10,
+   16
+  ]
+ },
+ "toilet_x": {
+  "size": [
+   0.46,
+   0.66
+  ],
+  "height": 0.88,
+  "sight": false,
+  "origin": [
+   10,
+   30
+  ],
+  "origin_shadow": [
+   5,
+   11
+  ]
+ },
+ "toilet_y": {
+  "size": [
+   0.66,
+   0.46
+  ],
+  "height": 0.88,
+  "sight": false,
+  "origin": [
+   11,
+   31
+  ],
+  "origin_shadow": [
+   4,
+   12
+  ]
+ },
+ "washer": {
+  "size": [
+   0.6,
+   0.56
+  ],
+  "height": 0.85,
+  "sight": false,
+  "origin": [
+   13,
+   29
+  ],
+  "origin_shadow": [
+   12,
+   11
+  ]
+ },
+ "stair_block": {
+  "size": [
+   1.24,
+   2.62
+  ],
+  "slice": "y",
+  "height": 2.3,
+  "sight": true,
+  "origin": [
+   44,
+   70
+  ],
+  "origin_shadow": [
+   42,
+   28
+  ]
+ },
+ "workbench": {
+  "size": [
+   1.6,
+   0.6
+  ],
+  "slice": "x",
+  "height": 1.62,
+  "sight": false,
+  "origin": [
+   25,
+   58
+  ],
+  "origin_shadow": [
+   23,
+   23
+  ]
+ },
+ "mattress": {
+  "size": [
+   1.9,
+   0.86
+  ],
+  "slice": "x",
+  "height": 0.3,
+  "sight": false,
+  "origin": [
+   31,
+   19
+  ],
+  "origin_shadow": [
+   30,
+   16
+  ]
+ },
+ "armchair_x": {
+  "size": [
+   0.86,
+   0.74
+  ],
+  "height": 0.9,
+  "sight": false,
+  "origin": [
+   16,
+   33
+  ],
+  "origin_shadow": [
+   12,
+   13
+  ]
+ },
+ "armchair_y": {
+  "size": [
+   0.74,
+   0.86
+  ],
+  "height": 0.9,
+  "sight": false,
+  "origin": [
+   16,
+   34
+  ],
+  "origin_shadow": [
+   11,
+   13
+  ]
+ },
+ "ger_shelf_x": {
+  "size": [
+   0.86,
+   0.36
+  ],
+  "slice": "x",
+  "height": 1.1,
+  "sight": false,
+  "origin": [
+   14,
+   37
+  ],
+  "origin_shadow": [
+   13,
+   14
+  ]
+ },
+ "ger_shelf_y": {
+  "size": [
+   0.36,
+   0.86
+  ],
+  "slice": "y",
+  "height": 1.1,
+  "sight": false,
+  "origin": [
+   14,
+   37
+  ],
+  "origin_shadow": [
+   14,
+   14
+  ]
+ },
+ "note": {
+  "size": [
+   0.3,
+   0.38
+  ],
+  "height": 0.02,
+  "sight": false,
+  "solids": [],
+  "origin": [
+   8,
+   4
+  ],
+  "origin_shadow": [
+   8,
+   4
+  ]
+ },
+ "debris_wood": {
+  "size": [
+   1.0,
+   0.7
+  ],
+  "height": 0.1,
+  "sight": false,
+  "origin": [
+   12,
+   13
+  ],
+  "origin_shadow": [
+   10,
+   10
+  ]
+ },
+ "bus_stop": {
+  "size": [
+   3.4,
+   1.3
+  ],
+  "slice": "x",
+  "height": 2.3,
+  "sight": true,
+  "solids": [
+   [
+    0,
+    -0.5900000000000001,
+    3.4,
+    0.12
+   ],
+   [
+    -1.64,
+    0,
+    0.12,
+    1.3
+   ],
+   [
+    1.64,
+    0,
+    0.12,
+    1.3
+   ],
+   [
+    -0.2,
+    -0.32,
+    2.2,
+    0.36
+   ]
+  ],
+  "origin": [
+   53,
+   89
+  ],
+  "origin_shadow": [
+   53,
+   40
+  ]
+ },
+ "bus_stop_roof": {
+  "size": [
+   3.4,
+   0.2
+  ],
+  "slice": "x",
+  "height": 2.4,
+  "sight": false,
+  "solids": [],
+  "origin": [
+   44,
+   106
+  ],
+  "origin_shadow": [
+   -7,
+   54
+  ]
+ },
+ "kiosk": {
+  "size": [
+   2.0,
+   1.5
+  ],
+  "slice": "x",
+  "height": 2.25,
+  "sight": true,
+  "origin": [
+   42,
+   84
+  ],
+  "origin_shadow": [
+   38,
+   35
+  ]
+ },
+ "trash_bin": {
+  "circle": 0.28,
+  "height": 0.7,
+  "sight": false,
+  "origin": [
+   9,
+   23
+  ],
+  "origin_shadow": [
+   6,
+   8
+  ]
+ },
+ "trash_heap": {
+  "size": [
+   1.45,
+   0.85
+  ],
+  "height": 0.7,
+  "sight": false,
+  "origin": [
+   19,
+   39
+  ],
+  "origin_shadow": [
+   16,
+   18
+  ]
+ },
+ "shed": {
+  "size": [
+   2.1,
+   1.6
+  ],
+  "slice": "x",
+  "height": 2.1,
+  "sight": true,
+  "origin": [
+   49,
+   87
+  ],
+  "origin_shadow": [
+   44,
+   39
+  ]
+ },
+ "doghouse": {
+  "size": [
+   1.05,
+   0.95
+  ],
+  "height": 1.1,
+  "sight": false,
+  "origin": [
+   28,
+   37
+  ],
+  "origin_shadow": [
+   23,
+   19
+  ]
+ },
+ "water_cart": {
+  "size": [
+   1.75,
+   0.95
+  ],
+  "slice": "x",
+  "height": 1.05,
+  "sight": false,
+  "origin": [
+   20,
+   34
+  ],
+  "origin_shadow": [
+   16,
+   14
+  ]
+ },
+ "coal_bin": {
+  "size": [
+   1.3,
+   0.9
+  ],
+  "height": 0.8,
+  "sight": false,
+  "origin": [
+   25,
+   35
+  ],
+  "origin_shadow": [
+   25,
+   17
   ]
  }
 }

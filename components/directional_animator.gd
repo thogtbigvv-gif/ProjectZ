@@ -44,5 +44,11 @@ func trigger(new_action: StringName, new_facing: int, speed := 1.0) -> void:
 	show_action(new_action, new_facing, speed)
 
 
+## The same from the last frame to the first, e.g. to get up again.
+func trigger_backwards(new_action: StringName, new_facing: int) -> void:
+	trigger(new_action, new_facing)
+	play_backwards(animation)
+
+
 func has_action(name_to_check: StringName) -> bool:
 	return sprite_frames.has_animation(StringName("%s_s" % name_to_check))

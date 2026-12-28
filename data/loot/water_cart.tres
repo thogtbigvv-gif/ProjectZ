@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
+[ext_resource type="Resource" path="res://data/items/snow_bottle.tres" id="snow_bottle"]
+
+[sub_resource type="Resource" id="entry_water_bottle"]
+script = ExtResource("entry")
+item = ExtResource("water_bottle")
+weight = 6.0
+
+[sub_resource type="Resource" id="entry_empty_bottle"]
+script = ExtResource("entry")
+item = ExtResource("empty_bottle")
+weight = 2.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_snow_bottle"]
+script = ExtResource("entry")
+item = ExtResource("snow_bottle")
+weight = 3.0
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.2
+rolls_min = 1
+rolls_max = 2
+entries = Array[ExtResource("entry")]([SubResource("entry_water_bottle"), SubResource("entry_empty_bottle"), SubResource("entry_snow_bottle")])

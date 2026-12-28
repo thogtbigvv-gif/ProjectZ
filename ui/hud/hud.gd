@@ -24,6 +24,7 @@ var _prompt_text := ""
 @onready var _satiety: StatBar = $Safe/Bars/Satiety
 @onready var _hydration: StatBar = $Safe/Bars/Hydration
 @onready var _warmth: StatBar = $Safe/Bars/Warmth
+@onready var _rest: StatBar = $Safe/Bars/Rest
 @onready var _frost: TextureRect = $Frost
 @onready var _weapon: Control = $Safe/Weapon
 @onready var _weapon_name: Label = $Safe/Weapon/Rows/Name
@@ -54,9 +55,14 @@ func bind(player: Player) -> void:
 	player.health.changed.connect(_health.set_value)
 	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: _flash())
 	player.stamina.changed.connect(_stamina.set_value)
+	player.stamina.refused.connect(_stamina.blink)
 	player.needs.changed.connect(func(satiety: float, hydration: float) -> void:
 		_satiety.reset(satiety / NeedsComponent.MAXIMUM)
 		_hydration.reset(hydration / NeedsComponent.MAXIMUM))
+	_rest.reset(player.rest.value / RestComponent.MAXIMUM)
+	player.rest.changed.connect(func(value: float) -> void: _rest.reset(value / RestComponent.MAXIMUM))
+	player.sleep.started.connect(func(_is_asleep: bool) -> void: _prompt.hide())
+	player.sleep.ended.connect(func(_reason: String) -> void: _prompt.visible = _prompt_target != null)
 	_body = player.body_temperature
 	player.inventory.equipment_changed.connect(func(slot: ItemDefinition.Slot) -> void:
 		if slot == ItemDefinition.Slot.HAND:

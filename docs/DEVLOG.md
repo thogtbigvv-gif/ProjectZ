@@ -1,5 +1,121 @@
 # Development log
 
+## 2026-12-28 · Phase 4: dense district, deeper survival
+
+Version 0.4.0. After the [plan](PHASE_4_PLAN.md). One stage at a time, each tested before the next.
+
+### Stage 1: loot and scarcity
+
+- Rarity belongs to the item, the place decides what fits there. Before, every table repeated its own idea of how rare an axe is.
+- A container can have its own table and may have been looted already. The blueprint tells the story: the shop's sales floor was
+  plundered, its back room less so; one flat belonged to a family, the other to a builder.
+- Water: an empty bottle can be filled with snow and melted at a fire, which costs fuel. Without it the district ran dry for good
+  after one or two days, however well one played.
+- Frozen buuz have to be heated at a fire. Coal burns longer than wood.
+- A test now adds up what the whole district holds, in days of food and water.
+- **Old saves:** containers that were opened stay as they are. Those nobody has opened yet follow the new tables.
+- An old test failed once in a while: the cold had already raised hunger before it took its first value. It now sets that value itself.
+
+### Stage 2: a denser district
+
+The map is as large as before (40x40 tiles). What was added has to be useful:
+
+| Place | What it is for |
+| --- | --- |
+| Bathrooms, desks, bedside tables, washing machine | small, different finds: medicine, clothes, rags |
+| Caretaker's room | boarded up; the planks have to come down first, loudly |
+| Shop stockroom and back door | locked, with the best food behind them. A crowbar opens them quietly, an axe loudly, a hand from inside |
+| Garages | a workshop with tools; next to it a locked unit with a winter's supplies |
+| Kiosk, bus stop, vehicles, bins, dumpsters | quick searches on the open street. A car may start its horn |
+| Two more gers, sheds, water carts, coal bins, doghouses | every yard keeps something else. One ger is nailed shut, for a reason |
+| Gaps in three fences | shortcuts through the ger district |
+| Deep snow | slower and more tiring than the cleared paths, for zombies as well |
+| Seven notes | tell what happened, and hint at what is left |
+
+- **Locks and boards belong to doors,** not to a new kind of object. Bolts have a side, so a break-in through the window opens the way out.
+- **Everything persistent stayed where it was,** so old saves keep what was opened, broken and burned. New things have new IDs (91 → 152).
+- Whoever stood where a car now stands is moved aside when an old save is loaded.
+- The test that walks to every container found nine that could not be reached or were in the way of a window. That is why the
+  bathrooms have no washstand; the shop got it.
+- Seen from outside, people inside a closed ger were drawn on top of it. That was there since Phase 3, but only a nailed-up ger with
+  somebody in it made it show.
+- The art of the props moved into three files with a common kit. `props.py` had become too long.
+
+### Stage 3: zombies
+
+- **Individuals without a new type and without new save data.** A varied copy of the config is made from the world seed and the ID, so all
+  existing code goes on reading `config`. Zombies without an ID (tests) are the plain type.
+- **Measured first.** Per zombie and frame: 6.6 µs for walking, 1 µs for animation, 3 µs for a decision, and those happen only 8 times a second.
+  So the saving had to come from movement. Far away and off the screen they now take every fourth step, four times as long.
+- **They were too easy to shake off:** a search went to one point and then poked around it. Now it follows the direction of flight.
+  In return, noises give them only a rough idea of the place.
+- **Drifting was simulated** for 24 minutes in three worlds with 17 zombies: groups of 3 to 5, homes up to 35 m away from
+  where they began, no crowd that swallows everybody.
+
+### Stage 4: combat
+
+- **Balance instead of more damage.** A shove used to be a pause button. Three in a row now knock a zombie down, for almost half the stamina.
+  That is a way out of a kitchen, not a way to win.
+- **Weapons have a character:** the pan hardly wounds but knocks over, the knife is quick and quiet but stops nobody, the axe does everything
+  and is slow.
+- **Checked with a bot** that stands still and strikes whatever comes close, 6 fights each against individuals. One zombie: never lost, no
+  wounds with most weapons. Two: won, for 27 to 57 health points. Three: with a good weapon, barely. Four: hardly ever.
+  The knife had been the best weapon against groups and was made weaker.
+- A downed zombie twitches. Without that it looked like a corpse, which one can search.
+
+### Stage 5: the body
+
+- **Tiredness lowers the ceiling of stamina.** Slower blows, less running and longer rests all follow from that, without rules of their own.
+- **It runs in game time,** unlike hunger and cold: whoever sets days of 30 minutes should also be tired in the evening. 13 quiet hours or
+  about 11 busy ones, so that the first evening ends with looking for a bed.
+- **It never wounds.** Somebody who cannot find a safe place shall be weak, not dead.
+- **Save format 3.** Games from 0.2 and 0.3 load with a rested survivor and unlocked doors.
+
+### Stage 6: sleeping and waiting
+
+- **Time flies, it is not skipped.** 40 game minutes a second; the stove burns down, the room cools, thirst grows and the player watches it happen
+  and can get up at any moment. All systems stay in their own hands.
+- **Danger is made of what is there.** The risk of a night is the sum over living zombies nearby, times three with an open door, more with broken
+  windows, less in a storm. With all ten zombies alive: ger A 27 %, ger B 36 %, a flat 13 % a night. Clearing the neighbourhood brings it to zero.
+- **No way around danger:** nobody can lie down while hunted or in company, and a visitor keeps searching after the sleeper is awake.
+- A visitor that started behind a fence had to walk 50 m around it, so starting points with a path longer than 28 m are not used.
+
+### Stage 7: furniture as firewood
+
+- **No menu, no recipe.** One hits the table with an axe. Strength, noise (9 to 12 m), wear and time are the price, all from systems that exist.
+- **74 pieces of firewood** in 47 pieces of furniture, about as much as lies around as loot. It costs the place to sleep and the storage.
+- **Loot is never lost:** contents fall out, and an unopened cupboard rolls the same loot it would have had.
+- **Found by a test:** somebody standing where a bed was could not be reached, because the closest walkable point was in the room next door.
+  Zombies now go to where the player entered the gap, take the last steps straight, and find their way out again.
+
+### Stage 8: release 0.4.0
+
+- **Balance of the night,** measured by letting the game sleep through it. At first quilts were worth 14 degrees, and one could sleep until morning in
+  thin clothes at -16 °C. Now they are worth 7:
+
+  | In a ger, -25 °C outside | Result |
+  | --- | --- |
+  | No fire, thin clothes | The cold wakes after 4.6 hours |
+  | No fire, deel and fur hat | 7.7 hours, rested |
+  | 3 pieces of firewood, thin clothes | 7.7 hours, rested, chilled in the morning |
+  | 6 pieces of firewood, thin clothes | 7.7 hours, rested, 18 °C in the room |
+
+  A night costs about 25 points of food and 40 of water.
+- **A test that failed now and then** (sneaking past at night) was not a bug of the game: since stage 3 a zombie may turn away before it notices anybody.
+  The test now holds its gaze. Twelve repetitions passed.
+
+**What was tested.** All 20 suites pass on Godot 4.8 (24,735 checks) and on 4.7.2 (24,738). The numbers differ because worlds are random.
+Saves of versions 1, 2 and 3 load from recorded files. The panels fit at both text sizes in both languages.
+
+**Performance.** Versions 0.3 and 0.4 were measured in turns, three times each, with 200 zombies on the same machine. Script and physics per frame,
+on average: calm 2.3 ms before and 3.1 ms now, all hunting 3.3 ms before and 3.6 ms now. Turning heads, groups and drifting cost about a third more
+for calm zombies. The district has 10 of them, 17 at most, so it should hardly matter there. It has not been measured on a phone.
+
+**Builds.** Windows `.exe` and Android `.apk` (arm64 and armv7, debug key) were exported; the signature and version of the APK were checked.
+The game data of both packages was started on Linux, played, closed and started again: the position, bag, clock and weather were kept.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. Nobody has listened to the sounds or played for hours.
+
 ## 2026-12-28 · Phase 3: living world
 
 Version 0.3.0. Written after the [plan](PHASE_3_PLAN.md), one feature at a time, each with its tests before the next: sound,

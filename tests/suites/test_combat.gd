@@ -201,6 +201,182 @@ func test_the_weapon_is_drawn_in_step_with_the_body() -> void:
 	check(not held.visible, "the dead let go")
 
 
+# --- balance and rhythm ----------------------------------------------------------------------------
+
+func test_shoves_knock_down() -> void:
+	var player := add_player()
+	var zombie := add_zombie(Iso.to_screen(Vector2(0.8, 0)), Vector2.LEFT)
+	await seconds(0.1)
+	var shoves := 0
+	while not zombie.is_down() and shoves < 8:
+		zombie.global_position = Iso.to_screen(Vector2(0.8, 0))
+		check(player.try_shove(Vector2.RIGHT), "shove %d" % shoves)
+		shoves += 1
+		await seconds(player.config.shove_total_time + 0.02)
+	check(shoves == 3, "falls at the third shove, not %d" % shoves)
+	check(player.stamina.current > 40.0 and player.stamina.current < 65.0, "at a price: %.0f stamina left" % player.stamina.current)
+	check(zombie.health.current == 100.0 and zombie.collision_layer == CollisionLayers.DOWNED, "unhurt, on the ground")
+	# One can step over it, and it does nothing in the meantime.
+	var health := player.health.current
+	player.global_position = zombie.global_position
+	await seconds(1.0)
+	check(player.health.current == health and zombie.is_down(), "harmless while it lies there")
+	var took := await wait_for(func() -> bool: return not zombie.is_down(), 4.0)
+	check(took > 0.0 and zombie.state_id in Zombie.HUNTING, "gets up and goes on: %s" % zombie.state_id)
+	check(zombie.balance == zombie.config.balance and zombie.collision_layer == CollisionLayers.ZOMBIE, "steady again")
+
+
+func test_balance_comes_back() -> void:
+	var player := add_player()
+	var zombie := add_zombie(Iso.to_screen(Vector2(-30, 0)), Vector2.LEFT)
+	await seconds(0.1)
+	zombie.receive_shove(Vector2.LEFT, 80.0)
+	check(zombie.state_id == &"stagger", "staggers")
+	await seconds(1.0)
+	check(zombie.balance == 20.0, "not at once: %.0f" % zombie.balance)
+	await seconds(5.0)
+	check(zombie.balance == 100.0, "but soon: %.0f" % zombie.balance)
+	assert(player != null)
+
+
+func test_blows_on_the_ground_count_more() -> void:
+	var player := _armed_player(&"hammer")
+	var zombie := add_zombie(Iso.to_screen(Vector2(0.9, 0)), Vector2.LEFT)
+	zombie.health.maximum = 1000.0
+	zombie.health.current = 1000.0
+	await seconds(0.1)
+	zombie.receive_shove(Vector2.ZERO, 200.0)
+	check(zombie.is_down(), "down")
+	var weapon := _numbers(&"hammer")
+	var least := INF
+	for _i in 3:
+		var before := zombie.health.current
+		player.try_attack(Vector2.RIGHT)
+		await seconds(weapon.total_time + Player.IMPACT_SECONDS + 0.05)
+		least = minf(least, before - zombie.health.current)
+	check(least >= weapon.damage_min * Damage.DOWNED_FACTOR - 0.01, "at least %.0f" % least)
+	check(zombie.is_down(), "a blow does not make it stagger to its feet")
+	zombie.health.current = 1.0
+	player.try_attack(Vector2.RIGHT)
+	await seconds(0.4)
+	var corpse := get_tree().get_first_node_in_group(&"corpses") as Corpse
+	check(corpse != null and not corpse.animator.is_playing(), "it dies where it lies, without falling again")
+
+
+## A knife is quick but does not stop anybody.
+func test_light_weapons_do_not_stop_a_lunge() -> void:
+	add_player(Iso.to_screen(Vector2(40, 0)))
+	for case: Array in [[&"kitchen_knife", &"attack"], [&"hammer", &"stagger"]]:
+		var weapon := _numbers(case[0])
+		var zombie := add_zombie(Vector2.ZERO, Vector2.RIGHT)
+		await seconds(0.05)
+		zombie.change_state(&"attack")
+		zombie.receive_hit(10.0, Vector2.LEFT, weapon.stagger_time, null, weapon.impact)
+		check(zombie.state_id == case[1], "%s: %s" % [case[0], zombie.state_id])
+		zombie.free()
+
+
+func test_a_click_a_moment_too_early_is_not_lost() -> void:
+	var player := _armed_player(&"hammer")
+	var weapon := _numbers(&"hammer")
+	await seconds(0.1)
+	for case: Array in [[weapon.total_time - 0.1, true], [0.1, false]]:
+		player.stamina.current = 100.0
+		player.try_attack(Vector2.RIGHT)
+		await seconds(case[0])
+		check(not player.try_attack(Vector2.LEFT) and player.facing == Facing.E, "still busy with the first")
+		await seconds(weapon.total_time - case[0] + 0.05)
+		check((player.state == Player.State.ATTACK) == case[1], "clicked after %.2f s: %s" % [case[0], Player.State.find_key(player.state)])
+		if case[1]:
+			check(player.facing == Facing.W, "strikes where the second click pointed")
+		await seconds(1.0)
+		check(player.state == Player.State.MOVE, "and only once")
+
+
+## Clicking like mad is not faster than clicking in time.
+func test_hammering_the_button_gains_nothing() -> void:
+	var player := _armed_player(&"crowbar")
+	await seconds(0.1)
+	var swings := [0]
+	player.animator.animation_changed.connect(func() -> void: swings[0] += int(String(player.animator.animation).begins_with("swing")))
+	for _i in 120:
+		player.stamina.current = 100.0
+		player.try_attack(Vector2.RIGHT)
+		await get_tree().physics_frame
+	check(120 / 60.0 / _numbers(&"crowbar").total_time + 1.0 >= swings[0], "%d swings in two seconds" % swings[0])
+
+
+func test_tired_arms_are_slow() -> void:
+	check_near(Damage.swing_time_factor(1.0), 1.0, 0.001, "fresh")
+	check_near(Damage.swing_time_factor(0.5), 1.0, 0.001, "half")
+	check_near(Damage.swing_time_factor(0.0), 1.35, 0.001, "worn out")
+	var player := _armed_player(&"hammer")
+	var weapon := _numbers(&"hammer")
+	await seconds(0.1)
+	var took := {}
+	for energy: float in [100.0, 12.0]:
+		player.stamina.current = energy
+		check(player.try_attack(Vector2.RIGHT), "swings")
+		took[energy] = await wait_for(func() -> bool: return player.state == Player.State.MOVE, 3.0)
+	check_near(took[100.0], weapon.total_time, 0.04, "fresh")
+	check(took[12.0] > weapon.total_time * 1.2, "tired: %.2f s" % took[12.0])
+
+
+func test_a_blow_that_lands_is_felt() -> void:
+	var main := await start_game()
+	await remove_zombies(main)
+	put(main.player, Vector2(20, 20.6))
+	main.player.inventory.grid.add(ItemDatabase.make(&"hammer"))
+	main.player.inventory.equip(main.player.inventory.grid.stacks.back())
+	main.camera.snap_to_target()
+	await seconds(0.3)
+	var moved := [Vector2.ZERO, 0]
+	var watch := func(duration: float) -> void:
+		moved[0] = Vector2.ZERO
+		moved[1] = 0
+		for _i in int(duration * 60):
+			await get_tree().process_frame
+			if main.camera.offset != Vector2.ZERO:
+				moved[0] = main.camera.offset
+				moved[1] += 1
+	main.player.try_attack(Vector2.RIGHT)
+	await watch.call(0.8)
+	check(moved[1] == 0, "a miss shakes nothing")
+	var zombie := main.spawn_zombie(main.player.global_position + Iso.to_screen(Vector2(0.9, 0)), ZombieConfig.find(&"walker"))
+	zombie.set_physics_process(false)
+	main.player.try_attack(Vector2.RIGHT)
+	await watch.call(0.8)
+	check(moved[1] > 2 and moved[0] == (moved[0] as Vector2).round(), "a hit does, by whole pixels: %s" % [moved])
+	check(main.camera.offset == Vector2.ZERO, "and only for a moment")
+	zombie.free()
+	main.player.stamina.current = 3.0
+	var bar := main.hud.get_node(^"Safe/Bars/Stamina") as StatBar
+	check(not main.player.try_attack(Vector2.RIGHT) and bar.is_blinking(), "too tired: the bar says so")
+
+
+func test_a_worn_weapon_warns_once() -> void:
+	var player := _armed_player(&"steel_pipe")
+	var pipe := player.inventory.get_equipped(ItemDefinition.Slot.HAND)
+	pipe.durability = pipe.item.max_durability * MeleeComponent.WORN_AT + 1.0
+	var warned := [0]
+	player.melee.weapon_worn.connect(func(_item: ItemDefinition) -> void: warned[0] += 1)
+	for i in 4:
+		player.melee.wear()
+	check(warned[0] == 1, "warned %d times" % warned[0])
+
+
+## A noise that everybody hears is the price of every blow that lands.
+func test_a_fight_is_heard() -> void:
+	var player := _armed_player(&"frying_pan")
+	var zombie := _dummy(Vector2(0.8, 0))
+	var listener := add_zombie(Iso.to_screen(Vector2(-7, 0)), Vector2.LEFT)
+	await seconds(0.1)
+	player.try_attack(Vector2.RIGHT)
+	await seconds(0.5)
+	check(zombie.health.current < 100.0, "hit")
+	check(listener.state_id in [&"search", &"chase"], "7 m away: %s" % listener.state_id)
+
+
 # --- zombies ----------------------------------------------------------------------------------------
 
 func test_a_zombie_dies_and_leaves_a_corpse() -> void:

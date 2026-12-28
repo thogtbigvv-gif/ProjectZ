@@ -5,6 +5,11 @@ extends Interactable
 ## so an untouched container costs nothing and need not be saved.
 
 @export var type: LootContainerType
+## What is in this one, if the place it stands in matters more than what kind it is: a
+## kitchen in a looted flat, the drinks shelf of a shop. Null for the usual contents.
+@export var loot: LootTable
+## How much is left of it. 1 = nobody has been here, 0.3 = others came first.
+@export_range(0, 2) var stock := 1.0
 
 var _grid: InventoryGrid
 
@@ -28,9 +33,13 @@ func get_prompt() -> String:
 func get_grid() -> InventoryGrid:
 	if _grid == null:
 		_grid = InventoryGrid.new(type.columns, type.rows, type.capacity_kg)
-		if type.loot != null:
+		if get_loot() != null:
 			_fill()
 	return _grid
+
+
+func get_loot() -> LootTable:
+	return loot if loot != null else type.loot
 
 
 ## False as long as nobody looked inside.
@@ -51,5 +60,5 @@ func _fill() -> void:
 	var settings := SandboxSettings.active
 	var rng := RandomNumberGenerator.new()
 	rng.seed = settings.seed_for(EntityId.of(self))
-	for stack in type.loot.roll(rng, settings.loot_amount):
+	for stack in get_loot().roll(rng, settings.loot_amount * stock):
 		_grid.add(stack)                # what does not fit was never there

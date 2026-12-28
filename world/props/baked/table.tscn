@@ -1,25 +1,42 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_pmcjc"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/table_shadow.png" id="2_w3t34"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/table.png" id="3_aujnd"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_aujnd"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/table_shadow.png" id="2_sd01g"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/table.png" id="3_00p4j"]
+[ext_resource type="Script" path="res://world/props/breakable.gd" id="4_ppt6i"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/debris_wood.png" id="5_4ooeg"]
 
-[node name="Table" type="StaticBody2D" unique_id=1354453531]
+[node name="Table" type="StaticBody2D" unique_id=579724241]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_pmcjc")
+script = ExtResource("1_aujnd")
 cover_rect = Rect2(-20, -31, 40, 40)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=531301396]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=952015705]
 z_index = -10
-texture = ExtResource("2_w3t34")
+texture = ExtResource("2_sd01g")
 centered = false
 offset = Vector2(-19, -15)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=681377800]
-texture = ExtResource("3_aujnd")
+[node name="Visual" type="Sprite2D" parent="." unique_id=1265357418]
+texture = ExtResource("3_00p4j")
 centered = false
 offset = Vector2(-20, -31)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1556388755]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1091222586]
 polygon = PackedVector2Array(-3.3941116, -10.182338, 20.364676, 1.6970558, 3.3941116, 10.182338, -20.364676, -1.6970558)
+
+[node name="Breakable" type="Node" parent="." unique_id=837419283]
+script = ExtResource("4_ppt6i")
+toughness = 60.0
+yields = Dictionary[StringName, int]({
+&"firewood": 1,
+&"wooden_plank": 1
+})
+
+[node name="Debris" type="Sprite2D" parent="." unique_id=1534521189]
+visible = false
+z_index = -8
+texture = ExtResource("5_4ooeg")
+centered = false
+offset = Vector2(-12, -13)

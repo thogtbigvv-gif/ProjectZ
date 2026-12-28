@@ -5,69 +5,55 @@
 [ext_resource type="Resource" path="res://data/items/instant_noodles.tres" id="instant_noodles"]
 [ext_resource type="Resource" path="res://data/items/canned_peas.tres" id="canned_peas"]
 [ext_resource type="Resource" path="res://data/items/canned_beef.tres" id="canned_beef"]
-[ext_resource type="Resource" path="res://data/items/chocolate.tres" id="chocolate"]
-[ext_resource type="Resource" path="res://data/items/soda_can.tres" id="soda_can"]
-[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
-[ext_resource type="Resource" path="res://data/items/juice_carton.tres" id="juice_carton"]
 [ext_resource type="Resource" path="res://data/items/aaruul.tres" id="aaruul"]
-[ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="duct_tape"]
+[ext_resource type="Resource" path="res://data/items/chocolate.tres" id="chocolate"]
+[ext_resource type="Resource" path="res://data/items/boortsog.tres" id="boortsog"]
+[ext_resource type="Resource" path="res://data/items/jam_jar.tres" id="jam_jar"]
 
 [sub_resource type="Resource" id="entry_instant_noodles"]
 script = ExtResource("entry")
 item = ExtResource("instant_noodles")
-weight = 4.0
-count_max = 4
+weight = 3.5
+count_max = 3
 
 [sub_resource type="Resource" id="entry_canned_peas"]
 script = ExtResource("entry")
 item = ExtResource("canned_peas")
 weight = 2.5
-count_max = 3
+count_max = 2
 
 [sub_resource type="Resource" id="entry_canned_beef"]
 script = ExtResource("entry")
 item = ExtResource("canned_beef")
-weight = 2.0
-count_max = 2
-
-[sub_resource type="Resource" id="entry_chocolate"]
-script = ExtResource("entry")
-item = ExtResource("chocolate")
-weight = 3.0
-count_max = 3
-
-[sub_resource type="Resource" id="entry_soda_can"]
-script = ExtResource("entry")
-item = ExtResource("soda_can")
-weight = 3.0
-count_max = 4
-
-[sub_resource type="Resource" id="entry_water_bottle"]
-script = ExtResource("entry")
-item = ExtResource("water_bottle")
-weight = 2.0
-
-[sub_resource type="Resource" id="entry_juice_carton"]
-script = ExtResource("entry")
-item = ExtResource("juice_carton")
-weight = 2.0
-count_max = 2
+weight = 2.5
 
 [sub_resource type="Resource" id="entry_aaruul"]
 script = ExtResource("entry")
 item = ExtResource("aaruul")
 weight = 2.0
 count_min = 2
-count_max = 6
+count_max = 5
 
-[sub_resource type="Resource" id="entry_duct_tape"]
+[sub_resource type="Resource" id="entry_chocolate"]
 script = ExtResource("entry")
-item = ExtResource("duct_tape")
-weight = 0.6
+item = ExtResource("chocolate")
+weight = 2.5
+count_max = 2
+
+[sub_resource type="Resource" id="entry_boortsog"]
+script = ExtResource("entry")
+item = ExtResource("boortsog")
+weight = 1.5
+count_max = 3
+
+[sub_resource type="Resource" id="entry_jam_jar"]
+script = ExtResource("entry")
+item = ExtResource("jam_jar")
+weight = 1.5
 
 [resource]
 script = ExtResource("table")
-empty_chance = 0.3
+empty_chance = 0.25
 rolls_min = 1
-rolls_max = 4
-entries = Array[ExtResource("entry")]([SubResource("entry_instant_noodles"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_chocolate"), SubResource("entry_soda_can"), SubResource("entry_water_bottle"), SubResource("entry_juice_carton"), SubResource("entry_aaruul"), SubResource("entry_duct_tape")])
+rolls_max = 3
+entries = Array[ExtResource("entry")]([SubResource("entry_instant_noodles"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_aaruul"), SubResource("entry_chocolate"), SubResource("entry_boortsog"), SubResource("entry_jam_jar")])

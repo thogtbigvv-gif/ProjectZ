@@ -3,7 +3,11 @@ extends TestSuite
 
 const FIXTURE := "res://tests/data/save_v1.json"
 const FIXTURE_2 := "res://tests/data/save_v2.json"
+const FIXTURE_3 := "res://tests/data/save_v3.json"
 const IDS := "res://tests/data/entity_ids.txt"
+## In a new world with normal rules, and with the most.
+const ZOMBIES := 10
+const ZOMBIES_MANY := 17
 const WALKER := "res://entities/zombie/walker.tres"
 
 
@@ -106,6 +110,8 @@ func _play(main: Main) -> void:
 	hunter.health.take_damage(33.0)
 	hunter.perception.alert(player.global_position)
 	hunter.change_state(&"chase")
+	var table := get_tree().get_nodes_in_group(&"furniture").filter(func(node: Node) -> bool: return "table" in EntityId.of(node))[0] as Breakable
+	table.receive_hit(1000.0, player)
 	main.clock.advance(95.0)
 	main.weather.set_type(WeatherType.find(&"snowstorm"), 5.0)
 	var stove := _fire("ger_a@5.60,32.40/ger_stove")
@@ -113,6 +119,7 @@ func _play(main: Main) -> void:
 	stove.ignite()
 	_fire("fire_barrel@12.90,17.40").add_fuel(45.0)           # laid but not lit
 	main.clock.advance(40.0)
+	player.rest.set_value(48.5)
 	player.body_temperature.set_value(34.5)
 	var walker := _zombie(&"walker@24.60,33.00")
 	put(walker, Vector2(25.0, 30.0))
@@ -204,6 +211,12 @@ func test_every_persistent_thing_has_its_known_id() -> void:
 			var id := EntityId.of(node)
 			check(not id.is_empty() and not found.has(id), "%s has an ID of its own: '%s'" % [node.get_path(), id])
 			found[id] = true
+	var furniture := {}
+	for node in get_tree().get_nodes_in_group(&"furniture"):       # shares its ID with what is inside
+		var id := EntityId.of(node)
+		check(not id.is_empty() and not furniture.has(id), "%s has an ID of its own: '%s'" % [node.get_path(), id])
+		furniture[id] = true
+	found.merge(furniture)
 	check(main.district.get_spawn_points().size() == get_tree().get_node_count_in_group(&"zombies"), "every spawn point is used at most")
 	var known := FileAccess.get_file_as_string(IDS).split("\n", false)
 	for id in known:
@@ -251,14 +264,14 @@ func test_the_loaded_world_looks_and_works_the_same() -> void:
 	check(_door(main, Vector2(9.5, 10.0)).is_open and _door(main, Vector2(4.5, 7.0)).is_broken, "doors")
 	check(_window(&"window_n@3.00,6.00").is_broken and not _window(&"window_n@4.00,6.00").is_broken, "windows")
 	var zombies := get_tree().get_nodes_in_group(&"zombies")
-	check(zombies.size() == 9 and _zombie(&"walker@14.50,20.60") == null, "the dead stay dead")
+	check(zombies.size() == ZOMBIES and _zombie(&"walker@14.50,20.60") == null, "the dead stay dead")
 	check(Iso.distance(_zombie(&"walker@24.60,33.00").global_position, Iso.tile_to_screen(Vector2(25.0, 30.0))) < 0.1, "the others are where they were")
 	var hunter := zombies.filter(func(zombie: Zombie) -> bool: return zombie.entity_id.begins_with("zombie#"))[0] as Zombie
-	check_near(hunter.health.current, 67.0, 0.01, "the wounded stay wounded")
+	check_near(hunter.health.current, hunter.health.maximum - 33.0, 0.02, "the wounded stay wounded")
 	check(hunter.state_id == &"chase", "the hunter still hunts: %s" % hunter.state_id)
 	var corpses := get_tree().get_nodes_in_group(&"corpses")
 	check(corpses.size() == 1 and (corpses[0] as Corpse).animator.frame == 5, "one corpse, lying down")
-	check(get_tree().get_node_count_in_group(&"ground_piles") == 1, "one pile")
+	check(get_tree().get_node_count_in_group(&"ground_piles") == 2, "the hammer and the wood")
 	var from := hunter.global_position
 	player.health.current = 100.0
 	await seconds(2.0)
@@ -275,7 +288,7 @@ func test_the_loaded_world_looks_and_works_the_same() -> void:
 	await get_tree().process_frame
 	check(not is_instance_valid(pile), "an emptied pile goes away")
 	main.item_drops.drop(ItemDatabase.make(&"rag"), Iso.tile_to_screen(Vector2(20, 20)))
-	check(get_tree().get_node_count_in_group(&"ground_piles") == 1, "a new pile gets a new number")
+	check(get_tree().get_node_count_in_group(&"ground_piles") == 2, "a new pile gets a new number")
 
 
 func test_untouched_containers_keep_their_loot() -> void:
@@ -303,8 +316,8 @@ func test_changing_games_leaves_nothing_behind() -> void:
 			main.start_session(SandboxSettings.new())
 		await seconds(0.2)
 		check(get_tree().get_node_count_in_group(&"player") == 1, "one player")
-		check(get_tree().get_node_count_in_group(&"zombies") == 9, "nine zombies, not %d" % get_tree().get_node_count_in_group(&"zombies"))
-		check(NoiseBus.noise_made.get_connections().size() == 9, "nobody else listens")
+		check(get_tree().get_node_count_in_group(&"zombies") == ZOMBIES, "as many zombies as in a new world, not %d" % get_tree().get_node_count_in_group(&"zombies"))
+		check(NoiseBus.noise_made.get_connections().size() == ZOMBIES, "nobody else listens")
 	key(KEY_D, true)
 	var from := main.player.global_position
 	await seconds(0.5)
@@ -320,7 +333,7 @@ func test_the_world_can_grow_between_versions() -> void:
 	data.containers["old_cupboard@1.00,1.00"] = {items = []}      # furniture that no longer exists
 	data.player.inventory.items.append({id = "bandage", count = 1.0, x = 0.0, y = 0.0})        # overlapping
 	main.start_session(SandboxSettings.from_dict(data.settings), data)
-	check(get_tree().get_node_count_in_group(&"zombies") == 9, "the new zombie is there")
+	check(get_tree().get_node_count_in_group(&"zombies") == ZOMBIES, "the new zombie is there")
 	check(main.player.inventory.grid.count_of(&"bandage") == 2, "nothing is lost when items overlap")
 
 
@@ -347,7 +360,7 @@ func test_a_real_save_from_version_1_loads() -> void:
 	check_near(player.needs.hydration, 42.25, 0.1, "hydration")
 	check(_door(main, Vector2(9.5, 10.0)).is_open and _door(main, Vector2(4.5, 7.0)).is_broken, "doors")
 	check(get_tree().get_node_count_in_group(&"corpses") == 1 and get_tree().get_node_count_in_group(&"ground_piles") == 1, "corpse and pile")
-	check(get_tree().get_node_count_in_group(&"zombies") == 9 and _zombie(&"walker@14.50,20.60") == null, "zombies")
+	check(get_tree().get_node_count_in_group(&"zombies") == ZOMBIES and _zombie(&"walker@14.50,20.60") == null, "zombies")
 	var fridges := get_tree().get_nodes_in_group(&"containers").filter(func(node: LootContainer) -> bool: return node.is_opened() and "fridge" in EntityId.of(node))
 	check(fridges.size() == 1 and (fridges[0] as LootContainer).get_grid().count_of(&"canned_beef") == 2, "fridge")
 	# What version 1 knew nothing about
@@ -375,6 +388,55 @@ func test_a_real_save_from_version_2_loads() -> void:
 	check(main.player.inventory.get_equipped(ItemDefinition.Slot.BODY).item.id == &"winter_deel", "a deel")
 
 
+func test_a_real_save_from_version_3_loads() -> void:
+	_overwrite(FileAccess.get_file_as_string(FIXTURE_3))
+	var main := await start_game()
+	check_near(main.player.rest.value, 48.5, 0.5, "half tired")
+	var broken := get_tree().get_nodes_in_group(&"furniture").filter(func(node: Breakable) -> bool: return node.is_broken)
+	check(broken.size() == 1 and "table" in EntityId.of(broken[0]), "one table less")
+	check(get_tree().get_node_count_in_group(&"ground_piles") == 2, "the hammer and the wood")
+	check(_door(main, Vector2(9.5, 10.0)).is_open and _door(main, Vector2(4.5, 7.0)).is_broken, "doors")
+	check(get_tree().get_nodes_in_group(&"doors").any(func(door: Door) -> bool: return door.is_locked), "some doors are still locked")
+	check(_window(&"window_n@3.00,6.00").is_broken, "a broken window")
+	check(_fire("ger_a@5.60,32.40/ger_stove").is_burning, "a burning stove")
+	check(main.player.inventory.get_equipped(ItemDefinition.Slot.HAND).item.id == &"axe", "axe")
+
+
+## Both older versions: rested, whole furniture, nobody locked in.
+func test_old_saves_know_nothing_of_the_new() -> void:
+	for fixture: String in [FIXTURE, FIXTURE_2]:
+		_overwrite(FileAccess.get_file_as_string(fixture))
+		var main := await start_game()
+		check(main.player.rest.value > 99.0, "rested")
+		check(get_tree().get_nodes_in_group(&"furniture").all(func(node: Breakable) -> bool: return not node.is_broken), "furnished")
+		var known: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(fixture)).doors
+		check(known.size() >= 8, "%s knows %d doors" % [fixture, known.size()])
+		check(get_tree().get_nodes_in_group(&"doors").all(func(door: Door) -> bool: return not door.is_locked or not known.has(EntityId.of(door))), "doors they knew are not locked")
+		main.free()
+		await get_tree().physics_frame
+
+
+## New furniture may stand where somebody was standing when an older version saved.
+func test_nobody_wakes_up_inside_new_furniture() -> void:
+	var data := JSON.parse_string(FileAccess.get_file_as_string(FIXTURE_2)) as Dictionary
+	var inside := Vector2(29.76, 3.95)                       # the red car in the garage
+	var free := Vector2(20.0, 20.6)
+	data.game = "an older one"
+	data.player.position = [inside.x, inside.y]
+	var ids: Array = data.zombies.keys()
+	data.zombies[ids[0]].position = [inside.x, inside.y]
+	data.zombies[ids[1]].position = [free.x, free.y]
+	_overwrite(JSON.stringify(data))
+	var main := await start_game()
+	main.get_tree().paused = true                             # nobody walks away in the meantime
+	await wait_for(func() -> bool: return Iso.distance(main.player.global_position, Iso.tile_to_screen(inside)) > 0.3, 1.0)
+	var map := main.player.get_world_2d().navigation_map
+	for body: Node2D in [main.player, _zombie(StringName(ids[0]))]:
+		check(Iso.distance(body.global_position, NavigationServer2D.map_get_closest_point(map, body.global_position)) < 0.1, "%s stands on free ground" % body.name)
+		check(Iso.distance(body.global_position, Iso.tile_to_screen(inside)) < 2.5, "%s is still close by" % body.name)
+	check(Iso.distance(_zombie(StringName(ids[1])).global_position, Iso.tile_to_screen(free)) < 0.8, "who was not stuck stays")
+
+
 # --- rules ------------------------------------------------------------------------------------------------------
 
 func test_the_rules_shape_the_world() -> void:
@@ -388,8 +450,9 @@ func test_the_rules_shape_the_world() -> void:
 		main.start_session(rules)
 		counts.append(get_tree().get_node_count_in_group(&"zombies"))
 		check(main.player.needs.rate == amount, "hunger runs at %.1f" % amount)
-	check(counts == [0, 5, 9, 16], "zombies: %s" % [counts])
-	check((get_tree().get_first_node_in_group(&"zombies") as Zombie).health.current == 150.0, "tougher")
+	check(counts == [0, 5, ZOMBIES, ZOMBIES_MANY], "zombies: %s" % [counts])
+	var zombie := get_tree().get_first_node_in_group(&"zombies") as Zombie
+	check_near(zombie.health.current, zombie.config.max_health * 1.5, 0.01, "tougher")
 	main.player.needs.rate = 0.0
 	main.player.needs.advance(600.0)
 	check(main.player.needs.satiety == 100.0, "hunger can be switched off")
@@ -476,7 +539,7 @@ func test_a_new_game_with_other_rules() -> void:
 	await _press(_button(main, "NewGame"))
 	await _press(_button(main, "Start"))
 	check(not get_tree().paused, "runs")
-	check(get_tree().get_node_count_in_group(&"zombies") == 16, "many zombies")
+	check(get_tree().get_node_count_in_group(&"zombies") == ZOMBIES_MANY, "many zombies")
 	check(SandboxSettings.active.world_seed != seed_before, "another world")
 	check(main.player.inventory.grid.count_of(&"boortsog") == 2, "with the starting kit")
 
@@ -545,4 +608,4 @@ func test_after_death_without_a_save_a_new_game_starts() -> void:
 	main.restart()                       # before the message had time to appear
 	await seconds(2.0)
 	check(main.player.is_alive() and not main.menu.visible and not main.hud.is_message_visible(), "the old death does not interrupt the new game")
-	check(get_tree().get_node_count_in_group(&"zombies") == 9, "a full new world")
+	check(get_tree().get_node_count_in_group(&"zombies") == ZOMBIES, "a full new world")

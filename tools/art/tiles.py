@@ -14,7 +14,7 @@ from PIL import Image
 
 import noise
 import palette as pal
-from render import TILE, Part, box, cut, moved, render, tile_part
+from render import TILE, Part, box, cut, moved, render, tile_part, union
 
 TW, TH, PERIOD = 64, 32, 4
 I = pal.INDEX
@@ -41,6 +41,16 @@ def snow(u, v):
     lvl = 4.35 + (n - 0.5) * 1.5 + (drift - 0.5) * 0.9
     lvl += (noise.cells(u, v, 16, PERIOD, 5) > 0.985) * 1.0
     return _full(u, "snow"), np.clip(lvl, 3.0, 5.9)
+
+
+def drift(u, v):
+    """Deep snow: the wind has heaped it into waves. Slows everybody down."""
+    bend = noise.fbm(u, v, 1, PERIOD, 9, 2)
+    wave = (u * 0.75 + v * 1.25 + bend * 1.6) * 1.0 % 1        # whole numbers of waves per period keep it seamless
+    n = noise.fbm(u, v, 4, PERIOD, 10, 2)
+    deep = np.clip((noise.fbm(u, v, 1, PERIOD, 12, 2) - 0.36) * 5, 0, 1)       # waves die out and begin again
+    lvl = 4.7 - 2.4 * deep * np.clip((wave - 0.55) / 0.35, 0, 1) * (wave < 0.93) + (n - 0.5) * 1.3
+    return _full(u, "snow"), np.clip(lvl, 1.8, 5.9)
 
 
 def trampled(u, v):
@@ -109,7 +119,7 @@ def roof(u, v):
     return np.where(cover, r, I["asphalt"]), np.where(cover, lvl - 0.35, 1.9 + n * 1.5)
 
 
-GROUND = {"snow": snow, "trampled": trampled, "asphalt": asphalt, "pavers": pavers, "screed": screed, "boards": boards, "lino": lino, "rug": rug, "roof": roof}
+GROUND = {"snow": snow, "trampled": trampled, "asphalt": asphalt, "pavers": pavers, "screed": screed, "boards": boards, "lino": lino, "rug": rug, "roof": roof, "drift": drift}
 
 
 def ground_atlas() -> Image.Image:
@@ -320,6 +330,58 @@ def skin_planks(seed):
     return f
 
 
+def skin_sheets(seed):
+    """Fence of corrugated roofing sheets, as in newer hashaa."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        sheet = np.floor(k * 2)
+        r = np.where(noise.cells(sheet / 2 + 0.01, sheet * 0 + 0.5, 2, 1, seed) > 0.5, I["blue"], I["metal"])
+        b = np.sin(k * 2 * np.pi * 9) * 0.75 + (noise.fbm(k, z / 2.6, 3, 1, seed + 1, 2) - 0.5) * 1.2
+        rust = noise.fbm(k, z / 2.6, 4, 1, seed + 2, 3) + (z < 0.35) * 0.12 > 0.60
+        r[rust] = I["rust"]
+        b[((k * 2) % 1) < 0.05] -= 1.6
+        rime = z < 0.09 + 0.10 * noise.value(k, k * 0, 5, 1, seed + 3)
+        r[rime], b[rime] = I["snow"], -0.3
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["snow"], 0.0
+        return r, b
+    return f
+
+
+def fence_low():
+    """Pickets one can look over, but not climb."""
+    pickets = [moved(box((0.10, 0.04, 0.86 + 0.07 * ((i * 5) % 3 - 1))), (0.12 + i * 0.235, -THICK / 2, 0.43)) for i in range(6) if i != 3]
+    rails = [moved(box((TILE, 0.05, 0.08)), (TILE / 2, -THICK / 2 - 0.03, z)) for z in (0.25, 0.66)]
+    return [(union(*pickets), "greywood"), (union(*rails), "wood")]
+
+
+def fence_gap(skin):
+    """Boards torn out in the middle: wide enough to slip through."""
+    hole = union(moved(box((1.02, 1.0, 4)), (TILE / 2, 0, 0)), moved(box((0.16, 1.0, 2)), (0.19, 0, 1.75)))
+    stumps = [moved(box((0.12, 0.04, h)), (x, -THICK / 2, h / 2)) for x, h in ((0.34, 0.28), (0.98, 0.20))]
+    fallen = moved(box((0.95, 0.13, 0.03)), (0.70, 0.30, 0.03))
+    return [(cut(_slab(FENCE_H), hole), skin), (union(*stumps, fallen), "greywood")]
+
+
+def skin_gate(seed):
+    """The sheet steel leaves of a garage, with a small door cut into one."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        r = np.full(len(q), I["green"])
+        b = (noise.fbm(k, z / 2.6, 3, 1, seed, 3) - 0.5) * 1.4 + 0.1
+        rust = noise.fbm(k, z / 2.6, 4, 1, seed + 2, 3) + (z < 0.4) * 0.10 > 0.61
+        r[rust], b[rust] = I["rust"], b[rust] + 0.2
+        b[(np.abs(k - 0.5) < 0.014) | (np.abs(z - 2.20) < 0.03) | (np.abs(z - 1.10) < 0.02) | (k < 0.03) | (k > 0.97)] -= 1.5
+        lintel = z > 2.23
+        r[lintel], b[lintel] = I["concrete"], (noise.fbm(k, z / 2.6, 3, 1, seed + 1, 2) - 0.5)[lintel] * 1.2
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["concrete"], -1.8
+        return r, b
+    return f
+
+
 def _slab(height, z0=0.0, s0=0.0, s1=TILE):
     return moved(box((s1 - s0, THICK, height)), ((s0 + s1) / 2, -THICK / 2, z0 + height / 2))
 
@@ -442,6 +504,17 @@ def wall_set() -> dict:
     for name, skin, win in (("panel", ext, {}), ("shop", shop, {}), ("stair", stair, {}), ("flat", flat, {}), ("store", store, {})):
         add(f"{name}_window_broken", wall_parts(skin, "window", broken=True, **win), sight=False)
     add("shop_display_broken", wall_parts(shop, "window", z=(0.55, 2.15), s=(0.04, TILE - 0.04), broken=True), sight=False)
+    add("fence_metal", wall_parts(skin_sheets(71), height=1.72))
+    add("fence_low", fence_low(), sight=False)
+    add("fence_gap", fence_gap(fence), door=True, sight=False)
+    brick = skin_brick(83)
+    add("garage_solid", wall_parts(brick))
+    add("garage_window", wall_parts(brick, "window", z=(1.35, 2.05), s=(0.30, TILE - 0.30)), sight=False)
+    add("garage_door", wall_parts(brick, "door"), door=True, sight=False)
+    add("garage_stub", wall_parts(brick, height=STUB_H))
+    add("garage_stub_door", wall_parts(brick, "door", height=STUB_H), door=True, sight=False)
+    add("garage_gate", wall_parts(skin_gate(87)))
+    add("garage_window_broken", wall_parts(brick, "window", z=(1.35, 2.05), s=(0.30, TILE - 0.30), broken=True), sight=False)
     return sets
 
 

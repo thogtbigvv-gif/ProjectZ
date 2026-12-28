@@ -26,6 +26,8 @@ var _touch_mode := false
 @onready var touch_controls: TouchControls = $TouchControls
 @onready var inventory_screen: InventoryScreen = $InventoryScreen
 @onready var notices: Notices = $Notices
+@onready var note_panel: NotePanel = $NotePanel
+@onready var rest_panel: RestPanel = $RestPanel
 @onready var debug: DebugOverlay = $Debug
 @onready var menu: GameMenu = $GameMenu
 
@@ -36,6 +38,9 @@ func _ready() -> void:
 	inventory_screen.notice.connect(notices.show_toast)
 	inventory_screen.visibility_toggled.connect(func(is_open: bool) -> void:
 		notices.show_progress = not is_open
+		if is_open:
+			player.sleep.wake()
+			rest_panel.close()
 		_update_touch_controls())
 	menu.continued.connect(set_paused.bind(false))
 	menu.save_requested.connect(func() -> void: menu.show_saved(save_game()))
@@ -69,7 +74,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			restart()
 	elif event.is_action_pressed(&"pause"):
-		set_paused(not get_tree().paused)
+		if note_panel.visible:
+			note_panel.close()
+		elif rest_panel.is_open():
+			rest_panel.close()
+		else:
+			set_paused(not get_tree().paused)
 	elif get_tree().paused and tapped:
 		set_paused(false)
 
@@ -90,7 +100,13 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if menu.go_back():
 				return
-			if inventory_screen.visible and not get_tree().paused:
+			if player.sleep.is_active():
+				player.sleep.wake()
+			elif note_panel.visible:
+				note_panel.close()
+			elif rest_panel.is_open():
+				rest_panel.close()
+			elif inventory_screen.visible and not get_tree().paused:
 				inventory_screen.close()
 			elif get_tree().paused or not player.is_alive():
 				_quit()
@@ -121,6 +137,8 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 		_spawn_zombies()
 	else:
 		SessionState.restore(self, saved)
+		if saved.get("game", "") != ProjectSettings.get_setting("application/config/version", ""):
+			SessionState.free_the_stuck(self)
 	Sounds.listener = player
 	camera.bounds_tiles = district.get_camera_bounds()
 	camera.target = player
@@ -132,6 +150,8 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	hud.refresh()
 	notices.bind(player)
 	inventory_screen.bind(player)
+	note_panel.bind(player)
+	rest_panel.bind(player)
 	touch_controls.set_armed(player.melee.get_weapon() != null)
 	($Autosave as Timer).start()
 	set_paused(false)
@@ -168,6 +188,7 @@ func restart() -> void:
 func set_paused(paused: bool) -> void:
 	if paused:
 		inventory_screen.close()
+		note_panel.close()
 	get_tree().paused = paused
 	_update_touch_controls()
 	if paused:
@@ -195,12 +216,15 @@ func set_touch_mode(enabled: bool) -> void:
 	hud.set_touch(enabled)
 	notices.set_touch(enabled)
 	inventory_screen.set_touch(enabled)
+	note_panel.set_touch(enabled)
+	rest_panel.set_touch(enabled)
 	menu.set_touch(enabled)
 	_update_touch_controls()
 
 
 func _update_touch_controls() -> void:
-	touch_controls.visible = _touch_mode and player.is_alive() and not get_tree().paused and not inventory_screen.visible
+	touch_controls.visible = _touch_mode and player.is_alive() and not get_tree().paused \
+			and not inventory_screen.visible and not player.sleep.is_active()
 
 
 ## Touch UI on phones, or on a PC with `-- --touch` for testing.
@@ -214,12 +238,25 @@ func _spawn_player() -> void:
 	player.position = district.player_start.position
 	player.died.connect(_on_player_died.bind(player))
 	player.container_opened.connect(inventory_screen.open_container)
+	player.note_opened.connect(func(_note: Note) -> void: rest_panel.close())
 	district.sorted.add_child(player)
 	player.needs.rate = SandboxSettings.active.needs_rate
+	player.rest.rate = SandboxSettings.active.needs_rate
 	player.inventory.equipment_changed.connect(func(_slot: ItemDefinition.Slot) -> void:
 		touch_controls.set_armed(player.melee.get_weapon() != null))
+	player.sleep.started.connect(func(_is_asleep: bool) -> void: _update_touch_controls())
+	player.sleep.ended.connect(func(_reason: String) -> void: _update_touch_controls())
+	player.item_use.left_over.connect(_put_down)
 	player.melee.weapon_broke.connect(func(item: ItemDefinition) -> void:
 		notices.show_toast(tr("NOTICE_BROKE") % tr(item.name_key)))
+	player.melee.weapon_worn.connect(func(item: ItemDefinition) -> void:
+		notices.show_toast(tr("NOTICE_WORN") % tr(item.name_key)))
+	player.melee.struck.connect(func(targets: int, is_critical: bool) -> void:
+		if targets > 0:
+			camera.jolt(Facing.to_ground(player.facing), 2.0 if is_critical else 1.0))
+	player.health.damaged.connect(func(_amount: float, source: Node2D) -> void:
+		if source != null:
+			camera.jolt(Iso.direction(source.global_position, player.global_position), 2.0))
 
 
 func _give_starting_kit() -> void:

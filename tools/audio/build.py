@@ -301,6 +301,39 @@ def fire_out(rng):
 
 
 # --- far away -----------------------------------------------------------------------------------------------------
+def door_locked(rng):
+    """The handle goes down twice and nothing gives."""
+    return mix(0.5, (0.0, 0.8, _latch(rng)), (0.02, 0.5, _wood_thud(rng, 0.6)), (0.21, 0.7, _latch(rng, 0.9)), (0.23, 0.6, _wood_thud(rng, 0.7)))
+
+
+def body_fall(rng):
+    """A heavy body drops into the snow, arms last."""
+    return mix(0.6, (0.0, 1.0, _wood_thud(rng, 0.5)), (0.0, 0.8, noise(rng, 0.3, 90, 700) * hit(0.3, 0.003, 0.22)), (0.13, 0.5, noise(rng, 0.2, 300, 1800) * hit(0.2, 0.004, 0.12)))
+
+
+def door_bolt(rng):
+    """A bolt is drawn back."""
+    return mix(0.45, (0.0, 0.35, noise(rng, 0.2, 1200, 4200) * swell(0.2, 0.7)), (0.19, 1.0, _latch(rng, 1.1)))
+
+
+def pry(rng):
+    """Steel bites into the frame, wood complains, something gives."""
+    return mix(1.3, (0.0, 0.6, _latch(rng, 0.8)), (0.08, 0.8, _creak(rng, 0.7, 14, 34, 260, 900)), (0.8, 1.0, _wood_thud(rng, 0.9)), (0.82, 0.5, noise(rng, 0.25, 700, 5200) * hit(0.25, 0.002, 0.2)))
+
+
+def paper(rng):
+    return mix(0.42, (0.0, 0.8, noise(rng, 0.2, 2200, 9000) * swell(0.2, 0.3)), (0.17, 1.0, noise(rng, 0.22, 1800, 8000) * swell(0.22, 0.5)))
+
+
+def car_alarm(rng):
+    """The horn, on what is left of the battery: two reeds a third apart, sagging a little."""
+    n = len(times(0.52))
+    sag = np.linspace(1.0, 0.985, n)
+    reeds = np.sign(sweep(392 * sag)) * 0.5 + np.sign(sweep(494 * sag)) * 0.45
+    tone = band(reeds, 280, 3400) * curve([(0, 0), (0.03, 1), (0.93, 1), (1, 0)], 0.52)
+    return mix(0.75, (0.0, 1.0, tone), (0.0, 0.25, echo(rng, tone, 0.6, 0.5)))
+
+
 def _bark(rng, base):
     seconds = rng.uniform(0.13, 0.19)
     x = voice(rng, curve([(0, base), (0.25, base * 1.5), (1, base * 0.8)], seconds), [(700, 180, 1.0), (1350, 250, 0.8), (2600, 400, 0.2)], breath=0.4, rough=0.5)
@@ -421,7 +454,7 @@ SOUNDS = {
     "step_snow": (step_snow, 5), "step_hard": (step_hard, 4), "step_wood": (step_wood, 4), "step_soft": (step_soft, 3),
     "door_wood_open": (door_wood_open, 2), "door_wood_close": (door_wood_close, 2), "door_steel_open": (door_steel_open, 1), "door_steel_close": (door_steel_close, 1),
     "door_hit_wood": (door_hit_wood, 3), "door_hit_steel": (door_hit_steel, 3), "door_break_wood": (door_break_wood, 1), "door_break_steel": (door_break_steel, 1),
-    "glass_break": (glass_break, 3),
+    "glass_break": (glass_break, 3), "door_locked": (door_locked, 1), "door_bolt": (door_bolt, 1), "body_fall": (body_fall, 2), "pry": (pry, 2), "paper": (paper, 2), "car_alarm": (car_alarm, 1),
     "swing": (swing, 3), "hit_blunt": (hit_blunt, 3), "hit_blade": (hit_blade, 3), "shove": (shove, 2), "weapon_break": (weapon_break, 1),
     "zombie_groan": (zombie_groan, 5), "zombie_growl": (zombie_growl, 3), "zombie_attack": (zombie_attack, 3), "zombie_hurt": (zombie_hurt, 3), "zombie_death": (zombie_death, 2),
     "player_hurt": (player_hurt, 3), "player_death": (player_death, 1), "shiver": (shiver, 2),

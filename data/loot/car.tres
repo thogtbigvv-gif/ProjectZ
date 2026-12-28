@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://data/items/soda_can.tres" id="soda_can"]
+[ext_resource type="Resource" path="res://data/items/chocolate.tres" id="chocolate"]
+[ext_resource type="Resource" path="res://data/items/painkillers.tres" id="painkillers"]
+[ext_resource type="Resource" path="res://data/items/bandage.tres" id="bandage"]
+[ext_resource type="Resource" path="res://data/items/flashlight.tres" id="flashlight"]
+[ext_resource type="Resource" path="res://data/items/lighter.tres" id="lighter"]
+[ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="duct_tape"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/hiking_pack.tres" id="hiking_pack"]
+[ext_resource type="Resource" path="res://data/items/crowbar.tres" id="crowbar"]
+[ext_resource type="Resource" path="res://data/items/first_aid_kit.tres" id="first_aid_kit"]
+
+[sub_resource type="Resource" id="entry_water_bottle"]
+script = ExtResource("entry")
+item = ExtResource("water_bottle")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_soda_can"]
+script = ExtResource("entry")
+item = ExtResource("soda_can")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_chocolate"]
+script = ExtResource("entry")
+item = ExtResource("chocolate")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_painkillers"]
+script = ExtResource("entry")
+item = ExtResource("painkillers")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_bandage"]
+script = ExtResource("entry")
+item = ExtResource("bandage")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_flashlight"]
+script = ExtResource("entry")
+item = ExtResource("flashlight")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_lighter"]
+script = ExtResource("entry")
+item = ExtResource("lighter")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_duct_tape"]
+script = ExtResource("entry")
+item = ExtResource("duct_tape")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_hiking_pack"]
+script = ExtResource("entry")
+item = ExtResource("hiking_pack")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_crowbar"]
+script = ExtResource("entry")
+item = ExtResource("crowbar")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_first_aid_kit"]
+script = ExtResource("entry")
+item = ExtResource("first_aid_kit")
+weight = 1.5
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.4
+rolls_min = 1
+rolls_max = 2
+entries = Array[ExtResource("entry")]([SubResource("entry_water_bottle"), SubResource("entry_soda_can"), SubResource("entry_chocolate"), SubResource("entry_painkillers"), SubResource("entry_bandage"), SubResource("entry_flashlight"), SubResource("entry_lighter"), SubResource("entry_duct_tape"), SubResource("entry_rag"), SubResource("entry_hiking_pack"), SubResource("entry_crowbar"), SubResource("entry_first_aid_kit")])

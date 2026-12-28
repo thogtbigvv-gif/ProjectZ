@@ -12,6 +12,11 @@ const CONTAINERS := {
 	fridge = "refrigerator", kitchen_cabinet_x = "kitchen_cabinet", wardrobe_x = "wardrobe", wardrobe_y = "wardrobe",
 	crates = "storage_box", shelf_x = "shop_shelf", shelf_y = "shop_shelf", medical_cabinet_x = "medical_cabinet",
 	cabinet_x = "chest", cabinet_y = "chest", woodpile = "woodpile",
+	desk_x = "desk", desk_y = "desk", nightstand = "nightstand", washstand = "bathroom_cabinet", toilet_x = "cistern", toilet_y = "cistern",
+	washer = "washing_machine", workbench = "workbench", ger_shelf_x = "dish_shelf", ger_shelf_y = "dish_shelf", counter_x = "counter", counter_y = "counter",
+	car_blue_x = "car", car_blue_y = "car", car_white_x = "car", car_white_y = "car", car_red_y = "car", car_wreck_x = "car", van_x = "van", van_y = "van",
+	kiosk = "kiosk", shed = "shed", outhouse = "outhouse", doghouse = "doghouse", water_cart = "water_cart", coal_bin = "coal_bin",
+	dumpster = "dumpster", trash_bin = "trash", trash_heap = "trash",
 }
 ## Things one can make a fire in: [type, flame, where its foot is (x, y and height in metres)].
 const FIRES := {
@@ -20,20 +25,45 @@ const FIRES := {
 	fireplace = ["fireplace", "flame_small", Vector3(0.0, 0.26, 0.20)],
 	fire_barrel = ["fire_barrel", "flame_large", Vector3(0.0, 0.0, 0.72)],
 }
+## Where one can lie or sit down: [name, how well one sleeps, bedding in degrees, share of the wind kept off].
+const REST_SPOTS := {
+	bed_x = ["REST_BED", 1.0, 7.0, 0.0], bed_y = ["REST_BED", 1.0, 7.0, 0.0], mattress = ["REST_MATTRESS", 0.8, 5.0, 0.0],
+	armchair_x = ["REST_ARMCHAIR", 0.6, 3.0, 0.0], armchair_y = ["REST_ARMCHAIR", 0.6, 3.0, 0.0],
+	bench = ["REST_BENCH", 0.0, 0.0, 0.0], bus_stop = ["REST_BUS_STOP", 0.0, 0.0, 0.7],
+}
+## Wooden furniture: [toughness, firewood, planks, rags]. See Breakable.
+const BREAKABLES := {
+	table = [60.0, 1, 1, 0], wardrobe_x = [120.0, 2, 2, 0], wardrobe_y = [120.0, 2, 2, 0], cabinet_x = [90.0, 2, 1, 0], cabinet_y = [90.0, 2, 1, 0],
+	crates = [60.0, 1, 0, 0], desk_x = [90.0, 2, 1, 0], desk_y = [90.0, 2, 1, 0], nightstand = [40.0, 1, 0, 0], workbench = [160.0, 2, 2, 0],
+	bed_x = [90.0, 2, 0, 1], bed_y = [90.0, 2, 0, 1], armchair_x = [70.0, 1, 0, 2], armchair_y = [70.0, 1, 0, 2],
+	ger_shelf_x = [50.0, 1, 0, 0], ger_shelf_y = [50.0, 1, 0, 0], bench = [70.0, 2, 0, 0], doghouse = [70.0, 2, 0, 0],
+}
+## Vehicles whose battery may have survived the frost, see CarAlarm.
+const ALARMS := ["car_blue_x", "car_blue_y", "car_white_x", "car_white_y", "car_red_y", "van_x", "van_y"]
 ## Parts of buildings, see BuildingBaker.bake_ger().
 const PARTS := ["ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
+
+
+var _debris_origin := Vector2.ZERO
 
 
 func run() -> bool:
 	var ok := true
 	var props := BakeUtil.read_json(BakeUtil.ART + "props/props.json")
+	_debris_origin = BakeUtil.vec(props.debris_wood.origin)
 	for prop_name: String in props:
 		var info: Dictionary = props[prop_name]
-		if prop_name.begins_with("door_") or prop_name == "item_pile" or prop_name in PARTS:
+		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood"] or prop_name in PARTS:
 			continue
 		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info)
 		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
 		root.free()
+	for axis: String in ["n", "w"]:
+		var boards := _sliced(_texture("door_%s_boards" % axis), BakeUtil.vec(props["door_%s_boards" % axis].origin),
+				0.5 if axis == "n" else -0.5, Vector2(0, 32) if axis == "n" else Vector2(-32, 0), 1.0)
+		boards.name = "Boards"
+		ok = BakeUtil.save_scene(boards, DIR + "door_boards_%s.tscn" % axis) and ok
+		boards.free()
 	for style: String in ["wood", "steel", "ger"]:
 		for axis: String in ["n", "w"]:
 			var door := _door(style, axis, props)
@@ -62,17 +92,73 @@ func _solid(prop_name: String, info: Dictionary) -> Node2D:
 	else:
 		visual = _sprite(texture, origin)
 	BakeUtil.add(root, visual, "Visual")
-	var shape := CollisionPolygon2D.new()
-	shape.polygon = Iso.ground_circle(info.circle) if info.has("circle") else Iso.ground_box(BakeUtil.vec(info.size))
-	BakeUtil.add(root, shape, "Shape")
+	for outline in _outlines(info):
+		var shape := CollisionPolygon2D.new()
+		shape.polygon = outline
+		BakeUtil.add(root, shape, "Shape")
+	var size := Vector2.ONE * float(info.circle) * 2.0 if info.has("circle") else BakeUtil.vec(info.size)
 	if CONTAINERS.has(prop_name):
-		_container(root, CONTAINERS[prop_name], prop_name.ends_with("_y"), BakeUtil.vec(info.size))
+		_container(root, CONTAINERS[prop_name], prop_name.ends_with("_y"), size)
+	if prop_name in ALARMS:
+		BakeUtil.add(root, CarAlarm.new(), "Alarm")
+	if prop_name == "note":
+		_note(root)
+	if REST_SPOTS.has(prop_name):
+		_rest_spot(root, REST_SPOTS[prop_name])
+	if BREAKABLES.has(prop_name):
+		_breakable(root, BREAKABLES[prop_name], _debris_origin)
 	if FIRES.has(prop_name):
-		var depth: float = info.circle * 2.0 if info.has("circle") else info.size[1]
-		_fire(root, FIRES[prop_name], depth)
+		_fire(root, FIRES[prop_name], size.y)
 	root.cover_rect = Rect2(-origin, texture.get_size())
 	root.fades = info.height >= TALL_ENOUGH_TO_HIDE and texture.get_width() > 40 and not prop_name.begins_with("tree") and not prop_name.begins_with("swing")
 	return root
+
+
+## What one bumps into: the footprint, or the list of [x, y, width, depth] in metres that
+## things one can walk into come with.
+func _outlines(info: Dictionary) -> Array[PackedVector2Array]:
+	if info.has("circle"):
+		return [Iso.ground_circle(info.circle)]
+	if not info.has("solids"):
+		return [Iso.ground_box(BakeUtil.vec(info.size))]
+	var result: Array[PackedVector2Array] = []
+	for part: Array in info.solids:
+		result.append(Transform2D(0.0, Iso.tile_to_screen(Vector2(part[0], part[1]) / Iso.TILE_SIDE_M)) * Iso.ground_box(Vector2(part[2], part[3])))
+	return result
+
+
+func _note(root: Node2D) -> void:
+	var note := Note.new()
+	BakeUtil.add(root, note, "Note")
+	var area := CollisionPolygon2D.new()
+	area.polygon = Iso.ground_circle(0.4)
+	BakeUtil.add(note, area, "Shape")
+
+
+## Used from whichever side is free, so it sits in the middle.
+func _rest_spot(root: Node2D, info: Array) -> void:
+	var spot := RestSpot.new()
+	spot.name_key = info[0]
+	spot.quality = info[1]
+	spot.bedding = info[2]
+	spot.shelter = info[3]
+	BakeUtil.add(root, spot, "Rest")
+	var area := CollisionPolygon2D.new()
+	area.polygon = Iso.ground_circle(0.5)
+	BakeUtil.add(spot, area, "Shape")
+
+
+func _breakable(root: Node2D, info: Array, origin: Vector2) -> void:
+	var breakable := Breakable.new()
+	breakable.toughness = info[0]
+	for i in 3:
+		if info[i + 1] > 0:
+			breakable.yields[[&"firewood", &"wooden_plank", &"rag"][i]] = info[i + 1]
+	BakeUtil.add(root, breakable, "Breakable")
+	var debris := _sprite(_texture("debris_wood"), origin)
+	debris.visible = false
+	debris.z_index = RUBBLE_Z
+	BakeUtil.add(root, debris, "Debris")
 
 
 ## The handle sits just in front of the furniture, never inside the wall behind it.
@@ -133,6 +219,8 @@ func _door(style: String, axis: String, props: Dictionary) -> Node2D:
 	var root := Door.new()
 	root.name = "Door"
 	root.style = "steel" if style == "steel" else "wood"
+	root.axis = axis
+	root.boards = load(DIR + "door_boards_%s.tscn" % axis) as PackedScene
 	root.y_sort_enabled = true
 	var north := axis == "n"
 	var closed_name := "door_%s_%s_closed" % [style, axis]

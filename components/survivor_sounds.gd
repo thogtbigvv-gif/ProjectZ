@@ -19,9 +19,7 @@ func _ready() -> void:
 			_play(&"player_hurt"))
 	health.died.connect(_play.bind(&"player_death"))
 	item_use.started.connect(func(stack: ItemStack) -> void:
-		var food := stack.item.find(ConsumableProperties) as ConsumableProperties
-		var repair := stack.item.find(RepairProperties) as RepairProperties
-		_play(food.use_sound if food != null else repair.use_sound))
+		_play((stack.item.find(UsableProperties) as UsableProperties).use_sound))
 
 
 func _process(delta: float) -> void:

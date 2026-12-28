@@ -68,3 +68,16 @@ func test_stack_survives_saving() -> void:
 	check(copy.item == stack.item and copy.cell == stack.cell and copy.rotated, "place and kind: " + text)
 	check_near(copy.get_condition(), 0.5, 0.001, "condition")
 	check(ItemDatabase.make(&"aaruul", 500).count == ItemDatabase.get_item(&"aaruul").max_stack, "a stack never exceeds its limit")
+
+
+# --- things that turn into others ----------------------------------------------------------
+
+func test_what_it_turns_into_exists() -> void:
+	for item: ItemDefinition in ItemDatabase.get_all().values():
+		var change := item.find(TransformProperties) as TransformProperties
+		if change != null:
+			check(ItemDatabase.get_item(change.becomes) != null and change.becomes != item.id, "%s turns into nothing" % item.id)
+			check(change.fuel_minutes >= 5.0, "%s: heat is not free" % item.id)
+		var food := item.find(ConsumableProperties) as ConsumableProperties
+		if food != null and not food.leaves.is_empty():
+			check(ItemDatabase.get_item(food.leaves) != null, "%s leaves nothing" % item.id)

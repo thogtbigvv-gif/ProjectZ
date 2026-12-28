@@ -46,7 +46,7 @@ ITEM_CROWBAR_DESC,Hardly breaks and opens almost any door.,"Бараг хуга�
 ITEM_WOODEN_PLANK,Wooden plank,Банз
 ITEM_WOODEN_PLANK_DESC,Splinters after a few good blows.,Хэдэн сайн цохилтын дараа хуваагдана.
 ITEM_AXE,Axe,Сүх
-ITEM_AXE_DESC,"Made for firewood. Slow, heavy, final.","Түлээнд зориулсан. Удаан, хүнд, шийдэмгий."
+ITEM_AXE_DESC,"Made for firewood. Turns any furniture into it. Slow, heavy, final.","Түлээнд зориулсан. Ямар ч тавилгыг түлээ болгоно. Удаан, хүнд, шийдэмгий."
 ITEM_DUCT_TAPE,Duct tape,Скоч
 ITEM_DUCT_TAPE_DESC,"Mends the weapon in your hand, for a while.",Гарт байгаа зэвсгийг түр засна.
 ITEM_FUR_HAT,Fur hat,Үслэг малгай
@@ -65,6 +65,8 @@ STAT_SATIETY,Food,Цатгалан
 STAT_HYDRATION,Water,Ус
 STAT_HEALTH,Health,Эрүүл мэнд
 STAT_DAMAGE,Damage,Хохирол
+STAT_REST,Rest,Амралт
+STAT_IMPACT,Knock-down,Унагаах хүч
 STAT_REACH,Reach,Зай
 STAT_SPEED,Swing,Савалт
 STAT_PROTECTION,Protection,Хамгаалалт
@@ -87,3 +89,22 @@ ITEM_LIGHTER_DESC,Lights a stove as long as it is in your bag.,Цүнхэнд ч
 STAT_INSULATION,Warmth,Дулаан
 STAT_BURNS,Burns,Шатах хугацаа
 STAT_LIGHTS_FIRES,Lights fires,Гал асаана
+ITEM_EMPTY_BOTTLE,Empty bottle,Хоосон сав
+ITEM_EMPTY_BOTTLE_DESC,"Fill it with snow outside, then melt it at a fire.","Гадаа цасаар дүүргээд, галын дэргэд хайлуул."
+ITEM_SNOW_BOTTLE,Bottle of snow,Цастай сав
+ITEM_SNOW_BOTTLE_DESC,Eating snow would only cool you down. Melt it at a burning fire.,"Цас идвэл зөвхөн даарна. Асаж буй галд хайлуул."
+ITEM_FROZEN_BUUZ,Frozen buuz,Хөлдөөсөн бууз
+ITEM_FROZEN_BUUZ_DESC,Hard as stone. Made for the holiday. Heat them at a fire.,"Чулуу шиг хатуу. Баярт зориулж чимхсэн. Галд халаа."
+ITEM_BUUZ,Hot buuz,Халуун бууз
+ITEM_BUUZ_DESC,The best meal in the whole city.,Бүх хотын хамгийн сайхан хоол.
+ITEM_COAL,Coal,Нүүрс
+ITEM_COAL_DESC,"Heavy and dirty, but it burns long.","Хүнд бас бохир, гэхдээ удаан шатна."
+ACTION_FILL_SNOW,Fill with snow,Цас хийх
+ACTION_MELT,Melt,Хайлуулах
+ACTION_HEAT,Heat up,Халаах
+STAT_BECOMES_FIRE,At a fire: %s,Галын дэргэд: %s
+STAT_BECOMES_SNOW,Outside: %s,Гадаа: %s
+RARITY_RARE,Rare,Ховор
+RARITY_EXCEPTIONAL,Exceptional find,Маш ховор олдвор
+NOTICE_NEEDS_SNOW,There is snow outside,Цас гадаа бий
+NOTICE_NEEDS_FIRE,You need a burning fire close by,Дэргэд асаж буй гал хэрэгтэй

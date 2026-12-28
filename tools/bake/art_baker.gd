@@ -15,7 +15,7 @@ const WALLS_VISUAL_TILESET := "res://world/tilesets/walls_visual.tres"
 ## far end; half a tile can, given the characters' collision radius.
 const WALL_GRID := Vector2i(32, 16)
 ## Ground material -> FloorType.
-const FLOORS := {snow = "snow", trampled = "snow", asphalt = "hard", pavers = "hard", screed = "hard", boards = "wood", lino = "hard", rug = "soft", roof = "hard"}
+const FLOORS := {snow = "snow", trampled = "snow", asphalt = "hard", pavers = "hard", screed = "hard", boards = "wood", lino = "hard", rug = "soft", roof = "hard", drift = "deep_snow"}
 
 
 func run() -> bool:

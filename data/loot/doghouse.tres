@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/borts.tres" id="borts"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/boortsog.tres" id="boortsog"]
+
+[sub_resource type="Resource" id="entry_borts"]
+script = ExtResource("entry")
+item = ExtResource("borts")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_boortsog"]
+script = ExtResource("entry")
+item = ExtResource("boortsog")
+weight = 1.0
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.6
+rolls_min = 1
+rolls_max = 1
+entries = Array[ExtResource("entry")]([SubResource("entry_borts"), SubResource("entry_rag"), SubResource("entry_boortsog")])

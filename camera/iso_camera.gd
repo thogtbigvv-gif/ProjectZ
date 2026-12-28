@@ -18,7 +18,11 @@ signal zoom_changed(value: float)
 
 var logical_zoom := 1.0
 
+const JOLT_SECONDS := 0.16
+
 var _lead := Vector2.ZERO
+var _jolt := Vector2.ZERO
+var _jolt_left := 0.0
 
 
 func _ready() -> void:
@@ -26,6 +30,12 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_zoom)
 	_apply_zoom()
 	snap_to_target()
+
+
+func _process(delta: float) -> void:
+	if _jolt_left > 0.0:
+		_jolt_left = maxf(_jolt_left - delta, 0.0)
+		offset = (_jolt * _jolt_left / JOLT_SECONDS).round()
 
 
 func _physics_process(delta: float) -> void:
@@ -44,6 +54,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		step_zoom(1)
 	elif event.is_action_pressed(&"zoom_out"):
 		step_zoom(-1)
+
+
+## A short knock of the picture towards `direction` (ground space), by whole art pixels.
+func jolt(direction: Vector2, pixels: float) -> void:
+	_jolt = Iso.to_screen(direction).normalized() * pixels
+	_jolt_left = JOLT_SECONDS
 
 
 func snap_to_target() -> void:

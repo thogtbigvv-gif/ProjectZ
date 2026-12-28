@@ -64,6 +64,21 @@ A `LootContainer` is filled when it is opened for the first time, from the world
 An untouched container costs no memory and need not be saved, and it holds the same things after loading.
 Each `LootContainerType` points to a `LootTable`; tables are data files.
 
+- **What** can be found is a matter of the place: a blueprint may give one container another table (`loot`), so the shelves of the shop
+  differ and a builder's wardrobe holds other clothes than a family's.
+- **How often** is a matter of the item: `ItemDefinition.rarity` scales its weight in every table (`LootTable.RARITY`).
+- **How much is left** is `stock`: 1 is untouched, 0.5 means that others were here first.
+
+**Doors** can be locked or boarded up (`["steel", "n", 5, 0, "locked", 1]` in a blueprint; the last number is the side with the bolt).
+From there a hand is enough. From the other side it takes a tool with `WeaponProperties.pries`, or blows that everybody hears.
+Work that takes a moment runs through `TaskComponent`: it shows progress and ends when the player moves, fights or is hurt.
+
+**Vehicles** may have a working battery (`CarAlarm`), decided by the seed like their loot. **Notes** (`Note`, `NotePanel`) are texts
+that tell what happened somewhere and where something might be left; they save nothing.
+
+`UsableProperties` is the common base of everything that is done with an item and takes a moment: eating, repairing, and turning
+one thing into another (`TransformProperties`, such as snow into water at a fire).
+
 ## Sound
 
 ```
@@ -104,18 +119,59 @@ Door, WindowPane ─┘                 wind, fire close by, exertion, clothes �
 - Several systems slow down stamina. Each sets its own factor with `StaminaComponent.set_regen_factor()`.
 - A `Ger` is a `Building` with pictures instead of tiles and a ring of walls. Views, doors, rooms and saving are the same.
 
+## The body
+
+Small components on the player, each with one concern. They meet in two places only: factors on `StaminaComponent`
+(`set_regen_factor()`, `set_limit()`) and `Player.get_speed_factor()`.
+
+| Component | Runs in | Costs |
+| --- | --- | --- |
+| Needs (food, water) | real time | recovery of stamina, then health; an empty stomach also chills |
+| BodyTemperature | real time | recovery, speed, then health; keeping warm uses up food |
+| Rest (tiredness) | game time, plus every point of stamina spent | the upper limit of stamina and its recovery, blows, in the end speed |
+| Load | - | speed, and stamina while running |
+| Wounds (health below 30) | - | speed |
+
+### Sleeping and waiting
+
+`RestSpot` (beds, mattresses, armchairs, benches, the bus shelter) only says how good a place is. `RestPanel` asks the player, and
+`SleepComponent` lets time fly: it advances the clock, which moves everything that runs in game time (fires, rooms, weather, light), and
+calls `advance()` of needs and body temperature with the matching number of seconds. No system has a second set of rules for sleeping.
+
+`Shelter.around(player)` is a snapshot of the place: which rooms belong together behind closed doors (`RoomClimate.get_connected_rooms()`),
+broken windows, company, and the risk per hour, which comes from the zombies that really are nearby. If the dice say that somebody comes,
+one of *those* zombies is put 9 to 14 m away with a lead and searches, like after any other noise. Nothing is ever spawned for a sleeper.
+Afterwards `Zombie.pass_time()` lets the others drift, but only those outdoors, unaware and more than 16 m away.
+
+## Breaking things
+
+Doors (`Door`), glass (`WindowPane`) and wooden furniture (`Breakable`, a child of the prop) all offer `receive_hit(amount, source)`;
+`MeleeComponent` finds them when no zombie is in front. What a tool does to them is `WeaponProperties.door_damage`. Furniture drops its contents
+and its wood through `ItemDrops`, and what is left of it is saved in the section `furniture`.
+
+The walkable map is not baked again. Where furniture stood it keeps a hole, which people can enter and zombies must be able to follow into:
+`Player.get_reachable_point()` is where they went in, `ZombieChaseState` walks the last two metres straight, and `PathFollower` remembers where
+a zombie left the map so that it finds back.
+
 ## Combat
 
 - `Damage` holds every formula as a pure function without dice, so each number can be tested.
 - `MeleeComponent` finds out who is hit: in reach, inside the arc, nothing in between, closest first.
   If there is no zombie, the blow lands on a closed door.
+- **Balance:** every shove and blow takes some of a zombie's 100 points (`WeaponProperties.impact`). Without any left it goes down
+  (`ZombieDownState`): harmless for three seconds, hit half as hard again, and one can step over it, because it moves to the layer *Downed*.
+  Left alone it regains its balance. Light weapons do not stop a lunge that has begun.
+- **Rhythm:** a blow asked for within the last 0.2 seconds of the one before follows it at once (`Player._is_too_early`), so timing pays and
+  hammering the button does not. Tired arms swing up to a third slower. A hit stands still for three frames and knocks the camera by one or two whole pixels.
 - The weapon in the survivor's hand is a second sprite with only the visible pixels of the weapon,
   played in step with the body. It is drawn on top, and yet arms and body cover the weapon correctly.
 - A dead zombie is replaced by a `Corpse`, a much cheaper node with a container.
 
 ## Zombies
 
-One scene, one script, one `ZombieConfig` resource per type.
+One scene, one script, one `ZombieConfig` resource per type. Every zombie with an ID gets a varied copy of it
+(`ZombieConfig.individual()`), calculated from the world seed and its ID: speed, sight, hearing, patience, strength, health, restlessness.
+Nothing about it is saved, and nothing else needs to know. How far they may differ is part of the config. None is faster than a survivor who walks away.
 
 ```
 Idle <-> Roam ──sees or hears──> Chase <-> Attack
@@ -129,12 +185,19 @@ hammers on the closed door in its way, for 25 seconds at most.
 - Each state is a small object in `entities/zombie/states/`.
 - `ZombiePerception` holds what the zombie *believes*: a cone of vision with line of sight,
   awareness that builds up faster at close range, and the last place it saw or heard something.
-- Hearing goes through the `NoiseBus` autoload. Walls and closed doors muffle a noise.
+- Hearing goes through the `NoiseBus` autoload. Walls and closed doors muffle a noise. The further away it was, the less exactly
+  they know where it came from.
+- **Search** has three steps: the last place it knows, then the direction in which the prey disappeared, then ever wider circles. It looks
+  left and right at every stop.
+- **Together:** the growl at the sight of prey sends neighbours within 6 m to the same place. They pass it on only when they see
+  the prey themselves. Sociable ones trail after a neighbour, up to four of them.
+- **Areas move:** a third are wanderers whose `home` moves along when they roam, and everybody stays closer to where they last searched.
+  So a cleared street does not stay empty for ever.
 
 What keeps large groups cheap:
 
 - A zombie decides 8 times a second, or twice a second when it is more than 24 m away.
-  Decisions are staggered. Only movement runs every physics frame.
+  Decisions are staggered. Only movement runs every physics frame, and far away and off the screen only every fourth.
 - Path queries share one queue: 6 per frame for everybody. Before that, 200 zombies hearing
   the same noise froze the game for 194 ms.
 
@@ -146,6 +209,8 @@ What keeps large groups cheap:
 - Long objects such as cars and beds are cut into vertical slices that sort separately (`DepthSlicedSprite2D`).
 - A building has three views. *Outside* shows everything. *Inside* hides the upper storeys and
   the near walls. *Behind* makes it see-through. Hidden walls still block.
+- A closed ger is a single picture, so sorting cannot hide what is inside. `Building.hides_inside()` tells it to furniture, corpses and zombies.
+- Rooms may be cut out of other rooms: the last one in the blueprint wins. New rooms go to the end of the list, because saves know them by number.
 - Upper storeys and wall stubs use `walls_visual.tres`, the same tiles without physics. Turning
   collision off on a layer is not enough: the navigation baker still reads its polygons.
 
@@ -157,6 +222,7 @@ What keeps large groups cheap:
 | Player, Zombie | characters |
 | Interactable | areas the player can use |
 | Sight | what blocks view and muffles sound; low objects are left out |
+| Downed | zombies lying on the ground: blows find them, nobody bumps into them |
 | Door | closed doors. Not in *World*, so paths lead through doors |
 
 ## Saving
@@ -173,9 +239,10 @@ save_state() / load_state()   each entity describes itself
   the list is updated on purpose.
 - Positions are saved in tiles, so new artwork or another zoom does not matter.
 - **Changing the format:** raise `SaveFile.VERSION`, add a step to `_steps()`, and keep `tests/data/save_v*.json`,
-  real saves of every version that all later ones must load. Version 2 added windows, world, rooms and fires.
+  real saves of every version that all later ones must load. Version 2 added windows, world, rooms and fires, version 3 tiredness, broken furniture and locked doors.
 - A save is written to a temporary file and then renamed; the previous one stays as a backup. Damaged files and files from a newer version
   are moved aside, never overwritten.
+- After loading a save from another version, whoever stands inside new furniture is moved to the nearest free spot (`SessionState.free_the_stuck`).
 - `Main` rebuilds the session in place instead of reloading the scene, so new game, loading and restarting are one code path.
 
 ## Scaling
@@ -210,6 +277,7 @@ Re-baking **overwrites** the baked scenes. Before editing one by hand, move it o
 | A sound | New `SoundEvent` `.tres` in `data/sounds/`, then `Sounds.play(id, position, self)`. Zombies hear it if `noise_m` is above 0 |
 | Warm clothes | `insulation` in the item's `WearableProperties` |
 | Fuel, a lighter, a lamp | `FuelProperties`, `IgniterProperties`, `LightProperties` on the item |
+| Something melted or cooked | `TransformProperties` on the item: what it becomes, where, and how much fuel it takes |
 | A stove or fire | New `HeatSourceType` in `data/heat/`, then list the prop in `FIRES` in `tools/bake/prop_baker.gd` |
 | Weather | New `WeatherType` `.tres` in `data/weather/` |
 | A text | New row in `locale/ui.csv` or `items.csv` |

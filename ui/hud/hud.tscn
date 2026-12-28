@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_water.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_warmth.png" id="7"]
 [ext_resource type="Texture2D" path="res://assets/prototype/fx/frost.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_rest.png" id="9"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 10
@@ -41,7 +42,7 @@ mouse_filter = 2
 [node name="Bars" type="GridContainer" parent="Safe"]
 layout_mode = 0
 offset_right = 104.0
-offset_bottom = 43.0
+offset_bottom = 52.0
 mouse_filter = 2
 theme_override_constants/h_separation = 3
 theme_override_constants/v_separation = 2
@@ -116,12 +117,26 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("2")
 
+[node name="RestIcon" type="TextureRect" parent="Safe/Bars"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("9")
+
+[node name="Rest" type="Control" parent="Safe/Bars"]
+custom_minimum_size = Vector2(60, 5)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2")
+fill = Color(0.545, 0.518, 0.647, 1)
+
 [node name="Weapon" type="PanelContainer" parent="Safe"]
 visible = false
 layout_mode = 0
-offset_top = 51.0
+offset_top = 60.0
 offset_right = 72.0
-offset_bottom = 69.0
+offset_bottom = 78.0
 mouse_filter = 2
 
 [node name="Rows" type="VBoxContainer" parent="Safe/Weapon"]

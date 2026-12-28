@@ -43,6 +43,8 @@ func on_noise() -> void:
 ## Shared by all calm states. Returns true if the state was changed.
 func react_to_target() -> bool:
 	if zombie.perception.awareness >= 1.0 and zombie.perception.sees_target:
+		if zombie.state_id not in Zombie.HUNTING:
+			zombie.call_others()
 		zombie.change_state(&"chase")
 		return true
 	return false

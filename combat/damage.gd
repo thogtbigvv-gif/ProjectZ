@@ -11,6 +11,11 @@ const WORST_CONDITION_FACTOR := 0.65
 ## The same for the attacker's stamina.
 const TIRED_BELOW := 0.3
 const WORST_ENERGY_FACTOR := 0.55
+## Against somebody lying on the ground.
+const DOWNED_FACTOR := 1.5
+## Below this share of stamina blows get slower, up to this much when there is none left.
+const SLOW_BELOW := 0.5
+const SLOWEST_SWING := 1.35
 
 
 ## `luck` 0..1 picks a value between the weapon's minimum and maximum damage.
@@ -25,6 +30,11 @@ static func condition_factor(condition: float) -> float:
 
 static func energy_factor(energy: float) -> float:
 	return lerpf(WORST_ENERGY_FACTOR, 1.0, clampf(energy / TIRED_BELOW, 0.0, 1.0))
+
+
+## How much longer a blow takes.
+static func swing_time_factor(energy: float) -> float:
+	return lerpf(SLOWEST_SWING, 1.0, clampf(energy / SLOW_BELOW, 0.0, 1.0))
 
 
 ## What gets through clothing. `protection` is the share that is absorbed.

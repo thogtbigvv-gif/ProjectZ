@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/soda_can.tres" id="soda_can"]
+[ext_resource type="Resource" path="res://data/items/juice_carton.tres" id="juice_carton"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://data/items/milk_tea.tres" id="milk_tea"]
+[ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
+
+[sub_resource type="Resource" id="entry_soda_can"]
+script = ExtResource("entry")
+item = ExtResource("soda_can")
+weight = 3.0
+count_max = 3
+
+[sub_resource type="Resource" id="entry_juice_carton"]
+script = ExtResource("entry")
+item = ExtResource("juice_carton")
+weight = 4.0
+
+[sub_resource type="Resource" id="entry_water_bottle"]
+script = ExtResource("entry")
+item = ExtResource("water_bottle")
+weight = 7.0
+
+[sub_resource type="Resource" id="entry_milk_tea"]
+script = ExtResource("entry")
+item = ExtResource("milk_tea")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_empty_bottle"]
+script = ExtResource("entry")
+item = ExtResource("empty_bottle")
+weight = 1.5
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.25
+rolls_min = 1
+rolls_max = 3
+entries = Array[ExtResource("entry")]([SubResource("entry_soda_can"), SubResource("entry_juice_carton"), SubResource("entry_water_bottle"), SubResource("entry_milk_tea"), SubResource("entry_empty_bottle")])

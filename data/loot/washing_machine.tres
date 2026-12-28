@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/leather_jacket.tres" id="leather_jacket"]
+[ext_resource type="Resource" path="res://data/items/fur_hat.tres" id="fur_hat"]
+[ext_resource type="Resource" path="res://data/items/winter_deel.tres" id="winter_deel"]
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 3.0
+count_max = 3
+
+[sub_resource type="Resource" id="entry_leather_jacket"]
+script = ExtResource("entry")
+item = ExtResource("leather_jacket")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_fur_hat"]
+script = ExtResource("entry")
+item = ExtResource("fur_hat")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_winter_deel"]
+script = ExtResource("entry")
+item = ExtResource("winter_deel")
+weight = 1.5
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.35
+rolls_min = 1
+rolls_max = 2
+entries = Array[ExtResource("entry")]([SubResource("entry_rag"), SubResource("entry_leather_jacket"), SubResource("entry_fur_hat"), SubResource("entry_winter_deel")])

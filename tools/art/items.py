@@ -112,6 +112,41 @@ def bottle():
             part(cylinder(0.115, up(0.14), 0.01), paint("blue", 0.2, 0.4), (0, 0, up(0.66)))]
 
 
+def empty_bottle():
+    """The bottle again, clear and without its cap's seal, so that it reads as empty."""
+    body = union(cylinder(0.27, up(1.05), 0.07), moved(cone(0.25, 0.10, up(0.26)), (0, 0, up(0.62))), k=0.04)
+    ridges = lambda q, n: (np.abs((q[:, 2] % 0.20) - 0.10) < 0.018) & (q[:, 2] < up(0.45))
+    return [part(body, paint("metal", 0.2, 1.1, 2, [(ridges, "metal", 0.1), (lambda q, n: q[:, 2] < -up(0.44), "ornament", 0.6)]), (0, 0, -up(0.16))),
+            part(cylinder(0.105, up(0.10), 0.01), paint("metal", 0.2, 0.2), (0, 0, up(0.64)))]
+
+
+def snow_bottle():
+    parts = bottle()
+    body = union(cylinder(0.275, up(0.95), 0.07), k=0.0)
+    snow = paint("white", 0.9, 0.9, 5, [(lambda q, n: q[:, 2] > up(0.36), "metal", 1.2)])
+    return [part(body, snow, (0, 0, -up(0.20)))] + parts
+
+
+def buuz(steam=False):
+    """Pleated dumplings: round, pinched at the top, with a small hole."""
+    def one(at, seed):
+        shape = union(ellipsoid((0.21, 0.21, up(0.15))), moved(cone(0.10, 0.045, up(0.12)), (0, 0, up(0.13))), k=0.05)
+        pleats = lambda q, n: (((np.arctan2(q[:, 1], q[:, 0]) * 9 / np.pi) % 1) < 0.28) & (q[:, 2] > up(0.02))
+        hole = lambda q, n: np.hypot(q[:, 0], q[:, 1]) < 0.035
+        return part(shape, paint("felt" if steam else "white", 0.4, 1.1 if steam else 0.5, seed, [(pleats, "felt" if steam else "ornament", 0.2), (hole, "wood", 0.2)]), at)
+    dish = part(cylinder(0.44, 0.06, 0.02), paint("orange" if steam else "metal", 0.3, 0.8), (0, 0, -up(0.26)))
+    return [dish, one((-0.19, 0.10, -up(0.10)), 3), one((0.20, 0.12, -up(0.10)), 4), one((0.0, -0.20, -up(0.08)), 5), one((0.02, 0.02, up(0.14)), 6)]
+
+
+def coal():
+    rng = np.random.default_rng(8)
+    parts = []
+    for i, at in enumerate(((-0.20, 0.10, -up(0.14)), (0.20, 0.08, -up(0.16)), (0.0, -0.16, -up(0.10)), (0.03, 0.05, up(0.10)))):
+        lump = cut(ellipsoid(np.array((0.24, 0.21, 0.19)) * rng.uniform(0.9, 1.1)), moved(box((1, 1, 1)), (0.68, 0.1, 0.05)))
+        parts.append(part(lump, paint("dark", 1.2, 0.5, 4 + i, [(lambda q, n: n[:, 0] * 0.6 + n[:, 2] > 1.05, "metal", 0.9)]), at, yaw_basis(37 * i)))
+    return parts
+
+
 def carton():
     body = box((0.42, 0.42, up(0.56)), 0.01)
     m = paint("sash", 0.3, 0.7, 4, [(lambda q, n: q[:, 2] < -up(0.12), "green", 0.8), (lambda q, n: np.hypot(q[:, 0] - 0.02, q[:, 2] - up(0.06)) < 0.12, "orange", 1.0)])
@@ -279,6 +314,7 @@ CATALOGUE = {
     "aaruul": (1, 1, lambda: lumps("felt", 3, 4, (0.20, 0.17, 0.13), 1.1)), "borts": (1, 1, strips), "boortsog": (1, 1, lambda: lumps("sash", 5, 4, (0.23, 0.15, 0.14), 0.9, 0.9)),
     "chocolate": (1, 1, chocolate), "jam_jar": (1, 1, jam),
     "water_bottle": (1, 2, bottle), "juice_carton": (1, 1, carton), "milk_tea": (1, 2, thermos), "soda_can": (1, 1, soda),
+    "empty_bottle": (1, 2, empty_bottle), "snow_bottle": (1, 2, snow_bottle), "frozen_buuz": (1, 1, buuz), "buuz": (1, 1, lambda: buuz(True)), "coal": (1, 1, coal),
     "bandage": (1, 1, bandage), "rag": (1, 1, rag), "painkillers": (1, 1, pills), "antiseptic": (1, 1, antiseptic), "first_aid_kit": (2, 2, first_aid),
     "kitchen_knife": (1, 2, knife), "hammer": (1, 2, hammer), "frying_pan": (1, 2, pan), "steel_pipe": (1, 3, pipe), "crowbar": (1, 3, crowbar),
     "wooden_plank": (1, 3, plank), "axe": (2, 3, axe),

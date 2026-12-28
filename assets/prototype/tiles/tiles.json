@@ -8,7 +8,8 @@
     "boards",
     "lino",
     "rug",
-    "roof"
+    "roof",
+    "drift"
   ],
   "period": 4,
   "decals": [
@@ -242,6 +243,66 @@
       },
       "shop_display_broken": {
         "row": 33,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "fence_metal": {
+        "row": 34,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "fence_low": {
+        "row": 35,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "fence_gap": {
+        "row": 36,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "garage_solid": {
+        "row": 37,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "garage_window": {
+        "row": 38,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "garage_door": {
+        "row": 39,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "garage_stub": {
+        "row": 40,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "garage_stub_door": {
+        "row": 41,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "garage_gate": {
+        "row": 42,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "garage_window_broken": {
+        "row": 43,
         "solid": true,
         "sight": false,
         "door": false

@@ -20,6 +20,9 @@
 [ext_resource type="Script" path="res://components/exposure_component.gd" id="18"]
 [ext_resource type="Texture2D" path="res://assets/prototype/fx/light_pool.png" id="19"]
 [ext_resource type="Script" path="res://components/body_temperature_component.gd" id="20"]
+[ext_resource type="Script" path="res://components/task_component.gd" id="21"]
+[ext_resource type="Script" path="res://components/rest_component.gd" id="22"]
+[ext_resource type="Script" path="res://components/sleep_component.gd" id="23"]
 
 [sub_resource type="ConvexPolygonShape2D" id="feet"]
 points = PackedVector2Array(8.000, 0.000, 6.928, 2.000, 4.000, 3.464, 0.000, 4.000, -4.000, 3.464, -6.928, 2.000, -8.000, 0.000, -6.928, -2.000, -4.000, -3.464, -0.000, -4.000, 4.000, -3.464, 6.928, -2.000)
@@ -75,6 +78,10 @@ script = ExtResource("11")
 health = NodePath("../Health")
 stamina = NodePath("../Stamina")
 
+[node name="Rest" type="Node" parent="." node_paths=PackedStringArray("stamina")]
+script = ExtResource("22")
+stamina = NodePath("../Stamina")
+
 [node name="BodyTemperature" type="Node" parent="." node_paths=PackedStringArray("health", "stamina", "needs", "inventory")]
 script = ExtResource("20")
 health = NodePath("../Health")
@@ -82,10 +89,17 @@ stamina = NodePath("../Stamina")
 needs = NodePath("../Needs")
 inventory = NodePath("../Inventory")
 
-[node name="ItemUse" type="Node" parent="." node_paths=PackedStringArray("needs", "inventory")]
+[node name="ItemUse" type="Node" parent="." node_paths=PackedStringArray("needs", "rest", "inventory")]
 script = ExtResource("12")
 needs = NodePath("../Needs")
+rest = NodePath("../Rest")
 inventory = NodePath("../Inventory")
+
+[node name="Task" type="Node" parent="."]
+script = ExtResource("21")
+
+[node name="Sleep" type="Node" parent="."]
+script = ExtResource("23")
 
 [node name="Melee" type="Node" parent="." node_paths=PackedStringArray("inventory", "stamina")]
 script = ExtResource("13")

@@ -1,28 +1,45 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_h6qgf"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/car_blue_x_shadow.png" id="2_xjixl"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_sn45r"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/car_blue_x.png" id="4_bya0a"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_bya0a"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/car_blue_x_shadow.png" id="2_d6ohj"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_ujblh"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/car_blue_x.png" id="4_ons0m"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="5_uw25u"]
+[ext_resource type="Resource" path="res://data/containers/car.tres" id="6_12qc6"]
+[ext_resource type="Script" path="res://world/props/car_alarm.gd" id="7_lbuh2"]
 
-[node name="CarBlueX" type="StaticBody2D" unique_id=2067925901]
+[node name="CarBlueX" type="StaticBody2D" unique_id=69888114]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_h6qgf")
+script = ExtResource("1_bya0a")
 cover_rect = Rect2(-63, -65, 126, 89)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1642022005]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1577432433]
 z_index = -10
-texture = ExtResource("2_xjixl")
+texture = ExtResource("2_d6ohj")
 centered = false
 offset = Vector2(-55, -36)
 
-[node name="Visual" type="Node2D" parent="." unique_id=600677334]
+[node name="Visual" type="Node2D" parent="." unique_id=1899022065]
 y_sort_enabled = true
-script = ExtResource("3_sn45r")
-texture = ExtResource("4_bya0a")
+script = ExtResource("3_ujblh")
+texture = ExtResource("4_ons0m")
 origin = Vector2(63, 65)
 span = Vector2(-45.820484, 45.820484)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=2131033520]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1379122694]
 polygon = PackedVector2Array(-26.813492, -32.413776, 64.82755, 13.406746, 26.813492, 32.413776, -64.82755, -13.406746)
+
+[node name="Container" type="Area2D" parent="." unique_id=1861184806]
+position = Vector2(-21.72232, 10.86116)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("5_uw25u")
+type = ExtResource("6_12qc6")
+
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=196132774]
+polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
+
+[node name="Alarm" type="Node2D" parent="." unique_id=1759414945]
+script = ExtResource("7_lbuh2")

@@ -4,13 +4,22 @@ extends IsoBody
 ##
 ## Decisions run on a slow, staggered clock (config.think_interval, slower when far
 ## from the player) while movement stays on the physics tick. That keeps the costly
-## part - ray casts and path queries - spread out as populations grow.
+## part - ray casts and path queries - spread out as populations grow. Far away and out of
+## sight even the movement takes bigger steps, see FAR_STEP.
+##
+## Every zombie with an ID is an individual: its config is a varied copy of its type.
 
 signal state_changed(state_id: StringName)
 ## Emitted just before it is replaced by `corpse`.
 signal died(corpse: Corpse)
 
 const SEPARATION_RADIUS_M := 0.55
+## States that belong to one and the same hunt.
+const HUNTING: Array[StringName] = [&"chase", &"attack", &"bash", &"stagger", &"down"]
+## Physics frames per step while far from the player and off the screen.
+const FAR_STEP := 4
+## Slightly different looks, one of them for each individual.
+const TINTS: Array[Color] = [Color.WHITE, Color(0.86, 0.9, 1.0), Color(1.0, 0.92, 0.82), Color(0.82, 0.84, 0.82), Color(0.94, 1.0, 0.88)]
 
 const FLASH := Color(2.6, 2.2, 2.2)
 ## How far ahead a closed door counts as being in the way.
@@ -32,11 +41,17 @@ var look := Vector2.DOWN
 var home := Vector2.ZERO
 var wanted_speed := 0.0
 var attack_ready_in := 0.0
+## What is left of config.balance.
+var balance := 0.0
 var rng := RandomNumberGenerator.new()
 
 var _states: Dictionary[StringName, ZombieState] = {}
 var _think_left := 0.0
 var _think_elapsed := 0.0
+var _is_far := false
+var _waited := 0.0
+var _since_blow := INF
+var _step_offset := randi() % FAR_STEP
 var _velocity := Vector2.ZERO
 var _separation := Vector2.ZERO
 var _separation_query := PhysicsShapeQueryParameters2D.new()
@@ -49,13 +64,17 @@ var _separation_query := PhysicsShapeQueryParameters2D.new()
 func _ready() -> void:
 	add_to_group(&"zombies")
 	home = global_position
+	if not entity_id.is_empty():
+		config = config.individual(SandboxSettings.active.seed_for(entity_id))
 	perception = ZombiePerception.new(self, config)
 	voice = ZombieVoice.new(self)
 	health.maximum = config.max_health * SandboxSettings.active.zombie_toughness
 	health.current = health.maximum
+	balance = config.balance
 	health.died.connect(_on_died)
 	if config.frames != null:
 		animator.sprite_frames = config.frames
+	animator.self_modulate = tint_of(entity_id)
 	var shape := ConvexPolygonShape2D.new()
 	shape.points = Iso.ground_circle(SEPARATION_RADIUS_M, 8)
 	_separation_query.shape = shape
@@ -68,6 +87,7 @@ func _ready() -> void:
 		&"attack": ZombieAttackState.new(self),
 		&"search": ZombieSearchState.new(self),
 		&"stagger": ZombieStaggerState.new(self),
+		&"down": ZombieDownState.new(self),
 		&"bash": ZombieBashState.new(self),
 	}
 	NoiseBus.noise_made.connect(_on_noise_made)
@@ -76,6 +96,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _is_far and (Engine.get_physics_frames() + _step_offset) % FAR_STEP != 0 and not on_screen.is_on_screen():
+		_waited += delta
+		return
+	delta += _waited
+	_waited = 0.0
 	attack_ready_in = maxf(attack_ready_in - delta, 0.0)
 	_think_left -= delta
 	_think_elapsed += delta
@@ -114,11 +139,15 @@ func load_state(data: Dictionary) -> void:
 	health.restore(maxf(data.get("health", health.maximum), 1.0))
 	perception.load_state(data.get("senses", {}))
 	var id := StringName(data.get("state", "idle"))
-	if id in [&"attack", &"stagger", &"bash"]:
+	if id in [&"attack", &"stagger", &"down", &"bash"]:
 		id = &"chase"                   # over in a moment; the chase leads back to it
 	if not _states.has(id) or (id in [&"chase", &"search"] and not perception.has_lead):
 		id = &"idle"
 	change_state(id)
+
+
+static func tint_of(id: StringName) -> Color:
+	return Color.WHITE if id.is_empty() else TINTS[SandboxSettings.active.seed_for(id) % TINTS.size()]
 
 
 ## How far it could see the player now, in metres.
@@ -150,13 +179,13 @@ func face(direction: Vector2) -> void:
 	facing = Facing.from_ground(look, facing)
 
 
-## Called by the player's shove. `velocity_m` is a ground velocity.
-func receive_shove(velocity_m: Vector2) -> void:
-	_stagger(velocity_m, config.stagger_time)
+## Called by the player's shove. `velocity_m` is a ground velocity, `impact` what it costs in balance.
+func receive_shove(velocity_m: Vector2, impact := 40.0) -> void:
+	_lose_balance(impact, velocity_m, config.stagger_time)
 
 
 ## A blow. `velocity_m` is the ground velocity it is knocked back with.
-func receive_hit(amount: float, velocity_m: Vector2, stagger_time: float, source: Node2D) -> void:
+func receive_hit(amount: float, velocity_m: Vector2, stagger_time: float, source: Node2D, impact := 40.0) -> void:
 	if health.is_dead:
 		return
 	health.take_damage(amount, source)
@@ -165,7 +194,41 @@ func receive_hit(amount: float, velocity_m: Vector2, stagger_time: float, source
 	voice.say(config.hurt_sound)
 	animator.modulate = FLASH
 	create_tween().tween_property(animator, "modulate", Color.WHITE, 0.14)
-	_stagger(velocity_m, stagger_time)
+	_lose_balance(impact, velocity_m, stagger_time)
+
+
+func is_down() -> bool:
+	return state_id == &"down"
+
+
+## Growls at the sight of prey: whoever is near and has nothing better to do comes along.
+## They do not call others in turn until they see it themselves.
+func call_others() -> void:
+	for other: Zombie in get_tree().get_nodes_in_group(&"zombies"):
+		if other != self and other.state_id not in HUNTING and other.perception.can_hear(global_position, config.call_range):
+			other.perception.set_lead(perception.lead, perception.heading)
+			other.state.on_noise()
+
+
+## Moves the area it keeps to towards where it is now.
+func settle(share: float) -> void:
+	home = home.lerp(global_position, share)
+
+
+## Hours went by in a moment, as when the player sleeps. Those who roam outdoors, far from
+## `player_at`, are somewhere else afterwards.
+func pass_time(hours: float, player_at: Vector2) -> void:
+	const KEEP_AWAY_M := 16.0
+	if hours < 0.5 or state_id not in [&"idle", &"roam"] or District.building_at(self) != null:
+		return
+	var reach := config.roam_radius + config.wanderlust * 6.0 * sqrt(hours)
+	var point := PathFollower.nearest_walkable(self, home + Iso.to_screen(Vector2.from_angle(rng.randf() * TAU) * reach * sqrt(rng.randf())))
+	if Iso.distance(point, player_at) < KEEP_AWAY_M or Iso.distance(global_position, player_at) < KEEP_AWAY_M or District.building_at_point(self, point) != null:
+		return
+	global_position = point
+	reset_physics_interpolation()
+	settle(config.wanderlust)
+	change_state(&"idle")
 
 
 ## The closed door it is standing in front of on its way, or null.
@@ -192,14 +255,23 @@ func try_bash() -> bool:
 	return true
 
 
-func _stagger(velocity_m: Vector2, duration: float) -> void:
-	var stagger := _states[&"stagger"] as ZombieStaggerState
-	stagger.push = velocity_m
-	stagger.duration = duration
+## Falls, staggers, or is not impressed.
+func _lose_balance(impact: float, velocity_m: Vector2, stagger_time: float) -> void:
 	var target := get_target()
 	if target != null:
-		perception.alert(target.global_position)
-	change_state(&"stagger")
+		perception.alert(target.get_reachable_point())
+	if is_down():
+		return
+	_since_blow = 0.0
+	balance -= impact
+	if balance <= 0.0:
+		(_states[&"down"] as ZombieDownState).push = velocity_m
+		change_state(&"down")
+	elif state_id != &"attack" or impact >= config.steadiness:
+		var stagger := _states[&"stagger"] as ZombieStaggerState
+		stagger.push = velocity_m
+		stagger.duration = stagger_time
+		change_state(&"stagger")
 
 
 func _on_died() -> void:
@@ -218,17 +290,23 @@ func _think(elapsed: float) -> void:
 	else:
 		perception.think(elapsed, null, look)
 	voice.think(elapsed)
+	_since_blow += elapsed
+	if _since_blow > config.balance_delay:
+		balance = minf(balance + config.balance_per_second * elapsed, config.balance)
+	update_footing()
+	visible = building == null or not building.hides_inside()
 	_update_separation()
 	state.think(elapsed)
-	var far := target == null or Iso.distance(global_position, target.global_position) > config.far_distance
-	_think_left = config.think_interval_far if far else config.think_interval
+	_is_far = target == null or Iso.distance(global_position, target.global_position) > config.far_distance
+	_think_left = config.think_interval_far if _is_far else config.think_interval
 
 
 func _follow_path(delta: float) -> void:
 	var direction := path.advance(ground_velocity.length(), delta)
-	var wanted := direction * wanted_speed
+	var speed := wanted_speed * footing
+	var wanted := direction * speed
 	if not wanted.is_zero_approx():
-		wanted = (wanted + _separation).limit_length(wanted_speed)
+		wanted = (wanted + _separation).limit_length(speed)
 	_velocity = _velocity.move_toward(wanted, config.acceleration * delta)
 	move_on_ground(_velocity, delta)
 	if not direction.is_zero_approx():

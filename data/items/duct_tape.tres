@@ -16,6 +16,7 @@ id = &"duct_tape"
 name_key = "ITEM_DUCT_TAPE"
 description_key = "ITEM_DUCT_TAPE_DESC"
 category = 4
+rarity = 1
 icon = ExtResource("4")
 weight_kg = 0.15
 max_stack = 3

@@ -9,6 +9,8 @@ const FOLDER := "res://data/floors/%s.tres"
 @export var step_sound: StringName
 ## Multiplies the noise radius of footsteps.
 @export var noise_factor := 1.0
+## Everybody moves at this share of their speed on it, and running costs that much more.
+@export_range(0.1, 1) var speed_factor := 1.0
 
 static var _known: Dictionary[StringName, FloorType] = {}
 

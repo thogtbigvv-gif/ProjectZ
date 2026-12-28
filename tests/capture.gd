@@ -41,6 +41,20 @@ const SHOTS := {
 	snowstorm = {tile = Vector2(20.0, 20.5), weather = "snowstorm"},
 	storm_night = {tile = Vector2(13.4, 18.3), hour = 22.0, weather = "snowstorm", stage = "fires"},
 	freezing = {tile = Vector2(20.0, 20.5), weather = "snowstorm", stage = "freezing"},
+	bus_stop = {tile = Vector2(16.4, 17.8)},
+	garage = {tile = Vector2(31.5, 5.0)},
+	garage_front = {tile = Vector2(32.6, 7.6)},
+	bathroom = {tile = Vector2(8.6, 9.6)},
+	caretaker = {tile = Vector2(9.6, 7.2)},
+	ger_c_inside = {tile = Vector2(35.0, 31.0)},
+	ger_d = {tile = Vector2(36.4, 35.4)},
+	gap = {tile = Vector2(12.2, 32.6)},
+	kiosk = {tile = Vector2(30.6, 18.9)},
+	note = {tile = Vector2(5.4, 9.0), stage = "note"},
+	bedtime = {tile = Vector2(5.0, 32.9), hour = 21.0, stage = "bedtime"},
+	asleep = {tile = Vector2(5.0, 32.9), hour = 21.0, stage = "asleep"},
+	splinters = {tile = Vector2(4.9, 5.9), stage = "splinters"},
+	downed = {tile = Vector2(12.0, 13.4), stage = "downed"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
@@ -94,6 +108,23 @@ func _stage(main: Main, stage: String) -> void:
 	var at := main.player.global_position
 	var config := load("res://entities/zombie/walker.tres") as ZombieConfig
 	match stage:
+		"splinters":
+			for piece: Breakable in get_tree().get_nodes_in_group(&"furniture"):
+				if Iso.distance((piece.get_parent() as Node2D).global_position, at) < 2.5:
+					piece.receive_hit(1000.0, main.player)
+			await _frames(60)
+		"bedtime", "asleep":
+			main.player.rest.set_value(25.0)
+			var spot := main.district.find_child("GerA", true, false).find_children("*", "RestSpot", true, false)[0] as RestSpot
+			main.rest_panel.close()
+			main.rest_panel.open(spot)
+			if stage == "asleep":
+				for zombie in get_tree().get_nodes_in_group(&"zombies"):
+					zombie.queue_free()
+				await _frames(2)
+				if not main.player.sleep.fall_asleep(spot):
+					push_warning("Cannot sleep")
+			await _frames(60)
 		"chase":
 			for offset: Vector2 in [Vector2(3.0, 0.5), Vector2(2.2, 2.6), Vector2(-1.2, 3.4)]:
 				main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
@@ -117,6 +148,15 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(3)
 			main.player.try_attack(Vector2(0.9, 0.4))
 			await _frames(24)
+		"downed":
+			_arm(main.player, &"frying_pan")
+			for offset: Vector2 in [Vector2(0.8, 0.5), Vector2(-0.4, 1.0), Vector2(2.6, 0.2)]:
+				var zombie := main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
+				if offset.x < 2.0:
+					zombie.receive_shove(offset, 500.0)
+			await _frames(50)
+			main.player.try_attack(Vector2(0.9, 0.4))
+			await _frames(20)
 		"door":
 			_arm(main.player, &"crowbar")
 			var doors: Array[Node] = main.district.find_children("*", "Door", true, false)
@@ -157,6 +197,11 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.needs.set_values(30.0, 65.0)
 			main.player.item_use.start(main.player.inventory.grid.stacks[0], main.player.inventory.grid)
 			await _frames(30)
+		"note":
+			for note: Note in main.district.find_children("*", "Note", true, false):
+				if note.text_key == "NOTE_FAMILY":
+					note.interact(main.player)
+			await _frames(3)
 		"paused":
 			main.inventory_screen.close()
 			main.set_paused(true)

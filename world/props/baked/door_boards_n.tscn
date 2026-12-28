@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="1_u25b5"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_n_boards.png" id="2_hij35"]
+
+[node name="Boards" type="Node2D" unique_id=1385969423]
+y_sort_enabled = true
+script = ExtResource("1_u25b5")
+texture = ExtResource("2_hij35")
+origin = Vector2(1, 33)
+span = Vector2(0, 32)
+base_y = 1.0

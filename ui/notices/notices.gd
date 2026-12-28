@@ -1,7 +1,7 @@
 class_name Notices
 extends CanvasLayer
 ## Short messages, above every other layer, and the progress of whatever the player is
-## doing with an item (while the inventory is open, that shows it instead).
+## doing with their hands (while the inventory is open, that shows it instead).
 
 const SHOW_SECONDS := 2.4
 
@@ -11,6 +11,8 @@ var _player: Player
 var _tween: Tween
 var _satiety_level := 2
 var _hydration_level := 2
+var _rest_stage := RestComponent.Stage.RESTED
+var _was_limping := false
 var _cold_stage := BodyTemperatureComponent.Stage.WARM
 
 @onready var _safe: Control = $Safe
@@ -34,11 +36,22 @@ func bind(player: Player) -> void:
 	player.item_use.started.connect(func(stack: ItemStack) -> void:
 		_progress_label.text = tr(stack.item.name_key)
 		_progress_bar.reset(0.0))
+	player.task.started.connect(func(name_key: String) -> void:
+		_progress_label.text = tr(name_key)
+		_progress_bar.reset(0.0))
+	player.noticed.connect(func(key: String) -> void: show_toast(tr(key)))
 	_satiety_level = _level(player.needs.satiety)
 	_hydration_level = _level(player.needs.hydration)
 	player.needs.changed.connect(_on_needs_changed)
 	_cold_stage = player.body_temperature.stage
 	player.body_temperature.stage_changed.connect(_on_cold_stage_changed)
+	_rest_stage = player.rest.stage
+	player.rest.stage_changed.connect(_on_rest_stage_changed)
+	player.sleep.ended.connect(func(reason: String) -> void:
+		if not reason.is_empty():
+			show_toast(tr(reason)))
+	_was_limping = player.is_limping()
+	player.health.changed.connect(func(_current: float, _maximum: float) -> void: _on_health_changed())
 
 
 func set_touch(enabled: bool) -> void:
@@ -81,15 +94,27 @@ func _on_cold_stage_changed(stage: BodyTemperatureComponent.Stage) -> void:
 	_cold_stage = stage
 
 
+func _on_rest_stage_changed(stage: RestComponent.Stage) -> void:
+	if stage > _rest_stage:
+		show_toast(tr("NOTICE_" + RestComponent.Stage.find_key(stage)))
+	_rest_stage = stage
+
+
+func _on_health_changed() -> void:
+	if _player.is_limping() and not _was_limping and _player.is_alive():
+		show_toast(tr("NOTICE_LIMPING"))
+	_was_limping = _player.is_limping()
+
+
 ## 0 = empty, 1 = low, 2 = fine.
 func _level(value: float) -> int:
 	return 0 if value <= 0.0 else 1 if value < _player.needs.weak_below else 2
 
 
 func _process(_delta: float) -> void:
-	_progress.visible = show_progress and is_instance_valid(_player) and _player.item_use.is_busy()
+	_progress.visible = show_progress and is_instance_valid(_player) and _player.get_work_progress() >= 0.0
 	if _progress.visible:
-		_progress_bar.reset(_player.item_use.progress)
+		_progress_bar.reset(_player.get_work_progress())
 
 
 func _fit() -> void:

@@ -1,68 +1,70 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/door.gd" id="1_5c33p"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="2_ps8ow"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_wood_n_closed.png" id="3_v8ljy"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_wood_n_open.png" id="4_bso8g"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_wood_n_damaged.png" id="5_mhyo1"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_wood_n_broken.png" id="6_qyo5s"]
-[ext_resource type="Script" path="res://components/health_component.gd" id="7_vm073"]
-[ext_resource type="Script" path="res://components/interactable.gd" id="8_w4sm1"]
+[ext_resource type="Script" path="res://world/props/door.gd" id="1_ps8ow"]
+[ext_resource type="PackedScene" path="res://world/props/baked/door_boards_n.tscn" id="2_v8ljy"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_bso8g"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_wood_n_closed.png" id="4_mhyo1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_wood_n_open.png" id="5_qyo5s"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_wood_n_damaged.png" id="6_vm073"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_wood_n_broken.png" id="7_w4sm1"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="8_csaj0"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="9_m7gql"]
 
-[node name="Door" type="Node2D" unique_id=1572402358]
+[node name="Door" type="Node2D" unique_id=1410625212]
 y_sort_enabled = true
-script = ExtResource("1_5c33p")
+script = ExtResource("1_ps8ow")
+boards = ExtResource("2_v8ljy")
 
-[node name="Closed" type="Node2D" parent="." unique_id=1862207293]
+[node name="Closed" type="Node2D" parent="." unique_id=1181063990]
 y_sort_enabled = true
-script = ExtResource("2_ps8ow")
-texture = ExtResource("3_v8ljy")
+script = ExtResource("3_bso8g")
+texture = ExtResource("4_mhyo1")
 origin = Vector2(-6, 53)
 span = Vector2(0, 32)
 
-[node name="Open" type="Node2D" parent="." unique_id=419545135]
+[node name="Open" type="Node2D" parent="." unique_id=874512326]
 visible = false
 y_sort_enabled = true
-script = ExtResource("2_ps8ow")
-texture = ExtResource("4_bso8g")
+script = ExtResource("3_bso8g")
+texture = ExtResource("5_qyo5s")
 origin = Vector2(-7, 63)
 slope = -0.5
 span = Vector2(5.6, 26.4)
 base_y = 5.6
 
-[node name="Damaged" type="Node2D" parent="." unique_id=1509974119]
+[node name="Damaged" type="Node2D" parent="." unique_id=1392811623]
 visible = false
 y_sort_enabled = true
-script = ExtResource("2_ps8ow")
-texture = ExtResource("5_mhyo1")
+script = ExtResource("3_bso8g")
+texture = ExtResource("6_vm073")
 origin = Vector2(-6, 53)
 span = Vector2(0, 32)
 
-[node name="Broken" type="Sprite2D" parent="." unique_id=1490950496]
+[node name="Broken" type="Sprite2D" parent="." unique_id=272979741]
 visible = false
 z_index = -8
-texture = ExtResource("6_qyo5s")
+texture = ExtResource("7_w4sm1")
 centered = false
 offset = Vector2(8, -7)
 
-[node name="Health" type="Node" parent="." unique_id=191215325]
-script = ExtResource("7_vm073")
+[node name="Health" type="Node" parent="." unique_id=179523689]
+script = ExtResource("8_csaj0")
 maximum = 120.0
 
-[node name="Leaf" type="StaticBody2D" parent="." unique_id=1808085662]
+[node name="Leaf" type="StaticBody2D" parent="." unique_id=2022494543]
 collision_layer = 48
 collision_mask = 0
 
-[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=1330699794]
+[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=1772639253]
 polygon = PackedVector2Array(4.16, 2.08, 27.84, 13.92, 31.04, 12.32, 7.3599997, 0.4799999)
 
-[node name="Interactable" type="Area2D" parent="." unique_id=490841605]
+[node name="Interactable" type="Area2D" parent="." unique_id=1226748879]
 position = Vector2(16, 8)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("8_w4sm1")
+script = ExtResource("9_m7gql")
 prompt_key = "ACTION_OPEN_DOOR"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=1732049735]
+[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=1248287006]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

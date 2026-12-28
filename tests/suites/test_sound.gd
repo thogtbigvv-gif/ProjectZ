@@ -96,7 +96,7 @@ func test_zombies_come_to_look_at_a_breaking_window() -> void:
 	await seconds(0.1)
 	Sounds.play(&"glass_break", Vector2.ZERO)
 	await seconds(0.1)
-	check(near.state_id == &"search" and near.perception.lead == Vector2.ZERO, "12 m away: %s" % near.state_id)
+	check(near.state_id == &"search" and Iso.distance(near.perception.lead, Vector2.ZERO) <= 12.0 * near.config.hearing_error, "12 m away: %s" % near.state_id)
 	check(far.state_id in [&"idle", &"roam"], "17 m away: %s" % far.state_id)
 
 
@@ -136,7 +136,7 @@ func test_floors() -> void:
 	var main := await start_game()
 	await remove_zombies(main)
 	var cases := {
-		Vector2(1.5, 2.5): "snow", Vector2(4.5, 5.5): "hard", Vector2(9.5, 9.0): "hard",
+		Vector2(9.5, 1.5): "deep_snow", Vector2(5.5, 10.6): "snow", Vector2(4.5, 5.5): "hard", Vector2(9.5, 9.0): "hard",
 		Vector2(4.5, 8.5): "wood", Vector2(5.5, 8.5): "soft", Vector2(30.5, 13.4): "hard"}
 	for tile: Vector2 in cases:
 		put(main.player, tile)
@@ -164,7 +164,7 @@ func test_steps_depend_on_gait_and_floor() -> void:
 	key(KEY_D, false)
 	key(KEY_S, false)
 	check(_radii().has(walk * 1.15), "walking on boards: %s" % [_radii()])
-	put(player, Vector2(1.5, 2.0))
+	put(player, Vector2(4.0, 10.6))
 	await seconds(0.3)
 	_noises.clear()
 	key(KEY_SHIFT, true)
@@ -192,6 +192,7 @@ func test_doors_make_noise() -> void:
 	var styles := {}
 	for door: Door in doors:
 		styles[door.style] = true
+		door.unlock()
 		_noises.clear()
 		door.call(&"_on_interacted", main.player)
 		door.call(&"_on_interacted", main.player)
@@ -229,7 +230,7 @@ func test_every_window_breaks_from_both_sides() -> void:
 	player.inventory.grid.add(ItemDatabase.make(&"steel_pipe"))
 	player.inventory.equip(player.inventory.grid.stacks.back())
 	var panes := get_tree().get_nodes_in_group(&"windows")
-	check(panes.size() == 23, "%d windows" % panes.size())
+	check(panes.size() == 25, "%d windows" % panes.size())
 	for i in panes.size():
 		var pane := panes[i] as WindowPane
 		var building := pane.get_parent().get_parent() as Building
