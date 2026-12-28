@@ -50,5 +50,27 @@ func trigger_backwards(new_action: StringName, new_facing: int) -> void:
 	play_backwards(animation)
 
 
+## Shows one frame and leaves it at that, for bodies whose pose follows from what they do.
+func pose(new_action: StringName, new_facing: int, new_frame: int) -> void:
+	var animation_name := StringName("%s_%s" % [new_action, Facing.SUFFIXES[new_facing]])
+	action = new_action
+	facing = new_facing
+	if animation != animation_name:
+		animation = animation_name
+	if is_playing():
+		pause()
+	if frame != new_frame:
+		frame = new_frame
+
+
 func has_action(name_to_check: StringName) -> bool:
 	return sprite_frames.has_animation(StringName("%s_s" % name_to_check))
+
+
+## Number of frames. The same in every direction.
+func get_length(of_action: StringName) -> int:
+	return sprite_frames.get_frame_count(StringName("%s_s" % of_action))
+
+
+func get_fps(of_action: StringName) -> float:
+	return sprite_frames.get_animation_speed(StringName("%s_s" % of_action))

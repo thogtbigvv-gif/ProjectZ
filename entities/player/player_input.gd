@@ -6,6 +6,11 @@ extends Node
 signal attack_requested(aim: Vector2)
 signal shove_requested(aim: Vector2)
 signal interact_requested
+signal dodge_requested
+## Crouching is switched on and off by the same key, on every platform.
+signal crouch_requested
+## The moment the wish to run begins. Whether it lasts is what wants_run() says.
+signal run_requested
 
 ## Desired movement as a ground-space vector, length 0..1.
 func get_move() -> Vector2:
@@ -27,6 +32,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		shove_requested.emit(_aim(event))
 	elif event.is_action_pressed(&"interact") and not event.is_echo():
 		interact_requested.emit()
+	elif event.is_action_pressed(&"dodge") and not event.is_echo():
+		dodge_requested.emit()
+	elif event.is_action_pressed(&"crouch") and not event.is_echo():
+		crouch_requested.emit()
+	elif event.is_action_pressed(&"run") and not event.is_echo():
+		run_requested.emit()
 
 
 ## Ground direction towards the mouse, or zero for "wherever I am facing".

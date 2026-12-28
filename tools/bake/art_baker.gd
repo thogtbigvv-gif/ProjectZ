@@ -2,6 +2,7 @@ class_name ArtBaker
 extends RefCounted
 ## Sprite sheets -> SpriteFrames, atlases -> TileSets.
 
+const HELD: Array[String] = ["flashlight", "blade", "hammer", "club", "axe"]
 const FLAMES := {flame_large = 18, flame_small = 14, embers = 9}
 const GROUND_TILESET := "res://world/tilesets/ground.tres"
 const WALLS_TILESET := "res://world/tilesets/walls.tres"
@@ -27,24 +28,50 @@ func _frames(character: String) -> bool:
 	var sheet := BakeUtil.read_json(dir + "sheet.json")
 	var cell := int(sheet.cell)
 	var frames := SpriteFrames.new()
+	var is_packed := FileAccess.file_exists(dir + "atlas.json")
+	var places: Dictionary = BakeUtil.read_json(dir + "atlas.json").frames if is_packed else {}
+	var strides := {}
+	var hits := {}
 	for action: String in sheet.actions:
 		var info: Dictionary = sheet.actions[action]
-		var texture := load(dir + action + ".png") as Texture2D
+		if info.has("stride"):
+			strides[StringName(action)] = float(info.stride)
+		if info.has("hit"):
+			hits[StringName(action)] = int(info.hit)
+		var texture := load(dir + (character if is_packed else action) + ".png") as Texture2D
 		for row in Facing.COUNT:
-			var animation := StringName("%s_%s" % [action, Facing.SUFFIXES[row]])
-			frames.add_animation(animation)
-			frames.set_animation_speed(animation, info.fps)
-			frames.set_animation_loop(animation, info.loop)
+			var animation := _add_animation(frames, action, row, info.fps, info.loop)
 			for column in int(info.frames):
-				var region := AtlasTexture.new()
-				region.atlas = texture
-				region.region = Rect2(column * cell, row * cell, cell, cell)
-				frames.add_frame(animation, region)
+				frames.add_frame(animation, _packed(texture, places[action][row][column], cell) if is_packed else _region(texture, Rect2(column * cell, row * cell, cell, cell)))
 	frames.remove_animation(&"default")
+	if not strides.is_empty():
+		frames.set_meta(&"strides", strides)          # metres per cycle, see PlayerAnimation
+		frames.set_meta(&"hits", hits)                # the frame on which a blow lands
 	return BakeUtil.save(frames, dir + character + "_frames.tres")
 
 
-## Overlays for the survivor's hand: same animation names and frame counts as the body.
+func _add_animation(frames: SpriteFrames, action: String, row: int, fps: float, is_loop: bool) -> StringName:
+	var animation := StringName("%s_%s" % [action, Facing.SUFFIXES[row]])
+	frames.add_animation(animation)
+	frames.set_animation_speed(animation, fps)
+	frames.set_animation_loop(animation, is_loop)
+	return animation
+
+
+func _region(texture: Texture2D, region: Rect2) -> AtlasTexture:
+	var result := AtlasTexture.new()
+	result.atlas = texture
+	result.region = region
+	return result
+
+
+## `place` is [x, y, w, h, left, top], see tools/art/atlas.py. It looks like the whole cell again.
+func _packed(texture: Texture2D, place: Array, cell: int) -> AtlasTexture:
+	var result := _region(texture, Rect2(place[0], place[1], place[2], place[3]))
+	result.margin = Rect2(place[4], place[5], cell - int(place[2]), cell - int(place[3]))
+	return result
+
+
 ## Flames and glowing hatches: every frame as wide as FLAMES says.
 func _fire() -> bool:
 	var ok := true
@@ -62,27 +89,21 @@ func _fire() -> bool:
 	return ok
 
 
+## Overlays for the survivor's hand: same animation names and frame counts as the body.
 func _held() -> bool:
 	var dir := BakeUtil.ART + "characters/held/"
-	var sheet := BakeUtil.read_json(dir + "sheet.json")
 	var body := load(BakeUtil.ART + "characters/survivor/survivor_frames.tres") as SpriteFrames
-	var cell := int(sheet.cell)
 	var ok := true
-	for look: String in sheet.looks:
+	for look: String in HELD:
+		var sheet := BakeUtil.read_json(dir + look + ".json")
+		var texture := load(dir + look + ".png") as Texture2D
 		var frames := SpriteFrames.new()
-		var first := 0
-		for entry: Array in sheet.actions:
+		for action: String in sheet.frames:
 			for row in Facing.COUNT:
-				var animation := StringName("%s_%s" % [entry[0], Facing.SUFFIXES[row]])
-				frames.add_animation(animation)
-				frames.set_animation_speed(animation, body.get_animation_speed(animation))
-				frames.set_animation_loop(animation, body.get_animation_loop(animation))
-				for column in int(entry[1]):
-					var region := AtlasTexture.new()
-					region.atlas = load(dir + look + ".png") as Texture2D
-					region.region = Rect2((first + column) * cell, row * cell, cell, cell)
-					frames.add_frame(animation, region)
-			first += int(entry[1])
+				var like := StringName("%s_%s" % [action, Facing.SUFFIXES[row]])
+				var animation := _add_animation(frames, action, row, body.get_animation_speed(like), body.get_animation_loop(like))
+				for place: Array in sheet.frames[action][row]:
+					frames.add_frame(animation, _packed(texture, place, int(sheet.cell)))
 		frames.remove_animation(&"default")
 		ok = BakeUtil.save(frames, dir + look + "_frames.tres") and ok
 	return ok

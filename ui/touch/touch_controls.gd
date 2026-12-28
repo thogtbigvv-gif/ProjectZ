@@ -4,14 +4,15 @@ extends CanvasLayer
 
 const PINCH_STEP := 1.22
 const ICON_ATTACK := preload("res://assets/prototype/ui/icon_attack.png")
-const ICON_SHOVE := preload("res://assets/prototype/ui/icon_shove.png")
+const ICON_PUNCH := preload("res://assets/prototype/ui/icon_punch.png")
 
 var _fingers: Dictionary[int, Vector2] = {}
 var _pinch_reference := 0.0
 
 @onready var _safe: Control = $Safe
 @onready var _attack: TouchActionButton = $Safe/Attack
-@onready var _shove: TouchActionButton = $Safe/Shove
+@onready var _run: TouchActionButton = $Safe/Run
+@onready var _crouch: TouchActionButton = $Safe/Crouch
 
 
 func _ready() -> void:
@@ -19,11 +20,16 @@ func _ready() -> void:
 	_fit()
 
 
-## With empty hands the large button shoves; with a weapon it strikes and shoving gets
-## a button of its own.
+## The large button strikes with whatever there is.
 func set_armed(is_armed: bool) -> void:
-	_attack.set_icon(ICON_ATTACK if is_armed else ICON_SHOVE)
-	_shove.visible = is_armed
+	_attack.set_icon(ICON_ATTACK if is_armed else ICON_PUNCH)
+
+
+## One cannot do both: whoever crouches down has stopped running.
+func set_crouching(is_crouching: bool) -> void:
+	_crouch.set_lit(is_crouching)
+	if is_crouching:
+		_run.cancel()
 
 
 ## Fingers that no button or joystick claimed arrive here.

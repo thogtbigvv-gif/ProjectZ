@@ -26,6 +26,8 @@
 [ext_resource type="Script" path="res://fx/swing_arc.gd" id="24"]
 [ext_resource type="Script" path="res://fx/breath.gd" id="25"]
 [ext_resource type="Material" path="res://fx/moonlit.tres" id="26"]
+[ext_resource type="Script" path="res://entities/player/player_strikes.gd" id="27"]
+[ext_resource type="Script" path="res://entities/player/player_animation.gd" id="28"]
 
 [sub_resource type="ConvexPolygonShape2D" id="feet"]
 points = PackedVector2Array(8.000, 0.000, 6.928, 2.000, 4.000, 3.464, 0.000, 4.000, -4.000, 3.464, -6.928, 2.000, -8.000, 0.000, -6.928, -2.000, -4.000, -3.464, -0.000, -4.000, 4.000, -3.464, 6.928, -2.000)
@@ -54,7 +56,7 @@ script = ExtResource("7")
 [node name="HeldItem" type="AnimatedSprite2D" parent="." node_paths=PackedStringArray("body", "inventory")]
 light_mask = 3
 centered = false
-offset = Vector2(-32, -54)
+offset = Vector2(-48, -74)
 script = ExtResource("14")
 body = NodePath("../Animator")
 inventory = NodePath("../Inventory")
@@ -143,3 +145,13 @@ inventory = NodePath("../Inventory")
 script = ExtResource("18")
 body = NodePath("..")
 held_light = NodePath("../HeldLight")
+
+[node name="Strikes" type="Node" parent="." node_paths=PackedStringArray("melee", "stamina")]
+script = ExtResource("27")
+config = ExtResource("2")
+melee = NodePath("../Melee")
+stamina = NodePath("../Stamina")
+
+[node name="Animation" type="Node" parent="." node_paths=PackedStringArray("animator")]
+script = ExtResource("28")
+animator = NodePath("../Animator")

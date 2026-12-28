@@ -122,7 +122,7 @@ func test_health_bar_and_death_message() -> void:
 	check(main.player.global_position == before, "the dead do not walk")
 	await seconds(1.5)
 	check(main.menu.visible, "death message is shown")
-	check(main.player.animator.frame == 5, "death animation holds its last frame")
+	check(main.player.animator.action == &"death" and main.player.animator.frame == main.player.animator.get_length(&"death") - 1, "death animation holds its last frame")
 
 
 func test_debug_overlay_toggles() -> void:

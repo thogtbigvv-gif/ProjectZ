@@ -22,6 +22,8 @@ total_time = 0.58
 noise = 5.0
 door_damage = 14.0
 look = &"hammer"
+stance = &"ready"
+blow = &"swing"
 
 [resource]
 script = ExtResource("1")

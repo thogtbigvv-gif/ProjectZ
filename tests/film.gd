@@ -1,0 +1,128 @@
+extends Node
+## Films the survivor in the real game while keys are pressed, and saves strips of pictures:
+## the only way to judge a movement without sitting in front of it.
+##
+##   godot --path . --rendering-driver opengl3 --fixed-fps 60 --resolution 640x360 tests/film.tscn -- --out=/tmp/films [--only=walk,axe]
+
+## Each step: [ticks to wait before it, key or method of the player, pressed or argument].
+const FILMS := {
+	walk = {steps = [[4, KEY_D, true], [50, KEY_D, false]], ticks = 84},
+	run = {steps = [[2, KEY_SHIFT, true], [2, KEY_D, true], [64, KEY_D, false]], ticks = 104, every = 5},
+	run_back = {steps = [[0, KEY_SHIFT, true], [0, KEY_D, true], [50, KEY_D, false], [0, KEY_A, true]], from = 44, ticks = 100, every = 3},
+	turn = {steps = [[0, KEY_D, true], [30, KEY_D, false], [0, KEY_S, true], [24, KEY_S, false], [0, KEY_A, true], [24, KEY_W, true]], from = 24, ticks = 110},
+	crouch = {steps = [[4, KEY_C, true], [2, KEY_C, false], [24, KEY_D, true], [60, KEY_D, false], [6, KEY_C, true]], ticks = 116, every = 5},
+	dodge = {steps = [[0, KEY_D, true], [24, KEY_CTRL, true]], from = 18, ticks = 64, every = 2},
+	backstep = {steps = [[0, &"try_attack", Vector2.RIGHT], [44, KEY_CTRL, true]], from = 40, ticks = 84, every = 2},
+	sidestep = {steps = [[0, &"try_attack", Vector2.RIGHT], [40, KEY_S, true], [4, KEY_CTRL, true], [10, KEY_S, false]], from = 40, ticks = 84, every = 2},
+	punch = {steps = [[4, &"try_attack", Vector2.RIGHT], [16, &"try_attack", Vector2.RIGHT]], enemy = Vector2(0.85, 0), ticks = 76, every = 3},
+	knife = {weapon = &"kitchen_knife", steps = [[4, &"try_attack", Vector2.RIGHT]], enemy = Vector2(0.9, 0), ticks = 60, every = 3},
+	hammer = {weapon = &"hammer", steps = [[4, &"try_attack", Vector2.RIGHT]], enemy = Vector2(0.9, 0), ticks = 60, every = 3},
+	pipe = {weapon = &"steel_pipe", steps = [[4, &"try_attack", Vector2.RIGHT]], enemy = Vector2(1.0, 0), ticks = 72, every = 3},
+	axe = {weapon = &"axe", steps = [[4, &"try_attack", Vector2.DOWN]], enemy = Vector2(0, 1.0), ticks = 90, every = 4},
+	hurt = {steps = [[4, &"receive_hit", 10.0]], enemy = Vector2(0.8, 0), ticks = 50, every = 3},
+	shove = {steps = [[4, &"try_shove", Vector2.RIGHT]], enemy = Vector2(0.9, 0), ticks = 50, every = 3},
+	death = {steps = [[4, &"receive_hit", 200.0]], enemy = Vector2(0.8, 0), ticks = 90, every = 5},
+}
+const TILE := Vector2(20.0, 20.0)
+const PICTURE := Vector2i(120, 100)
+const COLUMNS := 10
+
+
+func _ready() -> void:
+	var out := "user://films"
+	var only := PackedStringArray()
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--out="):
+			out = argument.trim_prefix("--out=")
+		elif argument.begins_with("--only="):
+			only = argument.trim_prefix("--only=").split(",")
+	SaveFile.directory = out.path_join("saves")
+	DeviceSettings.path = out.path_join("settings.cfg")
+	SaveFile.delete()
+	DirAccess.make_dir_recursive_absolute(out)
+	var main := (load("res://main/main.tscn") as PackedScene).instantiate() as Main
+	main.first_settings = SandboxSettings.new()
+	add_child(main)
+	await _ticks(3)
+	main.card.close()
+	main.story.is_paused = true
+	for film: String in FILMS:
+		if only.is_empty() or film in only:
+			await _shoot(main, FILMS[film], "%s/%s.png" % [out, film])
+	get_tree().quit()
+
+
+func _shoot(main: Main, film: Dictionary, path: String) -> void:
+	var player := main.player
+	for zombie in get_tree().get_nodes_in_group(&"zombies"):
+		zombie.queue_free()
+	RenderingServer.render_loop_enabled = false
+	player.inventory.load_dict({})
+	if film.has("weapon"):
+		player.inventory.grid.add(ItemDatabase.make(film.weapon))
+		player.inventory.equip(player.inventory.grid.stacks[0])
+	player.health.current = 100.0
+	player.stamina.restore(100.0, false)
+	player.set_crouching(false)
+	player.global_position = Iso.tile_to_screen(TILE)
+	player.motion.stop()
+	player.face(Vector2.RIGHT)
+	await _ticks(240)                                       # hands down, breath back
+	player.global_position = Iso.tile_to_screen(TILE)
+	player.reset_physics_interpolation()
+	main.camera.snap_to_target()
+	var enemy: Zombie = null
+	if film.has("enemy"):
+		enemy = (load("res://entities/zombie/zombie.tscn") as PackedScene).instantiate() as Zombie
+		enemy.position = player.position + Iso.to_screen(film.enemy)
+		player.get_parent().add_child(enemy)
+	var pictures: Array[Image] = []
+	var held: Array[Key] = []
+	var steps: Array = film.steps.duplicate()
+	var wait: int = steps[0][0]
+	for tick: int in film.ticks:
+		while not steps.is_empty() and wait <= 0:
+			var step: Array = steps.pop_front()
+			if step[1] is int:
+				_press(step[1], step[2])
+				held.append(step[1])
+			elif step[1] == &"receive_hit":
+				player.receive_hit(step[2], enemy)
+			else:
+				player.call(step[1], step[2])
+			wait = steps[0][0] if not steps.is_empty() else 0
+		wait -= 1
+		await get_tree().physics_frame
+		if tick >= int(film.get("from", 0)) and tick % int(film.get("every", 4)) == 0:
+			RenderingServer.render_loop_enabled = true
+			await RenderingServer.frame_post_draw
+			RenderingServer.render_loop_enabled = false
+			pictures.append(_cut(player))
+	for code in held:
+		_press(code, false)
+	var strip := Image.create_empty(COLUMNS * PICTURE.x, ceili(pictures.size() / float(COLUMNS)) * PICTURE.y, false, Image.FORMAT_RGB8)
+	for i in pictures.size():
+		strip.blit_rect(pictures[i], Rect2i(Vector2i.ZERO, PICTURE), Vector2i(i % COLUMNS, i / COLUMNS) * PICTURE)
+	strip.save_png(path)
+	print("%s: %d pictures" % [path.get_file(), pictures.size()])
+
+
+## The picture around the player.
+func _cut(player: Player) -> Image:
+	var screen := get_viewport().get_texture().get_image()
+	screen.convert(Image.FORMAT_RGB8)
+	var at := Vector2i(player.get_global_transform_with_canvas().origin * get_viewport().get_final_transform().get_scale()) - Vector2i(PICTURE.x / 2, PICTURE.y - 30)
+	return screen.get_region(Rect2i(at, PICTURE))
+
+
+func _press(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
+	event.pressed = down
+	Input.parse_input_event(event)
+
+
+func _ticks(count: int) -> void:
+	for _i in count:
+		await get_tree().physics_frame

@@ -80,11 +80,11 @@ func test_move_run_and_shove_with_three_fingers() -> void:
 	await seconds(0.5)
 	check(main.player.is_running, "run toggle works while steering")
 	check_near(main.player.ground_velocity.length(), main.player.config.run_speed, 0.1, "running speed by touch")
-	touch(2, _centre("Attack"), true)
+	touch(2, _centre("Shove"), true)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	check(main.player.state == Player.State.SHOVE, "shove works while steering")
-	touch(2, _centre("Attack"), false)
+	touch(2, _centre("Shove"), false)
 	await seconds(0.8)
 	check(main.player.is_running, "still running after the shove")
 	touch(1, _centre("Run"), true)
@@ -151,7 +151,7 @@ func test_pause_button() -> void:
 
 
 func test_layout_on_real_device_shapes() -> void:
-	var names := ["Joystick", "Attack", "Interact", "Run", "Inventory", "Shove", "Pause"]
+	var names := ["Joystick", "Attack", "Interact", "Run", "Inventory", "Shove", "Pause", "Crouch", "Dodge"]
 	main.touch_controls.set_armed(true)
 	for device: String in DEVICES:
 		var info: Array = DEVICES[device]

@@ -31,33 +31,37 @@ func get_weapon() -> WeaponProperties:
 
 
 ## The weapon whistles through the air. Call when a blow begins.
-func swing() -> void:
-	Sounds.play(&"swing", _body.global_position, _body)
+func swing(gain_db := 0.0) -> void:
+	Sounds.play(&"swing", _body.global_position, _body, -1.0, gain_db)
 
 
 ## One blow towards `direction` (ground space). Hits zombies first; if there are none,
-## a closed door, a window or furniture.
-func strike(direction: Vector2) -> void:
-	var weapon := get_weapon()
+## a closed door, a window or furniture. `fist` holds the numbers of a punch, for which the
+## weapon in hand does not count. Fists do not wear out and do not break anything.
+func strike(direction: Vector2, fist: WeaponProperties = null) -> void:
+	var weapon := fist if fist != null else get_weapon()
 	if weapon == null:
 		return
-	var stack := inventory.get_equipped(ItemDefinition.Slot.HAND)
+	var stack := inventory.get_equipped(ItemDefinition.Slot.HAND) if fist == null else null
+	var condition := stack.get_condition() if stack != null else 1.0
 	var energy := stamina.current / stamina.maximum
 	var targets := zombies_in_front(direction, weapon.reach, weapon.half_angle_deg)
 	var any_critical := false
 	for zombie: Zombie in targets.slice(0, weapon.max_targets):
 		var is_critical := rng.randf() < weapon.critical_chance
 		any_critical = any_critical or is_critical
-		var amount := Damage.from_weapon(weapon, rng.randf(), stack.get_condition(), energy, is_critical) * (Damage.DOWNED_FACTOR if zombie.is_down() else 1.0)
+		var amount := Damage.from_weapon(weapon, rng.randf(), condition, energy, is_critical) * (Damage.DOWNED_FACTOR if zombie.is_down() else 1.0)
 		var push := Iso.direction(_body.global_position, zombie.global_position) * weapon.knockback_speed
-		Burst.spawn(zombie.get_parent(), zombie.global_position, Iso.to_screen(push).normalized(), BLOOD, 14 if is_critical else 8)
+		Burst.spawn(zombie.get_parent(), zombie.global_position, Iso.to_screen(push).normalized(), BLOOD, 3 if stack == null else 14 if is_critical else 8)
 		zombie.receive_hit(amount, push, weapon.stagger_time, _body, weapon.impact)
-		wear()
-		if stack.durability <= 0.0:
-			break
+		if stack != null:
+			wear()
+			if stack.durability <= 0.0:
+				break
 	struck.emit(mini(targets.size(), weapon.max_targets), any_critical)
-	var thing := _breakable_in_front(direction, weapon) if targets.is_empty() else null
-	swept.emit(direction, weapon.reach, weapon.half_angle_deg, thing != null or not targets.is_empty())
+	var thing := _breakable_in_front(direction, weapon) if targets.is_empty() and stack != null else null
+	if stack != null:                        # a fist goes straight ahead and leaves no trace
+		swept.emit(direction, weapon.reach, weapon.half_angle_deg, thing != null or not targets.is_empty())
 	if not targets.is_empty():
 		Sounds.play(weapon.hit_sound, targets[0].global_position, _body, weapon.noise)
 	elif thing != null:
@@ -65,6 +69,15 @@ func strike(direction: Vector2) -> void:
 		if thing is Door:
 			Burst.spawn(_body.get_parent(), _body.global_position + Iso.to_screen(direction * 0.5), -Iso.to_screen(direction).normalized(), SPLINTERS, 6)
 		wear()
+
+
+## Pushes everybody in front away. It wounds nobody, but it costs them their balance.
+func shove(direction: Vector2, config: PlayerConfig) -> void:
+	Sounds.play(&"shove", _body.global_position, _body, config.shove_noise)
+	var pushed := zombies_in_front(direction, config.shove_reach, config.shove_half_angle_deg)
+	swept.emit(direction, config.shove_reach, config.shove_half_angle_deg, not pushed.is_empty())
+	for zombie in pushed:
+		zombie.receive_shove(Iso.direction(_body.global_position, zombie.global_position) * config.shove_knockback_speed, config.shove_impact)
 
 
 ## Uses up the weapon in hand by as much as `blows` would. It may break.

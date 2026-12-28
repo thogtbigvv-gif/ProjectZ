@@ -190,7 +190,7 @@ func test_flashlight() -> void:
 	check((main.player.get_node(^"HeldItem") as CanvasItem).visible, "it is drawn in the hand")
 	check_near(beam.texture.get_width() * beam.texture_scale / Iso.PX_PER_M * 0.5, 9.0, 0.01, "it reaches as far as it says")
 	for facing in Facing.COUNT:
-		main.player.call(&"_set_facing", Facing.to_ground(facing))
+		main.player.face(Facing.to_ground(facing))
 		await get_tree().process_frame
 		await get_tree().process_frame
 		check(beam.texture.resource_path.ends_with("_%s.png" % Facing.SUFFIXES[facing]), "points %s: %s" % [Facing.SUFFIXES[facing], beam.texture.resource_path])
