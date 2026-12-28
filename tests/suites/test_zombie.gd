@@ -205,3 +205,16 @@ func _door_near(main: Main, tile: Vector2) -> Door:
 				best_distance = distance
 				best = node
 	return best
+
+
+## The next decision may come at any moment after the blow.
+func test_an_attacked_zombie_does_not_lose_the_attacker_at_once() -> void:
+	var player := add_player()
+	for i in 12:
+		var zombie := add_zombie(Iso.to_screen(Vector2(3.0, 0)), Vector2.RIGHT)      # looks away
+		await seconds(i / 60.0)
+		zombie.perception.alert(player.global_position)
+		zombie.change_state(&"chase")
+		await seconds(0.3)
+		check(zombie.state_id == &"chase", "after %d frames it is in %s" % [i, zombie.state_id])
+		zombie.free()

@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=3 format=3]
+[gd_resource type="Theme" format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/Tiny5.ttf" id="1"]
 
@@ -15,9 +15,69 @@ border_width_bottom = 1
 border_color = Color(0.3, 0.31, 0.345, 0.9)
 anti_aliasing = false
 
+[sub_resource type="StyleBoxFlat" id="button"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+bg_color = Color(0.122, 0.125, 0.161, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.36, 0.37, 0.4, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="button_hover"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+bg_color = Color(0.2, 0.208, 0.255, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.56, 0.58, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="button_pressed"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+bg_color = Color(0.31, 0.34, 0.37, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.72, 0.69, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="button_disabled"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+bg_color = Color(0.09, 0.094, 0.12, 0.8)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.208, 0.24, 1)
+anti_aliasing = false
+
 [resource]
 default_font = ExtResource("1")
 default_font_size = 8
+Button/colors/font_color = Color(0.886, 0.878, 0.839, 1)
+Button/colors/font_disabled_color = Color(0.45, 0.46, 0.48, 1)
+Button/colors/font_hover_color = Color(1, 0.98, 0.93, 1)
+Button/colors/font_pressed_color = Color(1, 0.98, 0.93, 1)
+Button/styles/disabled = SubResource("button_disabled")
+Button/styles/hover = SubResource("button_hover")
+Button/styles/normal = SubResource("button")
+Button/styles/pressed = SubResource("button_pressed")
 Label/colors/font_color = Color(0.886, 0.878, 0.839, 1)
 Label/colors/font_shadow_color = Color(0.04, 0.045, 0.07, 0.85)
 Label/constants/shadow_offset_x = 0

@@ -1,0 +1,35 @@
+{
+ "cell": 64,
+ "looks": [
+  "blade",
+  "hammer",
+  "club",
+  "axe"
+ ],
+ "actions": [
+  [
+   "idle",
+   4
+  ],
+  [
+   "walk",
+   8
+  ],
+  [
+   "run",
+   8
+  ],
+  [
+   "swing",
+   6
+  ],
+  [
+   "shove",
+   5
+  ],
+  [
+   "hurt",
+   3
+  ]
+ ]
+}

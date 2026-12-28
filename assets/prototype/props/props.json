@@ -555,6 +555,90 @@
    17
   ]
  },
+ "kitchen_cabinet_x": {
+  "size": [
+   1.22,
+   0.54
+  ],
+  "slice": "x",
+  "height": 0.9,
+  "sight": false,
+  "origin": [
+   21,
+   36
+  ],
+  "origin_shadow": [
+   19,
+   16
+  ]
+ },
+ "wardrobe_x": {
+  "size": [
+   1.18,
+   0.56
+  ],
+  "slice": "x",
+  "height": 1.95,
+  "sight": true,
+  "origin": [
+   21,
+   67
+  ],
+  "origin_shadow": [
+   20,
+   23
+  ]
+ },
+ "wardrobe_y": {
+  "size": [
+   0.56,
+   1.18
+  ],
+  "slice": "y",
+  "height": 1.95,
+  "sight": true,
+  "origin": [
+   21,
+   65
+  ],
+  "origin_shadow": [
+   20,
+   23
+  ]
+ },
+ "medical_cabinet_x": {
+  "size": [
+   0.78,
+   0.42
+  ],
+  "slice": "x",
+  "height": 1.6,
+  "sight": false,
+  "origin": [
+   14,
+   51
+  ],
+  "origin_shadow": [
+   13,
+   17
+  ]
+ },
+ "item_pile": {
+  "size": [
+   0.5,
+   0.5
+  ],
+  "height": 0.3,
+  "sight": false,
+  "origin": [
+   13,
+   10
+  ],
+  "origin_shadow": [
+   13,
+   5
+  ]
+ },
  "sign_shop": {
   "wall": "n",
   "tiles": 4,
@@ -616,6 +700,21 @@
    63
   ]
  },
+ "door_wood_n_damaged": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -6,
+   53
+  ]
+ },
+ "door_wood_n_broken": {
+  "wall": "n",
+  "origin": [
+   -8,
+   7
+  ]
+ },
  "door_steel_n_closed": {
   "wall": "n",
   "slice_wall": true,
@@ -630,6 +729,21 @@
   "origin": [
    -7,
    63
+  ]
+ },
+ "door_steel_n_damaged": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -6,
+   53
+  ]
+ },
+ "door_steel_n_broken": {
+  "wall": "n",
+  "origin": [
+   1,
+   9
   ]
  },
  "balcony_open_w": {
@@ -662,6 +776,21 @@
    53
   ]
  },
+ "door_wood_w_damaged": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   29,
+   53
+  ]
+ },
+ "door_wood_w_broken": {
+  "wall": "w",
+  "origin": [
+   37,
+   7
+  ]
+ },
  "door_steel_w_closed": {
   "wall": "w",
   "slice_wall": true,
@@ -676,6 +805,21 @@
   "origin": [
    49,
    53
+  ]
+ },
+ "door_steel_w_damaged": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   29,
+   53
+  ]
+ },
+ "door_steel_w_broken": {
+  "wall": "w",
+  "origin": [
+   48,
+   7
   ]
  }
 }

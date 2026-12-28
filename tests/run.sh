@@ -5,12 +5,13 @@ set -u
 cd "$(dirname "$0")/.."
 godot="${GODOT:-godot}"
 suites=("$@")
-[ ${#suites[@]} -eq 0 ] && suites=(project iso player camera zombie touch session performance)
+[ ${#suites[@]} -eq 0 ] && suites=(project iso items inventory player camera zombie combat touch inventory_screen loot save session performance)
+limit="${LIMIT:-150}"                                # seconds; a suite that hangs has failed
 logs="$(mktemp -d)"
 "$godot" --headless --path . --import >"$logs/import" 2>&1
 for suite in "${suites[@]}"; do
 	[ "$suite" = performance ] && continue          # timed alone, below
-	"$godot" --headless --fixed-fps 60 --path . tests/run_tests.tscn -- "$suite" >"$logs/$suite" 2>&1 &
+	timeout "$limit" "$godot" --headless --fixed-fps 60 --path . tests/run_tests.tscn -- "$suite" >"$logs/$suite" 2>&1 &
 done
 wait
 for suite in "${suites[@]}"; do

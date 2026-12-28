@@ -7,10 +7,19 @@ extends IsoBody
 ## part - ray casts and path queries - spread out as populations grow.
 
 signal state_changed(state_id: StringName)
+## Emitted just before it is replaced by `corpse`.
+signal died(corpse: Corpse)
 
 const SEPARATION_RADIUS_M := 0.55
 
+const FLASH := Color(2.6, 2.2, 2.2)
+## How far ahead a closed door counts as being in the way.
+const DOOR_AHEAD_M := 0.9
+
 @export var config: ZombieConfig
+
+## Stable ID, given by whoever spawns it.
+var entity_id: StringName
 
 var perception: ZombiePerception
 var path := PathFollower.new(self)
@@ -32,6 +41,7 @@ var _separation := Vector2.ZERO
 var _separation_query := PhysicsShapeQueryParameters2D.new()
 
 @onready var animator: DirectionalAnimator = $Animator
+@onready var health: HealthComponent = $Health
 @onready var on_screen: VisibleOnScreenNotifier2D = $OnScreen
 
 
@@ -39,6 +49,9 @@ func _ready() -> void:
 	add_to_group(&"zombies")
 	home = global_position
 	perception = ZombiePerception.new(self, config)
+	health.maximum = config.max_health * SandboxSettings.active.zombie_toughness
+	health.current = health.maximum
+	health.died.connect(_on_died)
 	if config.frames != null:
 		animator.sprite_frames = config.frames
 	var shape := ConvexPolygonShape2D.new()
@@ -53,6 +66,7 @@ func _ready() -> void:
 		&"attack": ZombieAttackState.new(self),
 		&"search": ZombieSearchState.new(self),
 		&"stagger": ZombieStaggerState.new(self),
+		&"bash": ZombieBashState.new(self),
 	}
 	NoiseBus.noise_made.connect(_on_noise_made)
 	_think_left = rng.randf() * config.think_interval
@@ -84,6 +98,25 @@ func change_state(new_id: StringName) -> void:
 	state_changed.emit(new_id)
 
 
+func save_state() -> Dictionary:
+	return {type = String(config.id), position = SaveFile.pack_point(global_position), home = SaveFile.pack_point(home),
+		look = snappedf(look.angle(), 0.001), health = snappedf(health.current, 0.01), state = String(state_id), senses = perception.save_state()}
+
+
+## Its position was set when it was spawned.
+func load_state(data: Dictionary) -> void:
+	home = SaveFile.unpack_point(data.get("home"), global_position)
+	face(Vector2.from_angle(data.get("look", 0.0)))
+	health.restore(maxf(data.get("health", health.maximum), 1.0))
+	perception.load_state(data.get("senses", {}))
+	var id := StringName(data.get("state", "idle"))
+	if id in [&"attack", &"stagger", &"bash"]:
+		id = &"chase"                   # over in a moment; the chase leads back to it
+	if not _states.has(id) or (id in [&"chase", &"search"] and not perception.has_lead):
+		id = &"idle"
+	change_state(id)
+
+
 ## The living player, or null.
 func get_target() -> Player:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
@@ -109,12 +142,61 @@ func face(direction: Vector2) -> void:
 
 ## Called by the player's shove. `velocity_m` is a ground velocity.
 func receive_shove(velocity_m: Vector2) -> void:
-	(_states[&"stagger"] as ZombieStaggerState).push = velocity_m
+	_stagger(velocity_m, config.stagger_time)
+
+
+## A blow. `velocity_m` is the ground velocity it is knocked back with.
+func receive_hit(amount: float, velocity_m: Vector2, stagger_time: float, source: Node2D) -> void:
+	if health.is_dead:
+		return
+	health.take_damage(amount, source)
+	if health.is_dead:
+		return
+	animator.modulate = FLASH
+	create_tween().tween_property(animator, "modulate", Color.WHITE, 0.14)
+	_stagger(velocity_m, stagger_time)
+
+
+## The closed door it is standing in front of on its way, or null.
+func get_blocking_door() -> Door:
+	var ahead := look if not perception.has_lead else Iso.direction(global_position, perception.lead)
+	for direction: Vector2 in [look, ahead]:
+		var to := global_position + Iso.to_screen(direction * DOOR_AHEAD_M)
+		var query := PhysicsRayQueryParameters2D.create(global_position, to, CollisionLayers.DOOR | CollisionLayers.WORLD)
+		var hit := get_world_2d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty() and (hit.collider as Node).get_parent() is Door:
+			return (hit.collider as Node).get_parent() as Door
+	return null
+
+
+## Starts breaking down a door if one is in the way and it is sure of its prey.
+func try_bash() -> bool:
+	if not perception.is_sure or ground_velocity.length() > 0.2:
+		return false
+	var door := get_blocking_door()
+	if door == null:
+		return false
+	(_states[&"bash"] as ZombieBashState).door = door
+	change_state(&"bash")
+	return true
+
+
+func _stagger(velocity_m: Vector2, duration: float) -> void:
+	var stagger := _states[&"stagger"] as ZombieStaggerState
+	stagger.push = velocity_m
+	stagger.duration = duration
 	var target := get_target()
 	if target != null:
-		perception.awareness = 1.0
-		perception.set_lead(target.global_position)
+		perception.alert(target.global_position)
 	change_state(&"stagger")
+
+
+func _on_died() -> void:
+	died.emit(Corpse.replace(self))
+	remove_from_group(&"zombies")
+	collision_layer = 0
+	set_physics_process(false)
+	queue_free()
 
 
 func _think(elapsed: float) -> void:

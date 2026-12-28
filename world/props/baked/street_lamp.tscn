@@ -4,22 +4,22 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/street_lamp_shadow.png" id="2_ivjux"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/street_lamp.png" id="3_uw86c"]
 
-[node name="StreetLamp" type="StaticBody2D" unique_id=207118509]
+[node name="StreetLamp" type="StaticBody2D" unique_id=171077833]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_ikk6m")
 cover_rect = Rect2(-8, -121, 16, 123)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=684565632]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=2145626796]
 z_index = -10
 texture = ExtResource("2_ivjux")
 centered = false
 offset = Vector2(-4, -25)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1905833697]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1954195896]
 texture = ExtResource("3_uw86c")
 centered = false
 offset = Vector2(-8, -121)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1603982446]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=2143451644]
 polygon = PackedVector2Array(4.8, 0, 4.156922, 1.2, 2.3999999, 2.0784612, -2.0981467e-07, 2.4, -2.4000003, 2.078461, -4.156922, 1.2000002, -4.8, -2.0981467e-07, -4.156922, -1.1999999, -2.3999996, -2.0784612, 5.723943e-08, -2.4, 2.3999996, -2.0784612, 4.156922, -1.2000005)

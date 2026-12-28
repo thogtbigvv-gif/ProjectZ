@@ -3,6 +3,10 @@
 [ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1"]
 [ext_resource type="Script" path="res://ui/hud/stat_bar.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_health.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_stamina.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_food.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_water.png" id="6"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 10
@@ -23,26 +27,93 @@ offset_right = 640.0
 offset_bottom = 360.0
 mouse_filter = 2
 
-[node name="Bars" type="VBoxContainer" parent="Safe"]
+[node name="Bars" type="GridContainer" parent="Safe"]
 layout_mode = 0
-offset_right = 92.0
-offset_bottom = 14.0
+offset_right = 104.0
+offset_bottom = 34.0
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/h_separation = 3
+theme_override_constants/v_separation = 2
+columns = 2
+
+[node name="HealthIcon" type="TextureRect" parent="Safe/Bars"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3")
 
 [node name="Health" type="Control" parent="Safe/Bars"]
 custom_minimum_size = Vector2(92, 7)
 layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("2")
+
+[node name="StaminaIcon" type="TextureRect" parent="Safe/Bars"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4")
 
 [node name="Stamina" type="Control" parent="Safe/Bars"]
 custom_minimum_size = Vector2(92, 5)
 layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("2")
 fill = Color(0.627, 0.671, 0.573, 1)
 lost = Color(0.286, 0.353, 0.302, 1)
+
+[node name="SatietyIcon" type="TextureRect" parent="Safe/Bars"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5")
+
+[node name="Satiety" type="Control" parent="Safe/Bars"]
+custom_minimum_size = Vector2(60, 5)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2")
+fill = Color(0.773, 0.627, 0.353, 1)
+
+[node name="HydrationIcon" type="TextureRect" parent="Safe/Bars"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="Hydration" type="Control" parent="Safe/Bars"]
+custom_minimum_size = Vector2(60, 5)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2")
+fill = Color(0.42, 0.565, 0.647, 1)
+
+[node name="Weapon" type="PanelContainer" parent="Safe"]
+visible = false
+layout_mode = 0
+offset_top = 42.0
+offset_right = 72.0
+offset_bottom = 60.0
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Safe/Weapon"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Safe/Weapon/Rows"]
+layout_mode = 2
+
+[node name="Condition" type="Control" parent="Safe/Weapon/Rows"]
+custom_minimum_size = Vector2(60, 4)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+script = ExtResource("2")
 
 [node name="Prompt" type="PanelContainer" parent="Safe"]
 layout_mode = 1
@@ -85,10 +156,10 @@ color = Color(0.03, 0.035, 0.055, 0.72)
 
 [node name="Box" type="VBoxContainer" parent="Message"]
 layout_mode = 1
-anchors_preset = 14
-anchor_top = 0.5
+anchors_preset = -1
+anchor_top = 0.32
 anchor_right = 1.0
-anchor_bottom = 0.5
+anchor_bottom = 0.32
 offset_top = -24.0
 offset_bottom = 24.0
 grow_horizontal = 2

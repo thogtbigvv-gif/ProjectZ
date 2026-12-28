@@ -20,7 +20,12 @@ const SHOTS := {
 	debug = {tile = Vector2(12.0, 18.0), debug = true},
 	chase = {tile = Vector2(20.0, 20.0), stage = "chase"},
 	shove = {tile = Vector2(20.0, 20.0), stage = "shove"},
+	fight = {tile = Vector2(20.0, 20.0), stage = "fight"},
+	door = {tile = Vector2(4.6, 8.3), stage = "door"},
+	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
+	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
+	rules = {tile = Vector2(20.0, 20.0), stage = "rules"},
 	dead = {tile = Vector2(20.0, 20.0), stage = "dead"},
 }
 
@@ -33,8 +38,11 @@ func _ready() -> void:
 			out = argument.trim_prefix("--out=")
 		elif argument.begins_with("--only="):
 			only = argument.trim_prefix("--only=").split(",")
+	SaveFile.directory = out.path_join("saves")
+	SaveFile.delete()
 	DirAccess.make_dir_recursive_absolute(out)
 	var main := (load("res://main/main.tscn") as PackedScene).instantiate() as Main
+	main.first_settings = SandboxSettings.new()
 	add_child(main)
 	await get_tree().physics_frame
 	for shot: String in SHOTS:
@@ -74,13 +82,62 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(2)
 			Input.parse_input_event(press)
 			await _frames(12)
+		"fight":
+			_arm(main.player, &"axe")
+			for offset: Vector2 in [Vector2(-1.6, 1.2), Vector2(1.9, 1.7), Vector2(0.2, -2.2)]:
+				main.spawn_zombie(at + Iso.tile_to_screen(offset), config).health.take_damage(500.0)
+			await _frames(70)
+			for offset: Vector2 in [Vector2(0.75, 0.15), Vector2(2.2, -0.6)]:
+				main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
+			await _frames(3)
+			main.player.try_attack(Vector2(0.9, 0.4))
+			await _frames(24)
+		"door":
+			_arm(main.player, &"crowbar")
+			var doors: Array[Node] = main.district.find_children("*", "Door", true, false)
+			for i in doors.size():
+				(doors[i] as Door).receive_hit(1000.0 if i % 2 == 0 else (doors[i] as Door).health.maximum * 0.7, main.player)
+			await _frames(30)
+		"inventory", "container":
+			_fill_bag(main.player.inventory)
+			var box: InventoryGrid = null
+			if stage == "container":
+				box = InventoryGrid.new(6, 5, 60.0)
+				for id: StringName in [&"axe", &"canned_beef", &"milk_tea", &"boortsog", &"hard_hat", &"painkillers"]:
+					box.add(ItemDatabase.make(id, 3))
+			main.inventory_screen.open(box, "CONTAINER_STORAGE_BOX")
+			main.inventory_screen.call(&"_select", main.player.inventory.grid.stacks[0], main.player.inventory.grid)
+			main.player.needs.set_values(30.0, 65.0)
+			main.player.item_use.start(main.player.inventory.grid.stacks[0], main.player.inventory.grid)
+			await _frames(30)
 		"paused":
+			main.inventory_screen.close()
 			main.set_paused(true)
+			await _frames(3)
+		"rules":
+			main.save_game()
+			main.set_paused(true)
+			(main.menu.get_node(^"%NewGame") as Button).pressed.emit()
 			await _frames(3)
 		"dead":
 			main.set_paused(false)
 			main.player.health.take_damage(1000.0)
 			await _frames(130)
+
+
+func _arm(player: Player, weapon: StringName) -> void:
+	player.inventory.load_dict({})
+	player.inventory.grid.add(ItemDatabase.make(weapon, 1, 0.6))
+	player.inventory.equip(player.inventory.grid.stacks[0])
+
+
+func _fill_bag(carried: InventoryComponent) -> void:
+	carried.load_dict({})
+	for id: StringName in [&"rucksack", &"kitchen_knife", &"winter_deel", &"fur_hat"]:
+		carried.grid.add(ItemDatabase.make(id, 1, 0.7))
+		carried.equip(carried.grid.stacks[0])
+	for id: StringName in [&"bandage", &"water_bottle", &"crowbar", &"aaruul", &"canned_peas", &"duct_tape", &"leather_jacket", &"steel_pipe"]:
+		carried.grid.add(ItemDatabase.make(id, 3, 0.4))
 
 
 func _frames(count: int) -> void:

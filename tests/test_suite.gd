@@ -7,6 +7,8 @@ var failures := PackedStringArray()
 var checks := 0
 var current := ""
 
+var _finger_at: Dictionary[int, Vector2] = {}
+
 
 func before_each() -> void:
 	pass
@@ -15,6 +17,7 @@ func before_each() -> void:
 func after_each() -> void:
 	for child in get_children():
 		child.queue_free()
+	SaveFile.delete()
 	release_all_input()
 	get_tree().paused = false
 	await get_tree().process_frame
@@ -69,6 +72,7 @@ func touch(index: int, at: Vector2, down: bool) -> void:
 	event.index = index
 	event.position = get_viewport().get_stretch_transform() * at
 	event.pressed = down
+	_finger_at[index] = event.position
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 
@@ -77,6 +81,8 @@ func drag(index: int, at: Vector2) -> void:
 	var event := InputEventScreenDrag.new()
 	event.index = index
 	event.position = get_viewport().get_stretch_transform() * at
+	event.relative = event.position - _finger_at.get(index, event.position)
+	_finger_at[index] = event.position
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 
@@ -91,6 +97,7 @@ func release_all_input() -> void:
 
 func start_game() -> Main:
 	var main := (load("res://main/main.tscn") as PackedScene).instantiate() as Main
+	main.first_settings = SandboxSettings.active       # a known world
 	add_child(main)
 	await get_tree().physics_frame
 	# The navigation map is built on a worker thread, which needs real time while the

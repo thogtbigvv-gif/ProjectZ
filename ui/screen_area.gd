@@ -20,8 +20,9 @@ static func get_safe_rect(viewport: Viewport) -> Rect2:
 	return (to_ui * Rect2(safe_px)).intersection(full).grow(-PADDING)
 
 
-static func apply(control: Control) -> void:
+## `layer_scale` is the scale of the CanvasLayer the control lives on.
+static func apply(control: Control, layer_scale := 1.0) -> void:
 	var rect := get_safe_rect(control.get_viewport())
 	control.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	control.position = rect.position
-	control.size = rect.size
+	control.position = rect.position / layer_scale
+	control.size = rect.size / layer_scale

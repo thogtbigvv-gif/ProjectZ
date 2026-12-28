@@ -1,0 +1,70 @@
+class_name NeedsComponent
+extends Node
+## Food and water. Both run down slowly. Low values slow down stamina recovery, zero
+## costs health, and a well-fed body heals a little by itself.
+
+signal changed(satiety: float, hydration: float)
+
+const MAXIMUM := 100.0
+const TICK_SECONDS := 1.0
+
+@export var satiety_minutes := 40.0
+@export var hydration_minutes := 25.0
+## Below this, stamina comes back more slowly.
+@export var weak_below := 35.0
+@export var weakest_regen := 0.35
+## Above this for both, health comes back.
+@export var heal_above := 60.0
+@export var heal_per_minute := 6.0
+@export var starving_damage_per_minute := 8.0
+@export var parched_damage_per_minute := 16.0
+@export var health: HealthComponent
+@export var stamina: StaminaComponent
+
+var satiety := MAXIMUM
+var hydration := MAXIMUM
+## Sandbox setting. 0 switches hunger and thirst off.
+var rate := 1.0
+
+var _tick_left := TICK_SECONDS
+var _pending_damage := 0.0
+
+
+func _physics_process(delta: float) -> void:
+	_tick_left -= delta
+	if _tick_left <= 0.0:
+		_tick_left += TICK_SECONDS
+		advance(TICK_SECONDS)
+
+
+func advance(seconds: float) -> void:
+	if health.is_dead:
+		return
+	var minutes := seconds / 60.0
+	satiety = maxf(satiety - MAXIMUM / satiety_minutes * minutes * rate, 0.0)
+	hydration = maxf(hydration - MAXIMUM / hydration_minutes * minutes * rate, 0.0)
+	if satiety >= heal_above and hydration >= heal_above:
+		health.heal(heal_per_minute * minutes)
+	_pending_damage += (starving_damage_per_minute * float(satiety <= 0.0) + parched_damage_per_minute * float(hydration <= 0.0)) * minutes
+	if _pending_damage >= 1.0:          # whole points, or the screen would flash all the time
+		health.take_damage(floorf(_pending_damage))
+		_pending_damage -= floorf(_pending_damage)
+	_apply()
+
+
+func consume(food: ConsumableProperties) -> void:
+	satiety = clampf(satiety + food.satiety, 0.0, MAXIMUM)
+	hydration = clampf(hydration + food.hydration, 0.0, MAXIMUM)
+	health.heal(food.health)
+	_apply()
+
+
+func set_values(new_satiety: float, new_hydration: float) -> void:
+	satiety = clampf(new_satiety, 0.0, MAXIMUM)
+	hydration = clampf(new_hydration, 0.0, MAXIMUM)
+	_apply()
+
+
+func _apply() -> void:
+	stamina.regen_multiplier = lerpf(weakest_regen, 1.0, clampf(minf(satiety, hydration) / weak_below, 0.0, 1.0))
+	changed.emit(satiety, hydration)

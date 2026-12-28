@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 
 import noise
 import palette as pal
@@ -50,6 +50,13 @@ def _shove(d):
     d.point((3, 21), fill=(0, 0, 0, 0))
 
 
+def _attack(d):
+    d.line((4, 20, 15, 9), fill=LIGHT, width=3)
+    d.polygon([(12, 6), (16, 2), (22, 8), (18, 12)], fill=LIGHT)
+    d.line((13, 17, 18, 21), fill=LIGHT, width=1)
+    d.line((5, 6, 9, 10), fill=LIGHT, width=1)
+
+
 def _hand(d):
     d.rectangle((9, 1, 11, 13), fill=LIGHT)
     d.rectangle((8, 9, 19, 19), fill=LIGHT)
@@ -68,6 +75,26 @@ def _bag(d):
     d.line((4, 11, 19, 11), fill=(*DARK, 255))
     d.rectangle((7, 14, 16, 19), outline=(*DARK, 255))
     d.rectangle((11, 10, 12, 13), fill=(*DARK, 255))
+
+
+# 7x7 icons beside the bars on the HUD
+STATS = {
+    "health": ("red", "..#.#..,.#####.,.#####.,.#####.,..###..,...#...,......."),
+    "stamina": ("green", "...##..,..##...,.##....,.#####.,...##..,..##...,.##...."),
+    "food": ("sash", "...##..,..####.,..####.,..####.,...##..,..#....,##....."),
+    "water": ("ornament", "...#...,...#...,..###..,.#####.,.#####.,.#####.,..###.."),
+}
+
+
+def stat(name):
+    ramp, rows = STATS[name]
+    color = (*ImageColor.getrgb(pal.RAMPS[ramp][-2]), 255)
+    im = Image.new("RGBA", (7, 7))
+    for y, row in enumerate(rows.split(",")):
+        for x, c in enumerate(row):
+            if c == "#":
+                im.putpixel((x, y), color)
+    return im
 
 
 def blob_shadow():
@@ -124,8 +151,10 @@ def build_all(ui: Path, icon_dir: Path, fx: Path):
     for name, d in (("button", 48), ("button_large", 62)):
         disc(d, 2, 120, 150).save(ui / f"{name}.png")
         disc(d, 3, 170, 255, True).save(ui / f"{name}_pressed.png")
-    for name, fn in (("run", _run), ("shove", _shove), ("interact", _hand), ("bag", _bag)):
+    for name, fn in (("run", _run), ("attack", _attack), ("shove", _shove), ("interact", _hand), ("bag", _bag)):
         icon(fn).save(ui / f"icon_{name}.png")
+    for name in STATS:
+        stat(name).save(ui / f"stat_{name}.png")
     blob_shadow().save(fx / "blob_shadow.png")
     bg, fg, full = app_icon()
     full.crop((6, 6, 102, 102)).resize((192, 192), Image.NEAREST).save(icon_dir / "icon_192.png")

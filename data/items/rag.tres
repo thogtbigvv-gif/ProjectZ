@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/consumable_properties.gd" id="2"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/rag.png" id="4"]
+
+[sub_resource type="Resource" id="consumable"]
+script = ExtResource("2")
+satiety = 0.0
+hydration = 0.0
+health = 7.0
+use_seconds = 3.0
+action_key = "ACTION_APPLY"
+
+[resource]
+script = ExtResource("1")
+id = &"rag"
+name_key = "ITEM_RAG"
+description_key = "ITEM_RAG_DESC"
+category = 2
+icon = ExtResource("4")
+weight_kg = 0.05
+max_stack = 10
+properties = Array[ExtResource("3")]([SubResource("consumable")])

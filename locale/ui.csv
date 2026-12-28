@@ -2,10 +2,84 @@ keys,en,mn
 ACTION_USE,Use,Ашиглах
 ACTION_OPEN_DOOR,Open door,Хаалга нээх
 ACTION_CLOSE_DOOR,Close door,Хаалга хаах
-HINT_CONTROLS,"WASD move   Shift run   Left click shove   E use   Wheel zoom   Esc pause","WASD явах   Shift гүйх   Зүүн товч түлхэх   E ашиглах   Дугуй томруулах   Esc зогсоох"
+HINT_CONTROLS,"WASD move   Shift run   Left click attack   Right click shove   E use   I inventory   Esc pause","WASD явах   Shift гүйх   Зүүн товч цохих   Баруун товч түлхэх   E ашиглах   I үүргэвч   Esc зогсоох"
 PAUSED_TITLE,PAUSED,ТҮР ЗОГССОН
 PAUSED_KEYS,Press Esc to continue,Үргэлжлүүлэх бол Esc дар
 PAUSED_TOUCH,Tap to continue,Үргэлжлүүлэх бол дэлгэцэд хүр
 DEATH_TITLE,YOU DIED,ЧИ ҮХЛЭЭ
-DEATH_KEYS,Press E to try again,Дахин эхлэх бол E дар
-DEATH_TOUCH,Tap to try again,Дахин эхлэх бол дэлгэцэд хүр
+DEATH_KEYS,Press E to try again,Дахин оролдох бол E дар
+DEATH_TOUCH,Tap to try again,Дахин оролдох бол дэлгэцэд хүр
+INVENTORY_TITLE,Inventory,Үүргэвч
+SLOT_HEAD,Head,Толгой
+SLOT_BODY,Body,Бие
+SLOT_HAND,Hand,Гар
+SLOT_BACK,Back,Нуруу
+ACTION_SORT,Sort,Цэгцлэх
+ACTION_TAKE_ALL,Take all,Бүгдийг авах
+ACTION_TAKE,Take,Авах
+ACTION_STORE,Put in,Хийх
+ACTION_SPLIT,Split,Хуваах
+ACTION_DROP,Drop,Хаях
+ACTION_EQUIP,Equip,Өмсөх
+ACTION_WIELD,Wield,Гартаа авах
+ACTION_TAKE_OFF,Take off,Тайлах
+ACTION_EAT,Eat,Идэх
+ACTION_DRINK,Drink,Уух
+ACTION_APPLY,Apply,Хэрэглэх
+ACTION_REPAIR,Repair,Засах
+HINT_SELECT_ITEM,Nothing selected,Юу ч сонгоогүй
+HINT_ITEMS_KEYS,Click an item to look at it. Drag to move it and press R to turn it. A double click uses it or hands it over.,Зүйл дээр дарж үзнэ. Чирж зөөнө; R дарж эргүүлнэ. Хоёр дарвал ашиглана эсвэл шилжүүлнэ.
+HINT_ITEMS_TOUCH,Tap an item to look at it. Drag to move it.,Зүйл дээр хүрч үзнэ. Чирж зөөнө.
+NOTICE_NO_ROOM,No room for that,Багтахгүй байна
+NOTICE_TOO_HEAVY,Too heavy,Хэтэрхий хүнд
+NOTICE_NOT_EVERYTHING,Not everything fits,Бүгд багтахгүй байна
+NOTICE_NOTHING_TO_REPAIR,There is nothing in your hand to repair,Гарт чинь засах зүйл алга
+NOTICE_NOT_DAMAGED,It is not damaged,Эвдрээгүй байна
+NOTICE_NOT_USABLE,You cannot use that by itself,Үүнийг дангаар нь ашиглах боломжгүй
+NOTICE_HUNGRY,You are getting hungry,Өлсөж эхэллээ
+NOTICE_THIRSTY,You are getting thirsty,Цангаж эхэллээ
+NOTICE_STARVING,You are starving,Чи өлсөж үхэх нь
+NOTICE_PARCHED,You are dying of thirst,Чи цангаж үхэх нь
+CONTAINER_REFRIGERATOR,Refrigerator,Хөргөгч
+CONTAINER_KITCHEN_CABINET,Kitchen cabinet,Гал тогооны шүүгээ
+CONTAINER_WARDROBE,Wardrobe,Хувцасны шүүгээ
+CONTAINER_STORAGE_BOX,Storage box,Хадгалалтын хайрцаг
+CONTAINER_SHOP_SHELF,Shop shelf,Дэлгүүрийн лангуу
+CONTAINER_MEDICAL_CABINET,Medical cabinet,Эмийн шүүгээ
+CONTAINER_CHEST,Painted chest,Авдар
+CONTAINER_CORPSE,Corpse,Цогцос
+CONTAINER_GROUND,On the ground,Газар дээр
+CONTAINER_EMPTY,empty,хоосон
+NOTICE_BAG_IN_USE,Empty the bag first,Эхлээд цүнхээ хоосло
+NOTICE_BROKE,%s broke,%s хугарлаа
+GAME_TITLE,LAST DAWN,СҮҮЛЧИЙН ҮҮР
+MENU_CONTINUE,Continue,Үргэлжлүүлэх
+MENU_SAVE,Save,Хадгалах
+MENU_SAVED,Saved,Хадгалсан
+MENU_SAVE_FAILED,Could not save,Хадгалж чадсангүй
+MENU_LOAD,Load last save,Сүүлийн хадгалалт
+MENU_NEW_GAME,New game,Шинэ тоглоом
+MENU_QUIT,Save and quit,Хадгалаад гарах
+MENU_QUIT_DEAD,Quit,Гарах
+MENU_BACK,Back,Буцах
+MENU_START,Start,Эхлэх
+MENU_REPLACES_SAVE,Your current save will be replaced.,Одоогийн хадгалалт солигдоно.
+SETTING_ZOMBIE_AMOUNT,Zombies,Зомбины тоо
+SETTING_ZOMBIE_TOUGHNESS,Zombie health,Зомбины тэсвэр
+SETTING_LOOT_AMOUNT,Loot,Олдоц
+SETTING_NEEDS_RATE,Hunger and thirst,Өлсөх ба цангах
+LEVEL_FEW,Few,Цөөн
+LEVEL_NORMAL,Normal,Дунд
+LEVEL_MANY,Many,Олон
+LEVEL_WEAK,Weak,Сул
+LEVEL_TOUGH,Tough,Хатуу
+LEVEL_SCARCE,Scarce,Ховор
+LEVEL_PLENTY,Plenty,Элбэг
+LEVEL_OFF,Off,Унтраасан
+LEVEL_SLOW,Slow,Удаан
+LEVEL_FAST,Fast,Хурдан
+LEVEL_CUSTOM,Custom,Өөр
+NOTICE_SAVE_DAMAGED,The last save was damaged. An older one was loaded.,Сүүлийн хадгалалт эвдэрсэн тул өмнөхийг нь ачааллаа.
+NOTICE_SAVE_LOST,The save was damaged and could not be loaded.,Хадгалалт эвдэрсэн тул ачаалж чадсангүй.
+NOTICE_SAVE_NEWER,This save needs a newer version of the game.,Энэ хадгалалтад тоглоомын шинэ хувилбар хэрэгтэй.
+NOTICE_SAVE_FAILED,Could not save the game,Тоглоомыг хадгалж чадсангүй

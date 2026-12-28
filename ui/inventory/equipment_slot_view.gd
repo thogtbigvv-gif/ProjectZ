@@ -1,0 +1,85 @@
+class_name EquipmentSlotView
+extends Control
+## One place for worn equipment.
+
+signal slot_selected(slot: ItemDefinition.Slot)
+signal slot_activated(slot: ItemDefinition.Slot)
+signal dropped(drag: ItemDrag)
+
+@export var slot := ItemDefinition.Slot.HAND
+@export var cells := Vector2i(2, 3)
+@export var label_key := ""
+
+var inventory: InventoryComponent
+var is_selected := false
+
+var _hover := false
+
+
+func _ready() -> void:
+	custom_minimum_size = ItemPainter.cells_to_px(cells)
+	mouse_exited.connect(_set_hover.bind(false))
+
+
+func get_worn() -> ItemStack:
+	return inventory.get_equipped(slot) if inventory != null else null
+
+
+func _gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		return
+	accept_event()
+	slot_selected.emit(slot)
+	if get_worn() != null and (click.double_click or click.button_index == MOUSE_BUTTON_RIGHT or click.shift_pressed):
+		slot_activated.emit(slot)
+
+
+func _get_drag_data(at: Vector2) -> Variant:
+	var stack := get_worn()
+	if stack == null:
+		return null
+	var size_px := ItemPainter.cells_to_px(stack.item.grid_size)
+	return ItemDrag.begin(self, stack, null, (at - _place(stack)).clamp(Vector2.ZERO, size_px))
+
+
+func _can_drop_data(_at: Vector2, data: Variant) -> bool:
+	var fits := data is ItemDrag and (data as ItemDrag).stack.item.slot == slot and (data as ItemDrag).grid != null
+	_set_hover(fits)
+	return fits
+
+
+func _drop_data(_at: Vector2, data: Variant) -> void:
+	_set_hover(false)
+	dropped.emit(data as ItemDrag)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END:
+		_set_hover(false)
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), ItemGridView.BACK)
+	draw_rect(Rect2(Vector2(0.5, 0.5), size - Vector2.ONE), ItemPainter.TEXT if is_selected else ItemGridView.LINE, false, 1.0)
+	if _hover:
+		draw_rect(Rect2(Vector2.ZERO, size), ItemGridView.GOOD)
+	var stack := get_worn()
+	if stack != null:
+		var was := stack.rotated
+		stack.rotated = false           # worn things are always shown upright
+		ItemPainter.draw_stack(self, stack, _place(stack))
+		stack.rotated = was
+		return
+	var font := get_theme_font(&"font", &"Label")
+	draw_string(font, Vector2(0, roundf(size.y * 0.5) + 3), tr(label_key), HORIZONTAL_ALIGNMENT_CENTER, size.x, ItemPainter.text_size, Color(1, 1, 1, 0.28))
+
+
+func _place(stack: ItemStack) -> Vector2:
+	return ((size - ItemPainter.cells_to_px(stack.item.grid_size)) * 0.5).round()
+
+
+func _set_hover(value: bool) -> void:
+	if value != _hover:
+		_hover = value
+		queue_redraw()

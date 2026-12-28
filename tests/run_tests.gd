@@ -5,7 +5,7 @@ extends Node
 ##
 ## Exit code 0 only if every check passed. tests/run.sh also fails on engine errors.
 
-const SUITES := ["project", "iso", "player", "camera", "zombie", "touch", "session", "performance"]
+const SUITES := ["project", "iso", "items", "inventory", "player", "camera", "zombie", "combat", "touch", "inventory_screen", "loot", "save", "session", "performance"]
 
 
 func _ready() -> void:
@@ -13,13 +13,19 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	SaveFile.directory = "user://test_saves/%d" % OS.get_process_id()
 	var wanted := OS.get_cmdline_user_args()
 	var failed := 0
 	var total := 0
 	for suite_name: String in SUITES:
 		if not wanted.is_empty() and suite_name not in wanted:
 			continue
-		var suite := (load("res://tests/suites/test_%s.gd" % suite_name) as GDScript).new() as TestSuite
+		var script := load("res://tests/suites/test_%s.gd" % suite_name) as GDScript
+		if script == null or not script.can_instantiate():
+			print("RESULT: suite %s does not compile" % suite_name)
+			get_tree().quit(1)
+			return
+		var suite := script.new() as TestSuite
 		suite.name = suite_name
 		add_child(suite)
 		for method in suite.get_method_list():
@@ -39,5 +45,7 @@ func _run() -> void:
 		total += suite.checks
 		suite.queue_free()
 		await get_tree().process_frame
+	SaveFile.delete()
+	DirAccess.remove_absolute(SaveFile.directory)
 	print("RESULT: %d checks, %d failed" % [total, failed])
 	get_tree().quit(1 if failed > 0 or total == 0 else 0)

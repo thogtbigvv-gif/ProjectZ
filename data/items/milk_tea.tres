@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/consumable_properties.gd" id="2"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/milk_tea.png" id="4"]
+
+[sub_resource type="Resource" id="consumable"]
+script = ExtResource("2")
+satiety = 10.0
+hydration = 34.0
+health = 0.0
+use_seconds = 1.6
+action_key = "ACTION_DRINK"
+
+[resource]
+script = ExtResource("1")
+id = &"milk_tea"
+name_key = "ITEM_MILK_TEA"
+description_key = "ITEM_MILK_TEA_DESC"
+category = 1
+icon = ExtResource("4")
+weight_kg = 0.9
+grid_size = Vector2i(1, 2)
+properties = Array[ExtResource("3")]([SubResource("consumable")])

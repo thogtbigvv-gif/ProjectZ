@@ -1,25 +1,38 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_mw6lh"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/fridge_shadow.png" id="2_q664n"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/fridge.png" id="3_s2ivf"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_s2ivf"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/fridge_shadow.png" id="2_2i8sr"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/fridge.png" id="3_r5u7p"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_cgqar"]
+[ext_resource type="Resource" path="res://data/containers/refrigerator.tres" id="5_gewob"]
 
-[node name="Fridge" type="StaticBody2D" unique_id=341284913]
+[node name="Fridge" type="StaticBody2D" unique_id=722067541]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_mw6lh")
+script = ExtResource("1_s2ivf")
 cover_rect = Rect2(-15, -54, 30, 61)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=966439412]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=988021973]
 z_index = -10
-texture = ExtResource("2_q664n")
+texture = ExtResource("2_2i8sr")
 centered = false
 offset = Vector2(-14, -18)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=2021916219]
-texture = ExtResource("3_s2ivf")
+[node name="Visual" type="Sprite2D" parent="." unique_id=737841852]
+texture = ExtResource("3_r5u7p")
 centered = false
 offset = Vector2(-15, -54)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=332072763]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1102006436]
 polygon = PackedVector2Array(0, -7.693322, 15.386644, 0, 0, 7.693322, -15.386644, 0)
+
+[node name="Container" type="Area2D" parent="." unique_id=1593853602]
+position = Vector2(-10.408612, 5.204306)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_cgqar")
+type = ExtResource("5_gewob")
+
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=56019025]
+polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

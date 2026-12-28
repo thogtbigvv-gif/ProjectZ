@@ -45,6 +45,11 @@ func cancel() -> void:
 		_send(false)
 
 
+func set_icon(new_icon: Texture2D) -> void:
+	icon = new_icon
+	queue_redraw()
+
+
 func set_disabled(value: bool) -> void:
 	disabled = value
 	queue_redraw()

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/weapon_properties.gd" id="2"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/axe.png" id="4"]
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("2")
+damage_min = 48.0
+damage_max = 72.0
+critical_chance = 0.1
+reach = 1.4
+half_angle_deg = 55.0
+max_targets = 2
+knockback_speed = 2.4
+stagger_time = 0.6
+stamina = 16.0
+hit_time = 0.34
+total_time = 0.92
+noise = 7.0
+door_damage = 45.0
+look = &"axe"
+
+[resource]
+script = ExtResource("1")
+id = &"axe"
+name_key = "ITEM_AXE"
+description_key = "ITEM_AXE_DESC"
+category = 3
+icon = ExtResource("4")
+weight_kg = 2.2
+grid_size = Vector2i(2, 3)
+max_durability = 80
+slot = 1
+properties = Array[ExtResource("3")]([SubResource("weapon")])

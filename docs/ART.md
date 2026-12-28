@@ -22,7 +22,12 @@ E, SE, S, SW, W, NW, N, NE. The feet stand on pixel (32, 54) of every cell.
 | run | 8 | 13 | | chase | 8 | 9 |
 | shove | 5 | 14 | | attack | 6 | 9 |
 | hurt | 3 | 10 | | stagger | 4 | 8 |
-| death | 6 | 9 | | | | |
+| death | 6 | 9 | | death | 6 | 10 |
+| swing | 6 | 12 | | | | |
+
+`characters/held/*.png` holds the weapon in the survivor's hand: one sheet per look (blade, hammer, club, axe) with
+all actions side by side in the order given in `sheet.json`. It contains only the pixels that the body does not cover,
+so a new survivor needs new sheets too.
 
 If you change a frame count, edit `sheet.json` beside the PNGs and re-bake.
 
@@ -31,6 +36,8 @@ If you change a frame count, edit `sheet.json` beside the PNGs and re-bake.
 - `tiles/ground.png`, `snow_overlay.png`, `decals.png`: 64x32 cells.
 - `tiles/walls.png`: the layout is in `tiles.json`.
 - `props/*.png`: `props.json` holds each anchor and footprint; `*_shadow.png` is drawn on the ground below.
+
+- `items/*.png`: 32x32 px per grid cell, so a 1x3 weapon is 32x96. The file name is the item ID.
 
 ## Commands
 

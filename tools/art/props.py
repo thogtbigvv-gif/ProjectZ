@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import noise
 import palette as pal
-from render import TILE, Part, box, cone, cut, cylinder, despeckle, ellipsoid, limb, moved, render, tile_part, union
+from render import TILE, Part, box, cone, cut, cylinder, despeckle, ellipsoid, limb, moved, render, tile_part, union, yaw_basis
 from tiles import DOOR_H, DOOR_W, THICK, WALL_H, _wall_basis
 
 I = pal.INDEX
@@ -469,6 +469,83 @@ def cabinet(axis):
                 size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=0.8, sight=False)
 
 
+def kitchen_cabinet(axis):
+    """Low unit with a sink; stands under windows."""
+    lng, dep, h = 1.22, 0.54, 0.86
+
+    def m(q, n):
+        r = np.full(len(q), I["ornament"])
+        b = (n3(q, 6, 5) - 0.5) * 0.8 - 0.1
+        front, x, z = n[:, 1] > 0.5, q[:, 0], q[:, 2]
+        gaps = front & (z > 0.10) & ((np.abs(np.abs(x) - 0.20) < 0.018) | (np.abs(z - 0.64) < 0.016))
+        b[gaps] -= 1.7
+        knob = front & (((np.abs(np.abs(x) - 0.27) < 0.022) & (np.abs(z - 0.50) < 0.05)) | ((np.abs(x) < 0.05) & (np.abs(z - 0.72) < 0.018)))
+        r[knob], b[knob] = I["metal"], 1.4
+        r[z < 0.08], b[z < 0.08] = I["dark"], 0.2
+        return r, b
+    top = cut(moved(box((lng + 0.05, dep + 0.05, 0.05), 0.01), (0, 0, h + 0.02)), moved(box((0.42, 0.32, 0.2), 0.03), (0.28, 0.02, h + 0.10)))
+    tap = union(limb((0.28, -0.20, h), (0.28, -0.20, h + 0.24), 0.022), limb((0.28, -0.20, h + 0.24), (0.28, -0.06, h + 0.22), 0.02))
+    things = union(moved(cylinder(0.11, 0.12, 0.01), (-0.34, -0.04, h + 0.10)), moved(box((0.10, 0.10, 0.20), 0.01), (-0.10, -0.12, h + 0.14)))
+    return dict(parts=[_front(axis, moved(box((lng, dep, h), 0.01), (0, 0, h / 2)), m), _front(axis, top, mat("metal", 0.4, 4, bias=0.5)),
+                       _front(axis, tap, mat("metal", 0.2, 4, bias=1.0)), _front(axis, things, mat("red", 0.6, 7, bias=0.4))],
+                size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=0.9, sight=False)
+
+
+def wardrobe(axis):
+    lng, dep, h = 1.18, 0.56, 1.92
+
+    def m(q, n):
+        r = np.full(len(q), I["wood"])
+        x, z = q[:, 0], q[:, 2]
+        b = (noise.value(x * 4 + 9, z * 0.7 + 4, 6, 32, 7) - 0.5) * 1.2 + 0.1
+        front = n[:, 1] > 0.5
+        b[front & ((np.abs(x) < 0.018) | (np.abs(z - 0.34) < 0.016))] -= 1.8
+        panel = front & (z > 0.44) & (z < 1.80) & (np.abs(np.abs(x) - 0.30) < 0.20)
+        edge = panel & ~((z > 0.50) & (z < 1.74) & (np.abs(np.abs(x) - 0.30) < 0.155))
+        b[edge] -= 0.9
+        knob = front & (np.abs(np.abs(x) - 0.07) < 0.024) & (np.abs(z - 1.05) < 0.07)
+        r[knob], b[knob] = I["sash"], 0.8
+        return r, b
+    trim = union(moved(box((lng + 0.08, dep + 0.06, 0.06), 0.01), (0, 0, h + 0.02)), moved(box((lng + 0.03, dep + 0.03, 0.09)), (0, 0, 0.045)))
+    case = union(moved(box((0.56, 0.32, 0.20), 0.03), (-0.18, 0, h + 0.15)))
+    return dict(parts=[_front(axis, moved(box((lng, dep, h), 0.01), (0, 0, h / 2)), m), _front(axis, trim, mat("wood", 0.5, 4, bias=-0.7)), _front(axis, case, mat("pack", 0.8, 6))],
+                size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=1.95, sight=True)
+
+
+def medical_cabinet(axis):
+    """White steel cabinet with glass doors. The sign is a green cross: the red one is
+    a protected emblem."""
+    lng, dep, h = 0.78, 0.42, 1.62
+
+    def m(q, n):
+        r = np.full(len(q), I["white"])
+        x, z = q[:, 0], q[:, 2]
+        b = (n3(q, 5, 3) - 0.5) * 0.7 + 0.1
+        front = n[:, 1] > 0.5
+        glass = front & (np.abs(np.abs(x) - 0.18) < 0.135) & (z > 0.66) & (z < 1.46)
+        r[glass], b[glass] = I["glass"], -0.3
+        shelf_line = glass & (np.abs(((z - 0.66) % 0.27) - 0.02) < 0.022)
+        r[shelf_line], b[shelf_line] = I["white"], -0.6
+        jars = glass & ~shelf_line & (((z - 0.66) % 0.27) < 0.16) & (noise.cells(np.floor(x * 16) / 16 + 9, np.floor((z - 0.66) / 0.27) + 5, 16, 64, 9) > 0.45)
+        r[jars], b[jars] = I["rust"], 0.6
+        cross = front & (((np.abs(x) < 0.045) & (np.abs(z - 0.36) < 0.15)) | ((np.abs(z - 0.36) < 0.045) & (np.abs(x) < 0.15)))
+        r[cross], b[cross] = I["green"], 0.6
+        b[front & (np.abs(x) < 0.014) & (z > 0.60)] -= 1.6
+        b[front & (np.abs(z - 0.60) < 0.014)] -= 1.6
+        r[z < 0.07], b[z < 0.07] = I["dark"], 0.2
+        return r, b
+    return dict(parts=[_front(axis, moved(box((lng, dep, h), 0.015), (0, 0, h / 2)), m)], size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=1.6, sight=False)
+
+
+def item_pile():
+    """Stands for anything lying on the ground."""
+    sack = union(moved(ellipsoid((0.23, 0.20, 0.15)), (-0.04, 0.0, 0.11)), moved(ellipsoid((0.07, 0.07, 0.09)), (0.02, -0.06, 0.26)), k=0.05)
+    can_ = moved(cylinder(0.065, 0.16, 0.01), (0.24, 0.10, 0.08))
+    stick = limb((-0.34, 0.20, 0.03), (0.16, 0.30, 0.05), 0.028)
+    return dict(parts=[tile_part(sack, mat("pack", 0.8, 3, bias=0.3)), tile_part(can_, mat("red", 0.4, 4, bias=0.8)), tile_part(stick, mat("metal", 0.4, 5, bias=0.8))],
+                size=(0.5, 0.5), height=0.3, sight=False)
+
+
 def stove():
     body = moved(box((0.62, 0.46, 0.50), 0.03), (0, 0, 0.40))
     pipe = moved(cylinder(0.065, 1.7), (-0.18, 0, 1.45))
@@ -490,10 +567,21 @@ def wall_prop(items, axis, lift=0.0, **meta):
     return dict(parts=parts, wall=axis, no_shadow=True, **meta)
 
 
-def door_leaf(axis, style, is_open):
+def door_leaf(axis, style, state):
+    """`state`: closed, damaged, open or broken (rubble on the floor)."""
     s0 = (TILE - DOOR_W) / 2 + 0.07
     w, h, t = DOOR_W - 0.14, DOOR_H - 0.08, 0.05
-    if is_open:                                     # swung inwards, hinged on the left jamb
+    name = {"wood": "wood", "steel": "blue"}[style]
+    if state == "broken":
+        rng = np.random.default_rng(4 if style == "wood" else 5)
+        pieces = []
+        for i in range(7 if style == "wood" else 3):
+            size = (rng.uniform(0.35, 0.75), rng.uniform(0.07, 0.16), 0.035) if style == "wood" else (rng.uniform(0.5, 0.8), rng.uniform(0.35, 0.55), 0.04)
+            turn = yaw_basis(rng.uniform(0, 180))
+            at = np.array([s0 + w / 2 + rng.uniform(-0.22, 0.22), rng.uniform(-0.75, 0.05), 0.03 + 0.02 * i])
+            pieces.append(lambda q, size=size, turn=turn, at=at: box(size)((q - at) @ turn.T))
+        return wall_prop([(union(*pieces), mat(name, 1.2, 5, bias=0.3))], axis)
+    if state == "open":                             # swung inwards, hinged on the left jamb
         shape = moved(box((t, w, h)), (s0 + t / 2, -THICK / 2 - w / 2, h / 2))
         along = lambda q: -(q[:, 1] + THICK / 2)
         face = lambda n: np.abs(n[:, 0]) > 0.5
@@ -504,7 +592,6 @@ def door_leaf(axis, style, is_open):
 
     def m(q, n):
         a, z, f = along(q), q[:, 2], face(n)
-        name = {"wood": "wood", "steel": "blue"}[style]
         r = np.full(len(q), I[name])
         b = (noise.value(a * 3 + 4, z * 0.7 + 4, 6, 32, 5) - 0.5) * 1.1 + 0.3
         if style == "wood":
@@ -517,6 +604,14 @@ def door_leaf(axis, style, is_open):
             b[f & ((np.abs(z - 0.25) < 0.02) | (np.abs(z - 1.75) < 0.02))] -= 1.2
         knob = f & (np.abs(a - w + 0.10) < 0.035) & (np.abs(z - 1.0) < 0.05)
         r[knob], b[knob] = I["sash"], 0.8
+        if state == "damaged":
+            ragged = noise.value(a * 5 + 3, z * 5 + 3, 6, 64, 9) * 0.16
+            hole = f & (np.hypot((a - w * 0.55) * 1.2, z - 1.34) < 0.12 + ragged)
+            rim = f & ~hole & (np.hypot((a - w * 0.55) * 1.2, z - 1.34) < 0.19 + ragged)
+            crack = f & (np.abs(a - w * 0.45 - 0.10 * np.sin(z * 9) - 0.12 * (z - 1.0)) < 0.020) & (z > 0.3)
+            b[rim] += 1.4 if style == "wood" else -1.6
+            b[crack] -= 2.4
+            r[hole], b[hole] = I["dark"], -2.0
         return r, b
     return wall_prop([(shape, m)], axis, slice_wall=True)
 
@@ -594,6 +689,8 @@ CATALOGUE = {
     "shelf_x": lambda: shelf("x"), "shelf_y": lambda: shelf("y"), "counter_x": lambda: counter("x"), "counter_y": lambda: counter("y"),
     "fridge": fridge, "bed_x": lambda: bed("x"), "bed_y": lambda: bed("y"), "table": table,
     "cabinet_x": lambda: cabinet("x"), "cabinet_y": lambda: cabinet("y"), "stove": stove,
+    "kitchen_cabinet_x": lambda: kitchen_cabinet("x"), "wardrobe_x": lambda: wardrobe("x"), "wardrobe_y": lambda: wardrobe("y"),
+    "medical_cabinet_x": lambda: medical_cabinet("x"), "item_pile": item_pile,
     "sign_shop": lambda: sign("n", "ДЭЛГҮҮР", 4, "red", "white"),
     "sign_bread": lambda: sign("w", "ХҮНС 24", 3, "ornament", "white"),
     "sign_block": lambda: sign("w", "14-р БАЙР", 3, "ornament", "white", 8, 0.42, 1.95),
@@ -603,8 +700,8 @@ for _a in ("n", "w"):
     for _e in (0, 1):
         CATALOGUE[f"balcony_{'glazed' if _e else 'open'}_{_a}"] = lambda a=_a, e=_e: balcony(a, bool(e))
     for _s in ("wood", "steel"):
-        for _o in (0, 1):
-            CATALOGUE[f"door_{_s}_{_a}_{'open' if _o else 'closed'}"] = lambda a=_a, s=_s, o=_o: door_leaf(a, s, bool(o))
+        for _o in ("closed", "open", "damaged", "broken"):
+            CATALOGUE[f"door_{_s}_{_a}_{_o}"] = lambda a=_a, s=_s, o=_o: door_leaf(a, s, o)
 
 
 def make(args):

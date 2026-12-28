@@ -4,6 +4,7 @@ extends Node
 ## feed the same actions, so gameplay code never asks which platform it runs on.
 
 signal attack_requested(aim: Vector2)
+signal shove_requested(aim: Vector2)
 signal interact_requested
 
 ## Desired movement as a ground-space vector, length 0..1.
@@ -22,6 +23,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"attack") and not event.is_echo():
 		attack_requested.emit(_aim(event))
+	elif event.is_action_pressed(&"shove") and not event.is_echo():
+		shove_requested.emit(_aim(event))
 	elif event.is_action_pressed(&"interact") and not event.is_echo():
 		interact_requested.emit()
 

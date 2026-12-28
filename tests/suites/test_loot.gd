@@ -1,0 +1,232 @@
+extends TestSuite
+## Containers, what is in them, and things on the ground.
+
+const REQUIRED := ["refrigerator", "kitchen_cabinet", "wardrobe", "storage_box", "shop_shelf", "medical_cabinet"]
+
+
+func after_each() -> void:
+	SandboxSettings.active = SandboxSettings.new()
+	await super()
+
+
+func _type(id: String) -> LootContainerType:
+	return load("res://data/containers/%s.tres" % id) as LootContainerType
+
+
+## What a kind of container holds on average over many worlds: item ID -> count.
+func _tally(id: String, worlds := 400, amount := 1.0) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	var result := {}
+	for i in worlds:
+		rng.seed = hash("%s %d" % [id, i])
+		for stack in _type(id).loot.roll(rng, amount):
+			result[stack.item.id] = result.get(stack.item.id, 0) + stack.count
+	return result
+
+
+# --- tables -----------------------------------------------------------------------------------
+
+func test_every_table_is_sound() -> void:
+	for file in ResourceLoader.list_directory("res://data/containers/"):
+		var type := load("res://data/containers/" + file) as LootContainerType
+		check(String(type.id) == file.get_basename(), "%s has the ID %s" % [file, type.id])
+		check(tr(type.name_key) != type.name_key, "%s has no name" % file)
+		if type.loot == null:
+			check(type.id == &"ground", "%s has no loot" % file)
+			continue
+		check(type.loot.rolls_min >= 1 and type.loot.rolls_max >= type.loot.rolls_min, "%s: rolls" % file)
+		for entry in type.loot.entries:
+			check(entry.item != null and entry.weight > 0.0, "%s: broken entry" % file)
+			check(entry.count_min >= 1 and entry.count_max >= entry.count_min and entry.count_max <= entry.item.max_stack * 2, "%s: %s count" % [file, entry.item.id])
+			var fits := InventoryGrid.new(type.columns, type.rows, type.capacity_kg)
+			check(fits.add(ItemStack.create(entry.item, 1)), "%s is too small for %s" % [file, entry.item.id])
+
+
+func test_six_kinds_with_different_contents() -> void:
+	var seen := {}
+	for id: String in REQUIRED:
+		var entries := _type(id).loot.entries.map(func(entry: LootEntry) -> StringName: return entry.item.id)
+		entries.sort()
+		check(str(entries) not in seen, "%s has the same table as %s" % [id, seen.get(str(entries), "")])
+		seen[str(entries)] = id
+
+
+func test_contents_suit_the_container() -> void:
+	var expected := {
+		refrigerator = [ItemDefinition.Category.FOOD, ItemDefinition.Category.DRINK],
+		shop_shelf = [ItemDefinition.Category.FOOD, ItemDefinition.Category.DRINK, ItemDefinition.Category.TOOL],
+		medical_cabinet = [ItemDefinition.Category.MEDICAL],
+		wardrobe = [ItemDefinition.Category.CLOTHING, ItemDefinition.Category.BAG, ItemDefinition.Category.MEDICAL],
+	}
+	for id: String in expected:
+		for item_id: StringName in _tally(id):
+			check(ItemDatabase.get_item(item_id).category in expected[id], "%s in a %s" % [item_id, id])
+	var boxes := _tally("storage_box")
+	var weapons := 0
+	for item_id: StringName in boxes:
+		if ItemDatabase.get_item(item_id).category == ItemDefinition.Category.WEAPON:
+			weapons += boxes[item_id]
+	check(weapons > 400, "boxes are where weapons are: %d in 400" % weapons)
+
+
+func test_weights_and_amount_matter() -> void:
+	var normal := _tally("medical_cabinet")
+	check(normal[&"bandage"] > normal[&"first_aid_kit"] * 2, "common things are common: %s" % normal)
+	var sum := func(tally: Dictionary) -> int: return tally.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
+	var ratio: float = float(sum.call(_tally("storage_box", 600, 0.5))) / sum.call(_tally("storage_box", 600, 1.0))
+	check(ratio > 0.3 and ratio < 0.6, "half the loot setting finds about half: %.2f" % ratio)
+
+
+# --- containers in the world ------------------------------------------------------------------------
+
+func test_the_district_has_every_kind() -> void:
+	var main := await start_game()
+	var kinds := {}
+	var ids := {}
+	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
+		var id := EntityId.of(container)
+		kinds[String(container.type.id)] = kinds.get(String(container.type.id), 0) + 1
+		check("@" in id and id not in ids, "container ID is missing or used twice: '%s'" % id)
+		ids[id] = true
+	for kind: String in REQUIRED:
+		check(kinds.get(kind, 0) >= 1, "no %s in the district" % kind)
+	check(main.district != null and ids.size() >= 20, "%d containers" % ids.size())
+
+
+func test_every_container_can_be_reached() -> void:
+	var main := await start_game()
+	await remove_zombies(main)
+	var map := main.player.get_world_2d().navigation_map
+	for door: Door in main.district.find_children("*", "Door", true, false):
+		door.set_open(true)
+	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
+		var stand := NavigationServer2D.map_get_closest_point(map, container.global_position)
+		var path := NavigationServer2D.map_get_path(map, main.district.player_start.global_position, stand, true)
+		check(not path.is_empty() and path[-1].distance_to(stand) < 2.0, "no way to %s" % EntityId.of(container))
+		main.player.global_position = stand
+		main.player.interactor.look = Iso.direction(stand, container.global_position)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		main.player.interactor.refresh()
+		check(main.player.interactor.focus == container, "standing in front of %s, but the focus is %s" % [EntityId.of(container), main.player.interactor.focus])
+
+
+func test_the_same_seed_gives_the_same_loot() -> void:
+	var look := func() -> Dictionary:
+		var main := await start_game()
+		var found := {}
+		for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
+			found[EntityId.of(container)] = JSON.stringify(container.get_grid().to_array())
+		main.free()
+		return found
+	SandboxSettings.active.world_seed = 7
+	var first: Dictionary = await look.call()
+	var second: Dictionary = await look.call()
+	SandboxSettings.active.world_seed = 8
+	var third: Dictionary = await look.call()
+	check(first == second, "seed 7 twice")
+	check(first != third, "seed 8 is different")
+	var different := {}
+	for contents: String in first.values():
+		different[contents] = true
+	check(different.size() > first.size() * 0.6, "containers do not all hold the same")
+
+
+func test_opening_with_the_keyboard() -> void:
+	var main := await start_game()
+	await remove_zombies(main)
+	put(main.player, Vector2(3.35, 5.05))     # in front of the left flat's fridge
+	key(KEY_W, true)                          # look at it
+	key(KEY_A, true)
+	await seconds(0.1)
+	key(KEY_W, false)
+	key(KEY_A, false)
+	await seconds(0.3)
+	var prompt := main.hud.get_node(^"Safe/Prompt/Label") as Label
+	check(prompt.text == "[E]  Refrigerator", "prompt: " + prompt.text)
+	var fridge := main.player.interactor.focus as LootContainer
+	check(not fridge.is_opened(), "nobody looked inside yet")
+	await tap_key(KEY_E)
+	check(main.inventory_screen.visible and main.inventory_screen.other == fridge.get_grid(), "E opens it")
+	check((main.inventory_screen.get_node(^"%OtherTitle") as Label).text == "Refrigerator", "title")
+	var before := JSON.stringify(fridge.get_grid().to_array())
+	await tap_key(KEY_E)
+	check(not main.inventory_screen.visible, "E closes it")
+	await tap_key(KEY_E)
+	check(JSON.stringify(fridge.get_grid().to_array()) == before, "contents stay the same")
+	key(KEY_S, true)
+	key(KEY_D, true)
+	await seconds(1.6)
+	key(KEY_S, false)
+	key(KEY_D, false)
+	check(not main.inventory_screen.visible, "walking away closes it")
+	fridge.get_grid().stacks.clear()
+	check(fridge.get_prompt() == "Refrigerator (empty)", "an emptied one says so")
+
+
+func test_nothing_is_reached_through_walls() -> void:
+	var main := await start_game()
+	await remove_zombies(main)
+	# Behind the block, the fridge is only a wall away.
+	put(main.player, Vector2(3.4, 3.6))
+	main.player.interactor.look = Vector2(0, 1)
+	await seconds(0.3)
+	check(main.player.interactor.focus == null, "found %s through the wall" % main.player.interactor.focus)
+
+
+# --- on the ground ----------------------------------------------------------------------------------
+
+func test_dropping_and_picking_up() -> void:
+	var main := await start_game()
+	await remove_zombies(main)
+	put(main.player, Vector2(20, 20.6))
+	main.player.inventory.load_dict({})
+	var grid := main.player.inventory.grid
+	grid.add(ItemDatabase.make(&"hammer", 1, 0.5))
+	grid.add(ItemDatabase.make(&"bandage", 4))
+	main.inventory_screen.open()
+	main.drop_item(grid.stacks[0], grid)
+	main.drop_item(grid.stacks[0], grid)
+	await seconds(0.3)
+	var piles := get_tree().get_nodes_in_group(&"ground_piles")
+	check(piles.size() == 1 and grid.is_empty(), "both on one pile")
+	main.inventory_screen.close()
+	check(main.player.interactor.focus == (piles[0] as GroundPile).container, "the pile can be used")
+	await tap_key(KEY_E)
+	check(main.inventory_screen.other != null, "opens like any container")
+	(main.inventory_screen.get_node(^"%TakeAll") as Button).pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(get_tree().get_node_count_in_group(&"ground_piles") == 0, "the empty pile is gone")
+	check(grid.count_of(&"hammer") == 1 and grid.count_of(&"bandage") == 4, "all picked up")
+	check(main.inventory_screen.visible and main.inventory_screen.other == null, "the backpack stays open")
+	await seconds(0.2)
+	check(main.player.interactor.focus == null, "nothing left to use")
+
+
+func test_dropping_worn_things() -> void:
+	var main := await start_game()
+	await remove_zombies(main)
+	put(main.player, Vector2(20, 20.6))
+	var carried := main.player.inventory
+	carried.load_dict({})
+	for id: StringName in [&"rucksack", &"crowbar"]:
+		carried.grid.add(ItemDatabase.make(id))
+		carried.equip(carried.grid.stacks[0])
+	for _i in 4:
+		carried.grid.add(ItemDatabase.make(&"canned_beef", 4))
+		carried.grid.add(ItemDatabase.make(&"hammer"))
+	for _i in 12:
+		carried.grid.add(ItemDatabase.make(&"painkillers", 4))
+	main.drop_item(carried.get_equipped(ItemDefinition.Slot.HAND), null)
+	check(carried.get_equipped(ItemDefinition.Slot.HAND) == null, "crowbar dropped from the hand")
+	main.drop_item(carried.get_equipped(ItemDefinition.Slot.BACK), null)
+	check(carried.get_equipped(ItemDefinition.Slot.BACK) != null, "a bag that is needed stays on")
+	check(main.notices.get_toast() == tr("NOTICE_BAG_IN_USE"), "and says why")
+
+
+func test_a_new_survivor_has_a_few_things() -> void:
+	var main := await start_game()
+	check(main.player.inventory.grid.count_of(&"water_bottle") == 1 and main.player.inventory.grid.count_of(&"boortsog") == 2, "starting kit")
+	check(main.player.inventory.equipment.is_empty(), "but no weapon")

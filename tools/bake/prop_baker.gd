@@ -5,7 +5,14 @@ extends RefCounted
 const DIR := "res://world/props/baked/"
 const PX_PER_AXIS_M := 22.6274      # screen x per metre along a tile axis
 const SHADOW_Z := -10
+const RUBBLE_Z := -8                 # on the floor, above shadows
+const DOOR_HEALTH := {wood = 120.0, steel = 600.0}
 const TALL_ENOUGH_TO_HIDE := 1.6
+const CONTAINERS := {
+	fridge = "refrigerator", kitchen_cabinet_x = "kitchen_cabinet", wardrobe_x = "wardrobe", wardrobe_y = "wardrobe",
+	crates = "storage_box", shelf_x = "shop_shelf", shelf_y = "shop_shelf", medical_cabinet_x = "medical_cabinet",
+	cabinet_x = "chest", cabinet_y = "chest",
+}
 
 
 func run() -> bool:
@@ -13,7 +20,7 @@ func run() -> bool:
 	var props := BakeUtil.read_json(BakeUtil.ART + "props/props.json")
 	for prop_name: String in props:
 		var info: Dictionary = props[prop_name]
-		if prop_name.begins_with("door_"):
+		if prop_name.begins_with("door_") or prop_name == "item_pile":
 			continue
 		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info)
 		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
@@ -49,9 +56,23 @@ func _solid(prop_name: String, info: Dictionary) -> Node2D:
 	var shape := CollisionPolygon2D.new()
 	shape.polygon = Iso.ground_circle(info.circle) if info.has("circle") else Iso.ground_box(BakeUtil.vec(info.size))
 	BakeUtil.add(root, shape, "Shape")
+	if CONTAINERS.has(prop_name):
+		_container(root, CONTAINERS[prop_name], prop_name.ends_with("_y"), BakeUtil.vec(info.size))
 	root.cover_rect = Rect2(-origin, texture.get_size())
 	root.fades = info.height >= TALL_ENOUGH_TO_HIDE and texture.get_width() > 40 and not prop_name.begins_with("tree") and not prop_name.begins_with("swing")
 	return root
+
+
+## The handle sits just in front of the furniture, never inside the wall behind it.
+func _container(root: Node2D, type: String, faces_x: bool, size: Vector2) -> void:
+	var container := LootContainer.new()
+	container.type = load("res://data/containers/%s.tres" % type) as LootContainerType
+	var front := Vector2(size.x * 0.5 + 0.12, 0) if faces_x else Vector2(0, size.y * 0.5 + 0.12)
+	container.position = Iso.tile_to_screen(front / Iso.TILE_SIDE_M)
+	BakeUtil.add(root, container, "Container")
+	var area := CollisionPolygon2D.new()
+	area.polygon = Iso.ground_circle(0.45)
+	BakeUtil.add(container, area, "Shape")
 
 
 ## Signs, canopies, balconies: no collision, sorted by the edge they hang on.
@@ -85,6 +106,19 @@ func _door(style: String, axis: String, props: Dictionary) -> Node2D:
 			-0.5 if north else 0.5, Vector2(5.6, 26.4) if north else Vector2(-47.2, -26.4), 5.6 if north else 26.4)
 	open.visible = false
 	BakeUtil.add(root, open, "Open")
+	var damaged_name := "door_%s_%s_damaged" % [style, axis]
+	var damaged := _sliced(_texture(damaged_name), BakeUtil.vec(props[damaged_name].origin),
+			0.5 if north else -0.5, Vector2(0, 32) if north else Vector2(-32, 0), 0.0)
+	damaged.visible = false
+	BakeUtil.add(root, damaged, "Damaged")
+	var broken_name := "door_%s_%s_broken" % [style, axis]
+	var broken := _sprite(_texture(broken_name), BakeUtil.vec(props[broken_name].origin))
+	broken.visible = false
+	broken.z_index = RUBBLE_Z
+	BakeUtil.add(root, broken, "Broken")
+	var health := HealthComponent.new()
+	health.maximum = DOOR_HEALTH[style]
+	BakeUtil.add(root, health, "Health")
 	var from := Vector2.ZERO if north else Vector2(-32, 16)
 	var to := Vector2(32, 16) if north else Vector2.ZERO
 	var back := Vector2(3.2, -1.6) if north else Vector2(-3.2, -1.6)

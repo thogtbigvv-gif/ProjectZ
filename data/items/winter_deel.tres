@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/wearable_properties.gd" id="2"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/winter_deel.png" id="4"]
+
+[sub_resource type="Resource" id="wearable"]
+script = ExtResource("2")
+protection = 0.22
+extra_rows = 0
+extra_capacity_kg = 0.0
+
+[resource]
+script = ExtResource("1")
+id = &"winter_deel"
+name_key = "ITEM_WINTER_DEEL"
+description_key = "ITEM_WINTER_DEEL_DESC"
+category = 5
+icon = ExtResource("4")
+weight_kg = 2.4
+grid_size = Vector2i(2, 3)
+slot = 4
+properties = Array[ExtResource("3")]([SubResource("wearable")])

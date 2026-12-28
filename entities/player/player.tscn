@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/player/player.gd" id="1"]
 [ext_resource type="Resource" path="res://entities/player/player_config.tres" id="2"]
@@ -9,6 +9,11 @@
 [ext_resource type="Script" path="res://components/directional_animator.gd" id="7"]
 [ext_resource type="SpriteFrames" path="res://assets/prototype/characters/survivor/survivor_frames.tres" id="8"]
 [ext_resource type="Texture2D" path="res://assets/prototype/fx/blob_shadow.png" id="9"]
+[ext_resource type="Script" path="res://inventory/inventory_component.gd" id="10"]
+[ext_resource type="Script" path="res://components/needs_component.gd" id="11"]
+[ext_resource type="Script" path="res://components/item_use_component.gd" id="12"]
+[ext_resource type="Script" path="res://combat/melee_component.gd" id="13"]
+[ext_resource type="Script" path="res://components/held_item_sprite.gd" id="14"]
 
 [sub_resource type="ConvexPolygonShape2D" id="feet"]
 points = PackedVector2Array(8.000, 0.000, 6.928, 2.000, 4.000, 3.464, 0.000, 4.000, -4.000, 3.464, -6.928, 2.000, -8.000, 0.000, -6.928, -2.000, -4.000, -3.464, -0.000, -4.000, 4.000, -3.464, 6.928, -2.000)
@@ -31,6 +36,13 @@ centered = false
 offset = Vector2(-32, -54)
 script = ExtResource("7")
 
+[node name="HeldItem" type="AnimatedSprite2D" parent="." node_paths=PackedStringArray("body", "inventory")]
+centered = false
+offset = Vector2(-32, -54)
+script = ExtResource("14")
+body = NodePath("../Animator")
+inventory = NodePath("../Inventory")
+
 [node name="Feet" type="CollisionShape2D" parent="."]
 shape = SubResource("feet")
 
@@ -45,3 +57,21 @@ script = ExtResource("5")
 
 [node name="Interactor" type="Area2D" parent="."]
 script = ExtResource("6")
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("10")
+
+[node name="Needs" type="Node" parent="." node_paths=PackedStringArray("health", "stamina")]
+script = ExtResource("11")
+health = NodePath("../Health")
+stamina = NodePath("../Stamina")
+
+[node name="ItemUse" type="Node" parent="." node_paths=PackedStringArray("needs", "inventory")]
+script = ExtResource("12")
+needs = NodePath("../Needs")
+inventory = NodePath("../Inventory")
+
+[node name="Melee" type="Node" parent="." node_paths=PackedStringArray("inventory", "stamina")]
+script = ExtResource("13")
+inventory = NodePath("../Inventory")
+stamina = NodePath("../Stamina")

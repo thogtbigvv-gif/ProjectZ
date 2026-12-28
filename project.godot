@@ -12,7 +12,7 @@ config_version=5
 
 config/name="LAST DAWN"
 config/description="Isometric pixel-art zombie survival sandbox set in a fictional Mongolian city."
-config/version="0.1.0"
+config/version="0.2.0"
 run/main_scene="res://main/main.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.8", "GL Compatibility")
@@ -252,6 +252,45 @@ attack={
 "script": null
 )]
 }
+shove={
+"deadzone": 0.5,
+"events": [Object(InputEventMouseButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"button_mask": 0,
+"position": Vector2(0, 0),
+"global_position": Vector2(0, 0),
+"factor": 1.0,
+"button_index": 2,
+"canceled": false,
+"pressed": false,
+"double_click": false,
+"script": null
+), Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 81,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+)]
+}
 interact={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
@@ -434,7 +473,7 @@ debug_overlay={
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://locale/ui.en.translation", "res://locale/ui.mn.translation")
+locale/translations=PackedStringArray("res://locale/ui.en.translation", "res://locale/ui.mn.translation", "res://locale/items.en.translation", "res://locale/items.mn.translation")
 
 [layer_names]
 

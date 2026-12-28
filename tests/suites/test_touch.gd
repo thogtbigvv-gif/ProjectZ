@@ -129,12 +129,18 @@ func test_pinch_zooms() -> void:
 	touch(4, centre, false)
 
 
-func test_inventory_button_is_honest_about_being_unfinished() -> void:
-	check((_control("Inventory") as TouchActionButton).disabled, "inventory has no system yet, so its button must be disabled")
+## Was "honest about being unfinished" (disabled) until the inventory existed.
+func test_inventory_button_opens_the_inventory() -> void:
+	check(not (_control("Inventory") as TouchActionButton).disabled, "the inventory exists, so its button must work")
+	touch(0, _centre("Inventory"), true)
+	await get_tree().physics_frame
+	touch(0, _centre("Inventory"), false)
+	check(main.inventory_screen.visible, "opened by touch")
 
 
 func test_layout_on_real_device_shapes() -> void:
-	var names := ["Joystick", "Attack", "Interact", "Run", "Inventory"]
+	var names := ["Joystick", "Attack", "Interact", "Run", "Inventory", "Shove"]
+	main.touch_controls.set_armed(true)
 	for device: String in DEVICES:
 		var info: Array = DEVICES[device]
 		get_window().size = info[0]

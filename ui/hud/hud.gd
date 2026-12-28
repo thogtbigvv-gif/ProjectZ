@@ -7,11 +7,16 @@ const HINT_SECONDS := 9.0
 
 var _touch := false
 var _prompt_target: Interactable
-var _prompt_key := ""
+var _prompt_text := ""
 
 @onready var _safe: Control = $Safe
 @onready var _health: StatBar = $Safe/Bars/Health
 @onready var _stamina: StatBar = $Safe/Bars/Stamina
+@onready var _satiety: StatBar = $Safe/Bars/Satiety
+@onready var _hydration: StatBar = $Safe/Bars/Hydration
+@onready var _weapon: Control = $Safe/Weapon
+@onready var _weapon_name: Label = $Safe/Weapon/Rows/Name
+@onready var _weapon_bar: StatBar = $Safe/Weapon/Rows/Condition
 @onready var _prompt: PanelContainer = $Safe/Prompt
 @onready var _prompt_label: Label = $Safe/Prompt/Label
 @onready var _hint: PanelContainer = $Safe/Hint
@@ -29,20 +34,43 @@ func _ready() -> void:
 
 
 func bind(player: Player) -> void:
+	_health.reset(player.health.current / player.health.maximum)
+	_stamina.reset(player.stamina.current / player.stamina.maximum)
+	_satiety.reset(player.needs.satiety / NeedsComponent.MAXIMUM)
+	_hydration.reset(player.needs.hydration / NeedsComponent.MAXIMUM)
+	_on_focus_changed(null)
 	player.health.changed.connect(_health.set_value)
 	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: _flash())
 	player.stamina.changed.connect(_stamina.set_value)
+	player.needs.changed.connect(func(satiety: float, hydration: float) -> void:
+		_satiety.reset(satiety / NeedsComponent.MAXIMUM)
+		_hydration.reset(hydration / NeedsComponent.MAXIMUM))
+	player.inventory.equipment_changed.connect(func(slot: ItemDefinition.Slot) -> void:
+		if slot == ItemDefinition.Slot.HAND:
+			_show_weapon(player.inventory.get_equipped(slot)))
+	_show_weapon(player.inventory.get_equipped(ItemDefinition.Slot.HAND))
 	player.interactor.focus_changed.connect(_on_focus_changed)
 
 
 func set_touch(enabled: bool) -> void:
 	_touch = enabled
+	for label: Label in [_weapon_name, _prompt_label, _subtitle]:
+		label.add_theme_font_size_override(&"font_size", 16 if enabled else 8)
 	_hint.visible = not enabled
 	if not enabled:
 		($Safe/Hint/Label as Label).text = tr("HINT_CONTROLS")
 		var tween := create_tween()
 		tween.tween_interval(HINT_SECONDS)
 		tween.tween_property(_hint, "modulate:a", 0.0, 1.0)
+
+
+func _show_weapon(stack: ItemStack) -> void:
+	_weapon.visible = stack != null
+	if stack == null:
+		return
+	_weapon_name.text = tr(stack.item.name_key)
+	_weapon_bar.fill = ItemPainter.condition_color(stack.get_condition())
+	_weapon_bar.reset(stack.get_condition())
 
 
 func show_message(title_key: String, subtitle_key: String) -> void:
@@ -62,15 +90,15 @@ func is_message_visible() -> bool:
 func _on_focus_changed(target: Interactable) -> void:
 	_prompt_target = target
 	_prompt.visible = target != null
-	_prompt_key = ""
+	_prompt_text = ""
 
 
 ## A door's own text changes when it is used, so watch it while it is on show.
 func _process(_delta: float) -> void:
-	if _prompt_target == null or _prompt_target.prompt_key == _prompt_key:
+	if not is_instance_valid(_prompt_target) or _prompt_target.get_prompt() == _prompt_text:
 		return
-	_prompt_key = _prompt_target.prompt_key
-	_prompt_label.text = tr(_prompt_key) if _touch else "[%s]  %s" % [_key_name(&"interact"), tr(_prompt_key)]
+	_prompt_text = _prompt_target.get_prompt()
+	_prompt_label.text = _prompt_text if _touch else "[%s]  %s" % [_key_name(&"interact"), _prompt_text]
 
 
 ## The key as printed on this player's keyboard layout.

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/consumable_properties.gd" id="2"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/first_aid_kit.png" id="4"]
+
+[sub_resource type="Resource" id="consumable"]
+script = ExtResource("2")
+satiety = 0.0
+hydration = 0.0
+health = 65.0
+use_seconds = 5.0
+action_key = "ACTION_APPLY"
+
+[resource]
+script = ExtResource("1")
+id = &"first_aid_kit"
+name_key = "ITEM_FIRST_AID_KIT"
+description_key = "ITEM_FIRST_AID_KIT_DESC"
+category = 2
+icon = ExtResource("4")
+weight_kg = 0.8
+grid_size = Vector2i(2, 2)
+properties = Array[ExtResource("3")]([SubResource("consumable")])

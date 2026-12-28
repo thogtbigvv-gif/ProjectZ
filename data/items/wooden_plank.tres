@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/weapon_properties.gd" id="2"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/wooden_plank.png" id="4"]
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("2")
+damage_min = 21.0
+damage_max = 32.0
+critical_chance = 0.04
+reach = 1.5
+half_angle_deg = 60.0
+max_targets = 2
+knockback_speed = 2.2
+stagger_time = 0.5
+stamina = 11.0
+hit_time = 0.24
+total_time = 0.7
+noise = 6.0
+door_damage = 6.0
+look = &"club"
+
+[resource]
+script = ExtResource("1")
+id = &"wooden_plank"
+name_key = "ITEM_WOODEN_PLANK"
+description_key = "ITEM_WOODEN_PLANK_DESC"
+category = 3
+icon = ExtResource("4")
+weight_kg = 1.5
+grid_size = Vector2i(1, 3)
+max_durability = 16
+slot = 1
+properties = Array[ExtResource("3")]([SubResource("weapon")])

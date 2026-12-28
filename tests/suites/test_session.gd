@@ -8,6 +8,7 @@ func test_starts_playable() -> void:
 	check(get_tree().get_node_count_in_group(&"zombies") >= 1, "at least one zombie is present")
 	for point in main.district.get_spawn_points():
 		check(Iso.distance(point.position, main.player.position) > 10.0, "zombie spawns too close to the start")
+		check(Iso.distance(point.position, PathFollower.nearest_walkable(main.player, point.position)) < 0.05, "%s stands inside something" % point.entity_id)
 	key(KEY_D, true)
 	await seconds(0.5)
 	key(KEY_D, false)

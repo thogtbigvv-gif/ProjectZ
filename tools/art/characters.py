@@ -180,7 +180,11 @@ def walker(p: Pose) -> list[Part]:
     def skirt(q, n):
         r = _const("deel", len(q))
         b = np.where(grime(q, 5) > 0.6, -0.8, 0.0)
-        low = q[:, 2] < 0.40 + 0.05 * np.sin(q[:, 1] * 40)
+        height = q[:, 2]
+        if p.fall > 0:                                                 # lying: measure along the legs
+            legs = (j["ankle_l"] + j["ankle_r"]) / 2 - g.pelvis
+            height = 0.86 - 0.78 * ((q - g.pelvis) @ legs) / (legs @ legs)
+        low = height < 0.40 + 0.05 * np.sin(q[:, 1] * 40)
         r[low], b[low] = pal.INDEX["dirt"], -0.6                       # frozen mud at the hem
         return r, b
 
@@ -263,6 +267,22 @@ def sv_death(u):
                 spread=(0.5 * w + 0.1, 0.7 * w + 0.1), fall=w, head_roll=0.3 * w)
 
 
+def sv_swing(u):
+    """Overhand blow with the right hand. The hit lands on frame 2."""
+    i = int(u)
+    return Pose(lean=[0.02, -0.12, 0.34, 0.36, 0.22, 0.08][i], twist=[0.25, 0.42, -0.28, -0.36, -0.20, 0.0][i],
+                hips=([0.0, -0.10, 0.36, 0.40, 0.26, 0.08][i], [0.0, 0.12, -0.32, -0.34, -0.22, -0.06][i]), knees=(0.20, 0.16),
+                shoulders=([0.5, 0.8, 0.1, -0.2, -0.1, 0.0][i], [1.9, 2.6, 1.35, 0.85, 0.55, 0.2][i]),
+                elbows=([0.9, 1.1, 0.8, 0.7, 0.5, 0.35][i], [1.3, 1.1, 0.15, 0.20, 0.40, 0.35][i]), spread=(0.25, 0.10),
+                extra={"grip": [1.2, 1.25, 0.55, 0.40, 0.9, 1.5][i]})
+
+
+def zb_death(u):
+    w = [0.10, 0.30, 0.58, 0.86, 1.0, 1.0][int(u)]
+    return Pose(lean=0.16 - 0.40 * w, twist=-0.15 * w, hips=(0.20 * w, -0.05), knees=(0.40 * w, 0.15 * w), shoulders=(1.1 * (1 - w) + 0.3, 0.7 * (1 - w) + 0.1),
+                elbows=(0.5, 0.4), spread=(0.6 * w + 0.1, 0.9 * w + 0.1), fall=w, head_pitch=-0.2 * w, head_roll=0.35)
+
+
 def zb_idle(t):
     b = sin(t)
     return Pose(lean=0.16 + 0.03 * b, roll=0.06 * sin(t + 0.8), hips=(0.10, -0.08), knees=(0.18, 0.14), shoulders=(0.20 + 0.05 * b, 0.05), elbows=(0.30, 0.55),
@@ -301,11 +321,85 @@ CYC = 2 * pi
 SETS = {
     "survivor": (survivor, {
         "idle": (sv_idle, 4, 4, True, 0), "walk": (sv_walk, 8, 10, True, 1.7), "run": (sv_run, 8, 13, True, 3.7),
-        "shove": (sv_shove, 5, 14, False, 0), "hurt": (sv_hurt, 3, 10, False, 0), "death": (sv_death, 6, 9, False, 0)}),
+        "shove": (sv_shove, 5, 14, False, 0), "hurt": (sv_hurt, 3, 10, False, 0), "death": (sv_death, 6, 9, False, 0), "swing": (sv_swing, 6, 12, False, 0)}),
     "walker": (walker, {
         "idle": (zb_idle, 4, 3, True, 0), "walk": (zb_walk, 8, 6, True, 0.6), "chase": (zb_chase, 8, 9, True, 1.35),
-        "attack": (zb_attack, 6, 9, False, 0), "stagger": (zb_stagger, 4, 8, False, 0)}),
+        "attack": (zb_attack, 6, 9, False, 0), "stagger": (zb_stagger, 4, 8, False, 0), "death": (zb_death, 6, 10, False, 0)}),
 }
+
+
+# --- things in the survivor's hand --------------------------------------------------
+# Rendered together with the body, but only their own pixels are kept. Drawn on top of
+# the body's sprite that gives correct occlusion for every direction and pose.
+HELD_ACTIONS = ("idle", "walk", "run", "swing", "shove", "hurt")
+
+
+def _blade(a, side):
+    return [(limb(a * -0.06, a * 0.07, 0.024), "wood"), (limb(a * 0.07, a * 0.33, 0.026, 0.010), "white")]
+
+
+def _hammer(a, side):
+    return [(limb(a * -0.08, a * 0.34, 0.020), "wood"), (limb(a * 0.34 - side * 0.09, a * 0.34 + side * 0.10, 0.042), "metal")]
+
+
+def _club(a, side):
+    return [(limb(a * -0.14, a * 0.66, 0.027), "rust"), (limb(a * 0.55, a * 0.68, 0.036), "metal")]
+
+
+def _axe(a, side):
+    flat = np.cross(a, side)
+
+    def head(q):
+        x, y, z = q @ side, q @ flat, q @ a
+        return np.maximum(np.maximum(np.abs(y) - 0.022, np.abs(x - 0.09) - 0.12), np.abs(z - 0.60) - (0.055 + 0.30 * np.clip(x, 0, 1))) * 0.7
+    return [(limb(a * -0.14, a * 0.68, 0.026), "wood"), (head, "metal")]
+
+
+HELD = {"blade": _blade, "hammer": _hammer, "club": _club, "axe": _axe}
+
+
+def held_parts(look, pose):
+    """The grip is an angle between forearm and tool, turned towards the front."""
+    g = solve(pose)
+    hand = g.f["ha_r"]
+    fore = hand - g.f["el_r"]
+    fore = fore / np.linalg.norm(fore)
+    side = np.cross(fore, g.torso_basis[1])
+    side /= np.linalg.norm(side)
+    grip = pose.extra.get("grip", 1.75)
+    axis = cos(grip) * fore + sin(grip) * side
+    front = np.cross(g.torso_basis[1], axis)
+    front = -front / np.linalg.norm(front)
+    at = hand + fore * 0.045
+    return [Part(sdf, ramp, at) for sdf, ramp in HELD[look](axis, front)]
+
+
+def held_frame(args):
+    look, action, d, i = args
+    fn, n, _, loop, _ = SETS["survivor"][1][action]
+    pose = fn(i / n * CYC if loop else i)
+    basis = yaw_basis(d * 45.0)
+    body = survivor(pose)
+    parts = [replace(q, pos=q.pos @ basis, basis=q.basis @ basis) for q in body + held_parts(look, pose)]
+    res = render(parts, CELL, CELL, *ORIGIN, reach=4.0, steps=48, ambient=0.46, diffuse=0.50, shadows=False, crease=0.07)
+    rgba = np.array(res.image())
+    rgba[res.part < len(body)] = 0
+    return Image.fromarray(rgba, "RGBA")
+
+
+def build_held(out: Path, pool):
+    """One sheet per look: rows = directions, columns = frames of all HELD_ACTIONS in order."""
+    out.mkdir(parents=True, exist_ok=True)
+    actions = SETS["survivor"][1]
+    columns = [(a, i) for a in HELD_ACTIONS for i in range(actions[a][1])]
+    for look in HELD:
+        jobs = [(look, a, d, i) for d in range(8) for a, i in columns]
+        sheet = Image.new("RGBA", (CELL * len(columns), CELL * 8))
+        for k, im in enumerate(pool.map(held_frame, jobs, chunksize=8)):
+            sheet.paste(im, (k % len(columns) * CELL, k // len(columns) * CELL))
+        sheet.save(out / f"{look}.png", optimize=True)
+    (out / "sheet.json").write_text(json.dumps({"cell": CELL, "looks": list(HELD), "actions": [[a, actions[a][1]] for a in HELD_ACTIONS]}, indent=1) + "\n")
+    print("held", len(HELD))
 
 
 def frame(args):
@@ -334,6 +428,8 @@ def build_all(out: Path, only=None, pool=None):
             sheet.save(out / name / f"{action}.png", optimize=True)
         (out / name / "sheet.json").write_text(json.dumps(meta, indent=2) + "\n")
         print("character", name)
+    if not only or "held" in only:
+        build_held(out / "held", pool)
 
 
 if __name__ == "__main__":

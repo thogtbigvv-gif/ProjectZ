@@ -32,6 +32,12 @@ func _physics_process(delta: float) -> void:
 	changed.emit(current, maximum)
 
 
+func restore(value: float, exhausted: bool) -> void:
+	current = clampf(value, 0.0, maximum)
+	is_exhausted = exhausted
+	changed.emit(current, maximum)
+
+
 func can_spend(amount: float) -> bool:
 	return not is_exhausted and current >= amount
 

@@ -36,9 +36,9 @@ static func apartment_block() -> Dictionary:
 		doors = [["steel", "n", 6, 6], ["wood", "w", 6, 4], ["wood", "w", 8, 4], ["wood", "n", 1, 3], ["wood", "n", 9, 3]],
 		fixtures = [["canopy_n", 6, 6], ["sign_block", 14, 3]],
 		furniture = [
-			["bed_y", 5.45, 1.05], ["cabinet_x", 3.75, 0.3], ["fridge", 0.35, 0.35], ["table", 1.6, 1.6], ["stove", 2.55, 0.4],
+			["bed_y", 5.45, 1.05], ["cabinet_x", 3.75, 0.3], ["fridge", 0.35, 0.35], ["kitchen_cabinet_x", 1.4, 0.32], ["wardrobe_y", 3.27, 1.75], ["table", 1.6, 1.75], ["stove", 2.55, 0.4],
 			["cabinet_y", 0.3, 3.9], ["table", 3.0, 5.35], ["bed_x", 1.1, 5.55],
-			["bed_y", 8.5, 1.05], ["fridge", 13.55, 0.35], ["stove", 11.5, 0.4], ["cabinet_x", 12.8, 0.3],
+			["bed_y", 8.5, 1.05], ["fridge", 13.55, 0.35], ["stove", 11.5, 0.4], ["kitchen_cabinet_x", 12.6, 0.32], ["wardrobe_x", 10.35, 0.3], ["medical_cabinet_x", 11.5, 3.28],
 			["cabinet_y", 13.7, 4.0], ["bed_x", 12.8, 5.55], ["crates", 9.0, 5.4],
 		],
 	}
@@ -60,7 +60,7 @@ static func corner_shop() -> Dictionary:
 		fixtures = [["sign_shop", 1, 5], ["sign_bread", 7, 3]],
 		furniture = [
 			["shelf_x", 0.9, 2.3], ["shelf_x", 4.6, 2.3], ["shelf_x", 5.7, 2.3], ["shelf_y", 0.45, 3.6], ["shelf_y", 2.0, 3.75],
-			["counter_y", 5.4, 3.75], ["crates", 0.6, 0.6], ["crates", 3.2, 0.7], ["shelf_x", 2.0, 0.3], ["barrel", 6.6, 0.4],
+			["counter_y", 5.4, 4.02], ["crates", 0.6, 0.6], ["crates", 3.2, 0.7], ["shelf_x", 2.0, 0.3], ["barrel", 6.6, 0.4], ["medical_cabinet_x", 4.42, 0.26],
 		],
 	}
 
@@ -128,5 +128,10 @@ static func test_district() -> Dictionary:
 			["steps_x", 5, 27], ["steps_y", 6, 28], ["steps_y", 6, 25], ["steps_x", 31, 31], ["steps_x", 32, 31], ["blood", 33, 31],
 		],
 		player = Vector2(10.0, 12.6),
-		zombies = [Vector2(14.5, 20.6), Vector2(33.5, 7.8), Vector2(8.2, 34.6), Vector2(24.6, 33.0), Vector2(31.8, 32.6)],
+		# Needed zombie_amount -> places. Each level adds to the ones before it.
+		zombies = {
+			0.25: [Vector2(14.5, 20.6), Vector2(33.5, 7.8), Vector2(8.2, 34.6), Vector2(24.6, 33.0), Vector2(31.8, 32.6)],
+			1.0: [Vector2(36.5, 21.0), Vector2(23.5, 4.5), Vector2(15.6, 30.5), Vector2(3.0, 22.5)],
+			1.5: [Vector2(25.0, 28.0), Vector2(37.0, 14.5), Vector2(36.8, 36.8), Vector2(15.5, 37.2), Vector2(28.0, 21.5), Vector2(24.0, 11.0), Vector2(37.5, 2.5)],
+		},
 	}

@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/wooden_plank.tres" id="wooden_plank"]
+[ext_resource type="Resource" path="res://data/items/steel_pipe.tres" id="steel_pipe"]
+[ext_resource type="Resource" path="res://data/items/hammer.tres" id="hammer"]
+[ext_resource type="Resource" path="res://data/items/crowbar.tres" id="crowbar"]
+[ext_resource type="Resource" path="res://data/items/axe.tres" id="axe"]
+[ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="duct_tape"]
+[ext_resource type="Resource" path="res://data/items/hard_hat.tres" id="hard_hat"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/canned_beef.tres" id="canned_beef"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
+
+[sub_resource type="Resource" id="entry_wooden_plank"]
+script = ExtResource("entry")
+item = ExtResource("wooden_plank")
+weight = 2.5
+
+[sub_resource type="Resource" id="entry_steel_pipe"]
+script = ExtResource("entry")
+item = ExtResource("steel_pipe")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_hammer"]
+script = ExtResource("entry")
+item = ExtResource("hammer")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_crowbar"]
+script = ExtResource("entry")
+item = ExtResource("crowbar")
+weight = 1.2
+
+[sub_resource type="Resource" id="entry_axe"]
+script = ExtResource("entry")
+item = ExtResource("axe")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_duct_tape"]
+script = ExtResource("entry")
+item = ExtResource("duct_tape")
+weight = 2.5
+count_max = 2
+
+[sub_resource type="Resource" id="entry_hard_hat"]
+script = ExtResource("entry")
+item = ExtResource("hard_hat")
+weight = 1.2
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 2.0
+count_max = 3
+
+[sub_resource type="Resource" id="entry_canned_beef"]
+script = ExtResource("entry")
+item = ExtResource("canned_beef")
+weight = 1.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_water_bottle"]
+script = ExtResource("entry")
+item = ExtResource("water_bottle")
+weight = 1.0
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.18
+rolls_min = 1
+rolls_max = 4
+entries = Array[ExtResource("entry")]([SubResource("entry_wooden_plank"), SubResource("entry_steel_pipe"), SubResource("entry_hammer"), SubResource("entry_crowbar"), SubResource("entry_axe"), SubResource("entry_duct_tape"), SubResource("entry_hard_hat"), SubResource("entry_rag"), SubResource("entry_canned_beef"), SubResource("entry_water_bottle")])
