@@ -2,7 +2,7 @@ extends Node
 ## Films the survivor in the real game while keys are pressed, and saves strips of pictures:
 ## the only way to judge a movement without sitting in front of it.
 ##
-##   godot --path . --rendering-driver opengl3 --fixed-fps 60 --resolution 640x360 tests/film.tscn -- --out=/tmp/films [--only=walk,axe]
+##   godot --path . --rendering-driver opengl3 --fixed-fps 60 --resolution 640x360 tests/film.tscn -- --out=/tmp/films [--only=walk,axe] [--every=2]
 
 ## Each step: [ticks to wait before it, key or method of the player, pressed or argument].
 const FILMS := {
@@ -27,6 +27,9 @@ const TILE := Vector2(20.0, 20.0)
 const PICTURE := Vector2i(120, 100)
 const COLUMNS := 10
 
+## A picture every so many ticks, for all films; 0 for what each film says.
+var _every := 0
+
 
 func _ready() -> void:
 	var out := "user://films"
@@ -36,6 +39,8 @@ func _ready() -> void:
 			out = argument.trim_prefix("--out=")
 		elif argument.begins_with("--only="):
 			only = argument.trim_prefix("--only=").split(",")
+		elif argument.begins_with("--every="):
+			_every = argument.trim_prefix("--every=").to_int()
 	SaveFile.directory = out.path_join("saves")
 	DeviceSettings.path = out.path_join("settings.cfg")
 	SaveFile.delete()
@@ -93,7 +98,7 @@ func _shoot(main: Main, film: Dictionary, path: String) -> void:
 			wait = steps[0][0] if not steps.is_empty() else 0
 		wait -= 1
 		await get_tree().physics_frame
-		if tick >= int(film.get("from", 0)) and tick % int(film.get("every", 4)) == 0:
+		if tick >= int(film.get("from", 0)) and tick % (_every if _every > 0 else int(film.get("every", 4))) == 0:
 			RenderingServer.render_loop_enabled = true
 			await RenderingServer.frame_post_draw
 			RenderingServer.render_loop_enabled = false

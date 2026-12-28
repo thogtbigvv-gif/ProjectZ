@@ -610,5 +610,8 @@ def build_all(out: Path, only=None, pool=None):
 
 
 if __name__ == "__main__":
+    if "--pack" in sys.argv:                      # sheets drawn by somebody else: leave them as they are
+        pack_character(Path(sys.argv[1]) / sys.argv[sys.argv.index("--pack") + 1])
+        sys.exit()
     with Pool() as pool:
         build_all(Path(sys.argv[1]), sys.argv[2:] or None, pool)

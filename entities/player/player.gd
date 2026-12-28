@@ -90,7 +90,9 @@ func _ready() -> void:
 	sleep.ended.connect(func(_reason: String) -> void:
 		if state == State.REST:
 			_enter(State.MOVE))
-	item_use.started.connect(func(_stack: ItemStack) -> void: task.cancel())
+	item_use.started.connect(func(_stack: ItemStack) -> void:
+		_guard_left = 0.0
+		task.cancel())
 
 
 func _physics_process(delta: float) -> void:
@@ -218,6 +220,7 @@ func begin_task(name_key: String, seconds: float, work: Callable, sound := &"", 
 	if state != State.MOVE:
 		return false
 	item_use.cancel()
+	_guard_left = 0.0
 	return task.start(name_key, seconds, work, sound, sound_gap)
 
 

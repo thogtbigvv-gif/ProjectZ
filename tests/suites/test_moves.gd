@@ -631,6 +631,17 @@ func test_changing_the_weapon_in_mid_swing_hits_nobody() -> void:
 	check(zombie.health.current == 100.0 and player.state == Player.State.MOVE, "%.0f health, %s" % [zombie.health.current, Player.State.find_key(player.state)])
 
 
+func test_hands_that_work_are_not_fists() -> void:
+	var player := add_player()
+	await seconds(0.1)
+	player.try_attack(Vector2.RIGHT)
+	await seconds(0.8)
+	check(player.is_on_guard(), "hands up after a blow")
+	player.begin_task("TASK_PRY", 1.0, func() -> void: pass)
+	await seconds(0.4)
+	check(player.animator.action == &"idle", "and down to work: %s" % player.animator.action)
+
+
 # --- being hit -----------------------------------------------------------------------------------------------------
 
 func test_blows_throw_the_body_the_way_they_go() -> void:

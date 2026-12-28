@@ -379,9 +379,10 @@ _LIMP = dict(elbow_l=(-0.3, -0.8, -0.4), elbow_r=(-0.3, 0.8, -0.4))
 _D_JOLT = Key(hip=(-0.03, 0.01, 0.82), lean=-0.16, head=(-0.20, 0.10, 0.2), foot_l=(0.06, -0.12, 0), foot_r=(-0.10, 0.14, 0), hand_l=(0.26, -0.22, -0.10), hand_r=(0.18, 0.30, -0.20), **_LIMP)
 _D_SAG = Key(hip=(-0.05, 0.02, 0.60), lean=0.34, roll=0.06, head=(0.35, 0.10, 0), foot_l=(0.10, -0.13, 0), foot_r=(-0.08, 0.15, 0), hand_l=(0.20, -0.18, -0.30), hand_r=(0.14, 0.26, -0.40), **_LIMP)
 _D_SIT = Key(hip=(-0.18, 0.03, 0.22), lean=0.10, roll=0.10, twist=0.10, head=(0.45, 0.15, 0), foot_l=(0.40, -0.14, 0), foot_r=(0.34, 0.18, 0), toes=(0.4, 0.4), hand_l=(0.08, -0.30, -0.38), hand_r=(-0.12, 0.38, -0.34), **_LIMP)
-_D_TOPPLE = Key(hip=(-0.04, 0.03, 0.15), lean=-0.75, roll=0.12, twist=0.12, head=(0.10, 0.20, 0), foot_l=(0.62, -0.14, 0.02), foot_r=(0.56, 0.20, 0.0), toes=(0.8, 0.8), hand_l=(0.12, -0.42, -0.10), hand_r=(-0.10, 0.48, -0.06), **_LIMP)
-_D_FLAT = Key(hip=(0.12, 0.02, 0.13), lean=-1.40, roll=0.06, twist=0.0, head=(-0.12, 0.35, 0), foot_l=(0.86, -0.15, 0.0), foot_r=(0.76, 0.22, 0.0), toes=(1.1, 1.0), hand_l=(-0.10, -0.52, 0.06), hand_r=(-0.12, 0.50, -0.24), **_LIMP)
-death = _through(_D_JOLT, (_D_JOLT, _D_SAG, 0.6), _D_SAG, (_D_SAG, _D_SIT, 0.5), _D_SIT, (_D_SIT, _D_TOPPLE, 0.45), _D_TOPPLE, (_D_TOPPLE, _D_FLAT, 0.55), _at(_D_FLAT, lean=-1.33, head=(0.02, 0.32, 0)), _D_FLAT)
+_D_TOPPLE = Key(hip=(-0.20, 0.03, 0.15), lean=-0.75, roll=0.12, twist=0.12, head=(0.10, 0.20, 0), foot_l=(0.44, -0.14, 0.02), foot_r=(0.36, 0.20, 0.0), toes=(0.8, 0.6), hand_l=(0.12, -0.42, -0.10), hand_r=(-0.10, 0.48, -0.06), **_LIMP)
+# On the back, but the rucksack is in between.
+_D_FLAT = Key(hip=(-0.10, 0.02, 0.13), lean=-1.08, roll=0.06, twist=0.0, head=(-0.30, 0.45, 0.2), foot_l=(0.49, -0.17, 0.0), foot_r=(0.38, 0.24, 0.0), toes=(1.0, 0.5), hand_l=(-0.10, -0.52, 0.06), hand_r=(-0.12, 0.50, -0.24), **_LIMP)
+death = _through(_D_JOLT, (_D_JOLT, _D_SAG, 0.6), _D_SAG, (_D_SAG, _D_SIT, 0.5), _D_SIT, (_D_SIT, _D_TOPPLE, 0.45), _D_TOPPLE, (_D_TOPPLE, _D_FLAT, 0.55), _at(_D_FLAT, lean=-1.02, head=(0.02, 0.32, 0)), _D_FLAT)
 
 # action: (pose, frames, fps, loops, reference speed m/s, more). `stride`: metres per cycle, `hit`: the frame on which it lands.
 MOVES = {
