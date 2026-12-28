@@ -1,0 +1,641 @@
+"""World props. Each prop writes <name>.png, <name>_shadow.png and a props.json entry.
+
+Tile-aligned axes: local x follows tile +x (screen down-right), local y follows
+tile +y (screen down-left). `size` is the solid footprint in metres on those axes.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+import noise
+import palette as pal
+from render import TILE, Part, box, cone, cut, cylinder, despeckle, ellipsoid, limb, moved, render, tile_part, union
+from tiles import DOOR_H, DOOR_W, THICK, WALL_H, _wall_basis
+
+I = pal.INDEX
+FONT = Path(__file__).resolve().parents[2] / "assets/fonts/Tiny5.ttf"
+
+
+def n3(q, freq, seed):
+    return noise.value(q[:, 0] + 0.37 * q[:, 2] + 9, q[:, 1] - 0.61 * q[:, 2] + 9, freq, 64, seed)
+
+
+def mat(name, wear=0.8, seed=1, snow_top=0.0, bias=0.0):
+    def f(q, n):
+        r = np.full(len(q), I[name])
+        b = (n3(q, 5, seed) - 0.5) * 2 * wear + bias
+        if snow_top:
+            s = (n[:, 2] > 0.55) & (n3(q, 4, seed + 5) < snow_top)
+            r[s], b[s] = I["snow"], 0.1
+        return r, b
+    return f
+
+
+def rusty(name, seed, amount=0.62):
+    def f(q, n):
+        r = np.full(len(q), I[name])
+        k = n3(q, 5, seed) * 0.65 + n3(q, 13, seed + 1) * 0.35
+        rust = k > amount
+        b = (k - 0.5) * 0.8
+        r[rust], b[rust] = I["rust"], 0.0
+        s = (n[:, 2] > 0.8) & (n3(q, 3, seed + 5) < 0.62)
+        r[s], b[s] = I["snow"], 0.1
+        return r, b
+    return f
+
+
+# --- gers -----------------------------------------------------------------------------
+def ger(door_axis="y"):
+    rad, wall, top = 2.55, 1.45, 2.42
+
+    def felt(q, n):
+        ang = np.arctan2(q[:, 1], q[:, 0])
+        z = q[:, 2]
+        r = np.full(len(q), I["felt"])
+        b = (noise.value(ang * 2 + 8, z * 0.8 + 4, 5, 32, 3) - 0.5) * 1.1 - 0.15
+        for band in (0.30, 0.78, 1.26):
+            m = np.abs(z - band) < 0.035
+            r[m], b[m] = I["wood"], 0.4
+        b[z < 0.10] -= 1.2
+        orn = (np.abs(z - 1.02) < 0.085)
+        meander = ((ang * 9.0) % 1 < 0.62) ^ (np.abs(z - 1.02) < 0.03)
+        r[orn & meander], b[orn & meander] = I["ornament"], 0.1
+        return r, b
+
+    def canopy(q, n):
+        ang = np.arctan2(q[:, 1], q[:, 0])
+        rr = np.hypot(q[:, 0], q[:, 1])
+        r = np.full(len(q), I["felt"])
+        b = (noise.value(ang * 2 + 8, rr + 4, 4, 32, 13) - 0.5) * 1.0 + 0.1
+        rope = np.abs(((ang * 10 / (2 * np.pi)) % 1) - 0.5) < 0.030 / np.maximum(rr, 0.3)
+        r[rope], b[rope] = I["wood"], 0.3
+        sn = noise.fbm(q[:, 0] + 8, q[:, 1] + 8, 1, 32, 23, 3) > 0.50
+        sn &= (rr > 0.55)
+        r[sn], b[sn] = I["snow"], 0.25
+        return r, b
+    body = tile_part(cylinder(rad, wall, 0.03), felt, (0, 0, wall / 2))
+    body.sdf = moved(cylinder(rad, wall, 0.03), (0, 0, wall / 2))
+    body.pos = np.zeros(3)
+    parts = [body]
+    roof_h = top - wall
+    parts.append(tile_part(moved(cone(rad + 0.07, 0.55, roof_h), (0, 0, wall + roof_h / 2)), canopy))
+    parts.append(tile_part(moved(cylinder(0.56, 0.10, 0.02), (0, 0, top)), mat("orange", 0.5, 5)))
+    parts.append(tile_part(union(*[limb((np.cos(a) * 0.5, np.sin(a) * 0.5, top + 0.06), (0, 0, top + 0.16), 0.035) for a in np.linspace(0, np.pi * 2, 9)]), mat("sash", 0.4, 6)))
+    parts.append(tile_part(moved(cylinder(0.075, 0.95), (0.16, -0.18, top + 0.45)), mat("metal", 0.8, 8)))
+    parts.append(tile_part(moved(cylinder(0.12, 0.07), (0.16, -0.18, top + 0.94)), "dark"))
+
+    def door(q, n):
+        a = q[:, 0] if door_axis == "y" else -q[:, 1]
+        z = q[:, 2]
+        r = np.full(len(q), I["orange"])
+        b = (n3(q, 6, 4) - 0.5) * 0.8
+        frame = (np.abs(a) > 0.40) | (z > 1.32)
+        r[frame] = I["blood"]
+        panel = (np.abs(np.abs(a) - 0.20) < 0.115) & (np.abs(z - 0.42) < 0.24)
+        r[panel], b[panel] = I["ornament"], 0.1
+        knot = (np.abs(np.abs(a) - 0.20) + np.abs(z - 0.95) < 0.13) & (np.abs(np.abs(a) - 0.20) + np.abs(z - 0.95) > 0.05)
+        r[knot], b[knot] = I["sash"], 0.4
+        b[np.abs(a) < 0.018] -= 1.6
+        return r, b
+    size, off = ((1.02, 0.34, 1.46), (0, rad - 0.10, 0.73)) if door_axis == "y" else ((0.34, 1.02, 1.46), (rad - 0.10, 0, 0.73))
+    parts.append(tile_part(moved(box(size, 0.01), off), door))
+    return dict(parts=parts, circle=rad + 0.05, height=2.5, sight=True, fade=True)
+
+
+# --- vehicles ---------------------------------------------------------------------------
+def _axis_part(axis, sdf, m, show_front=False):
+    """Model built along local x; turned a quarter for axis y.
+
+    Vehicles turn nose towards +y. With `show_front` the model's +y side ends up
+    facing +x instead, so the front of a shelf or chest stays visible.
+    """
+    if axis == "x":
+        return tile_part(sdf, m)
+    rot = np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1.0]])
+    if show_front:
+        rot = rot.T
+    q = tile_part(sdf, m)
+    q.basis = rot @ q.basis
+    return q
+
+
+def hatchback(axis, paint, seed=1, wreck=False):
+    lng, wid = 4.05, 1.68
+    lower = union(moved(box((lng, wid, 0.52), 0.13), (0, 0, 0.55)), moved(box((lng - 0.9, wid, 0.2), 0.08), (-0.1, 0, 0.80)), k=0.06)
+    cab = moved(box((2.55, wid - 0.16, 0.62), 0.16), (-0.42, 0, 1.12))
+    slope = lambda q: (q[:, 0] - 0.88) * 0.62 + (q[:, 2] - 1.38) * 0.78     # raked windscreen
+    slope_b = lambda q: (-q[:, 0] - 1.68) * 0.80 + (q[:, 2] - 1.32) * 0.60
+    cabin = lambda q: np.maximum(np.maximum(cab(q), slope(q)), slope_b(q))
+
+    def body(q, n):
+        x, y, z = q.T
+        r, b = rusty(paint, seed, 0.40 if wreck else 0.72)(q, n)
+        door_gap = (np.abs(n[:, 1]) > 0.5) & ((np.abs(x - 0.55) < 0.022) | (np.abs(x + 0.45) < 0.022) | (np.abs(x + 1.25) < 0.022)) & (z > 0.38)
+        b[door_gap] -= 1.6
+        light = (x > lng / 2 - 0.20) & (np.abs(np.abs(y) - 0.62) < 0.16) & (np.abs(z - 0.66) < 0.09)
+        r[light], b[light] = I["white"], 0.8
+        tail = (x < -lng / 2 + 0.16) & (np.abs(np.abs(y) - 0.66) < 0.13) & (np.abs(z - 0.70) < 0.10)
+        r[tail], b[tail] = I["red"], 0.6
+        grille = (x > lng / 2 - 0.12) & (np.abs(y) < 0.42) & (np.abs(z - 0.56) < 0.10)
+        r[grille], b[grille] = I["dark"], 0.4
+        plate = (np.abs(x) > lng / 2 - 0.10) & (np.abs(y) < 0.24) & (np.abs(z - 0.38) < 0.055)
+        r[plate], b[plate] = I["white"], 0.4
+        r[z < 0.34], b[z < 0.34] = I["dark"], 0.0
+        return r, b
+
+    def glass(q, n):
+        x, y, z = q.T
+        r = np.full(len(q), I["glass"])
+        b = np.full(len(q), -0.7)
+        pillar = (np.abs(x + 0.45) < 0.05) | (np.abs(x + 1.30) < 0.05) | (z > 1.34) | (z < 0.90)
+        side = np.abs(n[:, 1]) > 0.5
+        pr, pb = rusty(paint, seed + 3, 0.40 if wreck else 0.72)(q, n)
+        m = (side & pillar) | (n[:, 2] > 0.85) | (~side & ((np.abs(y) > 0.66) | (z > 1.36)))
+        r[m], b[m] = pr[m], pb[m]
+        frost = ~m & (n3(q, 6, seed + 8) > 0.60)
+        r[frost], b[frost] = I["snow"], -1.4
+        return r, b
+    wheel = [moved(lambda q: cylinder(0.31, 0.20, 0.03)(q[:, [0, 2, 1]]), (sx * 1.24, sy * (wid / 2 - 0.09), 0.31 - (0.10 if wreck else 0))) for sx in (-1, 1) for sy in (-1, 1)]
+
+    def tyre(q, n):
+        d = np.minimum(np.hypot(q[:, 0] - 1.24, q[:, 2] - 0.31), np.hypot(q[:, 0] + 1.24, q[:, 2] - 0.31))
+        return np.where(d < 0.17, I["metal"], I["dark"]), np.where(d < 0.17, -0.4, 0.2)
+    arch = union(*[moved(lambda q: cylinder(0.37, 0.6)(q[:, [0, 2, 1]]), (sx * 1.24, sy * wid / 2, 0.30)) for sx in (-1, 1) for sy in (-1, 1)])
+    parts = [_axis_part(axis, cut(lower, arch), body), _axis_part(axis, cabin, glass), _axis_part(axis, union(*wheel), tyre)]
+    return dict(parts=parts, size=(lng, wid) if axis == "x" else (wid, lng), slice=axis, height=1.45, sight=False)
+
+
+def van(axis, paint="greywood", seed=5):
+    """Loaf-shaped utility van, the kind that runs every countryside route."""
+    lng, wid = 4.35, 1.88
+    shell = moved(box((lng, wid, 1.62), 0.26), (0, 0, 1.17))
+    nose = lambda q: (q[:, 0] - lng / 2 + 0.10) * 0.95 + (q[:, 2] - 1.45) * 0.28
+    body_sdf = lambda q: np.maximum(shell(q), nose(q))
+
+    def body(q, n):
+        x, y, z = q.T
+        r, b = rusty(paint, seed, 0.70)(q, n)
+        side = np.abs(n[:, 1]) > 0.5
+        b[z > 1.50] += 0.1
+        belt = np.abs(z - 1.12) < 0.028
+        b[belt] -= 1.0
+        win = side & (np.abs(z - 1.47) < 0.21) & (((np.abs(x - 1.30) < 0.36)) | (np.abs(x - 0.42) < 0.36) | (np.abs(x + 0.42) < 0.36) | (np.abs(x + 1.26) < 0.36))
+        scr = (n[:, 0] > 0.6) & (np.abs(z - 1.48) < 0.24) & (np.abs(np.abs(y) - 0.38) < 0.33)
+        back = (n[:, 0] < -0.6) & (np.abs(z - 1.48) < 0.20) & (np.abs(np.abs(y) - 0.38) < 0.27)
+        gl = win | scr | back
+        r[gl], b[gl] = I["glass"], -0.6
+        fr = gl & (n3(q, 7, seed + 2) > 0.62)
+        r[fr], b[fr] = I["snow"], -1.6
+        gap = side & (np.abs(np.abs(x - 0.86) - 0.0) < 0.022) & (z < 1.7)
+        b[gap] -= 1.5
+        lamp = (n[:, 0] > 0.5) & (np.hypot(np.abs(y) - 0.60, z - 0.86) < 0.13)
+        r[lamp], b[lamp] = I["white"], 0.7
+        grille = (n[:, 0] > 0.5) & (np.abs(y) < 0.34) & (np.abs(z - 0.84) < 0.11)
+        r[grille], b[grille] = I["dark"], ((y * 14) % 1 > 0.5)[grille] * 1.2
+        bump = z < 0.50
+        r[bump], b[bump] = I["dark"], 0.5
+        return r, b
+    wheel = [moved(lambda q: cylinder(0.37, 0.22, 0.03)(q[:, [0, 2, 1]]), (sx * 1.30, sy * (wid / 2 - 0.10), 0.37)) for sx in (-1, 1) for sy in (-1, 1)]
+    arch = union(*[moved(lambda q: cylinder(0.45, 0.6)(q[:, [0, 2, 1]]), (sx * 1.30, sy * wid / 2, 0.36)) for sx in (-1, 1) for sy in (-1, 1)])
+
+    def tyre(q, n):
+        d = np.minimum(np.hypot(q[:, 0] - 1.30, q[:, 2] - 0.37), np.hypot(q[:, 0] + 1.30, q[:, 2] - 0.37))
+        return np.where(d < 0.18, I["white"], I["dark"]), np.where(d < 0.18, -1.2, 0.2)
+    parts = [_axis_part(axis, cut(body_sdf, arch), body), _axis_part(axis, union(*wheel), tyre)]
+    return dict(parts=parts, size=(lng, wid) if axis == "x" else (wid, lng), slice=axis, height=2.0, sight=True)
+
+
+# --- vegetation -----------------------------------------------------------------------------
+def pine(seed, h):
+    rng = np.random.default_rng(seed)
+    parts = [Part(limb((0, 0, 0), (0, 0, h * 0.5), 0.11, 0.07), mat("wood", 0.8, seed, bias=-0.6))]
+    layers = 6
+    for i in range(layers):
+        k = i / (layers - 1)
+        z = 0.55 + k * (h - 1.25)
+        r = 1.02 * (1 - k) ** 0.8 + 0.20
+        off = rng.uniform(-0.05, 0.05, 2)
+
+        def shape(q, r=r, seed=seed + i):
+            ang = np.arctan2(q[:, 1], q[:, 0])
+            jag = 0.13 * r * np.sin(ang * 9 + seed) + 0.08 * r * np.sin(ang * 5 + seed * 2.1)
+            s = q.copy()
+            s[:, :2] *= (r / np.maximum(r + jag, 0.05))[:, None]
+            s[:, 2] += 0.10 * np.hypot(q[:, 0], q[:, 1])
+            return cone(r, 0.05, 0.92)(s) * 0.6
+
+        def needles(q, n, seed=seed + i, r=r):
+            rr = np.hypot(q[:, 0], q[:, 1]) / r
+            c = noise.cells(q[:, 0] + 9, q[:, 1] + 9 + q[:, 2], 14, 64, seed)
+            ramp = np.full(len(q), I["pine"])
+            b = (c - 0.5) * 2.0 - 0.5
+            load = (n3(q, 4, seed + 40) > 0.50) & (rr > 0.30) & (n[:, 2] > 0.1) & (c > 0.25)
+            ramp[load], b[load] = I["snow"], 0.3
+            return ramp, b
+        parts.append(Part(shape, needles, np.array([off[0], off[1], z + 0.35])))
+    return dict(parts=parts, circle=0.26, height=h, sight=False)
+
+
+def bare_tree(seed, h):
+    rng = np.random.default_rng(seed)
+    limbs = []
+
+    def grow(a, d, length, r, depth):
+        b = a + d * length
+        limbs.append(limb(a, b, r, r * 0.68))
+        if depth == 0:
+            return
+        for _ in range(2 if depth < 3 else 3):
+            nd = d + rng.normal(0, 0.52, 3) * np.array([1, 1, 0.5])
+            nd[2] = abs(nd[2]) * 0.75 + 0.28
+            grow(b, nd / np.linalg.norm(nd), length * rng.uniform(0.62, 0.82), r * 0.62, depth - 1)
+    grow(np.zeros(3), np.array([0.03, 0, 1.0]), h * 0.34, 0.125, 4)
+
+    def bark(q, n):
+        r = np.full(len(q), I["greywood"])
+        b = (noise.cells(q[:, 0] + 9, q[:, 2] + 9, 10, 64, seed) - 0.5) * 1.3 - 0.7
+        s = (n[:, 2] > 0.35) & (q[:, 2] > 0.8) & (n3(q, 5, seed) > 0.42)
+        r[s], b[s] = I["snow"], 0.0
+        return r, b
+    return dict(parts=[Part(union(*limbs), bark)], circle=0.20, height=h, sight=False)
+
+
+# --- street furniture -----------------------------------------------------------------------------
+def street_lamp():
+    pole = union(limb((0, 0, 0), (0, 0, 4.3), 0.075, 0.05), limb((0, 0, 4.3), (0.55, 0.55, 4.62), 0.045), moved(cylinder(0.13, 0.5, 0.02), (0, 0, 0.25)))
+    head = moved(ellipsoid((0.26, 0.26, 0.09)), (0.68, 0.68, 4.62))
+    return dict(parts=[tile_part(pole, mat("concrete", 0.6, 3, bias=-0.3)), tile_part(head, mat("metal", 0.4, 4, snow_top=0.6))], circle=0.15, height=4.6, sight=False)
+
+
+def utility_pole():
+    pole = union(limb((0, 0, 0), (0, 0, 4.7), 0.095, 0.07), limb((0.45, 0, 0), (0.06, 0, 2.0), 0.06))
+    arm = moved(box((0.10, 1.5, 0.10)), (0, 0, 4.35))
+    caps = union(*[moved(cylinder(0.05, 0.16, 0.01), (0, y, 4.48)) for y in (-0.65, -0.3, 0.3, 0.65)])
+    return dict(parts=[tile_part(pole, mat("wood", 1.0, 7, bias=-0.3)), tile_part(arm, mat("wood", 0.8, 8, snow_top=0.7)), tile_part(caps, "white")], circle=0.17, height=4.7, sight=False)
+
+
+def dumpster():
+    body = moved(box((1.55, 0.95, 0.95), 0.04), (0, 0, 0.58))
+    lid = moved(box((1.62, 1.02, 0.09), 0.03), (0, 0, 1.10))
+
+    def m(q, n):
+        r, b = rusty("green", 9, 0.60)(q, n)
+        rib = ((q[:, 0] + 0.8) % 0.39) < 0.05
+        b[rib & (np.abs(n[:, 1]) > 0.5)] += 0.9
+        return r, b
+    feet = union(*[moved(cylinder(0.09, 0.14), (x * 0.62, y * 0.34, 0.07)) for x in (-1, 1) for y in (-1, 1)])
+    bags = union(moved(ellipsoid((0.30, 0.27, 0.24)), (1.02, 0.25, 0.20)), moved(ellipsoid((0.24, 0.26, 0.20)), (1.0, -0.22, 0.17)))
+    return dict(parts=[tile_part(body, m), tile_part(lid, mat("green", 0.6, 3, snow_top=0.62, bias=-0.7)), tile_part(feet, "dark"), tile_part(bags, mat("dark", 0.8, 5, snow_top=0.4, bias=0.8))],
+                size=(1.6, 1.0), slice="x", height=1.15, sight=False)
+
+
+def bench():
+    slats = union(*[moved(box((1.5, 0.11, 0.05)), (0, y, 0.46)) for y in (-0.16, 0.0, 0.16)], *[moved(box((1.5, 0.05, 0.11)), (0, -0.27, z)) for z in (0.66, 0.84)])
+    legs = union(*[moved(box((0.12, 0.46, 0.44)), (x, 0, 0.22)) for x in (-0.55, 0.55)])
+    return dict(parts=[tile_part(slats, mat("wood", 0.9, 3, snow_top=0.55)), tile_part(legs, mat("concrete", 0.6, 4))], size=(1.5, 0.55), slice="x", height=0.9, sight=False)
+
+
+def swing_set():
+    f = []
+    for x in (-1.35, 1.35):
+        f += [limb((x, -0.7, 0), (x, 0, 2.1), 0.045), limb((x, 0.7, 0), (x, 0, 2.1), 0.045)]
+    f.append(limb((-1.4, 0, 2.1), (1.4, 0, 2.1), 0.05))
+    chains = []
+    seats = []
+    for x, sway in ((-0.6, 0.12), (0.6, -0.05)):
+        chains += [limb((x - 0.2, 0, 2.1), (x - 0.2, sway, 0.55), 0.016), limb((x + 0.2, 0, 2.1), (x + 0.2, sway, 0.55), 0.016)]
+        seats.append(moved(box((0.48, 0.22, 0.05)), (x, sway, 0.52)))
+    return dict(parts=[tile_part(union(*f), rusty("red", 3, 0.58)), tile_part(union(*chains), mat("metal", 0.4, 2, bias=-0.6), outline=False), tile_part(union(*seats), mat("wood", 0.6, 3, snow_top=0.6))],
+                size=(2.8, 0.9), slice="x", height=2.1, sight=False)
+
+
+def crates():
+    def wood(q, n):
+        r = np.full(len(q), I["wood"])
+        b = (n3(q, 5, 4) - 0.5) * 1.2 + 0.4
+        b[((q[:, 2] * 5.5) % 1) < 0.16] -= 1.3
+        s = (n[:, 2] > 0.7) & (n3(q, 4, 9) < 0.5)
+        r[s], b[s] = I["snow"], 0.2
+        return r, b
+    return dict(parts=[tile_part(moved(box((0.72, 0.72, 0.66), 0.01), (-0.18, 0.12, 0.33)), wood), tile_part(moved(box((0.5, 0.5, 0.46), 0.01), (-0.2, 0.06, 0.89)), wood), tile_part(moved(box((0.46, 0.46, 0.42), 0.01), (0.44, -0.12, 0.21)), wood)],
+                size=(1.2, 0.9), height=1.1, sight=False)
+
+
+def barrel():
+    def m(q, n):
+        r, b = rusty("blue", 4, 0.52)(q, n)
+        b[(np.abs(q[:, 2] - 0.30) < 0.03) | (np.abs(q[:, 2] - 0.60) < 0.03)] += 0.9
+        return r, b
+    return dict(parts=[tile_part(moved(cylinder(0.29, 0.88, 0.02), (0, 0, 0.44)), m)], circle=0.31, height=0.9, sight=False)
+
+
+def woodpile():
+    logs = []
+    rng = np.random.default_rng(3)
+    for row in range(4):
+        for i in range(7 - row):
+            logs.append(limb((-0.95 + row * 0.13 + i * 0.27, -0.34 + rng.uniform(-0.05, 0.05), 0.12 + row * 0.22), (-0.95 + row * 0.13 + i * 0.27, 0.34 + rng.uniform(-0.05, 0.05), 0.12 + row * 0.22), 0.125))
+
+    def m(q, n):
+        end = np.abs(n[:, 1]) > 0.6
+        r = np.where(end, I["pack"], I["wood"])
+        b = (n3(q, 8, 5) - 0.5) * 1.4 + np.where(end, 0.5, -0.5)
+        s = (n[:, 2] > 0.6) & (q[:, 2] > 0.55) & (n3(q, 4, 2) < 0.6)
+        r[s], b[s] = I["snow"], 0.2
+        return r, b
+    return dict(parts=[tile_part(union(*logs), m)], size=(1.95, 0.85), slice="x", height=0.9, sight=False)
+
+
+def outhouse():
+    def planks(q, n):
+        r = np.full(len(q), I["wood"])
+        k = np.where(np.abs(n[:, 1]) > 0.5, q[:, 0], q[:, 1])
+        i = np.floor(k * 7)
+        b = (noise.cells(i / 7 + 9.01, i * 0 + 0.5, 7, 64, 3) - 0.5) * 1.4 - 1.5 * (((k * 7) % 1) < 0.15) - 0.1
+        d = (n[:, 1] > 0.5) & (np.abs(np.abs(q[:, 0]) - 0.34) < 0.025) & (q[:, 2] < 1.75)
+        b[d] -= 1.4
+        moon = (n[:, 1] > 0.5) & (np.hypot(q[:, 0], q[:, 2] - 1.45) < 0.09)
+        r[moon], b[moon] = I["dark"], -1
+        return r, b
+    roof = lambda q: box((1.45, 1.45, 0.08))(np.stack([q[:, 0], q[:, 1], q[:, 2] - 2.06 + q[:, 1] * 0.16], -1)) * 0.9
+    return dict(parts=[tile_part(moved(box((1.15, 1.15, 2.0)), (0, 0, 1.0)), planks), tile_part(roof, mat("rust", 0.8, 4, snow_top=0.72))], size=(1.2, 1.2), height=2.1, sight=True)
+
+
+def road_block():
+    prof = lambda q: np.maximum(np.abs(q[:, 1]) - np.interp(q[:, 2], [0, 0.22, 0.5, 0.85], [0.32, 0.30, 0.13, 0.09]), np.maximum(np.abs(q[:, 0]) - 0.95, np.maximum(-q[:, 2], q[:, 2] - 0.85))) * 0.7
+
+    def m(q, n):
+        r, b = mat("concrete", 0.9, 3, snow_top=0.7, bias=0.3)(q, n)
+        stripe = (np.abs(n[:, 1]) > 0.3) & (q[:, 2] > 0.42) & (((q[:, 0] + q[:, 2]) * 2.2) % 1 < 0.5) & (n3(q, 6, 7) > 0.32)
+        r[stripe], b[stripe] = I["red"], 0.4
+        return r, b
+    return dict(parts=[tile_part(prof, m)], size=(1.9, 0.62), slice="x", height=0.85, sight=False)
+
+
+def _front(axis, sdf, m):
+    return _axis_part(axis, sdf, m, show_front=True)
+
+
+# --- interiors ---------------------------------------------------------------------------------------
+def shelf(axis):
+    lng, dep, h = 1.36, 0.46, 1.70
+    frame = union(*[moved(box((lng, dep, 0.04)), (0, 0, z)) for z in (0.12, 0.55, 0.98, 1.41)], moved(box((lng, 0.03, h)), (0, -dep / 2 + 0.015, h / 2)),
+                  *[moved(box((0.04, dep, h)), (x, 0, h / 2)) for x in (-lng / 2 + 0.02, lng / 2 - 0.02)])
+    rng = np.random.default_rng(6)
+    goods = {}
+    for z in (0.14, 0.57, 1.0, 1.43):
+        x = -lng / 2 + 0.12
+        while x < lng / 2 - 0.12:
+            w, hh = rng.uniform(0.09, 0.17), rng.uniform(0.12, 0.27)
+            if rng.random() < 0.52:
+                goods.setdefault(rng.choice(["red", "sash", "white", "green", "ornament", "wood"]), []).append(moved(box((w, 0.20, hh), 0.01), (x, 0.06, z + hh / 2)))
+            x += w + 0.03
+    parts = [_front(axis, frame, mat("metal", 0.5, 3, bias=0.2))] + [_front(axis, union(*g), mat(k, 0.5, 4, bias=0.3)) for k, g in goods.items()]
+    return dict(parts=parts, size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=h, sight=True)
+
+
+def counter(axis):
+    lng = 2.7
+    base = moved(box((lng, 0.55, 0.90)), (0, 0, 0.45))
+    top = moved(box((lng + 0.08, 0.68, 0.07), 0.01), (0, 0, 0.94))
+    till = union(moved(box((0.36, 0.32, 0.16), 0.02), (0.75, 0, 1.05)), moved(box((0.28, 0.06, 0.18), 0.01), (0.75, -0.10, 1.22)))
+
+    def m(q, n):
+        r = np.full(len(q), I["wood"])
+        b = (n3(q, 5, 3) - 0.5) * 0.9 - 1.3 * (((q[:, 0] + 1.35) % 0.54) < 0.04) - 0.2
+        return r, b
+    return dict(parts=[_front(axis, base, m), _front(axis, top, mat("plaster", 0.6, 4)), _front(axis, till, mat("dark", 0.5, 5, bias=1.0))],
+                size=(lng, 0.62) if axis == "x" else (0.62, lng), slice=axis, height=1.0, sight=False)
+
+
+def fridge():
+    def m(q, n):
+        r = np.full(len(q), I["white"])
+        b = (n3(q, 4, 3) - 0.5) * 1.0 - 0.2
+        front = n[:, 1] > 0.5
+        b[front & (np.abs(q[:, 2] - 1.20) < 0.02)] -= 1.8
+        hnd = front & (np.abs(q[:, 0] - 0.22) < 0.025) & ((np.abs(q[:, 2] - 1.38) < 0.10) | (np.abs(q[:, 2] - 0.98) < 0.13))
+        r[hnd], b[hnd] = I["metal"], -1
+        rust = (q[:, 2] < 0.24) & (n3(q, 8, 5) > 0.5)
+        r[rust], b[rust] = I["rust"], 0
+        return r, b
+    return dict(parts=[tile_part(moved(box((0.66, 0.66, 1.68), 0.03), (0, 0, 0.85)), m)], size=(0.68, 0.68), height=1.7, sight=False)
+
+
+def bed(axis):
+    lng, wid = 2.0, 0.95
+    frame = union(moved(box((lng, wid, 0.16)), (0, 0, 0.30)), *[moved(box((0.07, wid, h)), (x, 0, h / 2)) for x, h in ((-lng / 2, 0.82), (lng / 2, 0.55))])
+    mattress = moved(box((lng - 0.1, wid - 0.06, 0.18), 0.05), (0, 0, 0.46))
+    pillow = moved(ellipsoid((0.22, 0.34, 0.10)), (-lng / 2 + 0.32, 0, 0.58))
+    blanket = moved(box((1.25, wid + 0.02, 0.20), 0.05), (0.30, 0, 0.475))
+
+    def quilt(q, n):
+        chk = (np.floor(q[:, 0] * 5) + np.floor(q[:, 1] * 5)) % 2
+        return np.where(chk > 0, I["blood"], I["deel"]), (n3(q, 5, 3) - 0.5) * 1.0 + 0.5
+    return dict(parts=[_axis_part(axis, frame, mat("wood", 0.7, 2)), _axis_part(axis, mattress, mat("plaster", 0.6, 3)), _axis_part(axis, pillow, mat("white", 0.3, 4)), _axis_part(axis, blanket, quilt)],
+                size=(lng, wid) if axis == "x" else (wid, lng), slice=axis, height=0.8, sight=False)
+
+
+def table():
+    top = moved(box((1.05, 0.75, 0.05), 0.01), (0, 0, 0.72))
+    legs = union(*[moved(box((0.06, 0.06, 0.70)), (x * 0.45, y * 0.31, 0.35)) for x in (-1, 1) for y in (-1, 1)])
+    stuff = union(moved(cylinder(0.10, 0.09, 0.01), (0.2, 0.05, 0.79)), moved(cylinder(0.045, 0.24, 0.01), (-0.2, -0.1, 0.86)))
+    return dict(parts=[tile_part(top, mat("wood", 0.7, 3, bias=0.4)), tile_part(legs, mat("wood", 0.5, 4, bias=-0.4)), tile_part(stuff, mat("ornament", 0.5, 5, bias=0.4))], size=(1.05, 0.75), height=0.75, sight=False)
+
+
+def cabinet(axis):
+    """Orange-lacquered painted chest (avdar)."""
+    lng, dep, h = 1.20, 0.50, 0.78
+
+    def m(q, n):
+        r = np.full(len(q), I["orange"])
+        b = (n3(q, 6, 3) - 0.5) * 0.7
+        front = n[:, 1] > 0.5
+        x, z = q[:, 0], q[:, 2]
+        border = front & ((np.abs(np.abs(x) - 0.54) < 0.03) | (np.abs(z - 0.10) < 0.03) | (np.abs(z - 0.68) < 0.03))
+        r[border], b[border] = I["sash"], 0.4
+        d = np.abs(np.abs(x) - 0.27) + np.abs(z - 0.39) * 1.1
+        orn = front & (((d < 0.21) & (d > 0.14)) | (d < 0.06))
+        r[orn], b[orn] = I["ornament"], 0.7
+        return r, b
+    pics = union(moved(box((0.24, 0.05, 0.30)), (-0.25, -0.1, h + 0.15)), moved(box((0.18, 0.05, 0.22)), (0.18, -0.1, h + 0.11)))
+    return dict(parts=[_front(axis, moved(box((lng, dep, h), 0.02), (0, 0, h / 2)), m), _front(axis, pics, mat("sash", 0.8, 4, bias=-0.6))],
+                size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=0.8, sight=False)
+
+
+def stove():
+    body = moved(box((0.62, 0.46, 0.50), 0.03), (0, 0, 0.40))
+    pipe = moved(cylinder(0.065, 1.7), (-0.18, 0, 1.45))
+    legs = union(*[moved(box((0.05, 0.05, 0.16)), (x * 0.26, y * 0.18, 0.08)) for x in (-1, 1) for y in (-1, 1)])
+
+    def m(q, n):
+        r = np.full(len(q), I["dark"])
+        b = (n3(q, 6, 3) - 0.5) * 1.0 + 0.9
+        door = (n[:, 1] > 0.5) & (np.abs(q[:, 0] - 0.06) < 0.14) & (np.abs(q[:, 2] - 0.40) < 0.12)
+        r[door], b[door] = I["rust"], 0.4
+        return r, b
+    return dict(parts=[tile_part(body, m), tile_part(pipe, mat("metal", 0.7, 4, bias=-0.7)), tile_part(legs, "dark")], size=(0.65, 0.5), height=0.7, sight=False)
+
+
+# --- wall-mounted: origin is the tile's top vertex ("n") or left vertex ("w") ----------------------------------
+def wall_prop(items, axis, lift=0.0, **meta):
+    basis, origin = _wall_basis(axis)
+    parts = [Part(f, m, origin + np.array([0, 0, lift]), basis) for f, m in items]
+    return dict(parts=parts, wall=axis, no_shadow=True, **meta)
+
+
+def door_leaf(axis, style, is_open):
+    s0 = (TILE - DOOR_W) / 2 + 0.07
+    w, h, t = DOOR_W - 0.14, DOOR_H - 0.08, 0.05
+    if is_open:                                     # swung inwards, hinged on the left jamb
+        shape = moved(box((t, w, h)), (s0 + t / 2, -THICK / 2 - w / 2, h / 2))
+        along = lambda q: -(q[:, 1] + THICK / 2)
+        face = lambda n: np.abs(n[:, 0]) > 0.5
+    else:
+        shape = moved(box((w, t, h)), (s0 + w / 2, -THICK / 2, h / 2))
+        along = lambda q: q[:, 0] - s0
+        face = lambda n: np.abs(n[:, 1]) > 0.5
+
+    def m(q, n):
+        a, z, f = along(q), q[:, 2], face(n)
+        name = {"wood": "wood", "steel": "blue"}[style]
+        r = np.full(len(q), I[name])
+        b = (noise.value(a * 3 + 4, z * 0.7 + 4, 6, 32, 5) - 0.5) * 1.1 + 0.3
+        if style == "wood":
+            p = f & (np.abs(a - w / 2) < w / 2 - 0.14) & ((np.abs(z - 0.55) < 0.34) | (np.abs(z - 1.42) < 0.38))
+            edge = p & ~((np.abs(a - w / 2) < w / 2 - 0.19) & ((np.abs(z - 0.55) < 0.29) | (np.abs(z - 1.42) < 0.33)))
+            b[edge] -= 1.3
+        else:
+            rust = n3(q, 7, 3) > 0.66
+            r[rust], b[rust] = I["rust"], 0.2
+            b[f & ((np.abs(z - 0.25) < 0.02) | (np.abs(z - 1.75) < 0.02))] -= 1.2
+        knob = f & (np.abs(a - w + 0.10) < 0.035) & (np.abs(z - 1.0) < 0.05)
+        r[knob], b[knob] = I["sash"], 0.8
+        return r, b
+    return wall_prop([(shape, m)], axis, slice_wall=True)
+
+
+def balcony(axis, enclosed):
+    w, d = TILE - 0.06, 0.85
+    base = moved(box((w, d, 0.14)), (TILE / 2, d / 2, 0.40))
+    front = union(moved(box((w, 0.06, 0.90)), (TILE / 2, d, 0.88)), moved(box((0.06, d, 0.90)), (0.03, d / 2, 0.88)), moved(box((0.06, d, 0.90)), (TILE - 0.03, d / 2, 0.88)))
+
+    def m(q, n):
+        r, b = mat("concrete", 1.1, 3, snow_top=0.55, bias=0.1)(q, n)
+        k = np.where(np.abs(n[:, 1]) > 0.5, q[:, 0], q[:, 1])
+        b[(((k * 5.5) % 1) < 0.18) & (n[:, 2] < 0.5)] -= 0.8
+        return r, b
+    items = [(base, "concrete"), (front, m)]
+    if enclosed:
+        glz = union(moved(box((w, 0.04, 0.95)), (TILE / 2, d, 1.80)), moved(box((0.04, d, 0.95)), (0.03, d / 2, 1.80)), moved(box((0.04, d, 0.95)), (TILE - 0.03, d / 2, 1.80)))
+
+        def g(q, n):
+            k = np.where(np.abs(n[:, 1]) > 0.5, q[:, 0], q[:, 1])
+            fr = ((k * 2.2) % 1 < 0.12) | (np.abs(q[:, 2] - 1.36) < 0.05) | (np.abs(q[:, 2] - 2.24) < 0.05)
+            return np.where(fr, I["white"], I["glass"]), np.where(fr, -0.4, -0.6 + (n3(q, 4, 3) > 0.6) * 0.8)
+        items += [(glz, g), (moved(box((w + 0.08, d + 0.08, 0.06)), (TILE / 2, d / 2, 2.31)), mat("metal", 0.6, 3, snow_top=0.9))]
+    else:
+        laundry = union(moved(box((0.36, 0.02, 0.46)), (0.45, d - 0.12, 1.50)), moved(box((0.28, 0.02, 0.36)), (0.92, d - 0.12, 1.55)))
+        items += [(laundry, mat("deel", 0.7, 3, bias=0.4)), (moved(box((w, 0.015, 0.015)), (TILE / 2, d - 0.12, 1.74)), "dark")]
+    return wall_prop(items, axis)
+
+
+def text_mask(text, size):
+    font = ImageFont.truetype(str(FONT), size)
+    x0, y0, x1, y1 = font.getbbox(text)
+    im = Image.new("L", (x1 - x0, y1 - y0), 0)
+    d = ImageDraw.Draw(im)
+    d.fontmode = "1"
+    d.text((-x0, -y0), text, font=font, fill=255)
+    return np.array(im) > 127
+
+
+def sign(axis, text, tiles, ground, ink, size=16, height=0.72, z=2.18):
+    """Shop sign: one font pixel is exactly one screen pixel on the slanted wall."""
+    mask = text_mask(text, size)
+    w = tiles * TILE - 0.2
+    cols, rows = 32 / np.sqrt(2), 32 * np.cos(np.radians(30))
+
+    def m(q, n):
+        px = np.floor((q[:, 0] - 0.1 - w / 2) * cols + mask.shape[1] / 2).astype(int)
+        py = np.floor((z + height / 2 - q[:, 2]) * rows + mask.shape[0] / 2).astype(int)
+        ok = (px >= 0) & (px < mask.shape[1]) & (py >= 0) & (py < mask.shape[0]) & (n[:, 1] > 0.5)
+        t = np.zeros(len(q), bool)
+        t[ok] = mask[py[ok], px[ok]]
+        r, b = np.full(len(q), I[ground]), (n3(q, 4, 5) - 0.5) * 1.0 - 0.3
+        s = n[:, 2] > 0.5
+        r[s], b[s] = I["snow"], 0.2
+        r[t], b[t] = I[ink], 0.8
+        return r, b
+    return wall_prop([(moved(box((w, 0.10, height), 0.01), (0.1 + w / 2, 0.05, z + height / 2)), m)], axis, tiles=tiles)
+
+
+def entrance_canopy(axis):
+    slab = moved(box((TILE + 0.5, 1.15, 0.12)), (TILE / 2, 0.57, 2.28))
+    posts = union(*[moved(box((0.08, 0.08, 2.25)), (x, 1.05, 1.12)) for x in (-0.12, TILE + 0.12)])
+    return wall_prop([(slab, mat("concrete", 0.8, 3, snow_top=0.95)), (posts, mat("metal", 0.6, 4))], axis)
+
+
+CATALOGUE = {
+    "ger_a": lambda: ger("y"), "ger_b": lambda: ger("x"),
+    "car_blue_x": lambda: hatchback("x", "blue", 2), "car_blue_y": lambda: hatchback("y", "blue", 2),
+    "car_white_x": lambda: hatchback("x", "white", 4), "car_white_y": lambda: hatchback("y", "white", 4),
+    "car_wreck_x": lambda: hatchback("x", "dark", 6, True), "car_red_y": lambda: hatchback("y", "red", 8),
+    "van_x": lambda: van("x"), "van_y": lambda: van("y", "green", 9),
+    "pine_a": lambda: pine(1, 4.4), "pine_b": lambda: pine(5, 3.5), "tree_a": lambda: bare_tree(3, 3.9), "tree_b": lambda: bare_tree(11, 3.3),
+    "street_lamp": street_lamp, "utility_pole": utility_pole, "dumpster": dumpster, "bench": bench, "swing_set": swing_set,
+    "crates": crates, "barrel": barrel, "woodpile": woodpile, "outhouse": outhouse, "road_block": road_block,
+    "shelf_x": lambda: shelf("x"), "shelf_y": lambda: shelf("y"), "counter_x": lambda: counter("x"), "counter_y": lambda: counter("y"),
+    "fridge": fridge, "bed_x": lambda: bed("x"), "bed_y": lambda: bed("y"), "table": table,
+    "cabinet_x": lambda: cabinet("x"), "cabinet_y": lambda: cabinet("y"), "stove": stove,
+    "sign_shop": lambda: sign("n", "ДЭЛГҮҮР", 4, "red", "white"),
+    "sign_bread": lambda: sign("w", "ХҮНС 24", 3, "ornament", "white"),
+    "sign_block": lambda: sign("w", "14-р БАЙР", 3, "ornament", "white", 8, 0.42, 1.95),
+    "canopy_n": lambda: entrance_canopy("n"),
+}
+for _a in ("n", "w"):
+    for _e in (0, 1):
+        CATALOGUE[f"balcony_{'glazed' if _e else 'open'}_{_a}"] = lambda a=_a, e=_e: balcony(a, bool(e))
+    for _s in ("wood", "steel"):
+        for _o in (0, 1):
+            CATALOGUE[f"door_{_s}_{_a}_{'open' if _o else 'closed'}"] = lambda a=_a, s=_s, o=_o: door_leaf(a, s, bool(o))
+
+
+def make(args):
+    name, out = args
+    spec = CATALOGUE[name]()
+    w, h, ox, oy = 340, 340, 170, 230
+    reach = 12.0
+    res = render(spec["parts"], w, h, ox, oy, reach=reach, steps=110, shadows=not spec.get("no_shadow"), outline=0.8,
+                 clip_ground=not spec.get("wall"), ambient=0.42, diffuse=0.50)
+    img = despeckle(res.image())
+    meta = {k: spec[k] for k in ("size", "circle", "slice", "height", "sight", "fade", "wall", "slice_wall", "tiles") if k in spec}
+    for suffix, im in (("", img), ("_shadow", res.shadow_image())):
+        bb = im.getbbox()
+        if bb is None:
+            continue
+        im.crop(bb).save(Path(out) / f"{name}{suffix}.png", optimize=True)
+        meta["origin" + suffix] = [ox - bb[0], oy - bb[1]]
+    return name, meta
+
+
+def build_all(out: Path, only=None, pool=None):
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "props.json"
+    metas = json.loads(path.read_text()) if path.exists() and only else {}
+    names = [n for n in CATALOGUE if not only or any(n.startswith(o) for o in only)]
+    for name, meta in pool.imap(make, [(n, str(out)) for n in names]):
+        metas[name] = meta
+    path.write_text(json.dumps({k: metas[k] for k in CATALOGUE if k in metas}, indent=1) + "\n")
+    print("props", len(names))
+
+
+if __name__ == "__main__":
+    with Pool() as pool:
+        build_all(Path(sys.argv[1]), sys.argv[2:] or None, pool)

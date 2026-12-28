@@ -1,0 +1,215 @@
+{
+  "ground_rows": [
+    "snow",
+    "trampled",
+    "asphalt",
+    "pavers",
+    "screed",
+    "boards",
+    "lino",
+    "rug",
+    "roof"
+  ],
+  "period": 4,
+  "decals": [
+    "lane_x",
+    "lane_y",
+    "zebra_x",
+    "zebra_y",
+    "track_x",
+    "track_y",
+    "steps_x",
+    "steps_y",
+    "grass_0",
+    "grass_1",
+    "grass_2",
+    "manhole",
+    "blood",
+    "blood_drag",
+    "litter",
+    "rubble"
+  ],
+  "walls": {
+    "cell": [
+      24,
+      104
+    ],
+    "base": 84,
+    "columns": [
+      "n_left",
+      "n_right",
+      "w_left",
+      "w_right"
+    ],
+    "rows": {
+      "panel_solid": {
+        "row": 0,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "panel_window": {
+        "row": 1,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "panel_door": {
+        "row": 2,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "panel_stub": {
+        "row": 3,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "panel_stub_door": {
+        "row": 4,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "shop_solid": {
+        "row": 5,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "shop_window": {
+        "row": 6,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "shop_door": {
+        "row": 7,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "shop_stub": {
+        "row": 8,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "shop_stub_door": {
+        "row": 9,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "stair_solid": {
+        "row": 10,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "stair_window": {
+        "row": 11,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "stair_door": {
+        "row": 12,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "stair_stub": {
+        "row": 13,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "stair_stub_door": {
+        "row": 14,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "flat_solid": {
+        "row": 15,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "flat_window": {
+        "row": 16,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "flat_door": {
+        "row": 17,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "flat_stub": {
+        "row": 18,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "flat_stub_door": {
+        "row": 19,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "store_solid": {
+        "row": 20,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "store_window": {
+        "row": 21,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "store_door": {
+        "row": 22,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "store_stub": {
+        "row": 23,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "store_stub_door": {
+        "row": 24,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "panel_boarded": {
+        "row": 25,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "shop_display": {
+        "row": 26,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "fence_solid": {
+        "row": 27,
+        "solid": true,
+        "sight": true,
+        "door": false
+      }
+    }
+  }
+}

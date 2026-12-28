@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_wp340"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/cabinet_x_shadow.png" id="2_2f3m2"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_7k0rx"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/cabinet_x.png" id="4_qjd2f"]
+
+[node name="CabinetX" type="StaticBody2D" unique_id=1555257141]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_wp340")
+cover_rect = Rect2(-19, -36, 38, 45)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=484668348]
+z_index = -10
+texture = ExtResource("2_2f3m2")
+centered = false
+offset = Vector2(-18, -14)
+
+[node name="Visual" type="Node2D" parent="." unique_id=1625552422]
+y_sort_enabled = true
+script = ExtResource("3_7k0rx")
+texture = ExtResource("4_qjd2f")
+origin = Vector2(19, 36)
+span = Vector2(-13.57644, 13.57644)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=891991602]
+polygon = PackedVector2Array(-7.919597, -9.6166525, 19.233305, 3.9597986, 7.919597, 9.6166525, -19.233305, -3.9597986)

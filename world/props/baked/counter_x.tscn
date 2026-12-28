@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_m3d1f"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/counter_x_shadow.png" id="2_3uocc"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_80a1x"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/counter_x.png" id="4_uy045"]
+
+[node name="CounterX" type="StaticBody2D" unique_id=1849258398]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_m3d1f")
+cover_rect = Rect2(-39, -46, 78, 64)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=255012941]
+z_index = -10
+texture = ExtResource("2_3uocc")
+centered = false
+offset = Vector2(-36, -26)
+
+[node name="Visual" type="Node2D" parent="." unique_id=930759079]
+y_sort_enabled = true
+script = ExtResource("3_80a1x")
+texture = ExtResource("4_uy045")
+origin = Vector2(39, 46)
+span = Vector2(-30.54699, 30.54699)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1249375437]
+polygon = PackedVector2Array(-23.532515, -18.780758, 37.561516, 11.766257, 23.532515, 18.780758, -37.561516, -11.766257)

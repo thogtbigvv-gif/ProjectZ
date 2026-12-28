@@ -1,0 +1,49 @@
+{
+  "cell": 64,
+  "origin": [
+    32,
+    54
+  ],
+  "directions": [
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne"
+  ],
+  "actions": {
+    "idle": {
+      "frames": 4,
+      "fps": 3,
+      "loop": true,
+      "speed": 0
+    },
+    "walk": {
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "speed": 0.6
+    },
+    "chase": {
+      "frames": 8,
+      "fps": 9,
+      "loop": true,
+      "speed": 1.35
+    },
+    "attack": {
+      "frames": 6,
+      "fps": 9,
+      "loop": false,
+      "speed": 0
+    },
+    "stagger": {
+      "frames": 4,
+      "fps": 8,
+      "loop": false,
+      "speed": 0
+    }
+  }
+}

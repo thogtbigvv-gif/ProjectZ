@@ -1,0 +1,47 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://entities/player/player.gd" id="1"]
+[ext_resource type="Resource" path="res://entities/player/player_config.tres" id="2"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="3"]
+[ext_resource type="Script" path="res://components/stamina_component.gd" id="4"]
+[ext_resource type="Script" path="res://entities/player/player_input.gd" id="5"]
+[ext_resource type="Script" path="res://components/interaction_detector.gd" id="6"]
+[ext_resource type="Script" path="res://components/directional_animator.gd" id="7"]
+[ext_resource type="SpriteFrames" path="res://assets/prototype/characters/survivor/survivor_frames.tres" id="8"]
+[ext_resource type="Texture2D" path="res://assets/prototype/fx/blob_shadow.png" id="9"]
+
+[sub_resource type="ConvexPolygonShape2D" id="feet"]
+points = PackedVector2Array(8.000, 0.000, 6.928, 2.000, 4.000, 3.464, 0.000, 4.000, -4.000, 3.464, -6.928, 2.000, -8.000, 0.000, -6.928, -2.000, -4.000, -3.464, -0.000, -4.000, 4.000, -3.464, 6.928, -2.000)
+
+[node name="Player" type="CharacterBody2D" groups=["player"]]
+collision_layer = 2
+collision_mask = 37
+motion_mode = 1
+script = ExtResource("1")
+config = ExtResource("2")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+z_index = -9
+texture = ExtResource("9")
+
+[node name="Animator" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("8")
+animation = &"idle_s"
+centered = false
+offset = Vector2(-32, -54)
+script = ExtResource("7")
+
+[node name="Feet" type="CollisionShape2D" parent="."]
+shape = SubResource("feet")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="Stamina" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="Input" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="Interactor" type="Area2D" parent="."]
+script = ExtResource("6")

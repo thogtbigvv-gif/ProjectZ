@@ -1,0 +1,341 @@
+"""Posed 3D characters rendered to 8-direction sprite sheets.
+
+Sheet layout (the contract any replacement art must follow):
+  one PNG per action, rows = directions E,SE,S,SW,W,NW,N,NE, columns = frames,
+  64x64 cells, feet centred on pixel (32, 54).
+"""
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import dataclass, field, replace
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+import noise
+import palette as pal
+from render import Part, box, cut, despeckle, ellipsoid, limb, moved, render, union, yaw_basis
+
+CELL, ORIGIN = 64, (32, 54)
+DIRS = ["e", "se", "s", "sw", "w", "nw", "n", "ne"]
+sin, cos, pi = np.sin, np.cos, np.pi
+
+
+@dataclass
+class Pose:
+    lean: float = 0.05
+    roll: float = 0.0
+    twist: float = 0.0
+    hips: tuple = (0.0, 0.0)          # left, right; + = forward
+    knees: tuple = (0.06, 0.06)
+    shoulders: tuple = (0.0, 0.0)
+    elbows: tuple = (0.25, 0.25)
+    spread: tuple = (0.16, 0.16)
+    head_pitch: float = 0.0
+    head_roll: float = 0.0
+    lift: float = 0.0
+    shift: float = 0.0
+    fall: float = 0.0                 # 0 upright, 1 flat on the back
+    extra: dict = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Rig:
+    f: dict
+    pelvis: np.ndarray
+    chest: np.ndarray
+    neck: np.ndarray
+    head: np.ndarray
+    torso_basis: np.ndarray
+    head_basis: np.ndarray
+
+
+def _rot(pitch, roll, yaw):
+    cp, sp, cr, sr, cy, sy = cos(pitch), sin(pitch), cos(roll), sin(roll), cos(yaw), sin(yaw)
+    p = np.array([[cp, 0, -sp], [0, 1, 0], [sp, 0, cp]])     # rows: fwd, right, up
+    r = np.array([[1, 0, 0], [0, cr, sr], [0, -sr, cr]])
+    y = np.array([[cy, sy, 0], [-sy, cy, 0], [0, 0, 1]])
+    return r @ p @ y
+
+
+def solve(p: Pose) -> Rig:
+    """Forward kinematics in body space (x fwd, y right, z up); feet planted on z=0."""
+    j = {}
+    pelvis = np.array([p.shift, 0, 0.86])
+    for s, side in ((-1, "l"), (1, "r")):
+        i = 0 if s < 0 else 1
+        hip = pelvis + [0, s * 0.095, 0]
+        a, k = p.hips[i], p.knees[i]
+        knee = hip + 0.42 * np.array([sin(a), 0, -cos(a)])
+        ankle = knee + 0.38 * np.array([sin(a - k), 0, -cos(a - k)])
+        toe_pitch = np.clip(a - k, -0.9, 0.5) * 0.7
+        toe = ankle + 0.15 * np.array([cos(toe_pitch), 0, sin(toe_pitch)])
+        j[f"hip_{side}"], j[f"knee_{side}"], j[f"ankle_{side}"], j[f"toe_{side}"] = hip, knee, ankle, toe
+    tb = _rot(p.lean, p.roll, p.twist)
+    chest = pelvis + 0.46 * tb[2]
+    neck = pelvis + 0.60 * tb[2]
+    for s, side in ((-1, "l"), (1, "r")):
+        i = 0 if s < 0 else 1
+        sh = chest + tb[1] * s * 0.215 + tb[2] * 0.04
+        a, o, e = p.shoulders[i], p.spread[i], p.elbows[i]
+        up = np.array([sin(a) * cos(o), s * sin(o), -cos(a) * cos(o)]) @ tb
+        fo = np.array([sin(a + e) * cos(o * 0.4), s * sin(o * 0.4), -cos(a + e) * cos(o * 0.4)]) @ tb
+        elbow = sh + 0.25 * up
+        j[f"sh_{side}"], j[f"el_{side}"], j[f"ha_{side}"] = sh, elbow, elbow + 0.25 * fo
+    hb = _rot(p.lean * 0.4 + p.head_pitch, p.roll * 0.5 + p.head_roll, p.twist * 0.3)
+    head = neck + 0.135 * hb[2] + 0.015 * hb[0]
+    low = min(j["ankle_l"][2], j["ankle_r"][2], j["toe_l"][2], j["toe_r"][2]) - 0.075
+    dz = np.array([0, 0, -low + p.lift])
+    out = {k: v + dz for k, v in j.items()}
+    pelvis, chest, neck, head = pelvis + dz, chest + dz, neck + dz, head + dz
+    if p.fall > 0:
+        ang = p.fall * pi / 2
+        m = np.array([[cos(ang), 0, -sin(ang)], [0, 1, 0], [sin(ang), 0, cos(ang)]])
+
+        def tip(v):
+            return m @ v + np.array([0.80, 0, 0.13]) * p.fall
+        out = {k: tip(v) for k, v in out.items()}
+        pelvis, chest, neck, head = tip(pelvis), tip(chest), tip(neck), tip(head)
+        tb, hb = tb @ m.T, hb @ m.T
+    return Rig(out, pelvis, chest, neck, head, tb, hb)
+
+
+def _const(name, n):
+    return np.full(n, pal.INDEX[name])
+
+
+# --- outfits --------------------------------------------------------------------
+def survivor(p: Pose) -> list[Part]:
+    g = solve(p)
+    j, tb, hb = g.f, g.torso_basis, g.head_basis
+
+    def jacket(q, n):
+        seam = np.abs(((q[:, 2] + 0.02) % 0.13) - 0.065) > 0.052   # quilting
+        zip_ = (np.abs(q[:, 1]) < 0.018) & (n[:, 0] > 0.3)
+        r = np.where(zip_, pal.INDEX["dark"], pal.INDEX["jacket"])
+        return r, np.where(seam & ~zip_, -0.9, 0.25)
+
+    def face(q, n):
+        r = _const("skin", len(q))
+        b = np.full(len(q), 0.15)
+        fwd = q[:, 0] > 0.06
+        eyes = fwd & (np.abs(np.abs(q[:, 1]) - 0.052) < 0.022) & (np.abs(q[:, 2] - 0.012) < 0.022)
+        stubble = fwd & (q[:, 2] < -0.055)
+        hair = (q[:, 0] < -0.01) & (q[:, 2] > -0.09)
+        r[hair] = pal.INDEX["dark"]
+        r[eyes], b[eyes] = pal.INDEX["dark"], -3
+        b[stubble] = -1.0
+        return r, b
+
+    def beanie(q, n):
+        cuff = q[:, 2] < 0.035
+        rib = np.abs((np.arctan2(q[:, 1], q[:, 0]) * 3.2) % 1 - 0.5) > 0.36
+        return np.where(cuff, pal.INDEX["fur"], pal.INDEX["wood"]), np.where(cuff, -0.2, np.where(rib, -0.7, 0.1))
+
+    def trousers(q, n):
+        return _const("jeans", len(q)), np.full(len(q), 0.2)
+
+    parts = [Part(ellipsoid((0.135, 0.135, 0.150)), face, g.head, hb)]
+    parts.append(Part(cut(ellipsoid((0.152, 0.152, 0.165)), moved(box((0.6, 0.6, 0.4)), (0, 0, -0.18))), beanie,
+                      g.head + hb[2] * 0.02 - hb[0] * 0.012, hb))
+    torso = union(moved(ellipsoid((0.150, 0.205, 0.30)), (0, 0, 0.32)), moved(ellipsoid((0.145, 0.185, 0.17)), (0, 0, 0.04)), k=0.08)
+    parts.append(Part(torso, jacket, g.pelvis, tb))
+    parts.append(Part(ellipsoid((0.135, 0.150, 0.065)), "fur", g.neck - tb[2] * 0.01 - tb[0] * 0.02, tb))
+    pack = union(box((0.17, 0.27, 0.36), 0.05), moved(box((0.10, 0.20, 0.14), 0.04), (-0.09, 0, -0.07)), k=0.02)
+
+    def pack_mat(q, n):
+        flap = q[:, 2] > 0.09
+        return np.where(np.abs(q[:, 2] - 0.09) < 0.018, pal.INDEX["dark"], pal.INDEX["pack"]), np.where(flap, 0.4, -0.2)
+    parts.append(Part(pack, pack_mat, g.pelvis + tb[2] * 0.33 - tb[0] * 0.215, tb))
+    for s in ("l", "r"):
+        parts.append(Part(limb(j[f"sh_{s}"], j[f"el_{s}"], 0.078, 0.066), "jacket"))
+        parts.append(Part(limb(j[f"el_{s}"], j[f"ha_{s}"], 0.066, 0.056), "jacket"))
+        parts.append(Part(moved(ellipsoid((0.058, 0.058, 0.062)), j[f"ha_{s}"] + (j[f"ha_{s}"] - j[f"el_{s}"]) * 0.18), "dark"))
+        parts.append(Part(union(limb(j[f"hip_{s}"], j[f"knee_{s}"], 0.098, 0.076), limb(j[f"knee_{s}"], j[f"ankle_{s}"], 0.076, 0.062)), trousers))
+        shaft = j[f"ankle_{s}"] + (j[f"knee_{s}"] - j[f"ankle_{s}"]) * 0.35
+        parts.append(Part(union(limb(shaft, j[f"ankle_{s}"], 0.076, 0.074), limb(j[f"ankle_{s}"], j[f"toe_{s}"], 0.074, 0.062)), "pack"))
+    return parts
+
+
+def walker(p: Pose) -> list[Part]:
+    """An elderly herder in a torn winter deel, sash still tied."""
+    g = solve(p)
+    j, tb, hb = g.f, g.torso_basis, g.head_basis
+
+    def grime(q, seed):
+        return noise.value(q[:, 1] * 2 + 7, q[:, 2] * 2 + 5, 6, 32, seed)
+
+    def deel(q, n):
+        r = _const("deel", len(q))
+        b = np.where(grime(q, 3) > 0.62, -0.9, 0.1)
+        hem = (n[:, 0] > 0.15) & (np.abs(q[:, 1] - 0.09 + (q[:, 2] - 0.25) * 0.35) < 0.02) & (q[:, 2] > 0.18)
+        r[hem], b[hem] = pal.INDEX["sash"], -0.4                      # diagonal enger trim
+        gore = (n[:, 0] > 0.0) & (grime(q, 11) > 0.66) & (q[:, 2] > 0.05)
+        r[gore], b[gore] = pal.INDEX["blood"], 0.6
+        return r, b
+
+    def skirt(q, n):
+        r = _const("deel", len(q))
+        b = np.where(grime(q, 5) > 0.6, -0.8, 0.0)
+        low = q[:, 2] < 0.40 + 0.05 * np.sin(q[:, 1] * 40)
+        r[low], b[low] = pal.INDEX["dirt"], -0.6                       # frozen mud at the hem
+        return r, b
+
+    def face(q, n):
+        r = _const("deadskin", len(q))
+        b = np.where(grime(q, 9) > 0.6, -0.7, 0.35)
+        fwd = q[:, 0] > 0.05
+        eyes = fwd & (np.abs(np.abs(q[:, 1]) - 0.052) < 0.026) & (np.abs(q[:, 2] - 0.012) < 0.026)
+        mouth = fwd & (np.abs(q[:, 1] + 0.01) < 0.045) & (np.abs(q[:, 2] + 0.075) < 0.022)
+        hair = (q[:, 0] < 0.02) & (q[:, 2] > -0.06) | (q[:, 2] > 0.075 + 0.02 * np.sin(q[:, 1] * 60))
+        r[hair], b[hair] = pal.INDEX["dark"], 0.8
+        r[eyes], b[eyes] = pal.INDEX["dark"], -4
+        r[mouth], b[mouth] = pal.INDEX["blood"], 0
+        return r, b
+
+    parts = [Part(ellipsoid((0.132, 0.130, 0.150)), face, g.head, hb)]
+    torso = union(moved(ellipsoid((0.145, 0.205, 0.29)), (0, 0, 0.31)), moved(ellipsoid((0.14, 0.175, 0.17)), (0, 0, 0.06)), k=0.08)
+    parts.append(Part(torso, deel, g.pelvis, tb))
+    parts.append(Part(ellipsoid((0.10, 0.11, 0.055)), "deel", g.neck - tb[2] * 0.005, tb))
+    parts.append(Part(union(ellipsoid((0.168, 0.196, 0.055))), "sash", g.pelvis + tb[2] * 0.085, tb))
+    parts.append(Part(limb(g.pelvis + tb[2] * 0.07 + tb[0] * 0.13 + tb[1] * 0.12,
+                           g.pelvis - np.array([0, 0, 0.20]) + tb[0] * 0.17 + tb[1] * 0.13, 0.026, 0.030), "sash"))
+    legs = []
+    for s in ("l", "r"):
+        mid = j[f"knee_{s}"] + (j[f"ankle_{s}"] - j[f"knee_{s}"]) * 0.22
+        legs.append(limb(j[f"hip_{s}"], mid, 0.120, 0.150))
+    parts.append(Part(union(*legs, k=0.10), skirt))
+    for s in ("l", "r"):
+        torn = s == "r"
+        parts.append(Part(limb(j[f"sh_{s}"], j[f"el_{s}"], 0.080, 0.070), "deel"))
+        el, ha = j[f"el_{s}"], j[f"ha_{s}"]
+        if torn:
+            parts.append(Part(limb(el, ha, 0.048, 0.040), "deadskin"))
+        else:
+            parts.append(Part(limb(el, el + (ha - el) * 0.85, 0.072, 0.066), "deel"))
+        parts.append(Part(moved(ellipsoid((0.052, 0.052, 0.060)), ha + (ha - el) * 0.18), "deadskin"))
+        parts.append(Part(union(limb(j[f"knee_{s}"], j[f"ankle_{s}"], 0.070, 0.070), limb(j[f"ankle_{s}"], j[f"toe_{s}"], 0.074, 0.056)), "wood"))
+    return parts
+
+
+# --- animation --------------------------------------------------------------------
+def _gait(t, a, k0, k1):
+    hips = (a * sin(t), a * sin(t + pi))
+    knees = (k0 + k1 * max(0, cos(t)), k0 + k1 * max(0, cos(t + pi)))
+    return hips, knees
+
+
+def sv_idle(t):
+    b = sin(t)
+    return Pose(lean=0.04 + 0.015 * b, hips=(0.05, -0.05), shoulders=(0.02 + 0.03 * b, 0.02 - 0.03 * b), elbows=(0.30, 0.30), spread=(0.17 + 0.02 * b,) * 2)
+
+
+def sv_walk(t):
+    h, k = _gait(t, 0.46, 0.08, 0.75)
+    return Pose(lean=0.07, twist=0.10 * sin(t), hips=h, knees=k, shoulders=(-0.50 * sin(t), 0.50 * sin(t)), elbows=(0.45, 0.45), spread=(0.14, 0.14))
+
+
+def sv_run(t):
+    h, k = _gait(t, 0.70, 0.20, 1.40)
+    return Pose(lean=0.30, twist=0.18 * sin(t), hips=(h[0] + 0.12, h[1] + 0.12), knees=k, shoulders=(-0.95 * sin(t), 0.95 * sin(t)),
+                elbows=(1.45, 1.45), spread=(0.18, 0.18), head_pitch=-0.12, lift=0.05 * abs(cos(t)))
+
+
+def sv_shove(u):
+    w = [0.25, 0.7, 1.0, 0.9, 0.35][int(u)]
+    e = [1.9, 1.2, 0.15, 0.3, 0.8][int(u)]
+    return Pose(lean=0.02 + 0.24 * w, hips=(0.38 * w, -0.32 * w), knees=(0.30 * w + 0.06, 0.12), shoulders=(1.35 * max(w, 0.45),) * 2,
+                elbows=(e, e), spread=(0.10, 0.10))
+
+
+def sv_hurt(u):
+    w = [1.0, 0.75, 0.3][int(u)]
+    return Pose(lean=-0.28 * w, twist=0.35 * w, hips=(0.20 * w, -0.15 * w), knees=(0.25 * w, 0.25 * w), shoulders=(0.7 * w, 0.3 * w),
+                elbows=(1.2 * w + 0.2, 0.9 * w + 0.2), spread=(0.35, 0.35), head_pitch=-0.15 * w)
+
+
+def sv_death(u):
+    w = [0.05, 0.22, 0.50, 0.82, 1.0, 1.0][int(u)]
+    return Pose(lean=0.05 - 0.15 * w, hips=(0.25 * w, 0.05), knees=(0.55 * w, 0.2 * w), shoulders=(0.9 * (1 - w) + 0.2, 0.4), elbows=(0.6, 0.5),
+                spread=(0.5 * w + 0.1, 0.7 * w + 0.1), fall=w, head_roll=0.3 * w)
+
+
+def zb_idle(t):
+    b = sin(t)
+    return Pose(lean=0.16 + 0.03 * b, roll=0.06 * sin(t + 0.8), hips=(0.10, -0.08), knees=(0.18, 0.14), shoulders=(0.20 + 0.05 * b, 0.05), elbows=(0.30, 0.55),
+                spread=(0.10, 0.16), head_pitch=0.22, head_roll=0.28 + 0.05 * b)
+
+
+def zb_walk(t):
+    h = (0.36 * sin(t), 0.20 * sin(t + pi) - 0.06)
+    k = (0.14 + 0.50 * max(0, cos(t)), 0.10 + 0.14 * max(0, cos(t + pi)))
+    return Pose(lean=0.17 + 0.03 * cos(2 * t), roll=0.13 * sin(t), hips=h, knees=k, shoulders=(0.15 - 0.22 * sin(t), 0.30 + 0.10 * sin(t)),
+                elbows=(0.35, 0.95), spread=(0.12, 0.14), head_pitch=0.15, head_roll=0.26 + 0.10 * sin(t))
+
+
+def zb_chase(t):
+    h = (0.44 * sin(t), 0.30 * sin(t + pi))
+    k = (0.16 + 0.62 * max(0, cos(t)), 0.12 + 0.28 * max(0, cos(t + pi)))
+    return Pose(lean=0.26, roll=0.12 * sin(t), twist=0.10 * sin(t), hips=h, knees=k, shoulders=(1.25 + 0.10 * sin(t), 1.05 - 0.12 * sin(t)),
+                elbows=(0.30, 0.45), spread=(0.10, 0.14), head_pitch=-0.10, head_roll=0.16)
+
+
+def zb_attack(u):
+    w = [0.0, -0.5, 0.35, 1.0, 0.7, 0.2][int(u)]
+    return Pose(lean=0.16 + 0.32 * max(w, 0) - 0.14 * max(-w, 0), hips=(0.34 * abs(w), -0.22), knees=(0.30 * abs(w) + 0.1, 0.16),
+                shoulders=(1.75 - 0.75 * w, 1.60 - 0.75 * w), elbows=(0.75 - 0.55 * max(w, 0),) * 2, spread=(0.14, 0.14),
+                head_pitch=-0.18 + 0.25 * max(w, 0), head_roll=0.12)
+
+
+def zb_stagger(u):
+    w = [0.7, 1.0, 0.7, 0.3][int(u)]
+    return Pose(lean=0.12 - 0.50 * w, twist=-0.30 * w, hips=(-0.35 * w, 0.30 * w), knees=(0.35 * w + 0.1, 0.45 * w + 0.1), shoulders=(1.0 * w, 0.6 * w),
+                elbows=(0.5, 0.6), spread=(0.55 * w + 0.1, 0.65 * w + 0.1), head_pitch=-0.25 * w, head_roll=0.2)
+
+
+CYC = 2 * pi
+# action: (pose function, frames, fps, loops, reference ground speed m/s or 0)
+SETS = {
+    "survivor": (survivor, {
+        "idle": (sv_idle, 4, 4, True, 0), "walk": (sv_walk, 8, 10, True, 1.7), "run": (sv_run, 8, 13, True, 3.7),
+        "shove": (sv_shove, 5, 14, False, 0), "hurt": (sv_hurt, 3, 10, False, 0), "death": (sv_death, 6, 9, False, 0)}),
+    "walker": (walker, {
+        "idle": (zb_idle, 4, 3, True, 0), "walk": (zb_walk, 8, 6, True, 0.6), "chase": (zb_chase, 8, 9, True, 1.35),
+        "attack": (zb_attack, 6, 9, False, 0), "stagger": (zb_stagger, 4, 8, False, 0)}),
+}
+
+
+def frame(args):
+    name, action, d, i = args
+    build, actions = SETS[name]
+    fn, n, _, loop, _ = actions[action]
+    pose = fn(i / n * CYC if loop else i)
+    basis = yaw_basis(d * 45.0)
+    parts = [replace(q, pos=q.pos @ basis, basis=q.basis @ basis) for q in build(pose)]
+    res = render(parts, CELL, CELL, *ORIGIN, reach=4.0, steps=48, ambient=0.46, diffuse=0.50, shadows=False, crease=0.07)
+    return despeckle(res.image())
+
+
+def build_all(out: Path, only=None, pool=None):
+    for name, (_, actions) in SETS.items():
+        meta = {"cell": CELL, "origin": ORIGIN, "directions": DIRS, "actions": {}}
+        (out / name).mkdir(parents=True, exist_ok=True)
+        for action, (_, n, fps, loop, speed) in actions.items():
+            meta["actions"][action] = {"frames": n, "fps": fps, "loop": loop, "speed": speed}
+            if only and action not in only:
+                continue
+            jobs = [(name, action, d, i) for d in range(8) for i in range(n)]
+            sheet = Image.new("RGBA", (CELL * n, CELL * 8))
+            for job, im in zip(jobs, pool.map(frame, jobs)):
+                sheet.paste(im, (job[3] * CELL, job[2] * CELL))
+            sheet.save(out / name / f"{action}.png", optimize=True)
+        (out / name / "sheet.json").write_text(json.dumps(meta, indent=2) + "\n")
+        print("character", name)
+
+
+if __name__ == "__main__":
+    with Pool() as pool:
+        build_all(Path(sys.argv[1]), sys.argv[2:] or None, pool)

@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/door.gd" id="1_gi3it"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="2_7h41r"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_wood_w_closed.png" id="3_p33ch"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_wood_w_open.png" id="4_fxbaw"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="5_q1748"]
+
+[node name="Door" type="Node2D" unique_id=500937488]
+y_sort_enabled = true
+script = ExtResource("1_gi3it")
+
+[node name="Closed" type="Node2D" parent="." unique_id=2074969391]
+y_sort_enabled = true
+script = ExtResource("2_7h41r")
+texture = ExtResource("3_p33ch")
+origin = Vector2(29, 53)
+slope = -0.5
+span = Vector2(-32, 0)
+
+[node name="Open" type="Node2D" parent="." unique_id=1992611652]
+visible = false
+y_sort_enabled = true
+script = ExtResource("2_7h41r")
+texture = ExtResource("4_fxbaw")
+origin = Vector2(49, 53)
+span = Vector2(-47.2, -26.4)
+base_y = 26.4
+
+[node name="Leaf" type="StaticBody2D" parent="." unique_id=234649943]
+collision_layer = 48
+collision_mask = 0
+
+[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=1904775567]
+polygon = PackedVector2Array(-27.84, 13.92, -4.16, 2.08, -7.3599997, 0.4799999, -31.04, 12.32)
+
+[node name="Interactable" type="Area2D" parent="." unique_id=357376247]
+position = Vector2(-16, 8)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("5_q1748")
+prompt_key = "ACTION_OPEN_DOOR"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=302855496]
+polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

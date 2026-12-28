@@ -1,0 +1,11 @@
+keys,en,mn
+ACTION_USE,Use,Ашиглах
+ACTION_OPEN_DOOR,Open door,Хаалга нээх
+ACTION_CLOSE_DOOR,Close door,Хаалга хаах
+HINT_CONTROLS,"WASD move   Shift run   Left click shove   E use   Wheel zoom   Esc pause","WASD явах   Shift гүйх   Зүүн товч түлхэх   E ашиглах   Дугуй томруулах   Esc зогсоох"
+PAUSED_TITLE,PAUSED,ТҮР ЗОГССОН
+PAUSED_KEYS,Press Esc to continue,Үргэлжлүүлэх бол Esc дар
+PAUSED_TOUCH,Tap to continue,Үргэлжлүүлэх бол дэлгэцэд хүр
+DEATH_TITLE,YOU DIED,ЧИ ҮХЛЭЭ
+DEATH_KEYS,Press E to try again,Дахин эхлэх бол E дар
+DEATH_TOUCH,Tap to try again,Дахин эхлэх бол дэлгэцэд хүр

@@ -1,0 +1,129 @@
+class_name PropBaker
+extends RefCounted
+## props.json + PNGs -> one scene per prop, plus door scenes.
+
+const DIR := "res://world/props/baked/"
+const PX_PER_AXIS_M := 22.6274      # screen x per metre along a tile axis
+const SHADOW_Z := -10
+const TALL_ENOUGH_TO_HIDE := 1.6
+
+
+func run() -> bool:
+	var ok := true
+	var props := BakeUtil.read_json(BakeUtil.ART + "props/props.json")
+	for prop_name: String in props:
+		var info: Dictionary = props[prop_name]
+		if prop_name.begins_with("door_"):
+			continue
+		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info)
+		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
+		root.free()
+	for style: String in ["wood", "steel"]:
+		for axis: String in ["n", "w"]:
+			var door := _door(style, axis, props)
+			ok = BakeUtil.save_scene(door, DIR + "door_%s_%s.tscn" % [style, axis]) and ok
+			door.free()
+	return ok
+
+
+func _solid(prop_name: String, info: Dictionary) -> Node2D:
+	var root := Prop.new()
+	root.name = prop_name.to_pascal_case()
+	root.y_sort_enabled = true
+	root.collision_layer = CollisionLayers.WORLD | (CollisionLayers.SIGHT if info.get("sight", false) else 0)
+	root.collision_mask = 0
+	if info.has("origin_shadow"):
+		var shadow := _sprite(_texture(prop_name + "_shadow"), BakeUtil.vec(info.origin_shadow))
+		shadow.z_index = SHADOW_Z
+		BakeUtil.add(root, shadow, "Shadow")
+	var texture := _texture(prop_name)
+	var origin := BakeUtil.vec(info.origin)
+	var visual: Node2D
+	if info.has("slice"):
+		var along_x: bool = info.slice == "x"
+		var length: float = info.size[0] if along_x else info.size[1]
+		visual = _sliced(texture, origin, 0.5 if along_x else -0.5, Vector2(-0.5, 0.5) * length * PX_PER_AXIS_M, 0.0)
+	else:
+		visual = _sprite(texture, origin)
+	BakeUtil.add(root, visual, "Visual")
+	var shape := CollisionPolygon2D.new()
+	shape.polygon = Iso.ground_circle(info.circle) if info.has("circle") else Iso.ground_box(BakeUtil.vec(info.size))
+	BakeUtil.add(root, shape, "Shape")
+	root.cover_rect = Rect2(-origin, texture.get_size())
+	root.fades = info.height >= TALL_ENOUGH_TO_HIDE and texture.get_width() > 40 and not prop_name.begins_with("tree") and not prop_name.begins_with("swing")
+	return root
+
+
+## Signs, canopies, balconies: no collision, sorted by the edge they hang on.
+func _mounted(prop_name: String, info: Dictionary) -> Node2D:
+	var root := MountedProp.new()
+	root.name = prop_name.to_pascal_case()
+	root.y_sort_enabled = true
+	# Sort at the end nearest the viewer, or the wall tiles further along would cover it.
+	var reach := 22.0 if prop_name.begins_with("canopy") else 9.0
+	if info.wall == "n":
+		reach += (int(info.get("tiles", 1)) - 1) * Iso.HALF_TILE.y
+	var visual := _sprite(_texture(prop_name), BakeUtil.vec(info.origin))
+	visual.position.y = reach
+	visual.offset.y -= reach
+	root.base_offset = visual.offset
+	BakeUtil.add(root, visual, "Visual")
+	return root
+
+
+func _door(style: String, axis: String, props: Dictionary) -> Node2D:
+	var root := Door.new()
+	root.name = "Door"
+	root.y_sort_enabled = true
+	var north := axis == "n"
+	var closed_name := "door_%s_%s_closed" % [style, axis]
+	var open_name := "door_%s_%s_open" % [style, axis]
+	var closed := _sliced(_texture(closed_name), BakeUtil.vec(props[closed_name].origin),
+			0.5 if north else -0.5, Vector2(0, 32) if north else Vector2(-32, 0), 0.0)
+	BakeUtil.add(root, closed, "Closed")
+	var open := _sliced(_texture(open_name), BakeUtil.vec(props[open_name].origin),
+			-0.5 if north else 0.5, Vector2(5.6, 26.4) if north else Vector2(-47.2, -26.4), 5.6 if north else 26.4)
+	open.visible = false
+	BakeUtil.add(root, open, "Open")
+	var from := Vector2.ZERO if north else Vector2(-32, 16)
+	var to := Vector2(32, 16) if north else Vector2.ZERO
+	var back := Vector2(3.2, -1.6) if north else Vector2(-3.2, -1.6)
+	var leaf := StaticBody2D.new()
+	leaf.collision_layer = CollisionLayers.DOOR | CollisionLayers.SIGHT
+	leaf.collision_mask = 0
+	BakeUtil.add(root, leaf, "Leaf")
+	var shape := CollisionPolygon2D.new()
+	var a := from.lerp(to, 0.13)
+	var b := from.lerp(to, 0.87)
+	shape.polygon = PackedVector2Array([a, b, b + back, a + back])
+	BakeUtil.add(leaf, shape, "Shape")
+	var interactable := Interactable.new()
+	interactable.position = from.lerp(to, 0.5)
+	interactable.prompt_key = "ACTION_OPEN_DOOR"
+	BakeUtil.add(root, interactable, "Interactable")
+	var area := CollisionPolygon2D.new()
+	area.polygon = Iso.ground_circle(0.45)
+	BakeUtil.add(interactable, area, "Shape")
+	return root
+
+
+func _texture(file: String) -> Texture2D:
+	return load(BakeUtil.ART + "props/" + file + ".png") as Texture2D
+
+
+func _sprite(texture: Texture2D, origin: Vector2) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.centered = false
+	sprite.offset = -origin
+	return sprite
+
+
+func _sliced(texture: Texture2D, origin: Vector2, slope: float, span: Vector2, base_y: float) -> DepthSlicedSprite2D:
+	var sprite := DepthSlicedSprite2D.new()
+	sprite.texture = texture
+	sprite.origin = origin
+	sprite.slope = slope
+	sprite.span = span
+	sprite.base_y = base_y
+	return sprite

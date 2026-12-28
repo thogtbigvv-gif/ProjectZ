@@ -1,0 +1,31 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://main/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://world/districts/test_district.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://entities/zombie/zombie.tscn" id="4"]
+[ext_resource type="Script" path="res://camera/iso_camera.gd" id="5"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://ui/touch/touch_controls.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://ui/debug/debug_overlay.tscn" id="8"]
+
+[node name="Main" type="Node"]
+process_mode = 3
+script = ExtResource("1")
+district_scene = ExtResource("2")
+player_scene = ExtResource("3")
+zombie_scene = ExtResource("4")
+
+[node name="Camera" type="Camera2D" parent="."]
+process_mode = 1
+process_callback = 0
+script = ExtResource("5")
+
+[node name="Debug" parent="." instance=ExtResource("8")]
+process_mode = 1
+
+[node name="Hud" parent="." instance=ExtResource("6")]
+process_mode = 1
+
+[node name="TouchControls" parent="." instance=ExtResource("7")]
+process_mode = 1

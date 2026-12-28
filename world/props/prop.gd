@@ -1,0 +1,32 @@
+class_name Prop
+extends StaticBody2D
+## Static scenery. Tall, wide props fade while the player stands behind them.
+
+const CHECK_SECONDS := 0.12
+const FADED_ALPHA := 0.38
+
+@export var fades := false
+## Sprite area relative to this node, used to tell whether it covers the player.
+@export var cover_rect := Rect2()
+
+var _check_left := 0.0
+var _faded := false
+
+
+func _ready() -> void:
+	set_physics_process(fades)
+
+
+func _physics_process(delta: float) -> void:
+	_check_left -= delta
+	if _check_left > 0.0:
+		return
+	_check_left = CHECK_SECONDS
+	var player := get_tree().get_first_node_in_group(&"player") as Node2D
+	if player == null:
+		return
+	var offset := player.global_position - global_position
+	var covered := offset.y < 0.0 and cover_rect.grow_individual(-6, 0, -6, 0).has_point(offset - Vector2(0, 14))
+	if covered != _faded:
+		_faded = covered
+		create_tween().tween_property($Visual, "modulate:a", FADED_ALPHA if covered else 1.0, 0.2)

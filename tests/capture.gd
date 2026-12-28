@@ -1,0 +1,88 @@
+extends Node
+## Plays the real main scene and saves screenshots for eyeballing art and layout.
+##
+##   godot --path . --rendering-driver opengl3 tests/capture.tscn -- --out=/tmp/shots [--only=yard,shop]
+
+const SHOTS := {
+	courtyard = {tile = Vector2(10.0, 12.6)},
+	entrance = {tile = Vector2(6.6, 11.0)},
+	inside = {tile = Vector2(7.0, 4.6)},
+	flat = {tile = Vector2(12.5, 8.6)},
+	behind = {tile = Vector2(9.0, 2.8)},
+	street = {tile = Vector2(20.0, 20.5)},
+	shop = {tile = Vector2(29.5, 16.5)},
+	shop_inside = {tile = Vector2(30.5, 13.4)},
+	yard = {tile = Vector2(6.4, 28.6)},
+	yard_east = {tile = Vector2(32.0, 31.6)},
+	behind_ger = {tile = Vector2(3.5, 30.2)},
+	corner = {tile = Vector2(39.0, 39.0)},
+	overview = {tile = Vector2(20.0, 22.0), zoom_steps = -1},
+	debug = {tile = Vector2(12.0, 18.0), debug = true},
+	chase = {tile = Vector2(20.0, 20.0), stage = "chase"},
+	shove = {tile = Vector2(20.0, 20.0), stage = "shove"},
+	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
+	dead = {tile = Vector2(20.0, 20.0), stage = "dead"},
+}
+
+
+func _ready() -> void:
+	var out := "user://shots"
+	var only := PackedStringArray()
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--out="):
+			out = argument.trim_prefix("--out=")
+		elif argument.begins_with("--only="):
+			only = argument.trim_prefix("--only=").split(",")
+	DirAccess.make_dir_recursive_absolute(out)
+	var main := (load("res://main/main.tscn") as PackedScene).instantiate() as Main
+	add_child(main)
+	await get_tree().physics_frame
+	for shot: String in SHOTS:
+		if not only.is_empty() and shot not in only:
+			continue
+		var info: Dictionary = SHOTS[shot]
+		main.player.health.current = 100.0
+		main.player.global_position = Iso.tile_to_screen(info.tile)
+		main.player.reset_physics_interpolation()
+		main.camera.snap_to_target()
+		main.camera.step_zoom(info.get("zoom_steps", 0))
+		main.debug.set_active(info.get("debug", false))
+		for _i in 32:
+			await get_tree().physics_frame
+		await _stage(main, info.get("stage", ""))
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, shot])
+		main.camera.step_zoom(-info.get("zoom_steps", 0))
+	get_tree().quit()
+
+
+## Sets up the moments that need zombies or an overlay. "dead" must come last.
+func _stage(main: Main, stage: String) -> void:
+	var at := main.player.global_position
+	var config := load("res://entities/zombie/walker.tres") as ZombieConfig
+	match stage:
+		"chase":
+			for offset: Vector2 in [Vector2(3.0, 0.5), Vector2(2.2, 2.6), Vector2(-1.2, 3.4)]:
+				main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
+			await _frames(100)
+		"shove":
+			var press := InputEventAction.new()
+			press.action = &"attack"
+			press.pressed = true
+			for offset: Vector2 in [Vector2(0.55, 0.45), Vector2(-0.1, 0.8)]:
+				main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
+			await _frames(2)
+			Input.parse_input_event(press)
+			await _frames(12)
+		"paused":
+			main.set_paused(true)
+			await _frames(3)
+		"dead":
+			main.set_paused(false)
+			main.player.health.take_damage(1000.0)
+			await _frames(130)
+
+
+func _frames(count: int) -> void:
+	for _i in count:
+		await get_tree().physics_frame

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_fhk3s"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/bed_x_shadow.png" id="2_sutrc"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_m4m1c"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/bed_x.png" id="4_bqbr0"]
+
+[node name="BedX" type="StaticBody2D" unique_id=752675338]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_fhk3s")
+cover_rect = Rect2(-34, -40, 68, 57)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1347484929]
+z_index = -10
+texture = ExtResource("2_sutrc")
+centered = false
+offset = Vector2(-34, -22)
+
+[node name="Visual" type="Node2D" parent="." unique_id=1887234170]
+y_sort_enabled = true
+script = ExtResource("3_m4m1c")
+texture = ExtResource("4_bqbr0")
+origin = Vector2(34, 40)
+span = Vector2(-22.6274, 22.6274)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1533646930]
+polygon = PackedVector2Array(-11.879394, -16.68772, 33.37544, 5.939697, 11.879394, 16.68772, -33.37544, -5.939697)

@@ -1,0 +1,93 @@
+class_name Hud
+extends CanvasLayer
+## Bars, interaction prompt, start-up hint and the pause / death message.
+## Reads components through signals and never changes game state.
+
+const HINT_SECONDS := 9.0
+
+var _touch := false
+var _prompt_target: Interactable
+var _prompt_key := ""
+
+@onready var _safe: Control = $Safe
+@onready var _health: StatBar = $Safe/Bars/Health
+@onready var _stamina: StatBar = $Safe/Bars/Stamina
+@onready var _prompt: PanelContainer = $Safe/Prompt
+@onready var _prompt_label: Label = $Safe/Prompt/Label
+@onready var _hint: PanelContainer = $Safe/Hint
+@onready var _hurt: ColorRect = $Hurt
+@onready var _message: Control = $Message
+@onready var _title: Label = $Message/Box/Title
+@onready var _subtitle: Label = $Message/Box/Subtitle
+
+
+func _ready() -> void:
+	_prompt.hide()
+	_message.hide()
+	get_viewport().size_changed.connect(_fit)
+	_fit()
+
+
+func bind(player: Player) -> void:
+	player.health.changed.connect(_health.set_value)
+	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: _flash())
+	player.stamina.changed.connect(_stamina.set_value)
+	player.interactor.focus_changed.connect(_on_focus_changed)
+
+
+func set_touch(enabled: bool) -> void:
+	_touch = enabled
+	_hint.visible = not enabled
+	if not enabled:
+		($Safe/Hint/Label as Label).text = tr("HINT_CONTROLS")
+		var tween := create_tween()
+		tween.tween_interval(HINT_SECONDS)
+		tween.tween_property(_hint, "modulate:a", 0.0, 1.0)
+
+
+func show_message(title_key: String, subtitle_key: String) -> void:
+	_title.text = tr(title_key)
+	_subtitle.text = tr(subtitle_key)
+	_message.show()
+
+
+func hide_message() -> void:
+	_message.hide()
+
+
+func is_message_visible() -> bool:
+	return _message.visible
+
+
+func _on_focus_changed(target: Interactable) -> void:
+	_prompt_target = target
+	_prompt.visible = target != null
+	_prompt_key = ""
+
+
+## A door's own text changes when it is used, so watch it while it is on show.
+func _process(_delta: float) -> void:
+	if _prompt_target == null or _prompt_target.prompt_key == _prompt_key:
+		return
+	_prompt_key = _prompt_target.prompt_key
+	_prompt_label.text = tr(_prompt_key) if _touch else "[%s]  %s" % [_key_name(&"interact"), tr(_prompt_key)]
+
+
+## The key as printed on this player's keyboard layout.
+func _key_name(action: StringName) -> String:
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			var physical := (event as InputEventKey).physical_keycode
+			if DisplayServer.get_name() == "headless":
+				return OS.get_keycode_string(physical)
+			return OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(physical))
+	return "?"
+
+
+func _flash() -> void:
+	_hurt.color.a = 0.34
+	create_tween().tween_property(_hurt, "color:a", 0.0, 0.45)
+
+
+func _fit() -> void:
+	ScreenArea.apply(_safe)
