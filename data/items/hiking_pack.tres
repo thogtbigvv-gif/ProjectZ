@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/wearable_properties.gd" id="2"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/hiking_pack.png" id="4"]
+
+[sub_resource type="Resource" id="wearable"]
+script = ExtResource("2")
+protection = 0
+extra_rows = 4
+extra_capacity_kg = 14.0
+
+[resource]
+script = ExtResource("1")
+id = &"hiking_pack"
+name_key = "ITEM_HIKING_PACK"
+description_key = "ITEM_HIKING_PACK_DESC"
+category = 6
+icon = ExtResource("4")
+weight_kg = 1.5
+grid_size = Vector2i(2, 3)
+slot = 2
+properties = Array[ExtResource("3")]([SubResource("wearable")])

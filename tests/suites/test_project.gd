@@ -67,19 +67,20 @@ func test_character_sheets_cover_all_directions() -> void:
 
 
 func test_translations_are_complete() -> void:
-	var file := FileAccess.open("res://locale/ui.csv", FileAccess.READ)
-	if file == null:
-		return                          # stripped from exports
-	file.get_csv_line()
 	var font := load("res://assets/fonts/Tiny5.ttf") as FontFile
-	while not file.eof_reached():
-		var row := file.get_csv_line()
-		if row.size() < 3:
-			continue
-		for i in [1, 2]:
-			check(not row[i].is_empty(), "empty translation for " + row[0])
-			for character in row[i]:
-				check(font.has_char(character.unicode_at(0)), "font lacks '%s' in %s" % [character, row[0]])
+	for table: String in ["ui", "items"]:
+		var file := FileAccess.open("res://locale/%s.csv" % table, FileAccess.READ)
+		if file == null:
+			return                      # stripped from exports
+		file.get_csv_line()
+		while not file.eof_reached():
+			var row := file.get_csv_line()
+			if row.size() < 3:
+				continue
+			for i in [1, 2]:
+				check(not row[i].is_empty(), "empty translation for " + row[0])
+				for character in row[i]:
+					check(font.has_char(character.unicode_at(0)), "font lacks '%s' in %s" % [character, row[0]])
 	TranslationServer.set_locale("mn")
 	check(tr("ACTION_OPEN_DOOR") == "Хаалга нээх", "Mongolian translation is not active")
 	TranslationServer.set_locale("en")

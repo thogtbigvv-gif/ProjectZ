@@ -1,0 +1,29 @@
+class_name WeaponProperties
+extends ItemProperties
+## Melee weapon numbers. Metres, seconds, health points.
+
+@export var damage_min := 10.0
+@export var damage_max := 20.0
+@export_range(0, 1) var critical_chance := 0.05
+@export var reach := 1.3
+@export_range(0, 180) var half_angle_deg := 50.0
+## How many zombies one swing can hit.
+@export var max_targets := 1
+@export var knockback_speed := 1.4
+@export var stagger_time := 0.4
+@export var stamina := 10.0
+## From the click to the moment it connects, and to the end of the swing.
+@export var hit_time := 0.2
+@export var total_time := 0.6
+@export var noise := 5.0
+## Damage per blow against doors.
+@export var door_damage := 8.0
+## Which overlay is drawn in the survivor's hand: assets/prototype/characters/held/<look>.
+@export var look: StringName = &"club"
+
+
+func describe() -> PackedStringArray:
+	return PackedStringArray([
+		"%s %d-%d" % [TranslationServer.translate("STAT_DAMAGE"), roundi(damage_min), roundi(damage_max)],
+		"%s %.1f m" % [TranslationServer.translate("STAT_REACH"), reach],
+		"%s %.1f s" % [TranslationServer.translate("STAT_SPEED"), total_time]])

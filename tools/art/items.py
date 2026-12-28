@@ -1,0 +1,285 @@
+"""Inventory icons. One PNG per item, 32 px per grid cell, object centred.
+
+Units: 1.0 across is one cell. Up is stretched by 32 / 27.7 because the renderer looks
+down at 30 degrees; `up()` compensates, so up(1.0) is one cell as well.
+"""
+from __future__ import annotations
+
+import sys
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+import noise
+import palette as pal
+from render import PZ, Part, box, cone, cut, cylinder, despeckle, ellipsoid, limb, moved, render, union, yaw_basis
+
+I = pal.INDEX
+CELL = 32
+TURN = yaw_basis(28)
+
+
+def up(cells):
+    return cells * CELL / PZ
+
+
+def paint(base, wear=0.5, bias=0.2, seed=1, bands=()):
+    """Ramp `base`; each band is (test(q, n), ramp, bias)."""
+    def f(q, n):
+        r = np.full(len(q), I[base])
+        b = (noise.value(q[:, 0] + 0.4 * q[:, 2] + 9, q[:, 1] - 0.6 * q[:, 2] + 9, 5, 64, seed) - 0.5) * 2 * wear + bias
+        for test, ramp, extra in bands:
+            m = test(q, n)
+            r[m], b[m] = I[ramp], extra
+        return r, b
+    return f
+
+
+def part(sdf, mat, pos=(0, 0, 0), basis=TURN):
+    return Part(sdf, mat, np.asarray(pos, float), basis)
+
+
+def tilt(pitch=0.0, roll=0.0, yaw=0.0):
+    cp, sp, cr, sr = np.cos(pitch), np.sin(pitch), np.cos(roll), np.sin(roll)
+    a = np.array([[1, 0, 0], [0, cp, sp], [0, -sp, cp]])
+    b = np.array([[cr, 0, sr], [0, 1, 0], [-sr, 0, cr]])
+    return a @ b @ yaw_basis(yaw)
+
+
+def lying(axis_yaw):
+    """Local z becomes horizontal."""
+    return np.array([[0, 0, 1.0], [0, 1, 0], [-1, 0, 0]]) @ yaw_basis(axis_yaw)
+
+
+# --- food ------------------------------------------------------------------------------
+def can(label, stripe):
+    body = cylinder(0.31, up(0.58), 0.02)
+    m = paint("metal", 0.4, 0.8, 2, [
+        (lambda q, n: (np.abs(q[:, 2]) < up(0.21)) & (np.abs(n[:, 2]) < 0.5), label, 0.4),
+        (lambda q, n: (np.abs(q[:, 2]) < up(0.05)) & (np.abs(n[:, 2]) < 0.5), stripe, 0.6)])
+    rim = moved(cut(cylinder(0.31, 0.05), cylinder(0.26, 0.2)), (0, 0, up(0.29)))
+    return [part(body, m), part(rim, paint("metal", 0.2, 1.4))]
+
+
+def noodles():
+    bag = box((0.78, 0.20, up(0.56)), 0.07)
+    m = paint("orange", 0.4, 0.6, 3, [
+        (lambda q, n: np.abs(np.abs(q[:, 2]) - up(0.26)) < 0.05, "white", 0.4),
+        (lambda q, n: np.hypot(q[:, 0], q[:, 2] / 1.15) < 0.19, "sash", 1.0),
+        (lambda q, n: (np.hypot(q[:, 0], q[:, 2] / 1.15) < 0.19) & (((q[:, 2] + q[:, 0]) % 0.10) < 0.04), "white", 0.6)])
+    return [part(bag, m, basis=yaw_basis(12))]
+
+
+def lumps(ramp, seed, count, size, bias=0.6, wear=0.5):
+    rng = np.random.default_rng(seed)
+    shapes = []
+    for i in range(count):
+        a = i / count * 2 * np.pi + 0.4
+        r = 0.23 if count > 3 else 0.18
+        shapes.append(moved(ellipsoid(np.array(size) * rng.uniform(0.85, 1.1)), (np.cos(a) * r, np.sin(a) * r * 1.3, rng.uniform(-0.06, 0.02))))
+    shapes.append(moved(ellipsoid(np.array(size)), (0.02, 0, up(0.16))))
+    return [part(s, paint(ramp, wear, bias, seed + i)) for i, s in enumerate(shapes)]
+
+
+def strips():
+    parts = []
+    for i, (x, lean) in enumerate(((-0.24, 0.10), (-0.05, -0.06), (0.15, 0.05), (0.30, -0.08))):
+        parts.append(part(limb((x, i * 0.05, up(-0.30)), (x + lean, i * 0.05, up(0.30)), 0.085, 0.065), paint("blood" if i % 2 else "wood", 0.9, 0.3, 4 + i), basis=np.eye(3)))
+    string = limb((-0.34, 0.28, up(0.20)), (0.36, 0.30, up(0.16)), 0.028)
+    return parts + [part(string, paint("straw", 0.3, 1.0), basis=np.eye(3))]
+
+
+def chocolate():
+    b = tilt(-0.5, 0.25, 10)
+    return [part(box((0.50, 0.12, up(0.66)), 0.02), paint("deel", 0.3, 0.4, 2, [
+                (lambda q, n: np.abs(q[:, 2]) < up(0.10), "sash", 0.8),
+                (lambda q, n: q[:, 2] > up(0.20), "metal", 1.6)]), basis=b)]
+
+
+def jam():
+    jar = cylinder(0.27, up(0.50), 0.05)
+    return [part(jar, paint("red", 0.5, 0.7, 3, [(lambda q, n: (np.abs(q[:, 2] + up(0.02)) < up(0.12)) & (np.abs(n[:, 2]) < 0.4), "white", 0.6)]), (0, 0, -up(0.05))),
+            part(cylinder(0.24, up(0.12), 0.01), paint("sash", 0.3, 0.6), (0, 0, up(0.26)))]
+
+
+# --- drinks ------------------------------------------------------------------------------
+def bottle():
+    body = union(cylinder(0.27, up(1.05), 0.07), moved(cone(0.25, 0.10, up(0.26)), (0, 0, up(0.62))), k=0.04)
+    ridges = lambda q, n: (np.abs((q[:, 2] % 0.20) - 0.10) < 0.018) & (np.abs(q[:, 2] + 0.05) > up(0.20)) & (q[:, 2] < up(0.45))
+    return [part(body, paint("ornament", 0.3, 1.1, 2, [(ridges, "ornament", 0.0), (lambda q, n: np.abs(q[:, 2] + 0.05) < up(0.18), "white", 0.7), (lambda q, n: np.abs(q[:, 2] + 0.05) < up(0.05), "blue", 0.8)]), (0, 0, -up(0.16))),
+            part(cylinder(0.115, up(0.14), 0.01), paint("blue", 0.2, 0.4), (0, 0, up(0.66)))]
+
+
+def carton():
+    body = box((0.42, 0.42, up(0.56)), 0.01)
+    m = paint("sash", 0.3, 0.7, 4, [(lambda q, n: q[:, 2] < -up(0.12), "green", 0.8), (lambda q, n: np.hypot(q[:, 0] - 0.02, q[:, 2] - up(0.06)) < 0.12, "orange", 1.0)])
+    return [part(body, m, (0, 0, -up(0.08))), part(box((0.42, 0.06, up(0.14)), 0.01), paint("white", 0.2, 0.6), (0, 0, up(0.27)))]
+
+
+def thermos():
+    body = cylinder(0.27, up(1.02), 0.03)
+    m = paint("red", 0.3, 0.6, 2, [(lambda q, n: np.abs(q[:, 2]) < up(0.10), "sash", 0.7), (lambda q, n: (np.abs(q[:, 2]) < up(0.06)) & (((np.arctan2(q[:, 1], q[:, 0]) * 3) % 1) < 0.5), "ornament", 0.9)])
+    return [part(body, m, (0, 0, -up(0.20))), part(cylinder(0.24, up(0.30), 0.04), paint("metal", 0.3, 1.2), (0, 0, up(0.52))),
+            part(union(limb((0.27, 0, up(0.14)), (0.40, 0, up(0.05)), 0.035), limb((0.40, 0, up(0.05)), (0.40, 0, -up(0.40)), 0.035), limb((0.40, 0, -up(0.40)), (0.27, 0, -up(0.48)), 0.035)), paint("dark", 0.3, 1.4), basis=yaw_basis(20))]
+
+
+def soda():
+    m = paint("ornament", 0.3, 0.7, 2, [(lambda q, n: np.abs(n[:, 2]) > 0.6, "metal", 1.2), (lambda q, n: (np.abs(n[:, 2]) < 0.6) & (np.abs(q[:, 2] - 0.4 * q[:, 0]) < 0.09), "white", 0.9), (lambda q, n: np.abs(q[:, 2]) > up(0.29), "metal", 0.8)])
+    return [part(cylinder(0.25, up(0.66), 0.03), m)]
+
+
+# --- medical ------------------------------------------------------------------------------
+def bandage():
+    roll = cylinder(0.27, 0.44, 0.02)
+    spiral = lambda q, n: (np.abs(n[:, 2]) > 0.6) & ((np.hypot(q[:, 0], q[:, 1]) * 9 % 1) < 0.35)
+    return [part(roll, paint("white", 0.3, 0.7, 2, [(spiral, "white", -0.8), (lambda q, n: (np.abs(n[:, 2]) < 0.6) & (np.abs(q[:, 2]) < 0.05), "felt", -0.4)]), (0, 0, up(0.04)), lying(35)),
+            part(limb((0.05, 0.2, -up(0.24)), (0.38, 0.32, -up(0.26)), 0.05), paint("white", 0.3, 0.5), basis=np.eye(3))]
+
+
+def rag():
+    lump = union(*[moved(ellipsoid((0.20, 0.17, 0.11)), p) for p in ((-0.18, 0, 0), (0.12, 0.08, 0.05), (0.05, -0.12, 0.12), (0.22, -0.04, -0.05), (-0.06, 0.2, -0.05))], k=0.05)
+    return [part(lump, paint("deel", 0.9, 0.7, 6, [(lambda q, n: ((q[:, 0] + q[:, 2]) % 0.16) < 0.04, "sash", 0.0)]))]
+
+
+def pills():
+    m = paint("white", 0.2, 0.8, 2, [(lambda q, n: np.abs(q[:, 2] + up(0.06)) < up(0.06), "green", 1.0), (lambda q, n: q[:, 2] > up(0.13), "blue", 0.8)])
+    blister = paint("metal", 0.2, 1.3, 3, [(lambda q, n: (n[:, 1] > 0.4) & (np.hypot((q[:, 0] % 0.14) - 0.07, (q[:, 2] % 0.14) - 0.07) < 0.045), "white", 1.2)])
+    return [part(box((0.60, 0.22, up(0.42)), 0.01), m, (-0.06, -0.1, up(0.06)), yaw_basis(18)), part(box((0.42, 0.04, up(0.26)), 0.01), blister, (0.16, 0.28, -up(0.14)), tilt(-0.7, 0, 18))]
+
+
+def antiseptic():
+    return [part(union(cylinder(0.23, up(0.44), 0.04), moved(cylinder(0.10, up(0.62)), (0, 0, up(0.06)))), paint("rust", 0.2, 0.9, 2, [(lambda q, n: (np.abs(q[:, 2]) < up(0.13)) & (np.hypot(q[:, 0], q[:, 1]) > 0.2), "white", 0.7), (lambda q, n: (np.abs(q[:, 2]) < up(0.03)) & (np.hypot(q[:, 0], q[:, 1]) > 0.2), "green", 0.8)]), (0, 0, -up(0.08))),
+            part(cylinder(0.12, up(0.12), 0.01), paint("white", 0.2, 0.8), (0, 0, up(0.33)))]
+
+
+def first_aid():
+    """White cross on green, the ISO first-aid sign."""
+    cross = lambda q, n: (n[:, 1] > 0.6) & (((np.abs(q[:, 0]) < 0.12) & (np.abs(q[:, 2]) < 0.36)) | ((np.abs(q[:, 2]) < 0.12) & (np.abs(q[:, 0]) < 0.34)))
+    return [part(box((1.66, 0.50, up(1.16)), 0.08), paint("green", 0.4, 0.9, 2, [(cross, "white", 1.0), (lambda q, n: (n[:, 1] < 0.6) & (np.abs(q[:, 1]) < 0.03), "dark", 0.4)]), (0, 0, -up(0.10)), yaw_basis(10)),
+            part(union(limb((-0.28, 0, up(0.50)), (-0.22, 0, up(0.70)), 0.05), limb((-0.22, 0, up(0.70)), (0.22, 0, up(0.70)), 0.05), limb((0.22, 0, up(0.70)), (0.28, 0, up(0.50)), 0.05)), paint("dark", 0.3, 1.6), basis=yaw_basis(10))]
+
+
+# --- weapons: business end up ---------------------------------------------------------------
+FACE = np.eye(3)
+
+
+def knife():
+    blade = cut(moved(box((0.22, 0.05, up(1.02)), 0.01), (0, 0, up(0.30))), moved(box((0.3, 0.3, 0.6)), (0.21, 0, up(0.86))))
+    blade = cut(blade, lambda p: -((p[..., 0] - 0.11) + (p[..., 2] - up(0.55)) * 0.55) / 1.15)
+    return [part(blade, paint("metal", 0.3, 1.6, 2, [(lambda q, n: q[:, 0] > 0.06, "white", 0.8)]), basis=FACE),
+            part(box((0.17, 0.12, up(0.60)), 0.04), paint("wood", 0.5, 0.6, 3, [(lambda q, n: (np.abs(q[:, 0]) < 0.035) & (np.abs(np.abs(q[:, 2]) - 0.17) < 0.035), "metal", 1.4)]), (0, 0, -up(0.52)), FACE)]
+
+
+def hammer():
+    return [part(limb((0, 0, -up(0.80)), (0, 0, up(0.55)), 0.075, 0.055), paint("wood", 0.6, 1.0, 3), basis=FACE),
+            part(union(moved(box((0.36, 0.20, up(0.20)), 0.02), (-0.02, 0, up(0.60))), moved(box((0.12, 0.26, up(0.26)), 0.02), (-0.26, 0, up(0.60))), limb((0.12, 0, up(0.62)), (0.36, 0, up(0.48)), 0.06, 0.025)), paint("metal", 0.6, 0.9, 5), basis=FACE)]
+
+
+def pipe():
+    m = paint("metal", 0.7, 0.8, 3, [(lambda q, n: noise.value(q[:, 0] * 3 + 5, q[:, 2] + 7, 4, 32, 8) > 0.66, "rust", 0.6)])
+    return [part(limb((0, 0, -up(1.30)), (0, 0, up(1.20)), 0.095), m, basis=FACE), part(cylinder(0.155, up(0.26), 0.02), paint("rust", 0.6, 0.6, 4), (0, 0, up(1.12)), FACE)]
+
+
+def crowbar():
+    s = union(limb((0.10, 0, -up(1.34)), (0, 0, -up(1.0)), 0.05, 0.075), limb((0, 0, -up(1.0)), (0, 0, up(1.0)), 0.075), limb((0, 0, up(1.0)), (-0.10, 0, up(1.24)), 0.075),
+              limb((-0.10, 0, up(1.24)), (-0.28, 0, up(1.22)), 0.07), limb((-0.28, 0, up(1.22)), (-0.36, 0, up(1.00)), 0.065, 0.035))
+    return [part(s, paint("red", 0.6, 1.0, 3, [(lambda q, n: (q[:, 2] < -up(1.12)) | (q[:, 0] < -0.24), "metal", 1.2)]), basis=FACE)]
+
+
+def axe():
+    head = cut(cut(moved(box((0.86, 0.14, up(0.62)), 0.01), (-0.22, 0, up(0.86))), moved(cylinder(0.42, 1.0), (0, 0, 0))), lambda p: p[..., 2] * 0 + 1.0)
+    curve = lambda p: np.maximum(np.maximum(np.abs(p[..., 1]) - 0.07 * np.clip((p[..., 0] + 0.75) / 0.6, 0.15, 1.0), np.abs(p[..., 2] - up(0.86)) - (0.17 + 0.24 * np.clip(-(p[..., 0]) / 0.7, 0, 1) ** 1.6)), np.abs(p[..., 0] + 0.28) - 0.46) * 0.6
+    return [part(limb((0.06, 0, -up(1.32)), (0, 0, -up(0.9)), 0.095, 0.075), paint("wood", 0.5, 1.0, 3), basis=FACE), part(limb((0, 0, -up(0.9)), (0, 0, up(1.14)), 0.075), paint("wood", 0.5, 1.0, 3), basis=FACE),
+            part(curve, paint("metal", 0.5, 0.8, 5, [(lambda q, n: q[:, 0] < -0.60, "white", 1.0), (lambda q, n: np.abs(q[:, 0] + 0.22) < 0.12, "red", 0.8)]), basis=FACE)]
+
+
+def plank():
+    m = paint("wood", 0.4, 1.2, 3, [(lambda q, n: ((q[:, 0] + 0.03 * np.sin(q[:, 2] * 3)) % 0.13) < 0.022, "wood", 0.0), (lambda q, n: np.hypot(q[:, 0] - 0.08, (q[:, 2] - 0.5) * 0.7) < 0.055, "wood", -1.0)])
+    nails = union(*[moved(cylinder(0.025, 0.16), (x, 0.0, 0.0)) for x in (0,)])
+    return [part(box((0.42, 0.12, up(2.70)), 0.01), m, basis=yaw_basis(14)), part(nails, "metal", (0.0, 0.14, up(1.10)), tilt(1.57))]
+
+
+def pan():
+    disc = cut(cylinder(0.44, 0.16, 0.03), moved(cylinder(0.37, 0.2), (0, 0, 0.09)))
+    face = tilt(-1.15)
+    return [part(disc, paint("dark", 0.5, 1.0, 3), (0, 0, up(0.42)), face), part(limb((0, 0, -up(0.80)), (0, 0, up(0.04)), 0.075, 0.055), paint("wood", 0.4, 0.8, 4), basis=FACE)]
+
+
+# --- tools, clothes, bags -----------------------------------------------------------------------
+def tape():
+    ring = cut(cylinder(0.33, 0.26, 0.02), cylinder(0.19, 1.0))
+    return [part(ring, paint("metal", 0.3, 1.2, 2, [(lambda q, n: np.hypot(q[:, 0], q[:, 1]) < 0.22, "ochre", 0.6)]), basis=tilt(-0.75, 0.0, 20))]
+
+
+def fur_hat():
+    dome = cut(ellipsoid((0.52, 0.44, up(0.40))), moved(box((3, 3, 1.0)), (0, 0, -0.52)))
+    flaps = union(moved(ellipsoid((0.20, 0.26, up(0.24))), (-0.62, 0.05, -up(0.10))), moved(ellipsoid((0.20, 0.26, up(0.24))), (0.62, 0.05, -up(0.10))))
+    return [part(dome, paint("wood", 0.5, 0.7, 3), (0, 0, 0), FACE), part(union(moved(ellipsoid((0.62, 0.40, up(0.15))), (0, 0.18, up(0.06))), flaps, k=0.06), paint("fur", 1.4, 1.1, 5), basis=FACE)]
+
+
+def hard_hat():
+    dome = cut(ellipsoid((0.56, 0.52, up(0.44))), moved(box((3, 3, 1.0)), (0, 0, -0.50)))
+    ridge = cut(ellipsoid((0.10, 0.54, up(0.48))), moved(box((3, 3, 1.0)), (0, 0, -0.50)))
+    brim = moved(ellipsoid((0.58, 0.74, 0.06)), (0, 0.10, -0.02))
+    return [part(union(dome, brim), paint("sash", 0.4, 1.1, 3), (0, 0, -up(0.12)), yaw_basis(20)), part(ridge, paint("sash", 0.3, 1.5, 3), (0, 0, -up(0.12)), yaw_basis(20))]
+
+
+def garment(cloth, trim, height, sleeve, belt=None):
+    top = up(height / 2 - 0.16)
+    body = union(limb((0, 0, top - 0.25), (0, 0, -top), 0.40, 0.56), k=0.0)
+    flat = lambda p: np.maximum(body(p), np.abs(p[..., 1]) - 0.20)
+    arms = union(limb((-0.34, 0, top - 0.10), (-0.74, 0, top - sleeve), 0.17, 0.15), limb((0.34, 0, top - 0.10), (0.74, 0, top - sleeve), 0.17, 0.15))
+    bands = [(lambda q, n: np.abs(q[:, 0] - 0.03 - 0.22 * np.clip((q[:, 2] - top + 0.9) / 0.9, 0, 1)) < 0.035, trim, 0.5)]
+    if belt:
+        bands.append((lambda q, n: np.abs(q[:, 2] - 0.05) < 0.09, belt, 0.7))
+    bands.append((lambda q, n: q[:, 2] < -top - 0.44, trim, 0.4))
+    return [part(flat, paint(cloth, 0.6, 0.9, 3, bands), basis=FACE), part(arms, paint(cloth, 0.6, 0.6, 4, [(lambda q, n: np.abs(q[:, 0]) > 0.76, trim, 0.4)]), (0, 0.04, 0), FACE),
+            part(moved(ellipsoid((0.24, 0.20, 0.10)), (0, 0.05, top + 0.12)), paint(trim, 1.0, 0.8, 5), basis=FACE)]
+
+
+def bag(cloth, height, roll=False):
+    h = up(height)
+    parts = [part(union(box((1.16, 0.60, h), 0.16), moved(box((0.80, 0.30, h * 0.42), 0.10), (0, 0.34, -h * 0.20)), k=0.03), paint(cloth, 0.6, 0.7, 3, [(lambda q, n: np.abs(q[:, 2] - h * 0.20) < 0.035, "dark", 1.0), (lambda q, n: (q[:, 1] > 0.40) & (np.abs(q[:, 2] + h * 0.06) < 0.03), "dark", 0.8)]), basis=yaw_basis(14)),
+             part(union(*[moved(box((0.09, 0.06, h * 0.56), 0.01), (x, 0.34, h * 0.12)) for x in (-0.30, 0.30)]), paint("sash", 0.4, 0.5), basis=yaw_basis(14))]
+    if roll:
+        parts.append(part(cylinder(0.24, 1.36, 0.05), paint("ornament", 0.4, 0.9, 6, [(lambda q, n: np.abs(np.abs(q[:, 2]) - 0.36) < 0.05, "dark", 1.0)]), (0, 0, h * 0.5 + 0.14), lying(14)))
+    return parts
+
+
+# id: (columns, rows, model)
+CATALOGUE = {
+    "canned_beef": (1, 1, lambda: can("red", "sash")), "canned_peas": (1, 1, lambda: can("green", "white")), "instant_noodles": (1, 1, noodles),
+    "aaruul": (1, 1, lambda: lumps("felt", 3, 4, (0.20, 0.17, 0.13), 1.1)), "borts": (1, 1, strips), "boortsog": (1, 1, lambda: lumps("sash", 5, 4, (0.23, 0.15, 0.14), 0.9, 0.9)),
+    "chocolate": (1, 1, chocolate), "jam_jar": (1, 1, jam),
+    "water_bottle": (1, 2, bottle), "juice_carton": (1, 1, carton), "milk_tea": (1, 2, thermos), "soda_can": (1, 1, soda),
+    "bandage": (1, 1, bandage), "rag": (1, 1, rag), "painkillers": (1, 1, pills), "antiseptic": (1, 1, antiseptic), "first_aid_kit": (2, 2, first_aid),
+    "kitchen_knife": (1, 2, knife), "hammer": (1, 2, hammer), "frying_pan": (1, 2, pan), "steel_pipe": (1, 3, pipe), "crowbar": (1, 3, crowbar),
+    "wooden_plank": (1, 3, plank), "axe": (2, 3, axe),
+    "duct_tape": (1, 1, tape),
+    "fur_hat": (2, 1, fur_hat), "hard_hat": (2, 1, hard_hat), "winter_deel": (2, 3, lambda: garment("blue", "sash", 2.62, 0.95, "orange")),
+    "leather_jacket": (2, 2, lambda: garment("pack", "dark", 1.62, 0.80)),
+    "rucksack": (2, 2, lambda: bag("pack", 1.35)), "hiking_pack": (2, 3, lambda: bag("green", 1.95, True)),
+}
+
+
+def make(args):
+    name, out = args
+    columns, rows, model = CATALOGUE[name]
+    w, h = columns * CELL, rows * CELL
+    image = render(model(), w, h, w / 2, h / 2, reach=6.0, steps=110, shadows=False, clip_ground=False, ambient=0.44, diffuse=0.50, crease=0.05).image()
+    despeckle(image).save(Path(out) / f"{name}.png", optimize=True)
+    return name
+
+
+def build_all(out: Path, only=None, pool=None):
+    out.mkdir(parents=True, exist_ok=True)
+    names = [n for n in CATALOGUE if not only or n in only]
+    list(pool.imap(make, [(n, str(out)) for n in names]))
+    print("items", len(names))
+
+
+if __name__ == "__main__":
+    with Pool() as p:
+        build_all(Path(sys.argv[1]), sys.argv[2:] or None, p)

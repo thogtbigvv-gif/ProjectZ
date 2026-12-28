@@ -5,7 +5,7 @@ set -u
 cd "$(dirname "$0")/.."
 godot="${GODOT:-godot}"
 suites=("$@")
-[ ${#suites[@]} -eq 0 ] && suites=(project iso player camera zombie touch session performance)
+[ ${#suites[@]} -eq 0 ] && suites=(project iso items inventory player camera zombie touch session performance)
 logs="$(mktemp -d)"
 "$godot" --headless --path . --import >"$logs/import" 2>&1
 for suite in "${suites[@]}"; do

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/weapon_properties.gd" id="2"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/steel_pipe.png" id="4"]
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("2")
+damage_min = 26.0
+damage_max = 40.0
+critical_chance = 0.05
+reach = 1.5
+half_angle_deg = 60.0
+max_targets = 2
+knockback_speed = 2.2
+stagger_time = 0.55
+stamina = 12.0
+hit_time = 0.25
+total_time = 0.7
+noise = 6.0
+door_damage = 12.0
+look = &"club"
+
+[resource]
+script = ExtResource("1")
+id = &"steel_pipe"
+name_key = "ITEM_STEEL_PIPE"
+description_key = "ITEM_STEEL_PIPE_DESC"
+category = 3
+icon = ExtResource("4")
+weight_kg = 1.6
+grid_size = Vector2i(1, 3)
+max_durability = 60
+slot = 1
+properties = Array[ExtResource("3")]([SubResource("weapon")])

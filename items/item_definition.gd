@@ -1,0 +1,61 @@
+class_name ItemDefinition
+extends Resource
+## One kind of item. A new item is a new .tres file in data/items/, not new code.
+##
+## What an item can do is a list of property blocks (weapon, food, clothing ...).
+## An item may have several: a frying pan could be both a weapon and a cooking tool.
+
+enum Category { FOOD, DRINK, MEDICAL, WEAPON, TOOL, CLOTHING, BAG }
+enum Slot { NONE, HAND, BACK, HEAD, BODY }
+
+## Written into save files, so it must never change once released. If it has to, add
+## the old name to ItemDatabase.RENAMED.
+@export var id: StringName
+@export var name_key := ""
+@export var description_key := ""
+@export var category := Category.FOOD
+@export var icon: Texture2D
+@export var weight_kg := 0.1
+@export_range(1, 99) var max_stack := 1
+## Space it takes in a grid, in cells.
+@export var grid_size := Vector2i.ONE
+## 0 means it does not wear out.
+@export var max_durability := 0
+@export var slot := Slot.NONE
+@export var properties: Array[ItemProperties] = []
+
+
+## The property block of the given type, or null.
+##   var weapon := item.find(WeaponProperties) as WeaponProperties
+func find(type: Script) -> ItemProperties:
+	for block in properties:
+		if is_instance_of(block, type):
+			return block
+	return null
+
+
+func has_durability() -> bool:
+	return max_durability > 0
+
+
+## Problems that would break the game, empty if the definition is sound.
+func validate() -> PackedStringArray:
+	var problems := PackedStringArray()
+	if id.is_empty():
+		problems.append("no id")
+	if name_key.is_empty() or description_key.is_empty():
+		problems.append("no name or description")
+	if icon == null:
+		problems.append("no icon")
+	if weight_kg <= 0.0:
+		problems.append("weight must be positive")
+	if grid_size.x < 1 or grid_size.y < 1:
+		problems.append("grid size must be at least 1x1")
+	if has_durability() and max_stack > 1:
+		problems.append("items that wear out cannot stack")
+	if slot == Slot.HAND and find(WeaponProperties) == null:
+		problems.append("goes in the hand but is no weapon")
+	for block in properties:
+		if block == null:
+			problems.append("empty property block")
+	return problems

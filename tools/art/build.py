@@ -9,6 +9,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 import characters
+import items
 import props
 import tiles
 import ui
@@ -20,5 +21,6 @@ if __name__ == "__main__":
     with Pool() as pool:
         characters.build_all(OUT / "characters", pool=pool)
         props.build_all(OUT / "props", pool=pool)
+        items.build_all(OUT / "items", pool=pool)
     tiles.build_all(OUT / "tiles")
     ui.build_all(OUT / "ui", ROOT / "assets/icon", OUT / "fx")

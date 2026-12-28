@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/consumable_properties.gd" id="2"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/soda_can.png" id="4"]
+
+[sub_resource type="Resource" id="consumable"]
+script = ExtResource("2")
+satiety = 3.0
+hydration = 17.0
+health = 0.0
+use_seconds = 1.0
+action_key = "ACTION_DRINK"
+
+[resource]
+script = ExtResource("1")
+id = &"soda_can"
+name_key = "ITEM_SODA_CAN"
+description_key = "ITEM_SODA_CAN_DESC"
+category = 1
+icon = ExtResource("4")
+weight_kg = 0.35
+max_stack = 4
+properties = Array[ExtResource("3")]([SubResource("consumable")])

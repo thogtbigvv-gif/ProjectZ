@@ -1,0 +1,79 @@
+keys,en,mn
+ITEM_CANNED_BEEF,Canned beef,Үхрийн лаазалсан мах
+ITEM_CANNED_BEEF_DESC,"Fat on top, meat below. Keeps for years.","Дээрээ өөхтэй, доороо махтай. Олон жил хадгалагдана."
+ITEM_CANNED_PEAS,Canned peas,Лаазалсан вандуй
+ITEM_CANNED_PEAS_DESC,The brine helps against thirst too.,Шүүс нь бас цангааг бага зэрэг тайлна.
+ITEM_INSTANT_NOODLES,Instant noodles,Бэлэн гоймон
+ITEM_INSTANT_NOODLES_DESC,Without hot water you chew them dry.,Халуун усгүй бол хуурайгаар нь зажилна.
+ITEM_AARUUL,Aaruul,Ааруул
+ITEM_AARUUL_DESC,"Curd dried in the sun, hard as stone. Never spoils.","Наранд хатаасан, чулуу шиг хатуу. Хэзээ ч муудахгүй."
+ITEM_BORTS,Borts,Борц
+ITEM_BORTS_DESC,Air-dried meat. A winter's food in a small bag.,Салхинд хатаасан мах. Жижиг уутанд багтсан өвлийн идэш.
+ITEM_BOORTSOG,Boortsog,Боорцог
+ITEM_BOORTSOG_DESC,Fried dough. Somebody made it for guests.,Хэн нэгэн зочдод зориулж хийсэн байна.
+ITEM_CHOCOLATE,Chocolate,Шоколад
+ITEM_CHOCOLATE_DESC,"Quick to eat, quickly gone.","Хурдан идэгдэж, хурдан дуусна."
+ITEM_JAM_JAR,Jar of jam,Чанамал
+ITEM_JAM_JAR_DESC,Wild berries and a lot of sugar.,"Зэрлэг жимс, их хэмжээний элсэн чихэр."
+ITEM_WATER_BOTTLE,Bottle of water,Савласан ус
+ITEM_WATER_BOTTLE_DESC,Clean and still sealed.,"Цэвэр, лац нь бүтэн."
+ITEM_JUICE_CARTON,Carton of juice,Жүүс
+ITEM_JUICE_CARTON_DESC,"Orange, at least in colour.",Ядаж өнгө нь жүржийнх.
+ITEM_MILK_TEA,Thermos of milk tea,Халуун савтай сүүтэй цай
+ITEM_MILK_TEA_DESC,"Salted milk tea, cold by now.",Давстай сүүтэй цай. Аль хэдийн хөрчихсөн.
+ITEM_SODA_CAN,Can of soda,Лаазтай ундаа
+ITEM_SODA_CAN_DESC,The hiss sounds terribly loud.,Онгойлгох чимээ нь аймар чанга сонсогдоно.
+ITEM_BANDAGE,Bandage,Боолт
+ITEM_BANDAGE_DESC,"Sterile, in a paper wrapper.","Ариутгасан, цаасан боодолтой."
+ITEM_RAG,Clean rag,Цэвэр даавуу
+ITEM_RAG_DESC,Better than nothing on a wound.,Шархан дээр юу ч үгүйгээс дээр.
+ITEM_PAINKILLERS,Painkillers,Өвчин намдаах эм
+ITEM_PAINKILLERS_DESC,"Quick to take, but they close no wound.","Хурдан ууна, гэвч шарх эдгээхгүй."
+ITEM_ANTISEPTIC,Antiseptic,Халдваргүйжүүлэгч
+ITEM_ANTISEPTIC_DESC,Burns like fire. That means it works.,Гал шиг хорсгоно. Үйлчилж байна гэсэн үг.
+ITEM_FIRST_AID_KIT,First-aid kit,Анхны тусламжийн хайрцаг
+ITEM_FIRST_AID_KIT_DESC,Everything for one bad day. Takes time to use.,Нэг хүнд өдөрт хэрэгтэй бүхэн. Хэрэглэхэд хугацаа орно.
+ITEM_KITCHEN_KNIFE,Kitchen knife,Гал тогооны хутга
+ITEM_KITCHEN_KNIFE_DESC,"Fast and quiet, but you have to get close.","Хурдан, чимээгүй. Гэхдээ ойртох хэрэгтэй."
+ITEM_HAMMER,Hammer,Алх
+ITEM_HAMMER_DESC,A tool that was always a weapon as well.,Үргэлж зэвсэг байсаар ирсэн багаж.
+ITEM_FRYING_PAN,Frying pan,Хайруулын таваг
+ITEM_FRYING_PAN_DESC,"Rings like a bell, and everybody hears it.","Хонх шиг дуугарна, бүгд сонсоно."
+ITEM_STEEL_PIPE,Steel pipe,Ган хоолой
+ITEM_STEEL_PIPE_DESC,A piece of the old heating system.,Хуучин халаалтын шугамын хэсэг.
+ITEM_CROWBAR,Crowbar,Лоом
+ITEM_CROWBAR_DESC,Hardly breaks and opens almost any door.,"Бараг хугардаггүй, хаалга болгоныг онгойлгоно."
+ITEM_WOODEN_PLANK,Wooden plank,Банз
+ITEM_WOODEN_PLANK_DESC,Splinters after a few good blows.,Хэдэн сайн цохилтын дараа хуваагдана.
+ITEM_AXE,Axe,Сүх
+ITEM_AXE_DESC,"Made for firewood. Slow, heavy, final.","Түлээнд зориулсан. Удаан, хүнд, шийдэмгий."
+ITEM_DUCT_TAPE,Duct tape,Скоч
+ITEM_DUCT_TAPE_DESC,"Mends the weapon in your hand, for a while.",Гарт байгаа зэвсгийг түр засна.
+ITEM_FUR_HAT,Fur hat,Үслэг малгай
+ITEM_FUR_HAT_DESC,"Warm, and it softens a blow a little.","Дулаан, цохилтыг ч бага зэрэг зөөллөнө."
+ITEM_HARD_HAT,Hard hat,Хамгаалалтын малгай
+ITEM_HARD_HAT_DESC,From a building site that will never be finished.,Хэзээ ч дуусахгүй барилгынх.
+ITEM_WINTER_DEEL,Winter deel,Өвлийн дээл
+ITEM_WINTER_DEEL_DESC,"Sheepskin inside, thick cloth outside. Teeth hardly get through.","Дотроо нэхий, гаднаа зузаан торго. Шүд бараг нэвтрэхгүй."
+ITEM_LEATHER_JACKET,Leather jacket,Арьсан хүрэм
+ITEM_LEATHER_JACKET_DESC,"Stiff with cold, tough as the horse it came from.",Хүйтэнд хөшсөн ч бат бөх.
+ITEM_RUCKSACK,Rucksack,Үүргэвч
+ITEM_RUCKSACK_DESC,"Old, patched, reliable.","Хуучин, нөхөөстэй, найдвартай."
+ITEM_HIKING_PACK,Hiking pack,Аяллын үүргэвч
+ITEM_HIKING_PACK_DESC,For tourists who came to see the steppe.,Тал нутгийг үзэхээр ирсэн жуулчдынх.
+STAT_SATIETY,Food,Цатгалан
+STAT_HYDRATION,Water,Ус
+STAT_HEALTH,Health,Эрүүл мэнд
+STAT_DAMAGE,Damage,Хохирол
+STAT_REACH,Reach,Зай
+STAT_SPEED,Swing,Савалт
+STAT_PROTECTION,Protection,Хамгаалалт
+STAT_CAPACITY,Capacity,Даац
+STAT_CONDITION,Condition,Байдал
+CATEGORY_FOOD,Food,Хоол
+CATEGORY_DRINK,Drink,Ундаа
+CATEGORY_MEDICAL,Medical,Эмнэлэг
+CATEGORY_WEAPON,Weapon,Зэвсэг
+CATEGORY_TOOL,Tool,Багаж
+CATEGORY_CLOTHING,Clothing,Хувцас
+CATEGORY_BAG,Bag,Цүнх

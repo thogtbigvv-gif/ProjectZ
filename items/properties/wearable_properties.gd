@@ -1,0 +1,17 @@
+class_name WearableProperties
+extends ItemProperties
+## Clothing and bags.
+
+## Share of a hit that is absorbed.
+@export_range(0, 1) var protection := 0.0
+@export var extra_rows := 0
+@export var extra_capacity_kg := 0.0
+
+
+func describe() -> PackedStringArray:
+	var lines := PackedStringArray()
+	if protection > 0.0:
+		lines.append("%s %d%%" % [TranslationServer.translate("STAT_PROTECTION"), roundi(protection * 100.0)])
+	if extra_capacity_kg > 0.0:
+		lines.append("%s +%d kg" % [TranslationServer.translate("STAT_CAPACITY"), roundi(extra_capacity_kg)])
+	return lines

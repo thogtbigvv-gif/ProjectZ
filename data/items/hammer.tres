@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/weapon_properties.gd" id="2"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/hammer.png" id="4"]
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("2")
+damage_min = 28.0
+damage_max = 42.0
+critical_chance = 0.08
+reach = 1.15
+half_angle_deg = 45.0
+max_targets = 1
+knockback_speed = 1.6
+stagger_time = 0.45
+stamina = 9.0
+hit_time = 0.2
+total_time = 0.58
+noise = 5.0
+door_damage = 14.0
+look = &"hammer"
+
+[resource]
+script = ExtResource("1")
+id = &"hammer"
+name_key = "ITEM_HAMMER"
+description_key = "ITEM_HAMMER_DESC"
+category = 3
+icon = ExtResource("4")
+weight_kg = 0.8
+grid_size = Vector2i(1, 2)
+max_durability = 70
+slot = 1
+properties = Array[ExtResource("3")]([SubResource("weapon")])
