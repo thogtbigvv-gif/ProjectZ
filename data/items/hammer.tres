@@ -28,6 +28,7 @@ id = &"hammer"
 name_key = "ITEM_HAMMER"
 description_key = "ITEM_HAMMER_DESC"
 category = 3
+rarity = 1
 icon = ExtResource("4")
 weight_kg = 0.8
 grid_size = Vector2i(1, 2)

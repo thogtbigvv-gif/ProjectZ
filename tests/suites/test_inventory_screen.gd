@@ -333,6 +333,8 @@ func test_repairing_the_weapon_in_hand() -> void:
 
 func test_needs_run_down_and_hurt() -> void:
 	var needs := main.player.needs
+	main.player.body_temperature.set_physics_process(false)
+	needs.hunger_factor = 1.0            # the cold may have raised it while the map was loading
 	needs.set_values(100.0, 100.0)
 	for _i in 60:
 		needs.advance(1.0)

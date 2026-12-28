@@ -17,6 +17,7 @@ id = &"hiking_pack"
 name_key = "ITEM_HIKING_PACK"
 description_key = "ITEM_HIKING_PACK_DESC"
 category = 6
+rarity = 3
 icon = ExtResource("4")
 weight_kg = 1.5
 grid_size = Vector2i(2, 3)

@@ -18,6 +18,7 @@ id = &"winter_deel"
 name_key = "ITEM_WINTER_DEEL"
 description_key = "ITEM_WINTER_DEEL_DESC"
 category = 5
+rarity = 2
 icon = ExtResource("4")
 weight_kg = 2.4
 grid_size = Vector2i(2, 3)

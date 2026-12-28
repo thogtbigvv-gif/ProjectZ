@@ -20,6 +20,6 @@ weight = 1.0
 [resource]
 script = ExtResource("table")
 empty_chance = 0.0
-rolls_min = 5
-rolls_max = 7
+rolls_min = 3
+rolls_max = 4
 entries = Array[ExtResource("entry")]([SubResource("entry_firewood"), SubResource("entry_wooden_plank")])

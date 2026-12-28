@@ -512,6 +512,41 @@ func test_a_fire_does_not_warm_through_walls() -> void:
 	check(main.player.body_temperature.felt <= main.player.body_temperature.air, "nothing to feel outside")
 
 
+func test_water_from_snow() -> void:
+	var main := await _start_outside(&"clear")
+	var player := main.player
+	var grid := player.inventory.grid
+	_carry(player, {&"water_bottle": 1})
+	var use := func(id: StringName) -> void:
+		var stack := grid.stacks[grid.stacks.find_custom(func(each: ItemStack) -> bool: return each.item.id == id)]
+		check(player.item_use.start(stack, grid), "using %s: %s" % [id, player.item_use.refusal(stack)])
+		await seconds((stack.item.find(UsableProperties) as UsableProperties).use_seconds + 0.2)
+	player.needs.set_values(80.0, 40.0)
+	await use.call(&"water_bottle")
+	check(player.needs.hydration > 80.0 and grid.count_of(&"empty_bottle") == 1 and grid.count_of(&"water_bottle") == 0, "drinking leaves the bottle")
+	var stove := _fire("apartment_block@3.00,4.00/stove")
+	var beside := stove.global_position + Iso.to_screen(Vector2(0, 0.4))
+	player.global_position = beside
+	check(player.item_use.refusal(grid.stacks[0]) == "NOTICE_NEEDS_SNOW", "no snow in the kitchen")
+	put(player, Vector2(10.0, 12.6))
+	await use.call(&"empty_bottle")
+	check(grid.count_of(&"snow_bottle") == 1 and grid.count_of(&"empty_bottle") == 0, "filled with snow")
+	check(player.item_use.refusal(grid.stacks[0]) == "NOTICE_NEEDS_FIRE", "it does not melt out here")
+	player.global_position = beside
+	stove.add_fuel(100.0)
+	check(player.item_use.refusal(grid.stacks[0]) == "NOTICE_NEEDS_FIRE", "nor at a cold stove")
+	stove.ignite()
+	var fuel := stove.fuel_minutes
+	await use.call(&"snow_bottle")
+	check(grid.count_of(&"water_bottle") == 1 and grid.stacks.size() == 1, "water again")
+	check(fuel - stove.fuel_minutes >= 15.0, "melting takes fuel: %.1f" % (fuel - stove.fuel_minutes))
+	_carry(player, {&"frozen_buuz": 2, &"canned_beef": 1})
+	player.item_use.start(grid.stacks[0], grid)
+	player.global_position = Iso.tile_to_screen(Vector2(10.0, 12.6))
+	await seconds(0.2)
+	check(not player.item_use.is_busy() and grid.count_of(&"frozen_buuz") == 2, "walking away from the fire stops it")
+
+
 func test_woodpiles_hold_firewood() -> void:
 	var main := await start_game()
 	var piles := 0

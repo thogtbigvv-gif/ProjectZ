@@ -5,6 +5,8 @@ extends Node
 
 signal started(stack: ItemStack)
 signal ended(completed: bool)
+## Something came out of it that nobody has room for.
+signal left_over(stack: ItemStack)
 
 @export var needs: NeedsComponent
 @export var inventory: InventoryComponent
@@ -16,17 +18,21 @@ var progress := 0.0
 var _grid: InventoryGrid
 var _seconds := 0.0
 
+@onready var _body: Node2D = get_parent()
+
 
 ## Why `candidate` cannot be used, as a translation key. Empty if it can.
 func refusal(candidate: ItemStack) -> String:
-	if candidate.item.find(ConsumableProperties) != null:
-		return ""
-	if candidate.item.find(RepairProperties) != null:
+	var usable := candidate.item.find(UsableProperties)
+	if usable is RepairProperties:
 		var held := inventory.get_equipped(ItemDefinition.Slot.HAND)
 		if held == null:
 			return "NOTICE_NOTHING_TO_REPAIR"
 		return "NOTICE_NOT_DAMAGED" if held.get_condition() >= 1.0 else ""
-	return "NOTICE_NOT_USABLE"
+	if usable is TransformProperties:
+		var change := usable as TransformProperties
+		return "" if change.is_possible(_body) else "NOTICE_NEEDS_" + (TransformProperties.Place.find_key(change.place) as String)
+	return "" if usable != null else "NOTICE_NOT_USABLE"
 
 
 func is_busy() -> bool:
@@ -37,8 +43,7 @@ func is_busy() -> bool:
 func start(candidate: ItemStack, grid: InventoryGrid) -> bool:
 	if is_busy() or candidate not in grid.stacks or not refusal(candidate).is_empty():
 		return false
-	var food := candidate.item.find(ConsumableProperties) as ConsumableProperties
-	_seconds = food.use_seconds if food != null else (candidate.item.find(RepairProperties) as RepairProperties).use_seconds
+	_seconds = (candidate.item.find(UsableProperties) as UsableProperties).use_seconds
 	stack = candidate
 	_grid = grid
 	progress = 0.0
@@ -62,17 +67,29 @@ func _physics_process(delta: float) -> void:
 	if progress >= 1.0:
 		var used := stack
 		stack = null
-		_apply(used.item)
-		_grid.consume(used)
+		_grid.consume(used)              # first, so that its place is free for what comes out of it
+		_apply(used.item.find(UsableProperties) as UsableProperties)
 		ended.emit(true)
 
 
-func _apply(item: ItemDefinition) -> void:
-	var food := item.find(ConsumableProperties) as ConsumableProperties
-	if food != null:
+func _apply(usable: UsableProperties) -> void:
+	if usable is ConsumableProperties:
+		var food := usable as ConsumableProperties
 		needs.consume(food)
-		return
-	var repair := item.find(RepairProperties) as RepairProperties
-	var held := inventory.get_equipped(ItemDefinition.Slot.HAND)
-	held.durability = minf(held.durability + held.item.max_durability * repair.restores, held.item.max_durability)
-	inventory.notify_equipment(ItemDefinition.Slot.HAND)
+		if not food.leaves.is_empty():
+			_hand_over(food.leaves)
+	elif usable is TransformProperties:
+		var change := usable as TransformProperties
+		if change.place == TransformProperties.Place.FIRE:
+			HeatSource.find_burning(_body, TransformProperties.FIRE_REACH_M).draw_heat(change.fuel_minutes)
+		_hand_over(change.becomes)
+	elif usable is RepairProperties:
+		var held := inventory.get_equipped(ItemDefinition.Slot.HAND)
+		held.durability = minf(held.durability + held.item.max_durability * (usable as RepairProperties).restores, held.item.max_durability)
+		inventory.notify_equipment(ItemDefinition.Slot.HAND)
+
+
+func _hand_over(id: StringName) -> void:
+	var made := ItemDatabase.make(id)
+	if not inventory.grid.add(made):
+		left_over.emit(made)

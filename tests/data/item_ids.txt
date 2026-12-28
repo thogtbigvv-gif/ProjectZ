@@ -32,3 +32,8 @@ wooden_plank
 flashlight
 firewood
 lighter
+empty_bottle
+snow_bottle
+frozen_buuz
+buuz
+coal

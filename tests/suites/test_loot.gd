@@ -61,12 +61,95 @@ func test_contents_suit_the_container() -> void:
 	for id: String in expected:
 		for item_id: StringName in _tally(id):
 			check(ItemDatabase.get_item(item_id).category in expected[id], "%s in a %s" % [item_id, id])
-	var boxes := _tally("storage_box")
-	var weapons := 0
-	for item_id: StringName in boxes:
-		if ItemDatabase.get_item(item_id).category == ItemDefinition.Category.WEAPON:
-			weapons += boxes[item_id]
-	check(weapons > 400, "boxes are where weapons are: %d in 400" % weapons)
+	var weapons := func(id: String) -> int:
+		var tally := _tally(id)
+		return tally.keys().reduce(func(sum: int, item_id: StringName) -> int:
+			return sum + (tally[item_id] if ItemDatabase.get_item(item_id).category == ItemDefinition.Category.WEAPON else 0), 0)
+	for id: String in REQUIRED:
+		check(id == "storage_box" or weapons.call(id) < weapons.call("storage_box"), "boxes are where weapons are: %d, %s has %d" % [weapons.call("storage_box"), id, weapons.call(id)])
+
+
+func test_rarity_belongs_to_the_item() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var table := LootTable.new()
+	table.empty_chance = 0.0
+	table.rolls_min = 1
+	table.rolls_max = 1
+	for id: StringName in [&"rag", &"bandage", &"antiseptic", &"first_aid_kit"]:
+		var entry := LootEntry.new()
+		entry.item = ItemDatabase.get_item(id)
+		table.entries.append(entry)
+	var found := {}
+	for _i in 4000:
+		var id := table.roll(rng)[0].item.id
+		found[id] = found.get(id, 0) + 1
+	check(found[&"rag"] > found[&"bandage"] * 1.6 and found[&"bandage"] > found[&"antiseptic"] * 2 and found[&"antiseptic"] > found[&"first_aid_kit"] * 1.8,
+			"suited to the place alike, but not equally common: %s" % found)
+
+
+func test_a_place_can_have_its_own_loot() -> void:
+	var main := await start_game()
+	var kinds := {}
+	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
+		check(container.get_loot() != null, "%s has loot" % EntityId.of(container))
+		kinds.get_or_add(container.type.id, {})[container.get_loot().resource_path] = true
+	check(kinds[&"shop_shelf"].size() >= 3, "the shop has shelves for different things: %s" % kinds[&"shop_shelf"])
+	check(kinds[&"wardrobe"].size() >= 2, "people wore different things")
+	# The same container in the same world: less stock, less in it.
+	var shelf := (load("res://world/props/baked/shelf_x.tscn") as PackedScene).instantiate() as Prop
+	shelf.stock = 0.2
+	main.district.sorted.add_child(shelf)
+	var container := shelf.get_node(^"Container") as LootContainer
+	var sums := {}
+	for stock: float in [0.2, 1.0]:
+		var sum := 0
+		for i in 300:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = i
+			sum += container.get_loot().roll(rng, stock).size()
+		sums[stock] = sum
+	check(is_equal_approx(container.stock, 0.2) and sums[0.2] < sums[1.0] * 0.35, "a plundered shelf holds little: %s" % sums)
+
+
+## Water and food for how many days? Averages over many worlds.
+func test_the_district_is_worth_a_few_days() -> void:
+	var main := await start_game()
+	var containers := get_tree().get_nodes_in_group(&"containers")
+	const WORLDS := 60
+	var total := {}
+	var weapons := 0.0
+	var first := {}
+	for world in WORLDS:
+		SandboxSettings.active.world_seed = world
+		for container: LootContainer in containers:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = SandboxSettings.active.seed_for(EntityId.of(container))
+			for stack in container.get_loot().roll(rng, container.stock):
+				total[stack.item.id] = total.get(stack.item.id, 0.0) + float(stack.count) / WORLDS
+				weapons += float(stack.item.category == ItemDefinition.Category.WEAPON) / WORLDS
+				first[stack.item.id] = true
+	var food := 0.0
+	var water := 0.0
+	for id: StringName in total:
+		var item := ItemDatabase.get_item(id)
+		var eaten := item.find(ConsumableProperties) as ConsumableProperties
+		if eaten == null and item.find(TransformProperties) != null and item.category == ItemDefinition.Category.FOOD:
+			eaten = ItemDatabase.get_item((item.find(TransformProperties) as TransformProperties).becomes).find(ConsumableProperties) as ConsumableProperties
+		if eaten != null:
+			food += eaten.satiety * total[id]
+			water += eaten.hydration * total[id]
+	# A day of 60 minutes with a night's sleep takes about 125 points of food and 200 of water.
+	food /= 125.0
+	water /= 200.0
+	var medicine: float = total[&"bandage"] + total[&"painkillers"] + total[&"antiseptic"] + total[&"first_aid_kit"]
+	print("        the district holds food for %.1f days, water for %.1f; medicine %.1f (first aid kits %.2f), weapons %.1f (axes %.2f), firewood %.0f" % [
+			food, water, medicine, total[&"first_aid_kit"], weapons, total.get(&"axe", 0.0), total[&"firewood"]])
+	check(food > 3.0 and food < 14.0, "food for %.1f days" % food)
+	check(water > 0.7 and water < 9.0, "water for %.1f days" % water)
+	check(water < food, "water runs out first, and then snow has to be melted")
+	check(medicine > 4.0 and medicine < 18.0 and total[&"first_aid_kit"] < 1.5, "medicine is precious: %.1f" % medicine)
+	check(main.district != null and first.size() >= ItemDatabase.get_all().size() - 4, "almost everything can be found somewhere: %d kinds" % first.size())
 
 
 func test_weights_and_amount_matter() -> void:

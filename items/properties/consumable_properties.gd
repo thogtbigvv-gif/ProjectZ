@@ -1,14 +1,18 @@
 class_name ConsumableProperties
-extends ItemProperties
-## Eaten, drunk or applied. One unit of the stack is used up.
+extends UsableProperties
+## Eaten, drunk or applied.
 
 @export var satiety := 0.0
 @export var hydration := 0.0
 @export var health := 0.0
-@export var use_seconds := 1.5
-## Translation key of the button and the progress text.
-@export var action_key := "ACTION_EAT"
-@export var use_sound: StringName = &"eat"
+## ID of what is left in the hand afterwards, such as an empty bottle. Not the item itself:
+## a bottle that is emptied and filled again would make files load each other in a circle.
+@export var leaves: StringName
+
+
+func _init() -> void:
+	action_key = "ACTION_EAT"
+	use_sound = &"eat"
 
 
 func describe() -> PackedStringArray:

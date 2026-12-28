@@ -218,6 +218,7 @@ func _spawn_player() -> void:
 	player.needs.rate = SandboxSettings.active.needs_rate
 	player.inventory.equipment_changed.connect(func(_slot: ItemDefinition.Slot) -> void:
 		touch_controls.set_armed(player.melee.get_weapon() != null))
+	player.item_use.left_over.connect(_put_down)
 	player.melee.weapon_broke.connect(func(item: ItemDefinition) -> void:
 		notices.show_toast(tr("NOTICE_BROKE") % tr(item.name_key)))
 

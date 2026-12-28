@@ -45,7 +45,7 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 		for i in int(run[3]):
 			_builder.put(fences, run[0], Vector2i(run[1], run[2]) + step * i, "fence_solid")
 	for item: Array in plan.props:
-		_place(sorted, PROPS + item[0] + ".tscn", Vector2(item[1], item[2]))
+		BuildingBaker.stock_up(_place(sorted, PROPS + item[0] + ".tscn", Vector2(item[1], item[2])) as Prop, item)
 	_plant_surroundings(sorted, size, margin)
 	_boundary(root, size)
 	var start := Marker2D.new()
@@ -159,12 +159,12 @@ func _ground_layer(root: Node, layer_name: String, z: int) -> TileMapLayer:
 
 # --- objects ------------------------------------------------------------------------------
 
-func _place(parent: Node, path: String, tile: Vector2) -> void:
+func _place(parent: Node, path: String, tile: Vector2) -> Node2D:
 	var node := (load(path) as PackedScene).instantiate() as Node2D
 	node.position = Iso.tile_to_screen(tile).round()
 	if node is Building or node is Prop:
 		node.set(&"entity_id", EntityId.at(path.get_file().get_basename(), tile))
-	BakeUtil.add(parent, node, path.get_file().get_basename().to_pascal_case())
+	return BakeUtil.add(parent, node, path.get_file().get_basename().to_pascal_case()) as Node2D
 
 
 ## Trees outside the playable square, keeping the roads clear.

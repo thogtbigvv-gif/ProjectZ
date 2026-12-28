@@ -64,6 +64,14 @@ A `LootContainer` is filled when it is opened for the first time, from the world
 An untouched container costs no memory and need not be saved, and it holds the same things after loading.
 Each `LootContainerType` points to a `LootTable`; tables are data files.
 
+- **What** can be found is a matter of the place: a blueprint may give one container another table (`loot`), so the shelves of the shop
+  differ and a builder's wardrobe holds other clothes than a family's.
+- **How often** is a matter of the item: `ItemDefinition.rarity` scales its weight in every table (`LootTable.RARITY`).
+- **How much is left** is `stock`: 1 is untouched, 0.5 means that others were here first.
+
+`UsableProperties` is the common base of everything that is done with an item and takes a moment: eating, repairing, and turning
+one thing into another (`TransformProperties`, such as snow into water at a fire).
+
 ## Sound
 
 ```
@@ -210,6 +218,7 @@ Re-baking **overwrites** the baked scenes. Before editing one by hand, move it o
 | A sound | New `SoundEvent` `.tres` in `data/sounds/`, then `Sounds.play(id, position, self)`. Zombies hear it if `noise_m` is above 0 |
 | Warm clothes | `insulation` in the item's `WearableProperties` |
 | Fuel, a lighter, a lamp | `FuelProperties`, `IgniterProperties`, `LightProperties` on the item |
+| Something melted or cooked | `TransformProperties` on the item: what it becomes, where, and how much fuel it takes |
 | A stove or fire | New `HeatSourceType` in `data/heat/`, then list the prop in `FIRES` in `tools/bake/prop_baker.gd` |
 | Weather | New `WeatherType` `.tres` in `data/weather/` |
 | A text | New row in `locale/ui.csv` or `items.csv` |

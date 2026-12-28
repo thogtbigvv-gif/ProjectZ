@@ -1,5 +1,21 @@
 # Development log
 
+## Phase 4: dense district, deeper survival (in progress)
+
+After the [plan](PHASE_4_PLAN.md). One stage at a time, each tested before the next.
+
+### Stage 1: loot and scarcity
+
+- Rarity belongs to the item, the place decides what fits there. Before, every table repeated its own idea of how rare an axe is.
+- A container can have its own table and may have been looted already. The blueprint tells the story: the shop's sales floor was
+  plundered, its back room less so; one flat belonged to a family, the other to a builder.
+- Water: an empty bottle can be filled with snow and melted at a fire, which costs fuel. Without it the district ran dry for good
+  after one or two days, however well one played.
+- Frozen buuz have to be heated at a fire. Coal burns longer than wood.
+- A test now adds up what the whole district holds, in days of food and water.
+- **Old saves:** containers that were opened stay as they are. Those nobody has opened yet follow the new tables.
+- An old test failed once in a while: the cold had already raised hunger before it took its first value. It now sets that value itself.
+
 ## 2026-12-28 · Phase 3: living world
 
 Version 0.3.0. Written after the [plan](PHASE_3_PLAN.md), one feature at a time, each with its tests before the next: sound,

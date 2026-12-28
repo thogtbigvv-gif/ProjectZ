@@ -28,6 +28,7 @@ id = &"steel_pipe"
 name_key = "ITEM_STEEL_PIPE"
 description_key = "ITEM_STEEL_PIPE_DESC"
 category = 3
+rarity = 1
 icon = ExtResource("4")
 weight_kg = 1.6
 grid_size = Vector2i(1, 3)

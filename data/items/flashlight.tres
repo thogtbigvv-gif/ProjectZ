@@ -31,6 +31,7 @@ id = &"flashlight"
 name_key = "ITEM_FLASHLIGHT"
 description_key = "ITEM_FLASHLIGHT_DESC"
 category = 4
+rarity = 2
 icon = ExtResource("4")
 weight_kg = 0.4
 grid_size = Vector2i(1, 2)

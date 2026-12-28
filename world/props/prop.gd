@@ -10,6 +10,10 @@ const FADED_ALPHA := 0.38
 @export var fades := false
 ## Sprite area relative to this node, used to tell whether it covers the player.
 @export var cover_rect := Rect2()
+## For things that hold something: see LootContainer. They are set here because a scene
+## can only change the root of the scenes it is made of.
+@export var loot: LootTable
+@export_range(0, 2) var stock := 1.0
 
 var _check_left := 0.0
 var _faded := false
@@ -17,6 +21,10 @@ var _faded := false
 
 func _ready() -> void:
 	set_physics_process(fades)
+	var container := get_node_or_null(^"Container") as LootContainer
+	if container != null:
+		container.loot = loot
+		container.stock = stock
 
 
 func _physics_process(delta: float) -> void:

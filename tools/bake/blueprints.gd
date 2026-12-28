@@ -8,6 +8,8 @@ extends RefCounted
 ##             (axis n = up-right side, w = up-left side)
 ##   front_n   facade along the lower-left side, front_w along the lower-right side
 ##   upper_*   facade pattern repeated on every storey above ground
+##   furniture [prop, x, y, loot table, stock]; the last two are optional: what is found in
+##             it if not the usual, and how much others have left of it (1 = untouched)
 
 ## Soviet-era panel block: stairwell in the middle, one flat on either side.
 static func apartment_block() -> Dictionary:
@@ -36,10 +38,12 @@ static func apartment_block() -> Dictionary:
 		doors = [["steel", "n", 6, 6], ["wood", "w", 6, 4], ["wood", "w", 8, 4], ["wood", "n", 1, 3], ["wood", "n", 9, 3]],
 		fixtures = [["canopy_n", 6, 6], ["sign_block", 14, 3]],
 		furniture = [
-			["bed_y", 5.45, 1.05], ["cabinet_x", 3.75, 0.3], ["fridge", 0.35, 0.35], ["kitchen_cabinet_x", 1.4, 0.32], ["wardrobe_y", 3.27, 1.75], ["table", 1.6, 1.75], ["stove", 2.55, 0.4],
-			["cabinet_y", 0.3, 3.9], ["table", 3.0, 5.35], ["bed_x", 1.1, 5.55],
-			["bed_y", 8.5, 1.05], ["fridge", 13.55, 0.35], ["stove", 11.5, 0.4], ["kitchen_cabinet_x", 12.6, 0.32], ["wardrobe_x", 10.35, 0.3], ["medical_cabinet_x", 11.5, 3.28],
-			["cabinet_y", 13.7, 4.0], ["bed_x", 12.8, 5.55], ["crates", 9.0, 5.4],
+			# West: a family that left in a hurry. The door stood open, so others have been here.
+			["bed_y", 5.45, 1.05], ["cabinet_x", 3.75, 0.3, "sideboard", 0.8], ["fridge", 0.35, 0.35, "", 0.8], ["kitchen_cabinet_x", 1.4, 0.32, "", 0.8], ["wardrobe_y", 3.27, 1.75], ["table", 1.6, 1.75], ["stove", 2.55, 0.4],
+			["cabinet_y", 0.3, 3.9, "sideboard", 0.8], ["table", 3.0, 5.35], ["bed_x", 1.1, 5.55],
+			# East: a builder, about to move out.
+			["bed_y", 8.5, 1.05], ["fridge", 13.55, 0.35], ["stove", 11.5, 0.4], ["kitchen_cabinet_x", 12.6, 0.32], ["wardrobe_x", 10.35, 0.3, "wardrobe_worker"], ["medical_cabinet_x", 11.5, 3.28],
+			["cabinet_y", 13.7, 4.0, "sideboard"], ["bed_x", 12.8, 5.55], ["crates", 9.0, 5.4, "moving_box"],
 		],
 	}
 
@@ -59,8 +63,9 @@ static func corner_shop() -> Dictionary:
 		doors = [["steel", "n", 3, 5], ["wood", "n", 2, 2], ["steel", "n", 5, 0]],
 		fixtures = [["sign_shop", 1, 5], ["sign_bread", 7, 3]],
 		furniture = [
-			["shelf_x", 0.9, 2.3], ["shelf_x", 4.6, 2.3], ["shelf_x", 5.7, 2.3], ["shelf_y", 0.45, 3.6], ["shelf_y", 2.0, 3.75],
-			["counter_y", 5.4, 4.02], ["crates", 0.6, 0.6], ["crates", 3.2, 0.7], ["shelf_x", 2.0, 0.3], ["barrel", 6.6, 0.4], ["medical_cabinet_x", 4.42, 0.26], ["fireplace", 3.58, 2.33],
+			# The sales floor was plundered in the first days, the rooms behind it less so.
+			["shelf_x", 0.9, 2.3, "", 0.6], ["shelf_x", 4.6, 2.3, "shop_drinks", 0.6], ["shelf_x", 5.7, 2.3, "shop_household", 0.7], ["shelf_y", 0.45, 3.6, "", 0.5], ["shelf_y", 2.0, 3.75, "shop_drinks", 0.5],
+			["counter_y", 5.4, 4.02], ["crates", 0.6, 0.6, "shop_stock"], ["crates", 3.2, 0.7, "shop_stock"], ["shelf_x", 2.0, 0.3, "shop_household"], ["barrel", 6.6, 0.4], ["medical_cabinet_x", 4.42, 0.26, "medical_shop"], ["fireplace", 3.58, 2.33],
 		],
 	}
 
@@ -116,14 +121,14 @@ static func test_district() -> Dictionary:
 			["street_lamp", 3.0, 18.5], ["street_lamp", 24.6, 18.4], ["street_lamp", 37.4, 18.4], ["street_lamp", 22.4, 27.6], ["street_lamp", 27.6, 34.0],
 			["utility_pole", 2.4, 24.6], ["utility_pole", 11.0, 24.6], ["utility_pole", 19.6, 24.6], ["utility_pole", 30.6, 24.6], ["utility_pole", 38.2, 24.6],
 			# Around the shop
-			["dumpster", 36.0, 11.6], ["crates", 34.8, 13.2], ["barrel", 34.9, 10.6], ["barrel", 35.5, 10.2], ["pine_a", 26.0, 4.0], ["pine_b", 29.4, 6.2],
+			["dumpster", 36.0, 11.6], ["crates", 34.8, 13.2, "shop_stock", 0.5], ["barrel", 34.9, 10.6], ["barrel", 35.5, 10.2], ["pine_a", 26.0, 4.0], ["pine_b", 29.4, 6.2],
 			["pine_a", 33.6, 4.6], ["pine_b", 37.0, 6.6], ["tree_a", 24.8, 7.4], ["bench", 25.4, 16.4], ["tree_b", 38.4, 15.4],
 			# Yard one
-			["outhouse", 2.4, 36.4], ["woodpile", 9.3, 27.4], ["crates", 9.9, 36.6], ["barrel", 2.0, 28.0], ["tree_b", 9.6, 32.0],
+			["outhouse", 2.4, 36.4], ["woodpile", 9.3, 27.4], ["crates", 9.9, 36.6, "yard_box"], ["barrel", 2.0, 28.0], ["tree_b", 9.6, 32.0],
 			# Yard two
 			["woodpile", 13.0, 27.4], ["outhouse", 18.6, 36.4], ["car_wreck_x", 17.2, 28.2], ["barrel", 18.8, 33.4], ["barrel", 12.0, 37.0],
 			# Yard three
-			["outhouse", 37.8, 36.8], ["woodpile", 36.8, 33.2], ["crates", 31.2, 27.2], ["utility_pole", 31.4, 37.2],
+			["outhouse", 37.8, 36.8], ["woodpile", 36.8, 33.2], ["crates", 31.2, 27.2, "yard_box"], ["utility_pole", 31.4, 37.2],
 			# Somebody kept warm here
 			["fire_barrel", 12.9, 17.4], ["fire_barrel", 28.4, 24.4], ["fire_barrel", 32.6, 32.6],
 			# Road closures at the edge of the test area

@@ -265,6 +265,15 @@ func _furnish(root: Node, plan: Dictionary) -> void:
 	for item: Array in plan.get("furniture", []):
 		var prop := _place(furniture, item[0], Iso.tile_to_screen(Vector2(item[1], item[2]))) as Prop
 		prop.entity_id = EntityId.at(item[0], Vector2(item[1], item[2]))
+		stock_up(prop, item)
+
+
+## The optional 4th and 5th part of an entry: which loot table, and how much of it is left.
+static func stock_up(prop: Prop, item: Array) -> void:
+	if item.size() > 3 and not (item[3] as String).is_empty():
+		prop.loot = load("res://data/loot/%s.tres" % item[3]) as LootTable
+	if item.size() > 4:
+		prop.stock = item[4]
 
 
 func _lift(layer: TileMapLayer, pixels: int) -> void:

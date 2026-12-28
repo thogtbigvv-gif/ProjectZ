@@ -13,6 +13,9 @@ signal drop_requested(stack: ItemStack, grid: InventoryGrid)
 ## Walking further away than this from an opened container closes it.
 const CLOSE_DISTANCE_M := 2.3
 
+## By ItemDefinition.Rarity.
+const RARITY_COLORS: Array[Color] = [Color.WHITE, Color.WHITE, Color("8fb7d6"), Color("e0b64f")]
+
 ## Font sizes for mouse and finger. Phone pixels are much smaller.
 const TEXT_PC := 8
 const TEXT_TOUCH := 16
@@ -292,6 +295,7 @@ func _refresh() -> void:
 func _show_details() -> void:
 	var stack := _selected
 	_item_name.text = tr(stack.item.name_key) if stack != null else tr("HINT_SELECT_ITEM")
+	_item_name.modulate = RARITY_COLORS[stack.item.rarity] if stack != null else Color.WHITE
 	_item_facts.text = _facts(stack) if stack != null else ""
 	_item_text.text = tr(stack.item.description_key if stack != null else "HINT_ITEMS_TOUCH" if _touch else "HINT_ITEMS_KEYS")
 	_use.visible = stack != null
@@ -310,12 +314,14 @@ func _use_key(stack: ItemStack) -> String:
 		return "ACTION_TAKE_OFF"
 	if stack.item.slot != ItemDefinition.Slot.NONE:
 		return "ACTION_WIELD" if stack.item.slot == ItemDefinition.Slot.HAND else "ACTION_EQUIP"
-	var food := stack.item.find(ConsumableProperties) as ConsumableProperties
-	return food.action_key if food != null else "ACTION_REPAIR"
+	var usable := stack.item.find(UsableProperties) as UsableProperties
+	return usable.action_key if usable != null else "ACTION_USE"
 
 
 func _facts(stack: ItemStack) -> String:
 	var parts := PackedStringArray([tr("CATEGORY_" + ItemDefinition.Category.find_key(stack.item.category)), "%.2f kg" % stack.get_weight()])
+	if stack.item.rarity >= ItemDefinition.Rarity.RARE:
+		parts.append(tr("RARITY_" + ItemDefinition.Rarity.find_key(stack.item.rarity)))
 	if stack.item.has_durability():
 		parts.append("%s %d%%" % [tr("STAT_CONDITION"), ceili(stack.get_condition() * 100.0)])
 	for block in stack.item.properties:

@@ -17,6 +17,7 @@ id = &"rucksack"
 name_key = "ITEM_RUCKSACK"
 description_key = "ITEM_RUCKSACK_DESC"
 category = 6
+rarity = 2
 icon = ExtResource("4")
 weight_kg = 0.8
 grid_size = Vector2i(2, 2)

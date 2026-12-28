@@ -29,6 +29,7 @@ id = &"axe"
 name_key = "ITEM_AXE"
 description_key = "ITEM_AXE_DESC"
 category = 3
+rarity = 3
 icon = ExtResource("4")
 weight_kg = 2.2
 grid_size = Vector2i(2, 3)

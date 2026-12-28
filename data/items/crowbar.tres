@@ -28,6 +28,7 @@ id = &"crowbar"
 name_key = "ITEM_CROWBAR"
 description_key = "ITEM_CROWBAR_DESC"
 category = 3
+rarity = 2
 icon = ExtResource("4")
 weight_kg = 2.0
 grid_size = Vector2i(1, 3)

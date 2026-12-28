@@ -14,6 +14,7 @@ id = &"lighter"
 name_key = "ITEM_LIGHTER"
 description_key = "ITEM_LIGHTER_DESC"
 category = 4
+rarity = 1
 icon = ExtResource("4")
 weight_kg = 0.05
 grid_size = Vector2i(1, 1)
