@@ -1,0 +1,681 @@
+{
+ "ger_a": {
+  "circle": 2.5999999999999996,
+  "height": 2.5,
+  "sight": true,
+  "fade": true,
+  "origin": [
+   84,
+   96
+  ],
+  "origin_shadow": [
+   82,
+   51
+  ]
+ },
+ "ger_b": {
+  "circle": 2.5999999999999996,
+  "height": 2.5,
+  "sight": true,
+  "fade": true,
+  "origin": [
+   84,
+   96
+  ],
+  "origin_shadow": [
+   82,
+   51
+  ]
+ },
+ "car_blue_x": {
+  "size": [
+   4.05,
+   1.68
+  ],
+  "slice": "x",
+  "height": 1.45,
+  "sight": false,
+  "origin": [
+   63,
+   65
+  ],
+  "origin_shadow": [
+   55,
+   36
+  ]
+ },
+ "car_blue_y": {
+  "size": [
+   1.68,
+   4.05
+  ],
+  "slice": "y",
+  "height": 1.45,
+  "sight": false,
+  "origin": [
+   63,
+   65
+  ],
+  "origin_shadow": [
+   55,
+   36
+  ]
+ },
+ "car_white_x": {
+  "size": [
+   4.05,
+   1.68
+  ],
+  "slice": "x",
+  "height": 1.45,
+  "sight": false,
+  "origin": [
+   63,
+   65
+  ],
+  "origin_shadow": [
+   55,
+   36
+  ]
+ },
+ "car_white_y": {
+  "size": [
+   1.68,
+   4.05
+  ],
+  "slice": "y",
+  "height": 1.45,
+  "sight": false,
+  "origin": [
+   63,
+   65
+  ],
+  "origin_shadow": [
+   55,
+   36
+  ]
+ },
+ "car_wreck_x": {
+  "size": [
+   4.05,
+   1.68
+  ],
+  "slice": "x",
+  "height": 1.45,
+  "sight": false,
+  "origin": [
+   63,
+   65
+  ],
+  "origin_shadow": [
+   55,
+   36
+  ]
+ },
+ "car_red_y": {
+  "size": [
+   1.68,
+   4.05
+  ],
+  "slice": "y",
+  "height": 1.45,
+  "sight": false,
+  "origin": [
+   63,
+   65
+  ],
+  "origin_shadow": [
+   55,
+   36
+  ]
+ },
+ "van_x": {
+  "size": [
+   4.35,
+   1.88
+  ],
+  "slice": "x",
+  "height": 2.0,
+  "sight": true,
+  "origin": [
+   67,
+   85
+  ],
+  "origin_shadow": [
+   55,
+   45
+  ]
+ },
+ "van_y": {
+  "size": [
+   1.88,
+   4.35
+  ],
+  "slice": "y",
+  "height": 2.0,
+  "sight": true,
+  "origin": [
+   67,
+   85
+  ],
+  "origin_shadow": [
+   55,
+   45
+  ]
+ },
+ "pine_a": {
+  "circle": 0.26,
+  "height": 4.4,
+  "sight": false,
+  "origin": [
+   43,
+   126
+  ],
+  "origin_shadow": [
+   37,
+   28
+  ]
+ },
+ "pine_b": {
+  "circle": 0.26,
+  "height": 3.5,
+  "sight": false,
+  "origin": [
+   46,
+   101
+  ],
+  "origin_shadow": [
+   40,
+   25
+  ]
+ },
+ "tree_a": {
+  "circle": 0.2,
+  "height": 3.9,
+  "sight": false,
+  "origin": [
+   21,
+   114
+  ],
+  "origin_shadow": [
+   4,
+   49
+  ]
+ },
+ "tree_b": {
+  "circle": 0.2,
+  "height": 3.3,
+  "sight": false,
+  "origin": [
+   20,
+   96
+  ],
+  "origin_shadow": [
+   4,
+   33
+  ]
+ },
+ "street_lamp": {
+  "circle": 0.15,
+  "height": 4.6,
+  "sight": false,
+  "origin": [
+   8,
+   121
+  ],
+  "origin_shadow": [
+   4,
+   25
+  ]
+ },
+ "utility_pole": {
+  "circle": 0.17,
+  "height": 4.7,
+  "sight": false,
+  "origin": [
+   18,
+   135
+  ],
+  "origin_shadow": [
+   3,
+   25
+  ]
+ },
+ "dumpster": {
+  "size": [
+   1.6,
+   1.0
+  ],
+  "slice": "x",
+  "height": 1.15,
+  "sight": false,
+  "origin": [
+   30,
+   46
+  ],
+  "origin_shadow": [
+   25,
+   22
+  ]
+ },
+ "bench": {
+  "size": [
+   1.5,
+   0.55
+  ],
+  "slice": "x",
+  "height": 0.9,
+  "sight": false,
+  "origin": [
+   22,
+   37
+  ],
+  "origin_shadow": [
+   19,
+   17
+  ]
+ },
+ "swing_set": {
+  "size": [
+   2.8,
+   0.9
+  ],
+  "slice": "x",
+  "height": 2.1,
+  "sight": false,
+  "origin": [
+   48,
+   76
+  ],
+  "origin_shadow": [
+   48,
+   30
+  ]
+ },
+ "crates": {
+  "size": [
+   1.2,
+   0.9
+  ],
+  "height": 1.1,
+  "sight": false,
+  "origin": [
+   23,
+   38
+  ],
+  "origin_shadow": [
+   23,
+   14
+  ]
+ },
+ "barrel": {
+  "circle": 0.31,
+  "height": 0.9,
+  "sight": false,
+  "origin": [
+   9,
+   29
+  ],
+  "origin_shadow": [
+   9,
+   10
+  ]
+ },
+ "woodpile": {
+  "size": [
+   1.95,
+   0.85
+  ],
+  "slice": "x",
+  "height": 0.9,
+  "sight": false,
+  "origin": [
+   33,
+   36
+  ],
+  "origin_shadow": [
+   31,
+   18
+  ]
+ },
+ "outhouse": {
+  "size": [
+   1.2,
+   1.2
+  ],
+  "height": 2.1,
+  "sight": true,
+  "origin": [
+   33,
+   78
+  ],
+  "origin_shadow": [
+   25,
+   30
+  ]
+ },
+ "road_block": {
+  "size": [
+   1.9,
+   0.62
+  ],
+  "slice": "x",
+  "height": 0.85,
+  "sight": false,
+  "origin": [
+   29,
+   36
+  ],
+  "origin_shadow": [
+   29,
+   17
+  ]
+ },
+ "shelf_x": {
+  "size": [
+   1.36,
+   0.46
+  ],
+  "slice": "x",
+  "height": 1.7,
+  "sight": true,
+  "origin": [
+   21,
+   57
+  ],
+  "origin_shadow": [
+   20,
+   21
+  ]
+ },
+ "shelf_y": {
+  "size": [
+   0.46,
+   1.36
+  ],
+  "slice": "y",
+  "height": 1.7,
+  "sight": true,
+  "origin": [
+   21,
+   57
+  ],
+  "origin_shadow": [
+   20,
+   21
+  ]
+ },
+ "counter_x": {
+  "size": [
+   2.7,
+   0.62
+  ],
+  "slice": "x",
+  "height": 1.0,
+  "sight": false,
+  "origin": [
+   39,
+   46
+  ],
+  "origin_shadow": [
+   36,
+   26
+  ]
+ },
+ "counter_y": {
+  "size": [
+   0.62,
+   2.7
+  ],
+  "slice": "y",
+  "height": 1.0,
+  "sight": false,
+  "origin": [
+   39,
+   48
+  ],
+  "origin_shadow": [
+   36,
+   26
+  ]
+ },
+ "fridge": {
+  "size": [
+   0.68,
+   0.68
+  ],
+  "height": 1.7,
+  "sight": false,
+  "origin": [
+   15,
+   54
+  ],
+  "origin_shadow": [
+   14,
+   18
+  ]
+ },
+ "bed_x": {
+  "size": [
+   2.0,
+   0.95
+  ],
+  "slice": "x",
+  "height": 0.8,
+  "sight": false,
+  "origin": [
+   34,
+   40
+  ],
+  "origin_shadow": [
+   34,
+   22
+  ]
+ },
+ "bed_y": {
+  "size": [
+   0.95,
+   2.0
+  ],
+  "slice": "y",
+  "height": 0.8,
+  "sight": false,
+  "origin": [
+   34,
+   40
+  ],
+  "origin_shadow": [
+   34,
+   22
+  ]
+ },
+ "table": {
+  "size": [
+   1.05,
+   0.75
+  ],
+  "height": 0.75,
+  "sight": false,
+  "origin": [
+   20,
+   31
+  ],
+  "origin_shadow": [
+   19,
+   15
+  ]
+ },
+ "cabinet_x": {
+  "size": [
+   1.2,
+   0.5
+  ],
+  "slice": "x",
+  "height": 0.8,
+  "sight": false,
+  "origin": [
+   19,
+   36
+  ],
+  "origin_shadow": [
+   18,
+   14
+  ]
+ },
+ "cabinet_y": {
+  "size": [
+   0.5,
+   1.2
+  ],
+  "slice": "y",
+  "height": 0.8,
+  "sight": false,
+  "origin": [
+   19,
+   32
+  ],
+  "origin_shadow": [
+   19,
+   14
+  ]
+ },
+ "stove": {
+  "size": [
+   0.65,
+   0.5
+  ],
+  "height": 0.7,
+  "sight": false,
+  "origin": [
+   12,
+   67
+  ],
+  "origin_shadow": [
+   10,
+   17
+  ]
+ },
+ "sign_shop": {
+  "wall": "n",
+  "tiles": 4,
+  "origin": [
+   0,
+   79
+  ]
+ },
+ "sign_bread": {
+  "wall": "w",
+  "tiles": 3,
+  "origin": [
+   30,
+   111
+  ]
+ },
+ "sign_block": {
+  "wall": "w",
+  "tiles": 3,
+  "origin": [
+   30,
+   96
+  ]
+ },
+ "canopy_n": {
+  "wall": "n",
+  "origin": [
+   32,
+   68
+  ]
+ },
+ "balcony_open_n": {
+  "wall": "n",
+  "origin": [
+   19,
+   40
+  ]
+ },
+ "balcony_glazed_n": {
+  "wall": "n",
+  "origin": [
+   20,
+   65
+  ]
+ },
+ "door_wood_n_closed": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -6,
+   53
+  ]
+ },
+ "door_wood_n_open": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -7,
+   63
+  ]
+ },
+ "door_steel_n_closed": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -6,
+   53
+  ]
+ },
+ "door_steel_n_open": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -7,
+   63
+  ]
+ },
+ "balcony_open_w": {
+  "wall": "w",
+  "origin": [
+   32,
+   40
+  ]
+ },
+ "balcony_glazed_w": {
+  "wall": "w",
+  "origin": [
+   33,
+   65
+  ]
+ },
+ "door_wood_w_closed": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   29,
+   53
+  ]
+ },
+ "door_wood_w_open": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   49,
+   53
+  ]
+ },
+ "door_steel_w_closed": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   29,
+   53
+  ]
+ },
+ "door_steel_w_open": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   49,
+   53
+  ]
+ }
+}

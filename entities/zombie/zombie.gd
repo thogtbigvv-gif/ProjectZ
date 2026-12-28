@@ -1,0 +1,173 @@
+class_name Zombie
+extends IsoBody
+## Body, senses and state switching. Behaviour lives in states/*.gd.
+##
+## Decisions run on a slow, staggered clock (config.think_interval, slower when far
+## from the player) while movement stays on the physics tick. That keeps the costly
+## part - ray casts and path queries - spread out as populations grow.
+
+signal state_changed(state_id: StringName)
+
+const SEPARATION_RADIUS_M := 0.55
+
+@export var config: ZombieConfig
+
+var perception: ZombiePerception
+var path := PathFollower.new(self)
+var state: ZombieState
+var state_id: StringName
+var facing: int = Facing.S
+var look := Vector2.DOWN
+## Area it drifts back to when it has nothing better to do.
+var home := Vector2.ZERO
+var wanted_speed := 0.0
+var attack_ready_in := 0.0
+var rng := RandomNumberGenerator.new()
+
+var _states: Dictionary[StringName, ZombieState] = {}
+var _think_left := 0.0
+var _think_elapsed := 0.0
+var _velocity := Vector2.ZERO
+var _separation := Vector2.ZERO
+var _separation_query := PhysicsShapeQueryParameters2D.new()
+
+@onready var animator: DirectionalAnimator = $Animator
+@onready var on_screen: VisibleOnScreenNotifier2D = $OnScreen
+
+
+func _ready() -> void:
+	add_to_group(&"zombies")
+	home = global_position
+	perception = ZombiePerception.new(self, config)
+	if config.frames != null:
+		animator.sprite_frames = config.frames
+	var shape := ConvexPolygonShape2D.new()
+	shape.points = Iso.ground_circle(SEPARATION_RADIUS_M, 8)
+	_separation_query.shape = shape
+	_separation_query.collision_mask = CollisionLayers.ZOMBIE
+	_separation_query.exclude = [get_rid()]
+	_states = {
+		&"idle": ZombieIdleState.new(self),
+		&"roam": ZombieRoamState.new(self),
+		&"chase": ZombieChaseState.new(self),
+		&"attack": ZombieAttackState.new(self),
+		&"search": ZombieSearchState.new(self),
+		&"stagger": ZombieStaggerState.new(self),
+	}
+	NoiseBus.noise_made.connect(_on_noise_made)
+	_think_left = rng.randf() * config.think_interval
+	change_state(&"idle")
+
+
+func _physics_process(delta: float) -> void:
+	attack_ready_in = maxf(attack_ready_in - delta, 0.0)
+	_think_left -= delta
+	_think_elapsed += delta
+	if _think_left <= 0.0:
+		_think(_think_elapsed)
+		_think_elapsed = 0.0
+	state.physics(delta)
+	if state.drives_body:
+		_velocity = ground_velocity
+	else:
+		_follow_path(delta)
+	_animate()
+
+
+func change_state(new_id: StringName) -> void:
+	if state != null:
+		state.exit()
+	state_id = new_id
+	state = _states[new_id]
+	state.time = 0.0
+	state.enter()
+	state_changed.emit(new_id)
+
+
+## The living player, or null.
+func get_target() -> Player:
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	return player if player != null and player.is_alive() else null
+
+
+func walk_to(target: Vector2, speed: float) -> void:
+	wanted_speed = speed
+	path.go_to(target)
+
+
+func halt() -> void:
+	wanted_speed = 0.0
+	path.stop()
+
+
+func face(direction: Vector2) -> void:
+	if direction.is_zero_approx():
+		return
+	look = direction.normalized()
+	facing = Facing.from_ground(look, facing)
+
+
+## Called by the player's shove. `velocity_m` is a ground velocity.
+func receive_shove(velocity_m: Vector2) -> void:
+	(_states[&"stagger"] as ZombieStaggerState).push = velocity_m
+	var target := get_target()
+	if target != null:
+		perception.awareness = 1.0
+		perception.set_lead(target.global_position)
+	change_state(&"stagger")
+
+
+func _think(elapsed: float) -> void:
+	var target := get_target()
+	perception.think(elapsed, target, look)
+	_update_separation()
+	state.think(elapsed)
+	var far := target == null or Iso.distance(global_position, target.global_position) > config.far_distance
+	_think_left = config.think_interval_far if far else config.think_interval
+
+
+func _follow_path(delta: float) -> void:
+	var direction := path.advance(ground_velocity.length(), delta)
+	var wanted := direction * wanted_speed
+	if not wanted.is_zero_approx():
+		wanted = (wanted + _separation).limit_length(wanted_speed)
+	_velocity = _velocity.move_toward(wanted, config.acceleration * delta)
+	move_on_ground(_velocity, delta)
+	if not direction.is_zero_approx():
+		var turn := look.lerp(direction, 1.0 - exp(-7.0 * delta))
+		face(turn if not turn.is_zero_approx() else direction)
+
+
+## Soft push away from neighbours. Zombies do not collide with each other, which
+## avoids jams in doorways and is far cheaper than solving crowd contacts.
+func _update_separation() -> void:
+	_separation = Vector2.ZERO
+	if not on_screen.is_on_screen() and state_id != &"chase":
+		return
+	_separation_query.transform = Transform2D(0.0, global_position)
+	for hit in get_world_2d().direct_space_state.intersect_shape(_separation_query, 4):
+		var away := Iso.to_ground(global_position - (hit.collider as Node2D).global_position)
+		var distance := away.length()
+		if distance < 0.01:
+			away = Vector2.from_angle(rng.randf() * TAU)
+			distance = 0.01
+		_separation += away / distance * clampf(1.0 - distance / (SEPARATION_RADIUS_M * 1.6), 0.0, 1.0)
+
+
+func _on_noise_made(position_px: Vector2, radius_m: float, source: Node) -> void:
+	if source == self or source is Zombie:
+		return
+	if perception.hear(position_px, radius_m):
+		state.on_noise()
+
+
+func _animate() -> void:
+	if not state.animation.is_empty():
+		return                          # the state is playing a one-shot
+	var speed := ground_velocity.length()
+	if speed < 0.12:
+		animator.show_action(&"idle", facing)
+	elif wanted_speed >= config.chase_speed:
+		animator.show_action(&"chase", facing, clampf(speed / config.chase_speed, 0.5, 1.5))
+	else:
+		animator.show_action(&"walk", facing, clampf(speed / config.roam_speed, 0.5, 1.8))

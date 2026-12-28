@@ -1,0 +1,45 @@
+class_name ZombieConfig
+extends Resource
+## One zombie type. A new type is a new .tres file, not new code.
+
+@export var id: StringName = &"walker"
+@export var frames: SpriteFrames
+
+@export_group("Movement (m/s)")
+@export var roam_speed := 0.6
+@export var search_speed := 0.95
+@export var chase_speed := 1.35
+@export var acceleration := 5.0
+@export var roam_radius := 7.0
+
+@export_group("Senses")
+@export var vision_range := 12.0
+@export_range(0, 360) var vision_angle_deg := 130.0
+## Inside this radius the target is noticed from any side, if nothing is between.
+@export var proximity_range := 1.8
+## Seconds in plain sight before a chase starts: at point-blank and at full range.
+@export var notice_time_near := 0.15
+@export var notice_time_far := 1.6
+@export var hearing_multiplier := 1.0
+## Share of a noise's radius that is left after passing a wall.
+@export_range(0, 1) var hearing_through_walls := 0.55
+
+@export_group("Memory (s)")
+## Keeps tracking the real position this long after losing sight.
+@export var pursuit_memory := 1.2
+@export var search_time := 9.0
+
+@export_group("Attack")
+@export var attack_range := 0.95
+@export var attack_damage := 12.0
+@export var attack_hit_time := 0.36
+@export var attack_total_time := 0.70
+@export var attack_cooldown := 0.55
+
+@export_group("Shoved")
+@export var stagger_time := 0.75
+
+@export_group("Processing (s between decisions)")
+@export var think_interval := 0.12
+@export var think_interval_far := 0.5
+@export var far_distance := 24.0

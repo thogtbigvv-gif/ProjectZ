@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_xhbq4"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/shelf_x_shadow.png" id="2_3uubg"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_gccwd"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/shelf_x.png" id="4_xt0c3"]
+
+[node name="ShelfX" type="StaticBody2D" unique_id=307920996]
+y_sort_enabled = true
+collision_layer = 17
+collision_mask = 0
+script = ExtResource("1_xhbq4")
+fades = true
+cover_rect = Rect2(-21, -57, 42, 67)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=797806731]
+z_index = -10
+texture = ExtResource("2_3uubg")
+centered = false
+offset = Vector2(-20, -21)
+
+[node name="Visual" type="Node2D" parent="." unique_id=1052410155]
+y_sort_enabled = true
+script = ExtResource("3_gccwd")
+texture = ExtResource("4_xt0c3")
+origin = Vector2(21, 57)
+span = Vector2(-15.386632, 15.386632)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=347079025]
+polygon = PackedVector2Array(-10.182339, -10.295475, 20.59095, 5.0911694, 10.182339, 10.295475, -20.59095, -5.0911694)

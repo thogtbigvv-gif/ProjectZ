@@ -1,0 +1,43 @@
+extends Node
+## Test entry point.
+##
+##   godot --headless --fixed-fps 60 --path . tests/run_tests.tscn [-- suite suite ...]
+##
+## Exit code 0 only if every check passed. tests/run.sh also fails on engine errors.
+
+const SUITES := ["project", "iso", "player", "camera", "zombie", "touch", "session", "performance"]
+
+
+func _ready() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var wanted := OS.get_cmdline_user_args()
+	var failed := 0
+	var total := 0
+	for suite_name: String in SUITES:
+		if not wanted.is_empty() and suite_name not in wanted:
+			continue
+		var suite := (load("res://tests/suites/test_%s.gd" % suite_name) as GDScript).new() as TestSuite
+		suite.name = suite_name
+		add_child(suite)
+		for method in suite.get_method_list():
+			var method_name: String = method.name
+			if not method_name.begins_with("test_"):
+				continue
+			var before := suite.failures.size()
+			suite.current = method_name
+			await suite.before_each()
+			await suite.call(method_name)
+			await suite.after_each()
+			var ok := suite.failures.size() == before
+			print("  %s  %s.%s" % ["pass" if ok else "FAIL", suite_name, method_name])
+			for i in range(before, suite.failures.size()):
+				print("        ", suite.failures[i])
+		failed += suite.failures.size()
+		total += suite.checks
+		suite.queue_free()
+		await get_tree().process_frame
+	print("RESULT: %d checks, %d failed" % [total, failed])
+	get_tree().quit(1 if failed > 0 or total == 0 else 0)

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_kt1or"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/car_red_y_shadow.png" id="2_rfbq1"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_5rx0n"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/car_red_y.png" id="4_s7d8t"]
+
+[node name="CarRedY" type="StaticBody2D" unique_id=435792233]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_kt1or")
+cover_rect = Rect2(-63, -65, 126, 89)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=966348432]
+z_index = -10
+texture = ExtResource("2_rfbq1")
+centered = false
+offset = Vector2(-55, -36)
+
+[node name="Visual" type="Node2D" parent="." unique_id=90014197]
+y_sort_enabled = true
+script = ExtResource("3_5rx0n")
+texture = ExtResource("4_s7d8t")
+origin = Vector2(63, 65)
+slope = -0.5
+span = Vector2(-45.820484, 45.820484)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1502508576]
+polygon = PackedVector2Array(26.813492, -32.413776, 64.82755, -13.406746, -26.813492, 32.413776, -64.82755, 13.406746)

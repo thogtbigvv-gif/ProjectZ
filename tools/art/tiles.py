@@ -1,0 +1,465 @@
+"""Ground, snow-overlay, decal and wall atlases.
+
+Ground textures are evaluated in continuous tile space with period 4, so painting
+atlas column (x mod 4) + 4 * (y mod 4) at cell (x, y) is seamless and never shows
+a one-tile repeat.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+import noise
+import palette as pal
+from render import TILE, Part, box, cut, moved, render, tile_part
+
+TW, TH, PERIOD = 64, 32, 4
+I = pal.INDEX
+
+_ys, _xs = np.mgrid[0:TH, 0:TW]
+_dx, _dy = _xs + 0.5 - TW / 2, _ys + 0.5
+LU = (_dx / (TW / 2) + _dy / (TH / 2)) / 2      # local tile coords 0..1
+LV = (_dy / (TH / 2) - _dx / (TW / 2)) / 2
+DIAMOND = (LU >= 0) & (LU < 1) & (LV >= 0) & (LV < 1)
+
+
+def _colour(ramp, level):
+    return pal.TABLE[ramp, np.clip(np.floor(level), 0, 5).astype(int)]
+
+
+# --- ground materials: (u, v) in tiles -> (ramp array, level array) ---------------
+def _full(u, name):
+    return np.full(u.shape, I[name])
+
+
+def snow(u, v):
+    n = noise.fbm(u, v, 2, PERIOD, 1, 3)
+    drift = noise.value(u + 0.35 * v, v, 1, PERIOD, 7)
+    lvl = 4.35 + (n - 0.5) * 1.5 + (drift - 0.5) * 0.9
+    lvl += (noise.cells(u, v, 16, PERIOD, 5) > 0.985) * 1.0
+    return _full(u, "snow"), np.clip(lvl, 3.0, 5.9)
+
+
+def trampled(u, v):
+    n = noise.fbm(u, v, 3, PERIOD, 21, 3)
+    c = noise.cells(u, v, 12, PERIOD, 22)
+    r = np.where(n + (c - 0.5) * 0.16 > 0.53, I["snow"], I["dirt"])
+    lvl = np.where(r == I["snow"], 2.6 + (n - 0.5) * 5, 2.9 + (n - 0.42) * 6 + (c > 0.9) * 1.0)
+    return r, np.clip(lvl, 1.2, 4.4)
+
+
+def asphalt(u, v):
+    n = noise.fbm(u, v, 2, PERIOD, 31, 3)
+    c = noise.cells(u, v, 18, PERIOD, 32)
+    crack = np.abs(noise.fbm(u, v, 2, PERIOD, 35, 2) - 0.5) < 0.008
+    lvl = 2.5 + (n - 0.5) * 2.2 + (c > 0.94) * 0.9 - (c < 0.05) * 0.8 - crack * 1.6
+    return _full(u, "asphalt"), lvl
+
+
+def pavers(u, v):
+    fu, fv = (u * 3) % 1, (v * 3) % 1
+    seam = (fu < 0.10) | (fv < 0.10)
+    tone = noise.cells(u, v, 3, PERIOD, 41)
+    n = noise.fbm(u, v, 3, PERIOD, 42, 2)
+    return _full(u, "concrete"), 3.1 + (tone - 0.5) * 0.9 + (n - 0.5) * 1.3 - seam * 1.2
+
+
+def screed(u, v):
+    n = noise.fbm(u, v, 2, PERIOD, 51, 3)
+    stain = noise.value(u, v, 1, PERIOD, 52) > 0.70
+    c = noise.cells(u, v, 14, PERIOD, 53)
+    return _full(u, "concrete"), 2.3 + (n - 0.5) * 1.4 - stain * 0.7 + (c > 0.95) * 0.8
+
+
+def boards(u, v):
+    k = np.floor(v * 5)
+    fv = (v * 5) % 1
+    joint = np.abs(((u + (k % 3) * 0.37) % 1) - 0.5) < 0.018
+    tone = noise.cells(u * 0 + k / 5 + 0.05, v * 0 + np.floor(u + (k % 3) * 0.37 + 0.5) + 0.5, 5, PERIOD * 2, 61)
+    grain = noise.value(u * 0.5, v * 3, 8, 24, 62)
+    return _full(u, "wood"), 3.0 + (tone - 0.5) * 1.1 + (grain - 0.5) * 0.9 - ((fv < 0.14) | joint) * 1.3
+
+
+def lino(u, v):
+    chk = (np.floor(u * 4) + np.floor(v * 4)) % 2
+    n = noise.fbm(u, v, 3, PERIOD, 71, 2)
+    worn = noise.value(u, v, 1, PERIOD, 73) > 0.72
+    r = np.where(chk > 0, I["plaster"], I["green"])
+    return r, np.where(chk > 0, 3.2, 3.0) + (n - 0.5) * 1.3 - worn * 0.7
+
+
+def rug(u, v):
+    fu, fv = u % 1, v % 1
+    d = np.minimum(np.minimum(fu, 1 - fu), np.minimum(fv, 1 - fv))
+    lozenge = np.abs(fu - 0.5) + np.abs(fv - 0.5)
+    r = np.where((d > 0.10) & (d < 0.16), I["sash"], I["blood"])
+    r = np.where(np.abs(lozenge - 0.24) < 0.045, I["ornament"], r)
+    r = np.where(lozenge < 0.09, I["sash"], r)
+    c = noise.cells(u, v, 16, PERIOD, 81)
+    return r, 3.0 + (c - 0.5) * 1.2 - (r == I["sash"]) * 0.8
+
+
+def roof(u, v):
+    n = noise.fbm(u, v, 2, PERIOD, 95, 3)
+    cover = n + (noise.cells(u, v, 14, PERIOD, 96) - 0.5) * 0.08 > 0.42
+    r, lvl = snow(u, v)
+    return np.where(cover, r, I["asphalt"]), np.where(cover, lvl - 0.35, 1.9 + n * 1.5)
+
+
+GROUND = {"snow": snow, "trampled": trampled, "asphalt": asphalt, "pavers": pavers, "screed": screed, "boards": boards, "lino": lino, "rug": rug, "roof": roof}
+
+
+def ground_atlas() -> Image.Image:
+    img = np.zeros((TH * len(GROUND), TW * PERIOD**2, 4), np.uint8)
+    for row, fn in enumerate(GROUND.values()):
+        for col in range(PERIOD**2):
+            r, lvl = fn(LU + col % PERIOD, LV + col // PERIOD)
+            cell = img[row * TH:(row + 1) * TH, col * TW:(col + 1) * TW]
+            cell[..., :3], cell[..., 3] = _colour(r, lvl), 255 * DIAMOND
+    return Image.fromarray(img, "RGBA")
+
+
+def snow_overlay_atlas() -> Image.Image:
+    """Rows = 4x4 position, columns = corner mask (1 top, 2 right, 4 bottom, 8 left)."""
+    img = np.zeros((TH * PERIOD**2, TW * 16, 4), np.uint8)
+    for row in range(PERIOD**2):
+        u, v = LU + row % PERIOD, LV + row // PERIOD
+        r, lvl = snow(u, v)
+        wobble = (noise.fbm(u, v, 3, PERIOD, 91, 3) - 0.5) * 0.95
+        for m in range(16):
+            top, right, bottom, left = m & 1, (m >> 1) & 1, (m >> 2) & 1, (m >> 3) & 1
+            f = (top * (1 - LU) + right * LU) * (1 - LV) + (left * (1 - LU) + bottom * LU) * LV
+            g = f + wobble * (0.0 if m in (0, 15) else 1.0)
+            a = g > 0.5
+            edge = a & (g < 0.60) & (m != 15)
+            lv = np.where(edge, lvl - 1.4, lvl)
+            cell = img[row * TH:(row + 1) * TH, m * TW:(m + 1) * TW]
+            cell[..., :3], cell[..., 3] = _colour(r, lv), 255 * (a & DIAMOND & (m > 0))
+            rim = (g > 0.40) & ~a & DIAMOND & (m not in (0, 15))
+            cell[rim] = (*pal.TABLE[I["snow"], 1], 90)
+    return Image.fromarray(img, "RGBA")
+
+
+def decal_atlas() -> tuple[Image.Image, list[str]]:
+    u, v = LU, LV
+    c = noise.cells(u, v, 18, 1, 5)
+    worn = noise.fbm(u, v, 5, 1, 15, 2) > 0.40
+    cells: list[tuple[str, np.ndarray, np.ndarray, np.ndarray]] = []
+
+    def add(name, mask, ramp, level, alpha=255):
+        lv = np.broadcast_to(np.asarray(level, float), u.shape)
+        cells.append((name, mask & DIAMOND, _colour(np.full(u.shape, I[ramp]), lv), np.full(u.shape, alpha)))
+
+    add("lane_x", (np.abs(v - 0.03) < 0.045) & (u > 0.15) & (u < 0.85) & worn, "white", 3.4)
+    add("lane_y", (np.abs(u - 0.03) < 0.045) & (v > 0.15) & (v < 0.85) & worn, "white", 3.4)
+    add("zebra_x", ((v * 2) % 1 < 0.5) & worn & (u > 0.06) & (u < 0.94), "white", 3.6)
+    add("zebra_y", ((u * 2) % 1 < 0.5) & worn & (v > 0.06) & (v < 0.94), "white", 3.6)
+    for name, a, b in (("track_x", v, u), ("track_y", u, v)):
+        wob = 0.02 * np.sin(b * 2 * np.pi)
+        m = (np.abs(a - 0.28 + wob) < 0.05) | (np.abs(a - 0.80 + wob) < 0.05)
+        add(name, m & (c > 0.12), "snow", np.where(c > 0.7, 2.6, 1.6), 125)
+    for name, s, w in (("steps_x", u, v), ("steps_y", v, u)):
+        m = np.zeros(u.shape, bool)
+        for k in range(3):
+            for side, off in ((0.42, 0.0), (0.56, 0.166)):
+                m |= ((s - (k / 3 + off + 0.08)) / 0.065) ** 2 + ((w - side) / 0.035) ** 2 < 1
+        add(name, m, "snow", 2.4, 230)
+    rng = np.random.default_rng(4)
+    for k in range(3):
+        m = np.zeros(u.shape, bool)
+        lv = np.full(u.shape, 2.0)
+        for _ in range(3 + k * 2):
+            bx, by = rng.integers(16, 48), rng.integers(10, 25)
+            for _ in range(5):
+                lean, height = rng.uniform(-0.5, 0.5), rng.integers(3, 7)
+                shade = rng.uniform(1.4, 4.2)
+                for q in range(height):
+                    x, y = int(bx + lean * q), by - q
+                    if 0 <= y < TH and 0 <= x < TW:
+                        m[y, x], lv[y, x] = True, shade
+        add(f"grass_{k}", m, "straw", lv)
+    m = (np.hypot(u - 0.5, v - 0.5) < 0.30)
+    ring = (np.hypot(u - 0.5, v - 0.5) > 0.24) | (((u * 9) % 1 < 0.35) ^ ((v * 9) % 1 < 0.35))
+    add("manhole", m, "metal", np.where(ring, 1.4, 2.4))
+    blob = np.hypot(u - 0.5, (v - 0.5)) + (noise.fbm(u, v, 4, 1, 8, 2) - 0.5) * 0.55
+    add("blood", blob < 0.24, "blood", np.where(blob < 0.13, 1.4, 2.3), 225)
+    add("blood_drag", (np.abs(v - 0.5 + 0.05 * np.sin(u * 7)) < 0.09) & (noise.fbm(u * 0.5, v * 2, 6, 4, 9, 2) > 0.42), "blood", 1.9, 215)
+    paper = np.zeros(u.shape, bool)
+    lv = np.full(u.shape, 3.5)
+    for _ in range(6):
+        a, b, w, h = *rng.uniform(0.15, 0.8, 2), *rng.uniform(0.03, 0.08, 2)
+        q = (np.abs(u - a) < w) & (np.abs(v - b) < h)
+        paper |= q
+        lv[q] = rng.uniform(2, 4.6)
+    add("litter", paper, "white", lv)
+    rub = np.zeros(u.shape, bool)
+    lv = np.full(u.shape, 2.0)
+    for _ in range(16):
+        a, b, r = *rng.uniform(0.15, 0.85, 2), rng.uniform(0.02, 0.06)
+        q = np.hypot(u - a, v - b) < r
+        rub |= q
+        lv[q] = np.where((v - u)[q] > (b - a), 1.6, 3.8)
+    add("rubble", rub, "concrete", lv)
+    img = np.zeros((TH, TW * len(cells), 4), np.uint8)
+    for i, (_, mask, rgb, alpha) in enumerate(cells):
+        cell = img[:, i * TW:(i + 1) * TW]
+        cell[..., :3], cell[..., 3] = rgb, alpha * mask
+    return Image.fromarray(img, "RGBA"), [n for n, *_ in cells]
+
+
+# --- walls --------------------------------------------------------------------------
+WALL_H, STUB_H, FENCE_H, THICK = 2.60, 0.30, 1.55, 0.14
+DOOR_W, DOOR_H = 1.06, 2.05
+WCELL_W, WCELL_H, WBASE = 24, 104, 84     # half-tile cell; WBASE = row of the tile's top vertex
+
+
+def _face(q):
+    """Wall-local coords: s along the wall (0..TILE), z height."""
+    return q[:, 0], q[:, 2]
+
+
+def skin_panel(kind, seed, axis):
+    """Soviet prefab concrete panel, unpainted."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        r = np.full(len(q), I["ochre"])
+        b = (noise.fbm(k, z / 2.6, 4, 1, seed, 3) - 0.5) * 1.5 + 0.35
+        streak = (noise.value(k, k * 0, 10, 1, seed + 3) > 0.72) & (noise.value(k, z / 2.6, 3, 1, seed + 4) > 0.45)
+        b -= streak * 0.8
+        b -= ((k < 0.03) | (k > 0.97)) * 1.3
+        b -= (z > WALL_H - 0.07) * 1.4
+        plinth = z < 0.38
+        r[plinth] = I["concrete"]
+        b[plinth] -= 0.7
+        front = n[:, 1] > 0.5
+        snowcap = n[:, 2] > 0.5
+        r[snowcap], b[snowcap] = I["concrete"], -1.6
+        b[~front & ~snowcap] -= 0.3
+        return r, b
+    return f
+
+
+def skin_painted(name, lower, seed):
+    """Two-tone institutional interior: oil paint below, whitewash above."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        r = np.where(z < 1.15, I[lower], I[name])
+        b = (noise.fbm(k, z / 2.6, 3, 1, seed, 3) - 0.5) * 1.2 + np.where(z < 1.15, 0.0, 0.1)
+        b -= (np.abs(z - 1.15) < 0.035) * 1.0
+        b -= (z < 0.10) * 1.4
+        b -= (noise.value(k, z / 2.6, 5, 1, seed + 9) > 0.82) * 0.9
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["concrete"], -2.2
+        return r, b
+    return f
+
+
+def skin_wallpaper(seed):
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        stripe = ((k * 6) % 1) < 0.28
+        dot = (((k * 6) % 1) > 0.52) & (((k * 6) % 1) < 0.76) & (((z * 4.2 + np.floor(k * 6) * 0.5) % 1) < 0.30)
+        r = np.full(len(q), I["wallpaper"])
+        b = (noise.fbm(k, z / 2.6, 3, 1, seed, 3) - 0.5) * 1.1 - stripe * 0.6 + dot * 0.7
+        skirting = z < 0.14
+        r[skirting], b[skirting] = I["wood"], -0.4
+        peeled = noise.fbm(k, z / 2.6, 3, 1, seed + 2, 2) > 0.70
+        r[peeled & ~skirting] = I["plaster"]
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["concrete"], -2.2
+        return r, b
+    return f
+
+
+def skin_brick(seed, paint=None):
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        row = np.floor(z / 0.13)
+        fs = ((k * 5 + (row % 2) * 0.5) % 1)
+        mortar = (fs < 0.10) | ((z / 0.13) % 1 < 0.24)
+        tone = noise.cells(np.floor(k * 5 + (row % 2) * 0.5) / 5 + 0.01, row / 20 + 0.001, 20, 1, seed)
+        b = (tone - 0.5) * 1.1 - mortar * 0.8 + (noise.fbm(k, z / 2.6, 3, 1, seed + 1, 2) - 0.5) * 1.0 + 0.2
+        r = np.full(len(q), I["brick"])
+        if paint:
+            flake = noise.fbm(k, z / 2.6, 4, 1, seed + 5, 3) > 0.60
+            r = np.where(flake, I["brick"], I[paint])
+            b = np.where(flake, b - 0.2, (noise.fbm(k, z / 2.6, 3, 1, seed + 6, 2) - 0.5) * 1.2 - mortar * 0.35 + 0.1)
+        base = z < 0.32
+        r[base], b[base] = I["concrete"], -0.8
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["concrete"], -1.8
+        return r, b
+    return f
+
+
+def skin_planks(seed):
+    """Weathered hashaa boards."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        i = np.floor(k * 8)
+        gap = ((k * 8) % 1) < 0.16
+        tone = noise.cells(i / 8 + 0.01, i * 0 + 0.5, 8, 1, seed)
+        grain = noise.value(k * 2, z * 0.25, 16, 2, seed + 1)
+        r = np.where(tone > 0.55, I["greywood"], I["wood"])
+        b = (tone - 0.5) * 1.3 + (grain - 0.5) * 0.9 - gap * 1.7
+        rail = (np.abs(z - 0.35) < 0.05) | (np.abs(z - 1.20) < 0.05)
+        b = np.where(rail & ~gap, b - 0.5, b)
+        rime = z < 0.10 + 0.10 * noise.value(k, k * 0, 5, 1, seed + 3)
+        r[rime], b[rime] = I["snow"], -0.3
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["snow"], 0.0
+        return r, b
+    return f
+
+
+def _slab(height, z0=0.0, s0=0.0, s1=TILE):
+    return moved(box((s1 - s0, THICK, height)), ((s0 + s1) / 2, -THICK / 2, z0 + height / 2))
+
+
+def _window(s0, s1, z0, z1, frame="white", lit=False, boarded=False, barred=False):
+    """Recessed glazing with a frame; returns (hole sdf, parts factory)."""
+    hole = moved(box((s1 - s0, 1.0, z1 - z0)), ((s0 + s1) / 2, 0, (z0 + z1) / 2))
+
+    def glass(q, n):
+        s, z = q[:, 0], q[:, 2]
+        fr = (s - s0 < 0.055) | (s1 - s < 0.055) | (z - z0 < 0.055) | (z1 - z < 0.055) | (np.abs(s - (s0 + (s1 - s0) * 0.62)) < 0.03)
+        glint = np.abs((s - s0) * 1.0 + (z - z0) - 0.62) < 0.06
+        r = np.where(fr, I[frame], I["glass"])
+        b = np.where(fr, 0.2, np.where(glint, 0.4, -1.0))
+        curtain = ~fr & (s < s0 + 0.24)
+        r[curtain], b[curtain] = I["wallpaper"], -1.6
+        if barred:
+            bar = ~fr & (((s - s0) % 0.19) < 0.035)
+            r[bar], b[bar] = I["dark"], 0.6
+        if boarded:
+            plank = ((z - z0 + (s - s0) * 0.10) % 0.34) < 0.24
+            r[plank], b[plank] = I["wood"], 0.0 - ((z * 9) % 1 < 0.3)[plank] * 0.6
+        return r, b
+    pane = (moved(box((s1 - s0, 0.02, z1 - z0)), ((s0 + s1) / 2, -0.055 if not boarded else -0.01, (z0 + z1) / 2)), glass)
+
+    def sill_mat(q, n):
+        return np.where(n[:, 2] > 0.5, I["snow"], I["metal"]), np.where(n[:, 2] > 0.5, 0.3, 0.0)
+    sill = (moved(box((s1 - s0 + 0.08, 0.10, 0.05)), ((s0 + s1) / 2, 0.02, z0 - 0.02)), sill_mat)
+    return hole, [pane, sill]
+
+
+def wall_parts(skin, feature=None, height=WALL_H, **kw):
+    """List of (sdf, material) in wall space: s along, y=0 the visible face, z up."""
+    slab = _slab(height)
+    if feature is None:
+        return [(slab, skin)]
+    if feature == "door":
+        s0 = (TILE - DOOR_W) / 2
+        hole = moved(box((DOOR_W, 1.0, DOOR_H)), (TILE / 2, 0, DOOR_H / 2 - 0.001))
+        if height < DOOR_H:
+            return [(cut(slab, moved(box((DOOR_W, 1.0, 4)), (TILE / 2, 0, 0))), skin)]
+        trim = "greywood"
+        jamb = [(moved(box((0.07, THICK + 0.05, DOOR_H)), (s0 + 0.035, -THICK / 2, DOOR_H / 2)), trim),
+                (moved(box((0.07, THICK + 0.05, DOOR_H)), (TILE - s0 - 0.035, -THICK / 2, DOOR_H / 2)), trim),
+                (moved(box((DOOR_W, THICK + 0.05, 0.08)), (TILE / 2, -THICK / 2, DOOR_H - 0.03)), trim)]
+        return [(cut(slab, hole), skin)] + jamb
+    z0, z1 = kw.pop("z", (0.95, 2.10))
+    s0, s1 = kw.pop("s", (0.16, TILE - 0.16))
+    hole, extra = _window(s0, s1, z0, z1, **kw)
+    return [(cut(slab, hole), skin)] + extra
+
+
+# Two walls per tile: axis "n" lies on the cell's NE edge, axis "w" on its NW edge.
+def _wall_basis(axis):
+    from render import AXIS_X, AXIS_Y
+    up = np.array([0, 0, 1.0])
+    if axis == "n":
+        return np.array([AXIS_X, AXIS_Y, up]), np.zeros(3)
+    # Along -y so that s still runs left to right on screen, face looking to +x.
+    return np.array([-AXIS_Y, AXIS_X, up]), AXIS_Y * TILE
+
+
+def render_wall(items, axis, lift=0.0) -> Image.Image:
+    basis, origin = _wall_basis(axis)
+    parts = [Part(f, m, origin + np.array([0, 0, lift]), basis, casts_shadow=False) for f, m in items]
+    w, h = 64 + 16, WCELL_H
+    res = render(parts, w, h, 40, WBASE, reach=9, steps=90, shadows=False, outline=0.55, clip_ground=False, ambient=0.42, diffuse=0.50)
+    return res.image()
+
+
+def slice_wall(img: Image.Image, axis) -> tuple[Image.Image, Image.Image]:
+    """Cut into screen-left and screen-right halves, each in a WCELL_W-wide cell.
+
+    The left half also owns everything left of the wall, the right half everything
+    to the right, so end caps are never lost.
+    """
+    a = np.array(img)
+    x0 = 40 if axis == "n" else 8          # first column of the wall face
+    mid = x0 + 16
+    out = []
+    for lo, hi, anchor in ((0, mid, x0), (mid, a.shape[1], mid)):
+        cell = np.zeros((WCELL_H, WCELL_W, 4), np.uint8)
+        left = anchor - (WCELL_W - 16) // 2
+        for c in range(WCELL_W):
+            sx = left + c
+            if lo <= sx < hi and 0 <= sx < a.shape[1]:
+                cell[:, c] = a[:, sx]
+        out.append(Image.fromarray(cell, "RGBA"))
+    return out[0], out[1]
+
+
+def wall_set() -> dict:
+    """name -> dict(items, flags). Flags drive collision/sight in the TileSet builder."""
+    sets = {}
+
+    def add(name, items, solid=True, sight=True, door=False):
+        sets[name] = dict(items=items, solid=solid, sight=sight, door=door)
+
+    ext, shop = skin_panel("ext", 11, "n"), skin_brick(23, "green")
+    stair, flat = skin_painted("plaster", "green", 31), skin_wallpaper(41)
+    store = skin_painted("plaster", "ornament", 51)
+    fence = skin_planks(61)
+    for name, skin, win in (("panel", ext, {}), ("shop", shop, {"barred": True}), ("stair", stair, {}), ("flat", flat, {}), ("store", store, {})):
+        add(f"{name}_solid", wall_parts(skin))
+        add(f"{name}_window", wall_parts(skin, "window", **win), sight=False)
+        add(f"{name}_door", wall_parts(skin, "door"), door=True, sight=False)
+        add(f"{name}_stub", wall_parts(skin, height=STUB_H))
+        add(f"{name}_stub_door", wall_parts(skin, "door", height=STUB_H), door=True, sight=False)
+    add("panel_boarded", wall_parts(ext, "window", boarded=True))
+    add("shop_display", wall_parts(shop, "window", z=(0.55, 2.15), s=(0.04, TILE - 0.04), barred=True), sight=False)
+    add("fence_solid", wall_parts(fence, height=FENCE_H))
+    return sets
+
+
+def wall_atlas() -> tuple[Image.Image, dict]:
+    sets = wall_set()
+    img = Image.new("RGBA", (WCELL_W * 4, WCELL_H * len(sets)))
+    meta = {"cell": [WCELL_W, WCELL_H], "base": WBASE, "columns": ["n_left", "n_right", "w_left", "w_right"], "rows": {}}
+    for row, (name, d) in enumerate(sets.items()):
+        for i, axis in enumerate(("n", "w")):
+            left, right = slice_wall(render_wall(d["items"], axis), axis)
+            img.paste(left, (WCELL_W * i * 2, row * WCELL_H))
+            img.paste(right, (WCELL_W * (i * 2 + 1), row * WCELL_H))
+        meta["rows"][name] = {"row": row, "solid": d["solid"], "sight": d["sight"], "door": d["door"]}
+    return img, meta
+
+
+def build_all(out: Path):
+    out.mkdir(parents=True, exist_ok=True)
+    ground_atlas().save(out / "ground.png", optimize=True)
+    snow_overlay_atlas().save(out / "snow_overlay.png", optimize=True)
+    decals, names = decal_atlas()
+    decals.save(out / "decals.png", optimize=True)
+    walls, meta = wall_atlas()
+    walls.save(out / "walls.png", optimize=True)
+    meta_all = {"ground_rows": list(GROUND), "period": PERIOD, "decals": names, "walls": meta}
+    (out / "tiles.json").write_text(json.dumps(meta_all, indent=2) + "\n")
+    print("tiles")
+
+
+if __name__ == "__main__":
+    import sys
+    build_all(Path(sys.argv[1]))

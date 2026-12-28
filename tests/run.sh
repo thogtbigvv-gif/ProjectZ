@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Runs every suite in parallel. Fails on failed checks and on any engine error or warning.
+#   tests/run.sh [suite ...]      GODOT=/path/to/godot tests/run.sh
+set -u
+cd "$(dirname "$0")/.."
+godot="${GODOT:-godot}"
+suites=("$@")
+[ ${#suites[@]} -eq 0 ] && suites=(project iso player camera zombie touch session performance)
+logs="$(mktemp -d)"
+"$godot" --headless --path . --import >"$logs/import" 2>&1
+for suite in "${suites[@]}"; do
+	[ "$suite" = performance ] && continue          # timed alone, below
+	"$godot" --headless --fixed-fps 60 --path . tests/run_tests.tscn -- "$suite" >"$logs/$suite" 2>&1 &
+done
+wait
+for suite in "${suites[@]}"; do
+	[ "$suite" = performance ] && "$godot" --headless --fixed-fps 60 --path . tests/run_tests.tscn -- performance >"$logs/performance" 2>&1
+done
+status=0
+for suite in "${suites[@]}"; do
+	echo "== $suite"
+	grep -vE '^$|^Godot Engine' "$logs/$suite"
+	grep -q 'RESULT: [1-9][0-9]* checks, 0 failed' "$logs/$suite" || status=1
+	grep -qE 'ERROR|WARNING|leaked' "$logs/$suite" && status=1
+done
+[ $status -eq 0 ] && echo "ALL SUITES PASSED" || echo "SOMETHING FAILED"
+exit $status

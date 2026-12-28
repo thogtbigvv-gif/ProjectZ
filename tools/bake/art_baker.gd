@@ -1,0 +1,120 @@
+class_name ArtBaker
+extends RefCounted
+## Sprite sheets -> SpriteFrames, atlases -> TileSets.
+
+const GROUND_TILESET := "res://world/tilesets/ground.tres"
+const WALLS_TILESET := "res://world/tilesets/walls.tres"
+## Same tiles without physics, for storeys above ground and cut-down walls. Merely
+## switching collision off on a layer is not enough: the navigation baker still reads
+## the polygons and would carve the upper storeys out of the ground floor.
+const WALLS_VISUAL_TILESET := "res://world/tilesets/walls_visual.tres"
+
+## Wall tiles use a half-size grid: every tile edge is two tiles long there. A wall
+## one full tile long cannot be y-sorted correctly against somebody standing at its
+## far end; half a tile can, given the characters' collision radius.
+const WALL_GRID := Vector2i(32, 16)
+
+
+func run() -> bool:
+	return _frames("survivor") and _frames("walker") and _ground() and _walls(true) and _walls(false)
+
+
+func _frames(character: String) -> bool:
+	var dir := BakeUtil.ART + "characters/%s/" % character
+	var sheet := BakeUtil.read_json(dir + "sheet.json")
+	var cell := int(sheet.cell)
+	var frames := SpriteFrames.new()
+	for action: String in sheet.actions:
+		var info: Dictionary = sheet.actions[action]
+		var texture := load(dir + action + ".png") as Texture2D
+		for row in Facing.COUNT:
+			var animation := StringName("%s_%s" % [action, Facing.SUFFIXES[row]])
+			frames.add_animation(animation)
+			frames.set_animation_speed(animation, info.fps)
+			frames.set_animation_loop(animation, info.loop)
+			for column in int(info.frames):
+				var region := AtlasTexture.new()
+				region.atlas = texture
+				region.region = Rect2(column * cell, row * cell, cell, cell)
+				frames.add_frame(animation, region)
+	frames.remove_animation(&"default")
+	return BakeUtil.save(frames, dir + character + "_frames.tres")
+
+
+func _ground() -> bool:
+	var tiles := TileSet.new()
+	tiles.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
+	tiles.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
+	tiles.tile_size = Iso.TILE_SIZE
+	for file: String in ["ground", "snow_overlay", "decals"]:
+		var source := _atlas("tiles/%s.png" % file, Iso.TILE_SIZE)
+		tiles.add_source(source)
+		var grid := source.get_atlas_grid_size()
+		for y in grid.y:
+			for x in grid.x:
+				if file == "snow_overlay" and x == 0:
+					continue            # mask 0 is empty
+				source.create_tile(Vector2i(x, y))
+	return BakeUtil.save(tiles, GROUND_TILESET)
+
+
+func _walls(physics: bool) -> bool:
+	var meta: Dictionary = BakeUtil.read_json(BakeUtil.ART + "tiles/tiles.json").walls
+	var cell := Vector2i(int(meta.cell[0]), int(meta.cell[1]))
+	var tiles := TileSet.new()
+	tiles.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
+	tiles.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
+	tiles.tile_size = WALL_GRID
+	if physics:
+		tiles.add_physics_layer(0)
+		tiles.set_physics_layer_collision_layer(0, CollisionLayers.WORLD)
+		tiles.set_physics_layer_collision_mask(0, 0)
+		tiles.add_physics_layer(1)
+		tiles.set_physics_layer_collision_layer(1, CollisionLayers.SIGHT)
+		tiles.set_physics_layer_collision_mask(1, 0)
+	var source := _atlas("tiles/walls.png", cell)
+	tiles.add_source(source)
+	# Where the art's reference row sits relative to each half's own grid cell.
+	var base := int(meta.base)
+	var centre := cell / 2
+	var origins: Array[Vector2i] = [
+		Vector2i(4 - centre.x, 8 - centre.y + base), Vector2i(4 - centre.x, 16 - centre.y + base),
+		Vector2i(20 - centre.x, 16 - centre.y + base), Vector2i(20 - centre.x, 8 - centre.y + base)]
+	for wall: Dictionary in (meta.rows as Dictionary).values():
+		for column in 4:
+			var at := Vector2i(column, int(wall.row))
+			source.create_tile(at)
+			var data := source.get_tile_data(at, 0)
+			data.texture_origin = origins[column]
+			data.y_sort_origin = -4
+			if not physics:
+				continue
+			var shape := _edge(column, wall.door)
+			data.add_collision_polygon(0)
+			data.set_collision_polygon_points(0, 0, shape)
+			if wall.sight or wall.door:
+				data.add_collision_polygon(1)
+				data.set_collision_polygon_points(1, 0, shape)
+	return BakeUtil.save(tiles, WALLS_TILESET if physics else WALLS_VISUAL_TILESET)
+
+
+## Collision outline of one half edge, relative to its cell centre. Door halves only
+## keep the jamb. Columns: 0 n-left, 1 n-right, 2 w-left, 3 w-right.
+func _edge(column: int, door: bool) -> PackedVector2Array:
+	var north := column < 2
+	var from := Vector2(0, -8) if north else Vector2(-16, 0)
+	var to := Vector2(16, 0) if north else Vector2(0, -8)
+	var back := Vector2(3.2, -1.6) if north else Vector2(-3.2, -1.6)
+	if door:
+		if column % 2 == 0:
+			to = from.lerp(to, 0.28)
+		else:
+			from = from.lerp(to, 0.72)
+	return PackedVector2Array([from, to, to + back, from + back])
+
+
+func _atlas(file: String, cell: Vector2i) -> TileSetAtlasSource:
+	var source := TileSetAtlasSource.new()
+	source.texture = load(BakeUtil.ART + file) as Texture2D
+	source.texture_region_size = cell
+	return source

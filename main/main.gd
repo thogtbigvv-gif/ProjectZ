@@ -1,0 +1,105 @@
+class_name Main
+extends Node
+## Runs one session: loads the district, places everybody, wires camera and UI.
+
+@export var district_scene: PackedScene
+@export var player_scene: PackedScene
+@export var zombie_scene: PackedScene
+
+var district: District
+var player: Player
+
+@onready var camera: IsoCamera = $Camera
+@onready var hud: Hud = $Hud
+@onready var touch_controls: TouchControls = $TouchControls
+@onready var debug: DebugOverlay = $Debug
+
+
+func _ready() -> void:
+	district = district_scene.instantiate() as District
+	district.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(district)
+	move_child(district, 0)
+	_spawn_player()
+	_spawn_zombies()
+	camera.bounds_tiles = district.get_camera_bounds()
+	camera.target = player
+	camera.snap_to_target()
+	debug.player = player
+	debug.camera = camera
+	hud.bind(player)
+	set_touch_mode(_wants_touch())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not player.is_alive():
+		var tapped := event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed
+		if hud.is_message_visible() and (tapped or event.is_action_pressed(&"interact")):
+			get_viewport().set_input_as_handled()
+			restart()
+	elif event.is_action_pressed(&"pause"):
+		set_paused(not get_tree().paused)
+	elif get_tree().paused and event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+		set_paused(false)
+
+
+func _notification(what: int) -> void:
+	# Phones: a call or app switch must not cost the player their life.
+	if what == NOTIFICATION_APPLICATION_PAUSED and player != null and player.is_alive():
+		set_paused(true)
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if get_tree().paused:
+			get_tree().quit()
+		else:
+			set_paused(true)
+
+
+func set_paused(paused: bool) -> void:
+	get_tree().paused = paused
+	touch_controls.visible = _wants_touch() and not paused
+	if paused:
+		hud.show_message("PAUSED_TITLE", "PAUSED_TOUCH" if _wants_touch() else "PAUSED_KEYS")
+	else:
+		hud.hide_message()
+
+
+func set_touch_mode(enabled: bool) -> void:
+	touch_controls.visible = enabled
+	hud.set_touch(enabled)
+
+
+func restart() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+## Touch UI on phones, or on a PC with `-- --touch` for testing.
+func _wants_touch() -> bool:
+	return OS.has_feature("mobile") or "--touch" in OS.get_cmdline_user_args() \
+			or (OS.has_feature("web") and DisplayServer.is_touchscreen_available())
+
+
+func _spawn_player() -> void:
+	player = player_scene.instantiate() as Player
+	player.position = district.player_start.position
+	player.died.connect(_on_player_died)
+	district.sorted.add_child(player)
+
+
+func _spawn_zombies() -> void:
+	for point in district.get_spawn_points():
+		spawn_zombie(point.position, point.config)
+
+
+func spawn_zombie(at: Vector2, config: ZombieConfig) -> Zombie:
+	var zombie := zombie_scene.instantiate() as Zombie
+	zombie.config = config
+	zombie.position = at
+	district.sorted.add_child(zombie)
+	return zombie
+
+
+func _on_player_died() -> void:
+	touch_controls.hide()
+	await get_tree().create_timer(1.4).timeout
+	hud.show_message("DEATH_TITLE", "DEATH_TOUCH" if _wants_touch() else "DEATH_KEYS")
