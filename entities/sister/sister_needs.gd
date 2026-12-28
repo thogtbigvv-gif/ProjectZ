@@ -13,9 +13,11 @@ signal died
 enum { FOOD, WARMTH, HEALTH, JOY, FEAR, ENERGY }
 
 const MAXIMUM := 100.0
+## A child eats half of what her brother needs.
+const SATIETY_MINUTES := 85.0
 
 ## Real minutes until a full stomach is empty.
-@export var satiety_minutes := 58.0
+@export var satiety_minutes := SATIETY_MINUTES
 ## Her knitted dress and felt boots are enough down to this, in °C.
 @export var comfortable_at := 12.0
 ## Warmth lost per real minute and degree below that, and regained per minute above it.
@@ -23,8 +25,8 @@ const MAXIMUM := 100.0
 @export var warm_up := 7.0
 ## Blankets are worth this many degrees.
 @export var bedding := 11.0
-@export var starving_damage := 4.0
-@export var freezing_damage := 5.0
+@export var starving_damage := 3.0
+@export var freezing_damage := 3.0
 @export var heal_per_minute := 1.6
 @export var hours_awake := 17.0
 @export var hours_asleep := 9.5

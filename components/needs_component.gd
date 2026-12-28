@@ -7,8 +7,10 @@ signal changed(satiety: float, hydration: float)
 
 const MAXIMUM := 100.0
 const TICK_SECONDS := 1.0
+## Real minutes until a full stomach is empty.
+const SATIETY_MINUTES := 40.0
 
-@export var satiety_minutes := 40.0
+@export var satiety_minutes := SATIETY_MINUTES
 @export var hydration_minutes := 25.0
 ## Below this, stamina comes back more slowly.
 @export var weak_below := 35.0

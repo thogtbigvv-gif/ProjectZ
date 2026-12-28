@@ -159,4 +159,5 @@ static func get_food_days(stores: Stores) -> float:
 	var settings := SandboxSettings.active
 	if settings.needs_rate <= 0.0:
 		return 99.0
-	return sum / (settings.day_minutes * settings.needs_rate * SisterNeeds.MAXIMUM * (1.0 / 40.0 + 1.0 / 58.0))
+	# Who sleeps for a third of the day needs less.
+	return sum / (settings.day_minutes * settings.needs_rate * SisterNeeds.MAXIMUM * 0.82 * (1.0 / NeedsComponent.SATIETY_MINUTES + 1.0 / SisterNeeds.SATIETY_MINUTES))

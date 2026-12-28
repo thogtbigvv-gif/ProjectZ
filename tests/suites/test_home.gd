@@ -100,6 +100,47 @@ func test_a_fire_that_went_out() -> void:
 	check(home.get_temperature() > cold + 3.0, "and warms: %.1f, %.1f" % [cold, home.get_temperature()])
 
 
+## In winter nights everything depends on this.
+func test_a_night_with_and_without_a_fire() -> void:
+	var results := {}
+	for has_fire: bool in [true, false]:
+		var main := await start_story()
+		main.story.is_paused = true              # no nightmares
+		var sister := main.sister
+		var home := sister.home
+		for door in home.get_doors():
+			door.set_open(false)
+		main.clock.minutes = 21.5 * 60.0
+		home.building.get_climate().temperatures.fill(14.0)
+		home.get_stove().load_state({fuel = 600.0 if has_fire else 0.0, is_burning = has_fire})
+		sister.needs.load_state({satiety = 90.0, warmth = 90.0, energy = 20.0, bond = 40.0, fear = 5.0, joy = 60.0})
+		sister.mind.begin(&"sleep")
+		await _until_asleep(sister)
+		for _i in 9 * 12:
+			main.clock.advance(5.0)
+			sister.needs.satiety = 80.0
+		var climate := home.building.get_climate()
+		results[has_fire] = [sister.needs.warmth, climate.get_temperature_at(sister.global_position), climate.temperatures[4], main.weather.outdoor_temperature]
+		main.free()
+		await get_tree().physics_frame
+	var warm: Array = results[true]
+	var cold: Array = results[false]
+	check(warm[0] > cold[0] + 40.0, "her warmth in the morning: %.0f with a fire, %.0f without" % [warm[0], cold[0]])
+	check(warm[1] > cold[1] + 10.0, "the stove warms the room behind it: %.0f, %.0f" % [warm[1], cold[1]])
+	check(warm[2] < cold[2] + 3.0, "but not the store room: %.0f, %.0f" % [warm[2], cold[2]])
+
+
+func test_nobody_melts() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	for id: StringName in [&"insulation", &"stove"]:
+		_build(home, id)
+	for _i in 48:
+		home.get_stove().add_fuel(60.0)
+		main.clock.advance(30.0)
+	check(home.get_temperature() > 18.0 and home.get_temperature() < 30.0, "a day of fire in a well kept house: %.0f" % home.get_temperature())
+
+
 func test_every_recipe() -> void:
 	var main := await start_story()
 	var stove := main.sister.home.get_stove()
@@ -451,6 +492,11 @@ func _do(panel: ListPanel, id: String) -> void:
 
 func _build(home: Home, id: StringName) -> void:
 	home.build(Home.get_upgrades().filter(func(upgrade: HomeUpgrade) -> bool: return upgrade.id == id)[0])
+
+
+func _until_asleep(sister: Sister) -> void:
+	await wait_for(func() -> bool: return sister.needs.is_asleep, 14.0)
+	check(sister.needs.is_asleep, "she is in bed")
 
 
 func _count_parts(id: StringName) -> int:

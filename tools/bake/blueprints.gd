@@ -118,7 +118,7 @@ static func garages() -> Dictionary:
 ##   upgrades  [upgrade, from which level on, prop, x, y], see UpgradePart
 static func family_house() -> Dictionary:
 	return {
-		size = Vector2i(8, 6), storeys = 1, skin = "home", holds_warmth_for = 100.0, is_home = true,
+		size = Vector2i(8, 6), storeys = 1, skin = "home", holds_warmth_for = 150.0, is_home = true,
 		roof = "house_roof", roof_height_px = 46, smoke_from = "home_stove", chimney = Vector2(-12, -34),
 		rooms = [
 			{rect = Rect2i(0, 3, 6, 3), skin = "cosy", floor = "boards"},
@@ -232,7 +232,7 @@ static func test_district() -> Dictionary:
 		upgrades = [
 			["nails", 1, "nail_board", 52.5, 25.35], ["nails", 2, "nail_board", 41.35, 35.5],
 			["tins", 1, "tin_line_x", 51.0, 28.2], ["tins", 1, "tin_line_y", 45.2, 35.6],
-			["snares", 1, "snare", 55.35, 33.2], ["snares", 2, "snare", 50.8, 6.2],
+			["snares", 1, "snare", 55.35, 33.2], ["snares", 2, "snare", 50.8, 6.2], ["snares", 3, "snare", 47.6, 3.3],
 			["signal", 1, "letter_in_van", 30.5, 23.05],        # a flag of the story, not an upgrade
 		],
 		props = [

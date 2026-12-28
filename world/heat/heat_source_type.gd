@@ -10,6 +10,8 @@ extends Resource
 @export var burn_rate := 1.0
 ## Degrees per game minute it adds to a room of nine tiles.
 @export var room_warmth := 0.4
+## A stove built into a wall warms the rooms behind it too, with this share of `room_warmth`.
+@export_range(0, 1) var wall_share := 0.0
 ## Degrees somebody feels right beside it, fading to nothing at `reach_m`.
 @export var radiance := 25.0
 @export var reach_m := 3.0

@@ -19,13 +19,14 @@ weight = 6.0
 script = ExtResource("entry")
 item = ExtResource("instant_noodles")
 weight = 4.0
+count_max = 2
 
 [sub_resource type="Resource" id="entry_boortsog"]
 script = ExtResource("entry")
 item = ExtResource("boortsog")
 weight = 4.0
-count_min = 2
-count_max = 4
+count_min = 3
+count_max = 5
 
 [sub_resource type="Resource" id="entry_kitchen_knife"]
 script = ExtResource("entry")
@@ -50,6 +51,6 @@ weight = 1.0
 [resource]
 script = ExtResource("table")
 empty_chance = 0.0
-rolls_min = 4
-rolls_max = 5
+rolls_min = 5
+rolls_max = 6
 entries = Array[ExtResource("entry")]([SubResource("entry_water_bottle"), SubResource("entry_instant_noodles"), SubResource("entry_boortsog"), SubResource("entry_kitchen_knife"), SubResource("entry_milk_tea"), SubResource("entry_empty_bottle"), SubResource("entry_frying_pan")])

@@ -55,6 +55,9 @@ func _ready() -> void:
 	home = Home.find(self)
 	needs.rate = SandboxSettings.active.needs_rate
 	needs.died.connect(func() -> void: died.emit())
+	var clock := GameClock.find(self)
+	if clock != null and home != null:
+		clock.ticked.connect(_feel_the_air)
 	interactable.interacted.connect(func(by: Node2D) -> void:
 		if by is Player:
 			(by as Player).sister_addressed.emit(self))
@@ -69,8 +72,6 @@ func get_brother() -> Player:
 
 
 func _physics_process(delta: float) -> void:
-	if home != null and Engine.get_physics_frames() % 20 == 0:
-		_feel_the_air()
 	if _is_on_the_way:
 		_walk(delta)
 	if not _is_seated:

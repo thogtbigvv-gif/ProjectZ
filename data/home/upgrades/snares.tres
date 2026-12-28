@@ -8,6 +8,6 @@ id = &"snares"
 name_key = "UPGRADE_SNARES"
 text_key = "UPGRADE_SNARES_TEXT"
 order = 9
-levels = 2
+levels = 3
 costs = Dictionary[StringName, int]({&"wire": 1, &"firewood": 1})
 seconds = 4.0

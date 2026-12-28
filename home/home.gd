@@ -11,7 +11,7 @@ const UPGRADES := "res://data/home/upgrades/"
 const BETTER_STOVE := "res://data/heat/home_stove_better.tres"
 ## The room with the stove is the first in the blueprint.
 const LIVING_ROOM := 0
-const INSULATED := 1.5
+const INSULATED := 1.4
 const REINFORCED := 2.5
 const WARMER_BEDS := 5.0
 ## In the story's first hours the stove still remembers the parents.

@@ -19,13 +19,13 @@ weight = 4.0
 [sub_resource type="Resource" id="entry_frozen_buuz"]
 script = ExtResource("entry")
 item = ExtResource("frozen_buuz")
-weight = 4.0
+weight = 5.0
 count_min = 2
 count_max = 4
 
 [resource]
 script = ExtResource("table")
 empty_chance = 0.0
-rolls_min = 2
+rolls_min = 3
 rolls_max = 3
 entries = Array[ExtResource("entry")]([SubResource("entry_juice_carton"), SubResource("entry_water_bottle"), SubResource("entry_frozen_buuz")])

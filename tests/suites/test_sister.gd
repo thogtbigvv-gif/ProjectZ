@@ -182,6 +182,7 @@ func test_she_eats_when_she_is_hungry() -> void:
 
 func test_she_sleeps_at_night() -> void:
 	var main := await start_story()
+	main.story.is_paused = true                      # no nightmares
 	var sister := main.sister
 	main.clock.advance((22.0 - main.clock.hour) * 60.0)
 	sister.needs.satiety = 90.0
@@ -397,7 +398,7 @@ func test_leaving_and_coming_back() -> void:
 			said.append(key))
 	put(main.player, Vector2(10.0, 12.6))
 	await seconds(0.7)
-	check(not sister.senses.is_with_brother and said.size() == 1, "she says goodbye: %s" % [said])
+	check(not sister.senses.is_with_brother and said.filter(func(key: String) -> bool: return key.begins_with("HER_LEFT")).size() == 1, "she says goodbye: %s" % [said])
 	await _pass(main, 3.0 * 60.0)
 	check_near(sister.needs.hours_alone, 3.0, 0.1, "she counts the hours")
 	check(sister.senses.get_unease() > 20.0, "being alone is not nice")
