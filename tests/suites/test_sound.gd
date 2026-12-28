@@ -444,8 +444,8 @@ func test_volume_buttons() -> void:
 		var panel := menu.get_node(^"%SoundPanel") as SoundPanel
 		await get_tree().process_frame
 		await get_tree().process_frame
-		check(panel.visible and menu.is_in_panel() and not (menu.get_node(^"%Buttons") as Control).visible, "the panel replaces the buttons")
-		check(not (main.hud.get_node(^"Message/Box/Title") as Control).is_visible_in_tree(), "and the title")
+		check(panel.visible and menu.is_in_panel() and not (menu.get_node(^"%Buttons") as Control).is_visible_in_tree(), "the panel replaces the buttons")
+		check(not (menu.get_node(^"%Title") as Control).is_visible_in_tree(), "and the title")
 		var view := get_viewport().get_visible_rect()
 		check(view.encloses(panel.get_global_rect()), "it fits on the screen: %s in %s" % [panel.get_global_rect(), view])
 		for button: Button in panel.find_children("*", "Button", true, false):
@@ -459,6 +459,6 @@ func test_volume_buttons() -> void:
 			more.pressed.emit()
 		check(DeviceSettings.get_volume(&"Effects") == 1.0, "and up again, no further than full")
 		await tap_key(KEY_ESCAPE)
-		check((main.hud.get_node(^"Message/Box/Title") as Control).is_visible_in_tree(), "the title is back")
+		check((menu.get_node(^"%Title") as Control).is_visible_in_tree(), "the title is back")
 		check(not panel.visible and get_tree().paused, "Esc leaves the panel, not the pause")
 		main.set_paused(false)

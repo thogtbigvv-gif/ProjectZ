@@ -17,6 +17,8 @@ var player: Player
 var first_settings: SandboxSettings
 
 var _touch_mode := false
+## Who dealt the last blow, or null if it was hunger or cold.
+var _last_blow_by: Node2D
 
 @onready var item_drops: ItemDrops = $ItemDrops
 @onready var clock: GameClock = $Clock
@@ -34,20 +36,27 @@ var _touch_mode := false
 
 func _ready() -> void:
 	DeviceSettings.load_file()
+	get_window().size_changed.connect(func() -> void: ScreenArea.use_whole_pixels(get_window()))
+	ScreenArea.use_whole_pixels(get_window())
 	inventory_screen.drop_requested.connect(drop_item)
 	inventory_screen.notice.connect(notices.show_toast)
 	inventory_screen.visibility_toggled.connect(func(is_open: bool) -> void:
 		notices.show_progress = not is_open
+		notices.set_raised(is_open)
 		if is_open:
 			player.sleep.wake()
 			rest_panel.close()
-		_update_touch_controls())
+		_make_room())
+	rest_panel.toggled.connect(func(is_open: bool) -> void:
+		if is_open:
+			notices.clear()
+		_make_room())
+	note_panel.visibility_changed.connect(_make_room)
 	menu.continued.connect(set_paused.bind(false))
 	menu.save_requested.connect(func() -> void: menu.show_saved(save_game()))
 	menu.load_requested.connect(load_game)
 	menu.new_game_requested.connect(start_session)
 	menu.quit_requested.connect(_quit)
-	menu.panel_toggled.connect(func(is_open: bool) -> void: hud.set_message_text_visible(not is_open))
 	($Autosave as Timer).timeout.connect(_autosave)
 	hud.clock = clock
 	weather.changed.connect(func(type: WeatherType) -> void:
@@ -55,9 +64,7 @@ func _ready() -> void:
 			notices.show_toast(tr(type.notice_key)))
 	_touch_mode = _wants_touch()
 	if load_game():
-		set_paused(true)
-		hud.show_message("GAME_TITLE", "PAUSED_TOUCH" if _touch_mode else "PAUSED_KEYS")
-		menu.open(GameMenu.Mode.START)
+		set_paused(true, GameMenu.Mode.START)
 	else:
 		start_session(first_settings if first_settings != null else SandboxSettings.new().with_new_seed())
 	set_touch_mode(_touch_mode)
@@ -70,7 +77,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if menu.is_in_panel():
 		return
 	if not player.is_alive():
-		if hud.is_message_visible() and (tapped or event.is_action_pressed(&"interact")):
+		if menu.visible and menu.is_ready_to_choose() and (tapped or event.is_action_pressed(&"interact")):
 			get_viewport().set_input_as_handled()
 			restart()
 	elif event.is_action_pressed(&"pause"):
@@ -146,6 +153,7 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	debug.player = player
 	debug.camera = camera
 	hud.bind(player)
+	menu.bind(player)
 	player.body_temperature.feel()
 	hud.refresh()
 	notices.bind(player)
@@ -161,7 +169,9 @@ func save_game() -> bool:
 	if not player.is_alive():
 		return false
 	var error := SaveFile.write(SessionState.capture(self))
-	if error != OK:
+	if error == OK:
+		menu.saved_at = _get_time_text()
+	else:
 		push_warning("Saving failed: " + error_string(error))
 	return error == OK
 
@@ -171,6 +181,7 @@ func load_game() -> bool:
 	var result := SaveFile.read()
 	if not result.data.is_empty():
 		start_session(SandboxSettings.from_dict(result.data.settings), result.data)
+		menu.saved_at = _get_time_text()
 	match result.problem:
 		"newer":
 			notices.show_toast(tr("NOTICE_SAVE_NEWER"))
@@ -185,18 +196,22 @@ func restart() -> void:
 		start_session(SandboxSettings.active.with_new_seed())
 
 
-func set_paused(paused: bool) -> void:
+func set_paused(paused: bool, mode := GameMenu.Mode.PAUSED) -> void:
 	if paused:
 		inventory_screen.close()
 		note_panel.close()
 	get_tree().paused = paused
-	_update_touch_controls()
 	if paused:
-		hud.show_message("PAUSED_TITLE", "PAUSED_TOUCH" if _touch_mode else "PAUSED_KEYS")
-		menu.open(GameMenu.Mode.PAUSED)
+		if mode == GameMenu.Mode.PAUSED:
+			notices.clear()                  # the menu says all of it, but not that a save is damaged
+		menu.open(mode, "%s   %s" % [_get_time_text(), tr("HUD_AIR") % roundi(player.body_temperature.air)])
 	else:
-		hud.hide_message()
 		menu.hide()
+	_make_room()
+
+
+func _get_time_text() -> String:
+	return tr("HUD_TIME") % [clock.day, clock.get_time_text()]
 
 
 func _autosave() -> void:
@@ -213,18 +228,22 @@ func _quit() -> void:
 
 func set_touch_mode(enabled: bool) -> void:
 	_touch_mode = enabled
+	UiStyle.set_touch(enabled)
 	hud.set_touch(enabled)
-	notices.set_touch(enabled)
 	inventory_screen.set_touch(enabled)
 	note_panel.set_touch(enabled)
 	rest_panel.set_touch(enabled)
 	menu.set_touch(enabled)
-	_update_touch_controls()
+	_make_room()
 
 
-func _update_touch_controls() -> void:
-	touch_controls.visible = _touch_mode and player.is_alive() and not get_tree().paused \
-			and not inventory_screen.visible and not player.sleep.is_active()
+## Whatever is open has the screen to itself: no controls below it, no prompts beside it.
+func _make_room() -> void:
+	var is_busy := inventory_screen.visible or rest_panel.is_open() or note_panel.visible or player.sleep.is_active()
+	touch_controls.visible = _touch_mode and player.is_alive() and not get_tree().paused and not is_busy
+	hud.visible = not menu.visible
+	hud.set_covered(inventory_screen.visible)
+	hud.hold_prompt(is_busy or not player.is_alive())
 
 
 ## Touch UI on phones, or on a PC with `-- --touch` for testing.
@@ -244,17 +263,18 @@ func _spawn_player() -> void:
 	player.rest.rate = SandboxSettings.active.needs_rate
 	player.inventory.equipment_changed.connect(func(_slot: ItemDefinition.Slot) -> void:
 		touch_controls.set_armed(player.melee.get_weapon() != null))
-	player.sleep.started.connect(func(_is_asleep: bool) -> void: _update_touch_controls())
-	player.sleep.ended.connect(func(_reason: String) -> void: _update_touch_controls())
+	player.sleep.started.connect(func(_is_asleep: bool) -> void: _make_room())
+	player.sleep.ended.connect(func(_reason: String) -> void: _make_room())
 	player.item_use.left_over.connect(_put_down)
 	player.melee.weapon_broke.connect(func(item: ItemDefinition) -> void:
-		notices.show_toast(tr("NOTICE_BROKE") % tr(item.name_key)))
+		notices.show_toast(tr("NOTICE_BROKE") % tr(item.name_key), Condition.Level.DANGER))
 	player.melee.weapon_worn.connect(func(item: ItemDefinition) -> void:
-		notices.show_toast(tr("NOTICE_WORN") % tr(item.name_key)))
+		notices.show_toast(tr("NOTICE_WORN") % tr(item.name_key), Condition.Level.WARN))
 	player.melee.struck.connect(func(targets: int, is_critical: bool) -> void:
 		if targets > 0:
 			camera.jolt(Facing.to_ground(player.facing), 2.0 if is_critical else 1.0))
 	player.health.damaged.connect(func(_amount: float, source: Node2D) -> void:
+		_last_blow_by = source
 		if source != null:
 			camera.jolt(Iso.direction(source.global_position, player.global_position), 2.0))
 
@@ -300,9 +320,12 @@ func spawn_zombie(at: Vector2, config: ZombieConfig, id := &"") -> Zombie:
 
 
 func _on_player_died(who: Player) -> void:
+	var cause := tr(Condition.get_cause_of_death(who, _last_blow_by))
+	var lived := Condition.get_duration_text((clock.minutes - clock.start_hour * 60.0) / 60.0)
 	inventory_screen.close()
-	_update_touch_controls()
+	_make_room()
 	await get_tree().create_timer(1.4).timeout
 	if player == who:                   # otherwise another game was started meanwhile
-		hud.show_message("DEATH_TITLE", "DEATH_TOUCH" if _touch_mode else "DEATH_KEYS")
-		menu.open(GameMenu.Mode.DEAD)
+		notices.clear()
+		menu.open(GameMenu.Mode.DEAD, "%s\n%s" % [cause, tr("DEATH_LIVED") % lived])
+		_make_room()

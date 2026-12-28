@@ -1,5 +1,68 @@
 # Development log
 
+## 2026-12-28 · Quality release: clearer, not bigger
+
+Version 0.5.0. After the [audit](QUALITY_AUDIT.md), which lists 23 findings and what became of each. No new items, places, enemies or mechanics; the
+balance, the controls, the map and all IDs are as they were.
+
+![Before and after](screenshots/before_after.png)
+
+*Left 0.4.0, right 0.5.0: a fight, the bag at a box, pause, going to bed.*
+
+### Interface
+
+- **One place judges the survivor** (`Condition`), one place decides how things look (`UiStyle` and the theme). Before, 17 files had 58 colours of their own.
+- **Quiet while all is well.** The six coloured bars were equally loud whether full or empty. Now grey means fine, and whatever is wrong gets a colour and a word.
+- **Reasons instead of alarms:** "It is -16° here. The wind makes it 5° too cold for you." The numbers were in the game all along.
+- **Food, water and daylight as time.** "Food for 15 h, water for 6 h", "Dark in 1:17". That is what one plans with.
+- **The bag no longer hides the gauges.** Selecting food shows on them what it would bring.
+- **Pause tells how one is doing,** and lets one read found notes again. Which ones were read is saved as an optional field; the save format stays at 3.
+- **Death names its cause.** The attack button, which everybody is still hammering, no longer restarts at once.
+- **Phones have a pause button,** and the bed panel no longer lies over live action buttons.
+
+### Feedback
+
+- **A blow draws an arc** exactly as long and wide as the weapon reaches, brighter if it hit something. Reach could only be guessed before.
+- **Out of breath** is heard and seen. Before, the button simply did nothing.
+- **Zombies that have noticed something stare at it** and groan once. The senses are the same, but there is now a moment to react to. When they
+  strike, their raised arms flash.
+- **A blow to the survivor reddens the edges** of the picture, not all of it.
+
+### Atmosphere
+
+- Evening snow was multiplied into brown mud. The new colours have the same brightness, so nobody sees farther or less far than before.
+- From inside a room the street is dimmed. By day the snow outside used to outshine the room.
+- At night people have pale upper edges, like moonlight. Snowflakes at night were darker than the street; now they catch some light.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| On 4.7.2 the bed panel hung out of the screen | `reset_size()` keeps the upper left corner, and a panel that then needs one more line grows downwards, whatever its anchor says | `ScreenArea.shrink()` collapses it onto its anchor, from where it grows the right way |
+| The food forecast promised too much, seen as a test that failed once | Cold makes hungry, up to half as much again, and the forecast did not count that | It does now, and the test sets the cold itself |
+| The Mongolian title did not fit its column | Its width had been chosen for English | The column measures the longest word. A test opens every menu on 8 devices in both languages |
+| "You are freezing" stood over the open bag | Notices from before stayed | The bag clears them; new ones appear one at a time above it |
+
+### Testing
+
+All 21 suites pass on Godot 4.8 and on 4.7.2, 27,341 checks on each. New is the suite `condition`: levels, words in both languages, causes of cold, forecasts
+compared with what really happens, gauges, notices, whole pixels. Every menu is opened on 8 screen shapes in both languages, and every note in both
+text sizes. The suites that involve chance were repeated 4 times (zombie 16 times). A test of the staring zombies had failed in 2 of 9 runs, because an idle
+zombie may look away before it is sure; the test now holds its gaze.
+
+**Old saves.** Recorded games of versions 1, 2 and 3 load. No item or entity ID changed.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (arm64 and armv7, debug key) were exported, and the signature and version of the APK were checked. The game data
+of both was started on Linux, played, closed and started again: the position, bag, clock and weather were kept.
+
+**Performance.** Versions 0.4 and 0.5 were measured in turns, three times each, with 200 zombies on the same machine. Script and physics per frame: calm 2.0 ms
+before and 2.2 ms now, all hunting 2.7 ms before and 2.8 to 3.2 ms now. The new interface needs about 40 more draw calls (350 instead of 310 in the
+busiest picture). Neither has been measured on a phone.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone: touch, cutouts and text sizes were only checked with simulated fingers
+and screen shapes. Nobody has listened to the two new sounds (gasping, refusal). The new Mongolian texts have not been read by a native speaker. No new player
+has tried whether the screen explains itself.
+
 ## 2026-12-28 · Phase 4: dense district, deeper survival
 
 Version 0.4.0. After the [plan](PHASE_4_PLAN.md). One stage at a time, each tested before the next.

@@ -11,8 +11,18 @@ func _init() -> void:
 	prompt_key = "ACTION_READ"
 
 
+func get_subject() -> String:
+	return tr("NOTE_READ") if is_spent() else ""
+
+
+func is_spent() -> bool:
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	return player != null and text_key in player.notes_read
+
+
 func interact(by: Node2D) -> void:
 	super(by)
 	if enabled and by is Player:
+		(by as Player).remember_note(text_key)
 		Sounds.play(&"paper", global_position, by)
 		(by as Player).note_opened.emit(self)

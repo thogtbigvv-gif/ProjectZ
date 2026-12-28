@@ -219,6 +219,7 @@ func test_the_same_seed_gives_the_same_loot() -> void:
 
 
 func test_opening_with_the_keyboard() -> void:
+	get_window().size = Vector2i(1280, 720)
 	var main := await start_game()
 	await remove_zombies(main)
 	put(main.player, Vector2(3.35, 5.05))     # in front of the left flat's fridge
@@ -228,9 +229,12 @@ func test_opening_with_the_keyboard() -> void:
 	key(KEY_W, false)
 	key(KEY_A, false)
 	await seconds(0.3)
-	var prompt := main.hud.get_node(^"Safe/Prompt/Label") as Label
-	check(prompt.text == "[E]  Refrigerator", "prompt: " + prompt.text)
+	var prompt := main.hud.get_node(^"%Prompt") as InteractionPrompt
 	var fridge := main.player.interactor.focus as LootContainer
+	var words := prompt.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	check(prompt.visible and words == ["E", "Search", "Refrigerator"], "prompt: %s" % [words])
+	var above := prompt.get_global_rect().get_center() - fridge.get_viewport().get_canvas_transform() * fridge.get_label_point()
+	check(absf(above.x) < 2.0 and above.y < 0.0 and above.y > -24.0, "it hangs above the fridge: %s" % above)
 	check(not fridge.is_opened(), "nobody looked inside yet")
 	await tap_key(KEY_E)
 	check(main.inventory_screen.visible and main.inventory_screen.other == fridge.get_grid(), "E opens it")
@@ -240,6 +244,7 @@ func test_opening_with_the_keyboard() -> void:
 	check(not main.inventory_screen.visible, "E closes it")
 	await tap_key(KEY_E)
 	check(JSON.stringify(fridge.get_grid().to_array()) == before, "contents stay the same")
+	check(fridge.get_prompt() == "Open  Refrigerator (searched)", "it remembers the visit: " + fridge.get_prompt())
 	key(KEY_S, true)
 	key(KEY_D, true)
 	await seconds(1.6)
@@ -247,7 +252,7 @@ func test_opening_with_the_keyboard() -> void:
 	key(KEY_D, false)
 	check(not main.inventory_screen.visible, "walking away closes it")
 	fridge.get_grid().stacks.clear()
-	check(fridge.get_prompt() == "Refrigerator (empty)", "an emptied one says so")
+	check(fridge.get_prompt() == "Open  Refrigerator (empty)" and fridge.is_spent(), "an emptied one says so: " + fridge.get_prompt())
 
 
 func test_nothing_is_reached_through_walls() -> void:
@@ -315,3 +320,20 @@ func test_a_new_survivor_has_a_few_things() -> void:
 	var main := await start_game()
 	check(main.player.inventory.grid.count_of(&"water_bottle") == 1 and main.player.inventory.grid.count_of(&"boortsog") == 2, "starting kit")
 	check(main.player.inventory.equipment.is_empty(), "but no weapon")
+
+
+func test_no_signs_over_a_fight() -> void:
+	var main := await start_game()
+	await remove_zombies(main)
+	put(main.player, Vector2(20.0, 20.0))
+	main.item_drops.drop(ItemDatabase.make(&"bandage"), main.player.global_position + Iso.to_screen(Vector2(0.4, 0.0)))
+	var prompt := main.hud.get_node(^"%Prompt") as InteractionPrompt
+	check(await wait_for(func() -> bool: return prompt.visible, 2.0) >= 0.0, "something to pick up")
+	var zombie := main.spawn_zombie(main.player.global_position + Iso.to_screen(Vector2(-2.0, 0.0)), ZombieConfig.find(&"walker"))
+	zombie.change_state(&"chase")
+	zombie.set_physics_process(false)
+	await seconds(0.5)
+	check(not prompt.visible, "not with somebody at one's throat")
+	zombie.queue_free()
+	await seconds(0.5)
+	check(prompt.visible, "but afterwards")

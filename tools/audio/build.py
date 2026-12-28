@@ -220,6 +220,13 @@ def shiver(rng):
     return mix(seconds, (0, 1.0, breath), *teeth)
 
 
+def pant(rng):
+    """In and out, through an open mouth."""
+    a = noise(rng, 0.26, 1100, 4600) * swell(0.26, 0.6, 1.4)
+    b = noise(rng, 0.34, 500, 2600) * swell(0.34, 0.3, 1.4)
+    return mix(0.72, (0, 0.55, a), (0.33, 1.0, b))
+
+
 # --- things ----------------------------------------------------------------------------------------------------
 def _cloth(rng, seconds, low=900, high=6000):
     flutter = np.abs(band(rng.standard_normal(span(seconds)), 3, 28)) ** 0.8
@@ -282,6 +289,12 @@ def switch(rng):
 
 def ui_click(rng):
     return mix(0.05, (0, 1.0, ring(rng, 0.03, [(880, 0.022, 1), (1760, 0.012, 0.3)])), (0, 0.3, noise(rng, 0.01, 2000, 8000) * hit(0.01, 0.0005, 0.008)))
+
+
+def ui_refuse(rng):
+    """Two dull knocks, falling: no."""
+    knock = lambda f: ring(rng, 0.07, [(f, 0.03, 1), (f * 2.4, 0.012, 0.25)])
+    return mix(0.16, (0, 1.0, knock(240)), (0.075, 0.9, knock(180)))
 
 
 # --- fire ---------------------------------------------------------------------------------------------------------
@@ -457,9 +470,9 @@ SOUNDS = {
     "glass_break": (glass_break, 3), "door_locked": (door_locked, 1), "door_bolt": (door_bolt, 1), "body_fall": (body_fall, 2), "pry": (pry, 2), "paper": (paper, 2), "car_alarm": (car_alarm, 1),
     "swing": (swing, 3), "hit_blunt": (hit_blunt, 3), "hit_blade": (hit_blade, 3), "shove": (shove, 2), "weapon_break": (weapon_break, 1),
     "zombie_groan": (zombie_groan, 5), "zombie_growl": (zombie_growl, 3), "zombie_attack": (zombie_attack, 3), "zombie_hurt": (zombie_hurt, 3), "zombie_death": (zombie_death, 2),
-    "player_hurt": (player_hurt, 3), "player_death": (player_death, 1), "shiver": (shiver, 2),
+    "player_hurt": (player_hurt, 3), "player_death": (player_death, 1), "shiver": (shiver, 2), "pant": (pant, 2),
     "rustle": (rustle, 3), "equip": (equip, 2), "pickup": (pickup, 2), "drop": (drop, 2), "container_wood": (container_wood, 2), "container_metal": (container_metal, 2),
-    "eat": (eat, 2), "drink": (drink, 1), "bandage": (bandage, 1), "repair": (repair, 1), "switch": (switch, 1), "ui_click": (ui_click, 1),
+    "eat": (eat, 2), "drink": (drink, 1), "bandage": (bandage, 1), "repair": (repair, 1), "switch": (switch, 1), "ui_click": (ui_click, 1), "ui_refuse": (ui_refuse, 1),
     "fire_light": (fire_light, 1), "fire_feed": (fire_feed, 2), "fire_out": (fire_out, 1),
     "far_dog": (far_dog, 3), "far_howl": (far_howl, 2), "far_raven": (far_raven, 2), "far_metal": (far_metal, 2), "far_shots": (far_shots, 2), "far_groan": (far_groan, 2),
     "house_creak": (house_creak, 2), "house_pipes": (house_pipes, 2), "wind_gust": (wind_gust, 2),

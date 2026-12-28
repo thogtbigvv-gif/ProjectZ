@@ -11,6 +11,8 @@ extends Node2D
 ##   Floor       the ground floor's tiles;  Doors, Windows, Furniture  what stands in it
 ##   Climate     the temperature of every room
 
+signal view_changed(view: View)
+
 enum View { OUTSIDE, INSIDE, BEHIND }
 
 const CHECK_SECONDS := 0.1
@@ -116,6 +118,7 @@ func set_view(new_view: View) -> void:
 	_fade(^"FrontWalls", 0.0 if open else 1.0)
 	_fade(^"Fixtures", 0.0 if open else 1.0)
 	_fade(^"BackWalls", [0.0, 1.0, BEHIND_BACK_WALL_ALPHA][view])
+	view_changed.emit(view)
 
 
 func _fade(path: NodePath, alpha: float) -> void:

@@ -52,19 +52,24 @@ func get_radiance_at(point: Vector2) -> float:
 	return type.radiance * clampf(1.25 * (1.0 - Iso.distance(global_position, point) / type.reach_m), 0.0, 1.0)
 
 
-func get_prompt() -> String:
+func get_action() -> String:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
+	if player == null:
+		return ""
+	if not is_burning and fuel_minutes > 0.0:
+		return tr("ACTION_LIGHT") if _find_igniter(player.inventory.grid) != null else ""
+	var fuel := _find_fuel(player.inventory.grid)
+	return tr("ACTION_ADD_FUEL") % tr(fuel.item.name_key) if fuel != null and has_room() else ""
+
+
+## Its name, how long it will burn, and what is missing if nothing can be done.
+func get_subject() -> String:
 	var text := tr(type.name_key)
 	if fuel_minutes > 0.0:
 		text += "  %s" % _get_time_text()
-	if player == null:
+	if is_burning or not get_action().is_empty():
 		return text
-	var fuel := _find_fuel(player.inventory.grid)
-	if not is_burning and fuel_minutes > 0.0:
-		return "%s: %s" % [text, tr("ACTION_LIGHT" if _find_igniter(player.inventory.grid) != null else "HEAT_NO_LIGHTER")]
-	if fuel != null and has_room():
-		return "%s: %s" % [text, tr("ACTION_ADD_FUEL") % tr(fuel.item.name_key)]
-	return text if fuel_minutes > 0.0 else "%s: %s" % [text, tr("HEAT_NO_FUEL")]
+	return "%s: %s" % [text, tr("HEAT_NO_LIGHTER" if fuel_minutes > 0.0 else "HEAT_NO_FUEL")]
 
 
 func interact(by: Node2D) -> void:
@@ -87,6 +92,11 @@ func interact(by: Node2D) -> void:
 		add_fuel((fuel.item.find(FuelProperties) as FuelProperties).minutes)
 		grid.consume(fuel)
 		Sounds.play(&"fire_feed", global_position, by)
+
+
+## Game minutes until it goes out, if it burns.
+func get_minutes_left() -> float:
+	return fuel_minutes / type.burn_rate
 
 
 func has_room() -> bool:
@@ -145,7 +155,7 @@ func _apply() -> void:
 
 
 func _get_time_text() -> String:
-	var minutes := ceili(fuel_minutes / type.burn_rate)
+	var minutes := ceili(get_minutes_left())
 	return "%d:%02d" % [minutes / 60, minutes % 60]
 
 

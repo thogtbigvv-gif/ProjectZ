@@ -1,7 +1,7 @@
 extends Node
 ## Plays the real main scene and saves screenshots for eyeballing art and layout.
 ##
-##   godot --path . --rendering-driver opengl3 tests/capture.tscn -- --out=/tmp/shots [--only=yard,shop]
+##   godot --path . --rendering-driver opengl3 --fixed-fps 60 tests/capture.tscn -- --out=/tmp/shots [--only=yard,shop]
 
 const SHOTS := {
 	courtyard = {tile = Vector2(10.0, 12.6)},
@@ -21,6 +21,8 @@ const SHOTS := {
 	chase = {tile = Vector2(20.0, 20.0), stage = "chase"},
 	shove = {tile = Vector2(20.0, 20.0), stage = "shove"},
 	fight = {tile = Vector2(20.0, 20.0), stage = "fight"},
+	miss = {tile = Vector2(20.0, 20.0), stage = "miss"},
+	night_street = {tile = Vector2(20.0, 20.5), hour = 22.0, stage = "strollers"},
 	door = {tile = Vector2(4.6, 8.3), stage = "door"},
 	windows = {tile = Vector2(6.6, 10.9), stage = "windows"},
 	windows_inside = {tile = Vector2(4.6, 5.6)},
@@ -55,9 +57,13 @@ const SHOTS := {
 	asleep = {tile = Vector2(5.0, 32.9), hour = 21.0, stage = "asleep"},
 	splinters = {tile = Vector2(4.9, 5.9), stage = "splinters"},
 	downed = {tile = Vector2(12.0, 13.4), stage = "downed"},
+	trouble = {tile = Vector2(20.0, 20.5), hour = 16.4, stage = "trouble"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
+	summary = {tile = Vector2(20.0, 20.0), hour = 15.2, stage = "summary"},
+	title = {tile = Vector2(20.0, 20.0), stage = "title"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
+	reader = {tile = Vector2(20.0, 20.0), stage = "reader"},
 	rules = {tile = Vector2(20.0, 20.0), stage = "rules"},
 	dead = {tile = Vector2(20.0, 20.0), stage = "dead"},
 }
@@ -79,6 +85,7 @@ func _ready() -> void:
 	main.first_settings = SandboxSettings.new()
 	add_child(main)
 	await get_tree().physics_frame
+	RenderingServer.render_loop_enabled = false
 	for shot: String in SHOTS:
 		if not only.is_empty() and shot not in only:
 			continue
@@ -96,8 +103,11 @@ func _ready() -> void:
 		for _i in 32:
 			await get_tree().physics_frame
 		await _stage(main, info.get("stage", ""))
-		await RenderingServer.frame_post_draw
+		RenderingServer.render_loop_enabled = true
+		for _i in 5:
+			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, shot])
+		RenderingServer.render_loop_enabled = false        # nobody looks until the next picture, and drawing is slow
 		print("%s: %d draw calls" % [shot, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 		main.camera.step_zoom(-info.get("zoom_steps", 0))
 	get_tree().quit()
@@ -108,6 +118,17 @@ func _stage(main: Main, stage: String) -> void:
 	var at := main.player.global_position
 	var config := load("res://entities/zombie/walker.tres") as ZombieConfig
 	match stage:
+		"trouble":                              # everything is running low at once
+			_arm(main.player, &"axe")
+			main.player.inventory.get_equipped(ItemDefinition.Slot.HAND).durability *= 0.12
+			main.player.health.current = 27.0
+			main.player.health.changed.emit(27.0, 100.0)
+			main.player.needs.set_values(18.0, 0.0)
+			main.player.body_temperature.set_value(33.6)
+			main.player.rest.set_value(9.0)
+			main.player.stamina.restore(12.0, true)
+			main.player.inventory.notify_equipment(ItemDefinition.Slot.HAND)
+			await _frames(40)
 		"splinters":
 			for piece: Breakable in get_tree().get_nodes_in_group(&"furniture"):
 				if Iso.distance((piece.get_parent() as Node2D).global_position, at) < 2.5:
@@ -148,6 +169,15 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(3)
 			main.player.try_attack(Vector2(0.9, 0.4))
 			await _frames(24)
+		"miss":
+			_arm(main.player, &"crowbar")
+			await _frames(20)
+			main.player.try_attack(Vector2(0.9, 0.4))
+			await _frames(roundi(main.player.melee.get_weapon().hit_time * 60.0) + 1)
+		"strollers":
+			for offset: Vector2 in [Vector2(-3.4, 1.2), Vector2(3.9, 1.7), Vector2(0.2, -4.2), Vector2(-1.0, 4.0)]:
+				main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
+			await _frames(6)
 		"downed":
 			_arm(main.player, &"frying_pan")
 			for offset: Vector2 in [Vector2(0.8, 0.5), Vector2(-0.4, 1.0), Vector2(2.6, 0.2)]:
@@ -197,15 +227,31 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.needs.set_values(30.0, 65.0)
 			main.player.item_use.start(main.player.inventory.grid.stacks[0], main.player.inventory.grid)
 			await _frames(30)
+		"summary":                              # nothing selected, an empty box, everything a bit low
+			_fill_bag(main.player.inventory)
+			main.player.needs.set_values(30.0, 8.0)
+			main.player.rest.set_value(30.0)
+			main.inventory_screen.open(InventoryGrid.new(4, 4, 60.0), "CONTAINER_DESK")
+			await _frames(90)
 		"note":
 			for note: Note in main.district.find_children("*", "Note", true, false):
 				if note.text_key == "NOTE_FAMILY":
 					note.interact(main.player)
 			await _frames(3)
+		"title":
+			main.save_game()
+			main.set_paused(true, GameMenu.Mode.START)
+			await _frames(3)
 		"paused":
+			main.player.remember_note("NOTE_BUS")
 			main.inventory_screen.close()
 			main.set_paused(true)
 			await _frames(3)
+		"reader":
+			for note: Note in main.district.find_children("*", "Note", true, false).slice(0, 3):
+				main.player.remember_note(note.text_key)
+			main.set_paused(true)
+			(main.menu.get_node(^"%Notes") as Button).pressed.emit()
 		"rules":
 			main.save_game()
 			main.set_paused(true)
@@ -214,7 +260,7 @@ func _stage(main: Main, stage: String) -> void:
 		"dead":
 			main.set_paused(false)
 			main.player.health.take_damage(1000.0)
-			await _frames(130)
+			await _frames(170)
 
 
 func _arm(player: Player, weapon: StringName) -> void:

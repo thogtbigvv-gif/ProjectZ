@@ -6,9 +6,9 @@ extends PanelContainer
 signal closed
 
 const STEPS := 10
-const BUTTON_PC := Vector2(22, 18)
-const BUTTON_TOUCH := Vector2(48, 40)
-const BAR_PC := Vector2(82, 7)
+const BUTTON_PC := 22.0
+const BUTTON_TOUCH := 48.0
+const BAR_PC := Vector2(102, 7)
 const BAR_TOUCH := Vector2(122, 12)
 ## What is played to let the player judge the new volume.
 const SAMPLES: Dictionary[StringName, StringName] = {&"Master": &"ui_click", &"Effects": &"door_wood_close", &"Ambience": &"far_dog", &"Interface": &"ui_click"}
@@ -30,7 +30,8 @@ func _ready() -> void:
 		_volumes.add_child(_make_button("-", bus, -1))
 		var bar := StatBar.new()
 		bar.name = bus
-		bar.fill = Color("8199a3")
+		bar.bar_size = BAR_PC
+		bar.bar_size_touch = BAR_TOUCH
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_volumes.add_child(bar)
 		_bars[bus] = bar
@@ -40,10 +41,7 @@ func _ready() -> void:
 
 func set_touch(enabled: bool) -> void:
 	for button: Button in _volumes.find_children("*", "Button", true, false):
-		button.custom_minimum_size = BUTTON_TOUCH if enabled else BUTTON_PC
-	for bar: StatBar in _bars.values():
-		bar.custom_minimum_size = BAR_TOUCH if enabled else BAR_PC
-	_done.custom_minimum_size = Vector2(120, BUTTON_TOUCH.y if enabled else 20.0)
+		button.custom_minimum_size.x = BUTTON_TOUCH if enabled else BUTTON_PC
 
 
 func get_first_button() -> Button:

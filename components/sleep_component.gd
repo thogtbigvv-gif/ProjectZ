@@ -114,7 +114,7 @@ func get_warnings(at: RestSpot, shelter: Shelter, hours: float) -> Array[String]
 	if _player.body_temperature.get_deficit_with(at.bedding) > 0.0:
 		warnings.append("REST_WARN_COLD")
 	var fire := HeatSource.find_burning(_player, 8.0)
-	if fire != null and fire.fuel_minutes / fire.type.burn_rate < hours * 60.0:
+	if fire != null and fire.get_minutes_left() < hours * 60.0:
 		warnings.append("REST_WARN_FIRE")
 	var seconds := hours * 60.0 / GameClock.find(self).get_speed() * NEEDS_ASLEEP
 	if _player.needs.hydration - _player.needs.get_thirst(seconds) < WAKE_BELOW:

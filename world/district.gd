@@ -2,10 +2,17 @@ class_name District
 extends Node2D
 ## Root of a playable map. Everything that must depth-sort lives under `Sorted`.
 
+## The street seen from a room, where sunlit snow would otherwise outshine everything.
+const SEEN_FROM_INSIDE := Color(0.60, 0.64, 0.72)
+const SHADE_SECONDS := 0.35
+
 ## Area the player can reach, in tiles.
 @export var playable_tiles := Rect2i(0, 0, 40, 40)
 ## The camera centre stays this many tiles inside the playable area.
 @export var camera_inset := 2.0
+
+var _seen_from: Building
+var _shade: Tween
 
 @onready var sorted: Node2D = $Sorted
 @onready var player_start: Marker2D = $PlayerStart
@@ -13,6 +20,32 @@ extends Node2D
 
 func _ready() -> void:
 	add_to_group(&"district")
+	for node in sorted.get_children():
+		if node is Building:
+			(node as Building).view_changed.connect(_on_view_changed.bind(node))
+
+
+func _on_view_changed(view: Building.View, building: Building) -> void:
+	if view == Building.View.INSIDE:
+		_seen_from = building
+	elif _seen_from == building:
+		_seen_from = null
+	else:
+		return
+	if _shade != null:
+		_shade.kill()
+	_shade = create_tween().set_parallel()
+	for layer: CanvasItem in [$Ground, $Snow, $Decals]:
+		_shade_to(layer, _seen_from != null)
+	for node in sorted.get_children():
+		if node is Prop or node is TileMapLayer or node is Building:
+			var is_outdoors := _seen_from != null and node != _seen_from and not (node is Prop and _seen_from.contains((node as Prop).global_position))
+			_shade_to(node as CanvasItem, is_outdoors)
+
+
+## People and what they dropped keep their colours: they are what one looks out for.
+func _shade_to(item: CanvasItem, is_shaded: bool) -> void:
+	_shade.tween_property(item, "modulate", SEEN_FROM_INSIDE if is_shaded else Color.WHITE, SHADE_SECONDS)
 
 
 ## The building somebody is in, or null out in the open.

@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/ui/icon_shove.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/prototype/ui/icon_interact.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/prototype/ui/icon_bag.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/icon_pause.png" id="14"]
 
 [node name="TouchControls" type="CanvasLayer"]
 layer = 11
@@ -132,5 +133,20 @@ mouse_filter = 2
 script = ExtResource("3")
 action = &"inventory"
 icon = ExtResource("13")
+normal = ExtResource("6")
+pressed = ExtResource("7")
+
+[node name="Pause" type="Control" parent="Safe"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -104.0
+offset_right = -56.0
+offset_bottom = 48.0
+mouse_filter = 2
+script = ExtResource("3")
+action = &"pause"
+icon = ExtResource("14")
 normal = ExtResource("6")
 pressed = ExtResource("7")

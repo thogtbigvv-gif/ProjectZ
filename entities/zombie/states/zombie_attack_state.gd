@@ -14,6 +14,7 @@ func enter() -> void:
 	animation = &"attack"
 	zombie.halt()
 	zombie.animator.trigger(animation, zombie.facing)
+	zombie.flash(Zombie.WIND_UP, zombie.config.attack_hit_time)
 
 
 func exit() -> void:

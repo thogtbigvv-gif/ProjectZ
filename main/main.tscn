@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://world/climate/snowfall.gd" id="19"]
 [ext_resource type="PackedScene" path="res://ui/notes/note_panel.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://ui/rest/rest_panel.tscn" id="21"]
+[ext_resource type="Material" path="res://fx/moonlit.tres" id="22"]
 
 [node name="Main" type="Node"]
 process_mode = 3
@@ -48,6 +49,7 @@ script = ExtResource("15")
 colours = ExtResource("16")
 clock = NodePath("../Clock")
 weather = NodePath("../Weather")
+figures = ExtResource("22")
 
 [node name="Ambience" type="Node" parent="." node_paths=PackedStringArray("clock", "weather")]
 script = ExtResource("13")

@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Asks what to do in a bed or on a bench, says what speaks against it, and darkens the
 ## picture while time flies. Any key, click or tap ends that.
 
+signal toggled(is_open: bool)
+
 const CLOSE_DISTANCE_M := 2.4
 const FADE_SECONDS := 0.5
 const REFRESH_SECONDS := 0.5
@@ -21,7 +23,7 @@ var _tween: Tween
 @onready var _safe: Control = $Safe
 @onready var _panel: PanelContainer = $Safe/Panel
 @onready var _title: Label = $Safe/Panel/Box/Title
-@onready var _text: Label = $Safe/Panel/Box/Text
+@onready var _text: ConditionReport = $Safe/Panel/Box/Text
 @onready var _sleep: Button = $Safe/Panel/Box/Sleep
 @onready var _wait_hour: Button = $Safe/Panel/Box/WaitHour
 @onready var _wait_morning: Button = $Safe/Panel/Box/WaitMorning
@@ -38,6 +40,7 @@ func _ready() -> void:
 	_wait_hour.pressed.connect(func() -> void: _player.sleep.wait(_spot, 60.0))
 	_wait_morning.pressed.connect(func() -> void: _player.sleep.wait(_spot, _player.sleep.get_minutes_until_morning()))
 	_close.pressed.connect(close)
+	UiStyle.add_sounds(self)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
@@ -54,11 +57,12 @@ func bind(player: Player) -> void:
 
 func set_touch(enabled: bool) -> void:
 	_touch = enabled
-	for control: Control in [_title, _text, _hint, _sleep, _wait_hour, _wait_morning, _close]:
-		control.add_theme_font_size_override(&"font_size", 16 if enabled else 8)
-		if control is Button:
-			control.custom_minimum_size.y = 34.0 if enabled else 0.0
-	_text.custom_minimum_size.x = 330.0 if enabled else 200.0
+	_text.custom_minimum_size.x = 330.0 if enabled else 220.0
+	# On a phone it is almost as high as the screen: at the lower edge it leaves the clock free.
+	_panel.anchor_top = 1.0 if enabled else 0.53
+	_panel.anchor_bottom = _panel.anchor_top
+	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN if enabled else Control.GROW_DIRECTION_BOTH
+	_shrink()
 
 
 func is_open() -> bool:
@@ -73,11 +77,15 @@ func open(spot: RestSpot) -> void:
 	_spot = spot
 	_refresh()
 	_panel.show()
+	toggled.emit(true)
 
 
 func close() -> void:
+	var was_open := is_open()
 	_panel.hide()
 	_spot = null
+	if was_open:
+		toggled.emit(false)
 
 
 func _process(delta: float) -> void:
@@ -109,22 +117,43 @@ func _refresh() -> void:
 	var hours := sleep.get_hours(_spot)
 	var problem := sleep.get_problem(shelter)
 	var sleep_problem := sleep.get_sleep_problem(shelter) if _spot.quality > 0.0 else problem
-	var lines: Array[String] = [tr("REST_STATE_" + RestComponent.Stage.find_key(_player.rest.stage))]
+	var lines: Array[Condition.Line] = [Condition.Line.new(tr("REST_STATE_" + RestComponent.Stage.find_key(_player.rest.stage)), Condition.of_rest(_player))]
 	if not sleep_problem.is_empty():
-		lines.append(tr(sleep_problem))
+		lines.append(Condition.Line.new(tr(sleep_problem), Condition.Level.DANGER if not problem.is_empty() else Condition.Level.WARN))
 	if problem.is_empty():
-		var risk := shelter.get_risk()
-		lines.append(tr("REST_RISK_HIGH" if risk >= HIGH_RISK else "REST_RISK_SOME" if risk >= SOME_RISK else "REST_RISK_LOW"))
+		lines.append(_get_risk_line(shelter.get_risk()))
 		for warning in sleep.get_warnings(_spot, shelter, hours if sleep_problem.is_empty() and _spot.quality > 0.0 else 1.0):
-			lines.append(tr(warning))
-	_text.text = "\n".join(lines)
+			lines.append(Condition.Line.new(tr(warning), Condition.Level.WARN))
+		var fire := Condition.get_fire_line(_player)
+		if fire != null:
+			lines.append(fire)
+	_text.show_lines(lines)
 	_sleep.visible = _spot.quality > 0.0
 	_sleep.disabled = not sleep_problem.is_empty()
-	_sleep.text = tr("REST_SLEEP") % maxi(roundi(hours), 1)
-	_wait_hour.disabled = not problem.is_empty()
-	_wait_morning.disabled = not problem.is_empty()
-	_wait_morning.visible = sleep.is_night()
-	_panel.reset_size()
+	_sleep.text = tr("REST_SLEEP") % [maxi(roundi(hours), 1), _get_time_after(hours * 60.0)] if sleep_problem.is_empty() else tr("REST_SLEEP_NOT")
+	_wait_hour.visible = problem.is_empty()
+	_wait_hour.text = tr("REST_WAIT_HOUR") % _get_time_after(60.0)
+	_wait_morning.visible = problem.is_empty() and sleep.is_night()
+	_wait_morning.text = tr("REST_WAIT_MORNING") % _get_time_after(sleep.get_minutes_until_morning())
+	_shrink()
+
+
+func _shrink() -> void:
+	ScreenArea.shrink(_panel, -4.0 if _touch else 0.0)
+
+
+func _get_risk_line(risk: float) -> Condition.Line:
+	if risk >= HIGH_RISK:
+		return Condition.Line.new(tr("REST_RISK_HIGH"), Condition.Level.DANGER)
+	if risk >= SOME_RISK:
+		return Condition.Line.new(tr("REST_RISK_SOME"), Condition.Level.WARN)
+	return Condition.Line.new(tr("REST_RISK_LOW"))
+
+
+## The time of day in so many game minutes, to the next ten.
+func _get_time_after(minutes: float) -> String:
+	var then := roundi((GameClock.find(self).minutes + minutes) / 10.0) * 10 % int(GameClock.MINUTES_PER_DAY)
+	return "%02d:%02d" % [then / 60, then % 60]
 
 
 func _on_started(is_asleep: bool) -> void:

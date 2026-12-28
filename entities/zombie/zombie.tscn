@@ -6,6 +6,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/prototype/characters/walker/walker_frames.tres" id="4"]
 [ext_resource type="Texture2D" path="res://assets/prototype/fx/blob_shadow.png" id="5"]
 [ext_resource type="Script" path="res://components/health_component.gd" id="6"]
+[ext_resource type="Material" path="res://fx/moonlit.tres" id="7"]
 
 [sub_resource type="ConvexPolygonShape2D" id="feet"]
 points = PackedVector2Array(8.000, 0.000, 6.928, 2.000, 4.000, 3.464, 0.000, 4.000, -4.000, 3.464, -6.928, 2.000, -8.000, 0.000, -6.928, -2.000, -4.000, -3.464, -0.000, -4.000, 4.000, -3.464, 6.928, -2.000)
@@ -23,6 +24,7 @@ z_index = -9
 texture = ExtResource("5")
 
 [node name="Animator" type="AnimatedSprite2D" parent="."]
+material = ExtResource("7")
 light_mask = 3
 sprite_frames = ExtResource("4")
 animation = &"idle_s"

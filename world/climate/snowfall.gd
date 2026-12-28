@@ -15,6 +15,9 @@ const HAZE := Color(0.74, 0.79, 0.86)
 const HAZE_ALPHA := 0.7
 ## Wind from which flakes turn into streaks.
 const STREAKS_FROM := 0.5
+## At night flakes catch what light there is: a little brighter than the street behind them.
+const FLAKES_AT_NIGHT := Color(0.66, 0.72, 0.84)
+const CATCH := 0.4
 
 @export var weather: Weather
 @export var daylight: Daylight
@@ -33,12 +36,12 @@ func _process(delta: float) -> void:
 	visible = amount > 0.0 and weather.snowfall > 0.02
 	if visible and not get_tree().paused:
 		_drift += CALM.lerp(STORM, weather.wind) * delta
-	modulate = Color(daylight.color, amount)
+	modulate.a = amount
 	queue_redraw()
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(HAZE, (1.0 - weather.sight) * HAZE_ALPHA))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(HAZE * daylight.color, (1.0 - weather.sight) * HAZE_ALPHA))
 	for i in SHEETS.size():
 		_draw_sheet(SHEETS[i][0] as Texture2D, SHEETS[i][1], SHEETS[i][2], weather.snowfall * SHEETS.size() - i)
 	_draw_sheet(STREAKS, 1.6, Vector2.ZERO, inverse_lerp(STREAKS_FROM, 1.0, weather.wind) * weather.snowfall)
@@ -48,4 +51,8 @@ func _draw_sheet(texture: Texture2D, speed: float, start: Vector2, alpha: float)
 	if alpha <= 0.0:
 		return
 	var from := start - _drift * speed + camera.get_screen_center_position()
-	draw_texture_rect_region(texture, Rect2(Vector2.ZERO, size), Rect2(from.posmodv(texture.get_size()).floor(), size), Color(1, 1, 1, minf(alpha, 1.0)))
+	draw_texture_rect_region(texture, Rect2(Vector2.ZERO, size), Rect2(from.posmodv(texture.get_size()).floor(), size), Color(_get_flake_color(), minf(alpha, 1.0)))
+
+
+func _get_flake_color() -> Color:
+	return daylight.color.lerp(FLAKES_AT_NIGHT, CATCH * (1.0 - daylight.brightness))

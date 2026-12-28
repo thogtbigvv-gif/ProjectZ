@@ -21,7 +21,7 @@ func test_door_opens_and_closes_with_the_keyboard() -> void:
 	await remove_zombies(main)
 	put(main.player, Vector2(9.5, 10.8))
 	await seconds(0.3)
-	var prompt := main.hud.get_node(^"Safe/Prompt") as Control
+	var prompt := main.hud.get_node(^"%Prompt") as Control
 	check(prompt.visible, "prompt shows near a door")
 	key(KEY_W, true)                         # try the closed door first (tile -y is up-right)
 	key(KEY_D, true)
@@ -96,14 +96,14 @@ func test_interior_walls_collide_while_hidden() -> void:
 func test_pause_freezes_the_world() -> void:
 	var main := await start_game()
 	await tap_key(KEY_ESCAPE)
-	check(get_tree().paused and main.hud.is_message_visible(), "Esc pauses")
+	check(get_tree().paused and main.menu.visible and not main.hud.visible, "Esc pauses")
 	var before := main.player.global_position
 	key(KEY_D, true)
 	await seconds(0.5)
 	check(main.player.global_position == before, "player moved while paused")
 	key(KEY_D, false)
 	await tap_key(KEY_ESCAPE)
-	check(not get_tree().paused and not main.hud.is_message_visible(), "Esc resumes")
+	check(not get_tree().paused and not main.menu.visible and main.hud.visible, "Esc resumes")
 
 
 func test_health_bar_and_death_message() -> void:
@@ -121,7 +121,7 @@ func test_health_bar_and_death_message() -> void:
 	key(KEY_D, false)
 	check(main.player.global_position == before, "the dead do not walk")
 	await seconds(1.5)
-	check(main.hud.is_message_visible(), "death message is shown")
+	check(main.menu.visible, "death message is shown")
 	check(main.player.animator.frame == 5, "death animation holds its last frame")
 
 

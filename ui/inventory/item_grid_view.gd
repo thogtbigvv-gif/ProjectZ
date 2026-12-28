@@ -8,17 +8,20 @@ signal stack_activated(stack: ItemStack)
 ## Something was dropped here; `cell` is where its top left corner should go.
 signal dropped(drag: ItemDrag, cell: Vector2i)
 
-const BACK := Color("15161d")
-const LINE := Color("2b2d37")
 const HELD := Color(1, 1, 1, 0.07)
-const GOOD := Color(0.50, 0.60, 0.56, 0.45)
-const BAD := Color(0.56, 0.31, 0.28, 0.45)
+const GOOD := Color(UiStyle.TEXT, 0.25)
+const BAD := Color(UiStyle.DANGER, 0.45)
+## Seconds between two things that come to light, and until each is fully there.
+const REVEAL_STEP := 0.07
+const REVEAL_FADE := 0.18
 
 var grid: InventoryGrid
 var selected: ItemStack
 
 var _drop_rect := Rect2i()
 var _drop_ok := false
+## Seconds since somebody looked in for the first time, or INF.
+var _revealing := INF
 
 
 func _init() -> void:
@@ -32,6 +35,20 @@ func show_grid(new_grid: InventoryGrid) -> void:
 	if grid != null:
 		grid.changed.connect(_on_changed)
 	_on_changed()
+
+
+## One thing after the other comes to light. Only for the eye: all of it can be taken at once.
+func reveal() -> void:
+	_revealing = 0.0
+
+
+func _process(delta: float) -> void:
+	if _revealing == INF:
+		return
+	_revealing += delta
+	if grid == null or _revealing > grid.stacks.size() * REVEAL_STEP + REVEAL_FADE:
+		_revealing = INF
+	queue_redraw()
 
 
 ## Centre of a cell in local coordinates.
@@ -94,19 +111,23 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), BACK)
+	draw_rect(Rect2(Vector2.ZERO, size), UiStyle.WELL)
 	if grid == null:
 		return
 	for x in grid.columns + 1:
-		draw_rect(Rect2(minf(x * ItemPainter.CELL, size.x - 1), 0, 1, size.y), LINE)
+		draw_rect(Rect2(minf(x * ItemPainter.CELL, size.x - 1), 0, 1, size.y), UiStyle.LINE)
 	for y in grid.rows + 1:
-		draw_rect(Rect2(0, minf(y * ItemPainter.CELL, size.y - 1), size.x, 1), LINE)
-	for stack in grid.stacks:
+		draw_rect(Rect2(0, minf(y * ItemPainter.CELL, size.y - 1), size.x, 1), UiStyle.LINE)
+	for i in grid.stacks.size():
+		var stack := grid.stacks[i]
+		var shown := clampf((_revealing - i * REVEAL_STEP) / REVEAL_FADE, 0.0, 1.0)
+		if shown <= 0.0:
+			continue
 		var rect := Rect2(ItemPainter.cells_to_px(stack.cell), ItemPainter.cells_to_px(stack.get_size()))
-		draw_rect(rect.grow(-1), HELD)
-		ItemPainter.draw_stack(self, stack, rect.position)
+		draw_rect(rect.grow(-1), Color(HELD, HELD.a * shown))
+		ItemPainter.draw_stack(self, stack, rect.position, Color(1, 1, 1, shown))
 		if stack == selected:
-			draw_rect(rect.grow(-0.5), ItemPainter.TEXT, false, 1.0)
+			draw_rect(rect.grow(-0.5), UiStyle.TEXT, false, 1.0)
 	if _drop_rect.has_area():
 		var shown := Rect2i(Vector2i.ZERO, Vector2i(grid.columns, grid.rows)).intersection(_drop_rect)
 		draw_rect(Rect2(shown.position * ItemPainter.CELL, shown.size * ItemPainter.CELL), GOOD if _drop_ok else BAD)

@@ -70,7 +70,7 @@ func test_prying() -> void:
 	player.try_interact()
 	check(player.task.is_busy(), "at work")
 	await seconds(1.0)
-	check(main.notices.get_node(^"Safe/Progress").visible, "progress is shown")
+	check(main.notices.get_node(^"%Progress").visible, "progress is shown")
 	check(not door.is_open, "it takes a moment")
 	await seconds(Player.PRY_SECONDS)
 	check(door.is_open and not door.is_locked and not player.task.is_busy(), "open")
@@ -186,6 +186,65 @@ func test_every_note_can_be_read() -> void:
 		check(main.note_panel.visible, "and stays open")
 		main.note_panel.close()
 	check(notes.size() >= 7 and texts.size() == notes.size(), "%d notes, all different" % notes.size())
+	check(main.player.notes_read.size() == notes.size(), "all of them are remembered")
+
+
+func test_every_note_fits() -> void:
+	get_window().size = Vector2i(1280, 720)
+	var main := await start_game()
+	await remove_zombies(main)
+	var panel := main.note_panel.get_node(^"Safe/Panel") as Control
+	var screen := get_viewport().get_visible_rect()
+	for touch_mode: bool in [false, true]:
+		main.set_touch_mode(touch_mode)
+		for locale: String in ["en", "mn"]:
+			TranslationServer.set_locale(locale)
+			for note: Note in main.district.find_children("*", "Note", true, false):
+				main.note_panel.show_note(note)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var rect := panel.get_global_rect()
+				check(screen.encloses(rect) and absf(rect.get_center().x - screen.get_center().x) <= 1.0, "%s, touch %s, %s: %s in the middle of %s" % [locale, touch_mode, note.text_key, rect, screen])
+	TranslationServer.set_locale("en")
+	main.set_touch_mode(false)
+
+
+func test_notes_can_be_read_again() -> void:
+	var main := await start_game()
+	await remove_zombies(main)
+	var reader := main.menu.get_node(^"%Reader") as NoteReader
+	main.set_paused(true)
+	check(not (main.menu.get_node(^"%Notes") as Button).visible, "nothing found, nothing offered")
+	main.set_paused(false)
+	var notes := main.district.find_children("*", "Note", true, false)
+	var first := notes[0] as Note
+	var second := notes[1] as Note
+	check(first.get_subject().is_empty() and not first.is_spent(), "unread")
+	for note: Note in [first, second, first]:
+		note.interact(main.player)
+	check(first.is_spent() and first.get_subject() == tr("NOTE_READ"), "says that it was read")
+	main.note_panel.close()
+	var in_order: Array[String] = [first.text_key, second.text_key]
+	check(main.player.notes_read == in_order, "each once, in order: %s" % [main.player.notes_read])
+	check(main.save_game(), "saved")
+	main.player.notes_read.clear()
+	check(main.load_game() and main.player.notes_read == in_order, "and part of the save")
+	main.set_paused(true)
+	(main.menu.get_node(^"%Notes") as Button).pressed.emit()
+	var text := reader.get_node(^"Box/Text") as Label
+	check(reader.visible and text.text == tr(in_order[1]), "the latest first")
+	(reader.get_node(^"Box/Row/Older") as Button).pressed.emit()
+	check(text.text == tr(in_order[0]) and (reader.get_node(^"Box/Row/Older") as Button).disabled, "then the one before")
+	await tap_key(KEY_ESCAPE)
+	check(not reader.visible and get_tree().paused, "back leads to the menu, not into the game")
+	main.set_paused(false)
+	var state := main.player.save_state()
+	state.erase("notes")
+	main.player.load_state(state)
+	check(main.player.notes_read.is_empty(), "older saves know of none")
+	state.notes = ["NOTE_FROM_A_LATER_VERSION", 7]
+	main.player.load_state(state)
+	check(main.player.notes_read.is_empty(), "and nonsense is left out")
 
 
 func test_putting_a_note_down() -> void:

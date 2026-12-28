@@ -350,7 +350,7 @@ func test_a_blow_that_lands_is_felt() -> void:
 	check(main.camera.offset == Vector2.ZERO, "and only for a moment")
 	zombie.free()
 	main.player.stamina.current = 3.0
-	var bar := main.hud.get_node(^"Safe/Bars/Stamina") as StatBar
+	var bar := main.hud.get_node(^"%Stamina") as StatBar
 	check(not main.player.try_attack(Vector2.RIGHT) and bar.is_blinking(), "too tired: the bar says so")
 
 
@@ -528,12 +528,12 @@ func test_hud_and_touch_show_the_weapon() -> void:
 	var main := await start_game()
 	await remove_zombies(main)
 	main.set_touch_mode(true)
-	var row := main.hud.get_node(^"Safe/Weapon") as Control
+	var row := main.hud.get_node(^"%Weapon") as Control
 	var shove := main.touch_controls.get_node(^"Safe/Shove") as TouchActionButton
 	check(not row.visible and not shove.visible, "nothing to show with empty hands")
 	main.player.inventory.grid.add(ItemDatabase.make(&"hammer", 1, 0.5))
 	main.player.inventory.equip(main.player.inventory.grid.stacks[-1])
-	check(row.visible and (main.hud.get_node(^"Safe/Weapon/Rows/Name") as Label).text == "Hammer", "name on the HUD")
+	check(row.visible and (main.hud.get_node(^"%WeaponName") as Label).text == "Hammer", "name on the HUD")
 	check(shove.visible, "shoving has its own button now")
 	put(main.player, Vector2(20, 20.6))
 	await seconds(0.1)
@@ -556,3 +556,48 @@ func test_hud_and_touch_show_the_weapon() -> void:
 	main.player.melee.strike(Vector2.RIGHT)
 	check(main.notices.get_toast() == "Hammer broke", "toast: " + main.notices.get_toast())
 	check(not row.visible and not shove.visible, "back to empty hands")
+
+
+func test_the_way_of_a_blow_is_seen() -> void:
+	var player := _armed_player(&"crowbar")
+	var weapon := _numbers(&"crowbar")
+	var arc := player.get_node(^"SwingArc") as SwingArc
+	var seen: Array = []
+	player.melee.swept.connect(func(_direction: Vector2, reach_m: float, _angle: float, has_hit: bool) -> void: seen.append([reach_m, has_hit]))
+	await seconds(0.1)
+	player.try_attack(Vector2.RIGHT)
+	await seconds(weapon.hit_time - 0.1)
+	check(seen.is_empty() and not arc.is_showing(), "not before it lands")
+	await wait_for(func() -> bool: return arc.is_showing(), 0.3)
+	check(seen == [[weapon.reach, false]] and arc.is_showing(), "a blow at nothing: %s" % [seen])
+	await seconds(1.2)
+	check(not arc.is_showing(), "gone again")
+	seen.clear()
+	_dummy(Vector2(1.0, 0.0))
+	await seconds(0.1)
+	player.try_attack(Vector2.RIGHT)
+	await seconds(1.2)
+	check(seen == [[weapon.reach, true]], "one that lands: %s" % [seen])
+	seen.clear()
+	player.try_shove(Vector2.LEFT)
+	await seconds(0.6)
+	check(seen == [[player.config.shove_reach, false]], "shoves too: %s" % [seen])
+
+
+func test_gasping_for_breath() -> void:
+	var player := add_player()
+	var heard: Array[StringName] = []
+	var listen := func(event: SoundEvent, _at: Vector2) -> void: heard.append(event.id)
+	Sounds.listener = player
+	Sounds.played.connect(listen)
+	await seconds(1.0)
+	check(&"pant" not in heard, "calm")
+	player.stamina.spend(1000.0)
+	await seconds(0.5)
+	check(&"pant" in heard, "out of breath: %s" % [heard])
+	Sounds.played.disconnect(listen)
+	var breath := player.get_node(^"Breath") as Breath
+	player.body_temperature.air = 20.0
+	check(not breath.is_visible_in_air(), "no clouds in a warm room")
+	player.body_temperature.air = -10.0
+	check(breath.is_visible_in_air(), "but in the frost")

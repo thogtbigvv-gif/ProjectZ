@@ -94,7 +94,7 @@ func test_time_is_saved() -> void:
 
 func test_time_on_the_screen() -> void:
 	var main := await start_game()
-	var label := main.hud.get_node(^"Safe/Time/Label") as Label
+	var label := main.hud.get_node(^"%Clock") as Label
 	main.clock.minutes = 1440.0 + 7.0 * 60.0 + 5.0
 	for locale: String in ["en", "mn"]:
 		TranslationServer.set_locale(locale)
@@ -103,9 +103,9 @@ func test_time_on_the_screen() -> void:
 			await get_tree().process_frame
 			await get_tree().process_frame
 			check("2" in label.text and "07:05" in label.text and "HUD" not in label.text, "shows '%s'" % label.text)
-			var panel := (label.get_parent() as Control).get_global_rect()
+			var panel := (main.hud.get_node(^"%Time") as Control).get_global_rect()
 			check(get_viewport().get_visible_rect().encloses(panel), "on the screen: %s" % panel)
-			for other: NodePath in [^"Safe/Bars", ^"Safe/Weapon"]:
+			for other: NodePath in [^"%Bars", ^"%Weapon"]:
 				check(not panel.intersects((main.hud.get_node(other) as Control).get_global_rect()), "clear of %s" % other)
 	TranslationServer.set_locale("en")
 
@@ -267,3 +267,30 @@ func test_far_sounds_follow_the_hour() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	check((main.get_node(^"Ambience") as Ambience).hour >= 22.0, "the city knows that it is night")
+
+
+func test_figures_stand_out_in_the_dark() -> void:
+	var main := await start_game()
+	var edge := func() -> float: return (main.get_node(^"Daylight") as Daylight).figures.get_shader_parameter(&"strength")
+	main.clock.advance(fposmod(12.0 - main.clock.hour, 24.0) * 60.0)
+	await get_tree().process_frame
+	check(edge.call() == 0.0, "no pale edges at noon")
+	main.clock.advance(11.0 * 60.0)
+	await get_tree().process_frame
+	check(edge.call() > 0.9, "but at night: %.2f" % edge.call())
+
+
+func test_the_street_steps_back_behind_a_room() -> void:
+	var main := await start_game()
+	var ground := main.district.get_node(^"Ground") as CanvasItem
+	var inside := main.district.sorted.get_node(^"ApartmentBlock") as CanvasItem
+	var other := main.district.sorted.get_node(^"GerA") as CanvasItem
+	await seconds(0.6)
+	check(ground.modulate == Color.WHITE, "full light outside")
+	put(main.player, Vector2(7.0, 4.6))
+	await seconds(0.7)
+	check(ground.modulate.is_equal_approx(District.SEEN_FROM_INSIDE) and other.modulate.is_equal_approx(District.SEEN_FROM_INSIDE), "darker from inside")
+	check(inside.modulate == Color.WHITE and main.player.modulate == Color.WHITE, "but not the room and who is in it")
+	put(main.player, Vector2(10.0, 13.5))
+	await seconds(0.7)
+	check(ground.modulate.is_equal_approx(Color.WHITE) and other.modulate.is_equal_approx(Color.WHITE), "and back")

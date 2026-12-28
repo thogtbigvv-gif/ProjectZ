@@ -3,23 +3,36 @@
 [ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/menu/game_menu.gd" id="1"]
 [ext_resource type="Script" path="res://ui/menu/sound_panel.gd" id="2"]
-
-[sub_resource type="StyleBoxFlat" id="panel"]
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 10.0
-bg_color = Color(0.051, 0.055, 0.078, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.3, 0.31, 0.345, 1)
-anti_aliasing = false
+[ext_resource type="Script" path="res://ui/condition_report.gd" id="3"]
+[ext_resource type="Script" path="res://ui/controls_list.gd" id="4"]
+[ext_resource type="Script" path="res://ui/notes/note_reader.gd" id="5"]
 
 [node name="GameMenu" type="CanvasLayer"]
 layer = 16
 script = ExtResource("1")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.051, 0.055, 0.078, 0.72)
+
+[node name="Side" type="ColorRect" parent="."]
+offset_right = 200.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.051, 0.055, 0.078, 0.9)
+
+[node name="Edge" type="ColorRect" parent="Side"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1.0
+mouse_filter = 2
+color = Color(0.227, 0.235, 0.275, 1)
 
 [node name="Safe" type="Control" parent="."]
 theme = ExtResource("theme")
@@ -29,62 +42,170 @@ offset_right = 640.0
 offset_bottom = 360.0
 mouse_filter = 2
 
-[node name="Buttons" type="GridContainer" parent="Safe"]
+[node name="Page" type="HBoxContainer" parent="Safe"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.45
-anchor_right = 0.5
-anchor_bottom = 0.45
-grow_horizontal = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 5
+theme_override_constants/separation = 8
 
-[node name="Continue" type="Button" parent="Safe/Buttons"]
+[node name="Margin" type="MarginContainer" parent="Safe/Page"]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+
+[node name="Column" type="VBoxContainer" parent="Safe/Page/Margin"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Title" type="Label" parent="Safe/Page/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Title"
+theme_override_constants/line_spacing = -8
+
+[node name="Subtitle" type="Label" parent="Safe/Page/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Dim"
+autowrap_mode = 3
+
+[node name="Buttons" type="VBoxContainer" parent="Safe/Page/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Continue" type="Button" parent="Safe/Page/Margin/Column/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ListButton"
 text = "MENU_CONTINUE"
+alignment = 0
 
-[node name="Save" type="Button" parent="Safe/Buttons"]
+[node name="Save" type="Button" parent="Safe/Page/Margin/Column/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"ListButton"
 text = "MENU_SAVE"
+alignment = 0
 
-[node name="Load" type="Button" parent="Safe/Buttons"]
+[node name="Load" type="Button" parent="Safe/Page/Margin/Column/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"ListButton"
 text = "MENU_LOAD"
+alignment = 0
 
-[node name="NewGame" type="Button" parent="Safe/Buttons"]
+[node name="NewGame" type="Button" parent="Safe/Page/Margin/Column/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"ListButton"
 text = "MENU_NEW_GAME"
+alignment = 0
 
-[node name="Sound" type="Button" parent="Safe/Buttons"]
+[node name="Sound" type="Button" parent="Safe/Page/Margin/Column/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"ListButton"
 text = "MENU_SOUND"
+alignment = 0
 
-[node name="Quit" type="Button" parent="Safe/Buttons"]
+[node name="Quit" type="Button" parent="Safe/Page/Margin/Column/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"ListButton"
 text = "MENU_QUIT"
+alignment = 0
+
+[node name="Saved" type="Label" parent="Safe/Page/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Dim"
+autowrap_mode = 3
+
+[node name="Hint" type="Label" parent="Safe/Page/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Dim"
+autowrap_mode = 3
+
+[node name="State" type="MarginContainer" parent="Safe/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+
+[node name="Rows" type="VBoxContainer" parent="Safe/Page/State"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Safe/Page/State/Rows"]
+layout_mode = 2
+text = "MENU_CONDITION"
+
+[node name="Report" type="VBoxContainer" parent="Safe/Page/State/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("3")
+
+[node name="Notes" type="Button" parent="Safe/Page/State/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"ListButton"
+
+[node name="Controls" type="VBoxContainer" parent="Safe/Page/State/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Line" type="ColorRect" parent="Safe/Page/State/Rows/Controls"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.227, 0.235, 0.275, 1)
+
+[node name="Title" type="Label" parent="Safe/Page/State/Rows/Controls"]
+layout_mode = 2
+text = "MENU_CONTROLS"
+
+[node name="List" type="GridContainer" parent="Safe/Page/State/Rows/Controls"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 4
+columns = 3
+script = ExtResource("4")
 
 [node name="Rules" type="PanelContainer" parent="Safe"]
 unique_name_in_owner = true
 visible = false
+custom_minimum_size = Vector2(380, 0)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-custom_minimum_size = Vector2(380, 0)
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("panel")
 
 [node name="Box" type="VBoxContainer" parent="Safe/Rules"]
 layout_mode = 2
@@ -93,8 +214,8 @@ theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Safe/Rules/Box"]
 layout_mode = 2
+theme_type_variation = &"Heading"
 text = "MENU_NEW_GAME"
-horizontal_alignment = 1
 
 [node name="Choices" type="GridContainer" parent="Safe/Rules/Box"]
 unique_name_in_owner = true
@@ -106,26 +227,27 @@ columns = 2
 
 [node name="Warning" type="Label" parent="Safe/Rules/Box"]
 unique_name_in_owner = true
+modulate = Color(0.851, 0.663, 0.31, 1)
 layout_mode = 2
 text = "MENU_REPLACES_SAVE"
-horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Row" type="HBoxContainer" parent="Safe/Rules/Box"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
-alignment = 1
-
-[node name="Back" type="Button" parent="Safe/Rules/Box/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "MENU_BACK"
 
 [node name="Start" type="Button" parent="Safe/Rules/Box/Row"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 text = "MENU_START"
+
+[node name="Back" type="Button" parent="Safe/Rules/Box/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "MENU_BACK"
 
 [node name="SoundPanel" type="PanelContainer" parent="Safe"]
 unique_name_in_owner = true
@@ -138,7 +260,6 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("panel")
 script = ExtResource("2")
 
 [node name="Box" type="VBoxContainer" parent="Safe/SoundPanel"]
@@ -148,8 +269,8 @@ theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Safe/SoundPanel/Box"]
 layout_mode = 2
+theme_type_variation = &"Heading"
 text = "MENU_SOUND"
-horizontal_alignment = 1
 
 [node name="Volumes" type="GridContainer" parent="Safe/SoundPanel/Box"]
 layout_mode = 2
@@ -159,6 +280,56 @@ theme_override_constants/v_separation = 4
 columns = 4
 
 [node name="Done" type="Button" parent="Safe/SoundPanel/Box"]
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 0
 text = "MENU_BACK"
+
+[node name="Reader" type="PanelContainer" parent="Safe"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Paper"
+script = ExtResource("5")
+
+[node name="Box" type="VBoxContainer" parent="Safe/Reader"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Text" type="Label" parent="Safe/Reader/Box"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_type_variation = &"PaperText"
+autowrap_mode = 3
+
+[node name="Row" type="HBoxContainer" parent="Safe/Reader/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Older" type="Button" parent="Safe/Reader/Box/Row"]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+text = "<"
+
+[node name="Page" type="Label" parent="Safe/Reader/Box/Row"]
+layout_mode = 2
+theme_type_variation = &"PaperText"
+
+[node name="Newer" type="Button" parent="Safe/Reader/Box/Row"]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+text = ">"
+
+[node name="Done" type="Button" parent="Safe/Reader/Box/Row"]
+layout_mode = 2
+size_flags_horizontal = 10
+text = "ACTION_PUT_DOWN"
