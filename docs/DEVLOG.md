@@ -1,5 +1,56 @@
 # Development log
 
+## 2026-12-28 · Phase 2: a survival sandbox
+
+Version 0.2.0. Built on Phase 1 in this order, each step tested before the next: items and inventory, looting, combat, saving.
+The movement, camera, input, navigation and art pipeline were kept. The reasons behind the new parts are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+### Decisions
+
+- **Loot is rolled on first opening** from the world seed and the container's ID, instead of filling 23 containers at the start.
+- **Hunger and thirst came with the inventory,** because food and drink would have had no purpose without them.
+- **Attack and shove are separate.** With empty hands the attack button still shoves, as in Phase 1.
+- **Zombies break doors only if they saw you.** A noise behind a door is not enough. Otherwise no door would last.
+- **Death does not delete the save.** Losing hours to a bug in a prototype would be worse than the lost tension.
+- **Session rebuilt in place** instead of `reload_current_scene()`. Loading needed it, and restarting could be tested for the first time.
+- **9 zombies instead of 5** at the normal setting, because they can now be fought and searched.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| A test overwrote `save_file.gd` | A static function called `get_path()`: every script already has a method of that name, and from outside that one wins and returns the path of the source file | Renamed; the test helper refuses to write outside the test folder |
+| A zombie sometimes gave up the moment it was hit | The attack told it where the player was, but not that it had just seen them | `alert()` resets the time since the last sighting |
+| A pile of items that was picked up kept its panel open | A freed object equals `null` in GDScript | A flag remembers that a container was open |
+| A test suite could hang the whole run | A suite that does not compile never quits | The runner stops with an error, and every suite has a time limit |
+| Shop shelf nobody could reach | It stood behind the counter | Counter moved. A test now walks to every container |
+| A zombie would have started inside an outhouse | Coordinates chosen by eye | A test checks that every spawn point is walkable |
+
+### Testing
+
+`tests/run.sh`: 9735 checks in 14 suites, all passing, no engine errors or warnings. Run on 4.8 and 4.7.2.
+
+All Phase 1 tests still run unchanged, with one exception: `test_inventory_button_is_honest_about_being_unfinished`
+checked that the inventory button was disabled. It is now `test_inventory_button_opens_the_inventory`.
+
+| New suite | Covers |
+| --- | --- |
+| items | every item file, icons, translations, published IDs |
+| inventory | places, turning, stacking, weight, equipment, 3000 random operations without losing an item |
+| inventory_screen | mouse and finger drag, buttons, using items, layout on 5 screen shapes |
+| loot | tables, seeds, every container reachable and usable, dropping and picking up |
+| combat | formulas, reach in 8 directions, arc, wear and breaking, death and corpses, doors from both sides |
+| save | file damage, crashes while saving, versions, IDs, the whole session, menu, autosave, death |
+
+The suites that involve chance (combat, save, session, zombie) were also repeated six times.
+
+Exports:
+
+- **Windows** and **Android** packages build. They have **not been run on Windows or on a phone**.
+- The game data of both was run in Godot's Linux release build: start, walk with real key events, close the window,
+  start again, continue. Place, world and bag were the same.
+- **Frame rate on real graphics hardware is still unknown.**
+
 ## 2026-12-28 · Phase 1 prototype
 
 Built from an empty repository on Godot 4.8. See [ARCHITECTURE.md](ARCHITECTURE.md) for the reasons behind the design.

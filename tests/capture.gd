@@ -105,7 +105,7 @@ func _stage(main: Main, stage: String) -> void:
 				box = InventoryGrid.new(6, 5, 60.0)
 				for id: StringName in [&"axe", &"canned_beef", &"milk_tea", &"boortsog", &"hard_hat", &"painkillers"]:
 					box.add(ItemDatabase.make(id, 3))
-			main.inventory_screen.open(box, "INVENTORY_TITLE")
+			main.inventory_screen.open(box, "CONTAINER_STORAGE_BOX")
 			main.inventory_screen.call(&"_select", main.player.inventory.grid.stacks[0], main.player.inventory.grid)
 			main.player.needs.set_values(30.0, 65.0)
 			main.player.item_use.start(main.player.inventory.grid.stacks[0], main.player.inventory.grid)

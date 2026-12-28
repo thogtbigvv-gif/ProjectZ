@@ -41,6 +41,38 @@ both platforms share all gameplay.
   a `VirtualJoystick` node, but it passes on the raw screen direction.
 - Godot also reports touches as fake mouse clicks. `PlayerInput` ignores those; otherwise every tap would shove.
 
+The inventory uses Godot's own drag and drop. On a phone it works through the fake mouse, so there is one
+implementation for both. Everything can also be done with buttons, without dragging.
+
+## Items
+
+```
+data/items/axe.tres (ItemDefinition: id, name, weight, size, stack, durability, icon)
+  └─ properties: WeaponProperties, ConsumableProperties, WearableProperties, RepairProperties
+```
+
+- What an item *can do* is a list of property resources, not a subclass. `item.find(WeaponProperties)` asks for one,
+  so an item can be several things at once, and a new kind of item needs no change to the inventory.
+- `ItemStack` is some units of one item with their condition. `InventoryGrid` holds stacks and knows places and
+  weight. `InventoryComponent` adds equipment. None of them knows the UI.
+- An exchange that needs several steps, such as putting on a bag while another is worn, either works completely or changes nothing.
+- Item IDs are permanent. `tests/data/item_ids.txt` lists the published ones; renamed items go into `ItemDatabase.RENAMED`.
+
+## Loot
+
+A `LootContainer` is filled when it is opened for the first time, from the world seed and its own ID.
+An untouched container costs no memory and need not be saved, and it holds the same things after loading.
+Each `LootContainerType` points to a `LootTable`; tables are data files.
+
+## Combat
+
+- `Damage` holds every formula as a pure function without dice, so each number can be tested.
+- `MeleeComponent` finds out who is hit: in reach, inside the arc, nothing in between, closest first.
+  If there is no zombie, the blow lands on a closed door.
+- The weapon in the survivor's hand is a second sprite with only the visible pixels of the weapon,
+  played in step with the body. It is drawn on top, and yet arms and body cover the weapon correctly.
+- A dead zombie is replaced by a `Corpse`, a much cheaper node with a container.
+
 ## Zombies
 
 One scene, one script, one `ZombieConfig` resource per type.
@@ -48,8 +80,11 @@ One scene, one script, one `ZombieConfig` resource per type.
 ```
 Idle <-> Roam ──sees or hears──> Chase <-> Attack
            ^                       │ loses the player
-           └──── gives up ──── Search      Stagger (when shoved)
+           └──── gives up ──── Search      Stagger (when shoved or hit)
 ```
+
+`Bash` belongs to Chase and Search: a zombie that has clearly seen the player, not only heard something,
+hammers on the closed door in its way, for 25 seconds at most.
 
 - Each state is a small object in `entities/zombie/states/`.
 - `ZombiePerception` holds what the zombie *believes*: a cone of vision with line of sight,
@@ -84,6 +119,25 @@ What keeps large groups cheap:
 | Sight | what blocks view and muffles sound; low objects are left out |
 | Door | closed doors. Not in *World*, so paths lead through doors |
 
+## Saving
+
+```
+SaveFile       the JSON file: version, backup, migration        knows no game objects
+SessionState   which entities are asked, in which order         knows no file
+save_state() / load_state()   each entity describes itself
+```
+
+- **Everything is stored under a stable ID** such as `apartment_block@3.00,4.00/fridge@0.35,0.35`. The bakers write
+  the parts into the scenes. IDs contain the place in the blueprint, so **moving a door, spawn point or container
+  gives it a new ID** and old saves forget its state. `tests/data/entity_ids.txt` makes that visible: the test fails until
+  the list is updated on purpose.
+- Positions are saved in tiles, so new artwork or another zoom does not matter.
+- **Changing the format:** raise `SaveFile.VERSION`, add a step to `_steps()`, and keep `tests/data/save_v1.json`,
+  a real save that every later version must load.
+- A save is written to a temporary file and then renamed; the previous one stays as a backup. Damaged files and files from a newer version
+  are moved aside, never overwritten.
+- `Main` rebuilds the session in place instead of reloading the scene, so new game, loading and restarting are one code path.
+
 ## Scaling
 
 The design size is 640x360, scaled up. Screens with another shape see more of the world, on the sides
@@ -104,9 +158,14 @@ Re-baking **overwrites** the baked scenes. Before editing one by hand, move it o
 
 | To add | Do this |
 | --- | --- |
+| An item | New `ItemDefinition` `.tres` in `data/items/`, an icon of 32 px per cell, two rows in `locale/items.csv`, its ID in `tests/data/item_ids.txt`, and a place in a loot table |
+| A weapon | An item with `WeaponProperties`. `look` chooses one of the pictures in the hand |
+| A container | New `LootContainerType` and `LootTable` in `data/`, then list the prop in `CONTAINERS` in `tools/bake/prop_baker.gd` |
+| A sandbox setting | A property in `SandboxSettings`, also in `to_dict` and `from_dict`, and a row in `CHOICES` |
+| Something that is saved | An `entity_id`, `save_state()` and `load_state()`, and a group for `SessionState` |
 | A zombie type | New `ZombieConfig` `.tres`, then set it on a `SpawnPoint` |
 | Something usable | Add an `Interactable` child, connect `interacted` |
 | Something breakable | Add a `HealthComponent` |
 | Something audible | `NoiseBus.emit_noise(position, radius_in_metres, self)` |
-| A text | New row in `locale/ui.csv` |
+| A text | New row in `locale/ui.csv` or `items.csv` |
 | A building | New plan in `tools/bake/blueprints.gd`, or build it by hand in the editor |
