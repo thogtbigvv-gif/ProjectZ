@@ -71,6 +71,7 @@ func hear(position: Vector2, radius_m: float) -> bool:
 func alert(position: Vector2) -> void:
 	awareness = 1.0
 	is_sure = true
+	time_since_seen = 0.0
 	set_lead(position)
 
 
