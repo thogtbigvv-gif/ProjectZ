@@ -1,0 +1,148 @@
+class_name HeatSource
+extends Interactable
+## A stove or an open fire. Burns fuel in game time, warms the room it is in and whoever
+## stands close, and gives light. Using it adds fuel, or lights what is already in there.
+
+signal lit
+signal went_out
+
+@export var type: HeatSourceType
+
+## Game minutes of fuel left.
+var fuel_minutes := 0.0
+var is_burning := false
+
+@onready var _flame: AnimatedSprite2D = $Flame
+@onready var _light: WorldLight = $Light
+
+
+func _ready() -> void:
+	add_to_group(&"heat_sources")
+	_light.radius_m = type.light_radius_m
+	_light.strength = type.light_strength
+	_light.color = type.light_color
+	_light.flicker = 0.2
+	var clock := GameClock.find(self)
+	if clock != null:
+		clock.ticked.connect(_on_ticked)
+	_apply()
+
+
+## Degrees per game minute for a room of nine tiles.
+func get_warmth() -> float:
+	return type.room_warmth if is_burning else 0.0
+
+
+## Degrees somebody at `point` feels directly from the flames.
+func get_radiance_at(point: Vector2) -> float:
+	if not is_burning:
+		return 0.0
+	return type.radiance * clampf(1.25 * (1.0 - Iso.distance(global_position, point) / type.reach_m), 0.0, 1.0)
+
+
+func get_prompt() -> String:
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	var text := tr(type.name_key)
+	if fuel_minutes > 0.0:
+		text += "  %s" % _get_time_text()
+	if player == null:
+		return text
+	var fuel := _find_fuel(player.inventory.grid)
+	if not is_burning and fuel_minutes > 0.0:
+		return "%s: %s" % [text, tr("ACTION_LIGHT" if _find_igniter(player.inventory.grid) != null else "HEAT_NO_LIGHTER")]
+	if fuel != null and has_room():
+		return "%s: %s" % [text, tr("ACTION_ADD_FUEL") % tr(fuel.item.name_key)]
+	return text if fuel_minutes > 0.0 else "%s: %s" % [text, tr("HEAT_NO_FUEL")]
+
+
+func interact(by: Node2D) -> void:
+	super(by)
+	if not by is Player:
+		return
+	var grid := (by as Player).inventory.grid
+	if not is_burning and fuel_minutes > 0.0:
+		var igniter := _find_igniter(grid)
+		if igniter != null:
+			igniter.durability -= 1.0
+			if igniter.durability <= 0.0:
+				grid.remove(igniter)
+			else:
+				grid.changed.emit()
+			ignite(by)
+		return
+	var fuel := _find_fuel(grid)
+	if fuel != null and has_room():
+		add_fuel((fuel.item.find(FuelProperties) as FuelProperties).minutes)
+		grid.consume(fuel)
+		Sounds.play(&"fire_feed", global_position, by)
+
+
+func has_room() -> bool:
+	return fuel_minutes < type.capacity_minutes
+
+
+func add_fuel(minutes: float) -> void:
+	fuel_minutes += minutes
+
+
+func ignite(by: Node = null) -> void:
+	if is_burning or fuel_minutes <= 0.0:
+		return
+	is_burning = true
+	Sounds.play(&"fire_light", global_position, by)
+	_apply()
+	lit.emit()
+
+
+func save_state() -> Dictionary:
+	return {fuel = snappedf(fuel_minutes, 0.01), is_burning = is_burning}
+
+
+func load_state(state: Dictionary) -> void:
+	fuel_minutes = maxf(state.get("fuel", 0.0), 0.0)
+	is_burning = bool(state.get("is_burning", false)) and fuel_minutes > 0.0
+	_apply()
+
+
+func _on_ticked() -> void:
+	if not is_burning:
+		return
+	fuel_minutes -= GameClock.TICK_MINUTES * type.burn_rate
+	if fuel_minutes <= 0.0:
+		fuel_minutes = 0.0
+		is_burning = false
+		Sounds.play(&"fire_out", global_position, self)
+		_apply()
+		went_out.emit()
+
+
+func _apply() -> void:
+	_flame.visible = is_burning
+	_light.is_lit = is_burning
+	if is_burning:
+		_flame.play()
+		Sounds.start_loop(&"fire_loop", self)
+	else:
+		_flame.stop()
+		Sounds.stop_loop(self)
+
+
+func _get_time_text() -> String:
+	var minutes := ceili(fuel_minutes / type.burn_rate)
+	return "%d:%02d" % [minutes / 60, minutes % 60]
+
+
+## What is good for nothing else goes into the fire first.
+func _find_fuel(grid: InventoryGrid) -> ItemStack:
+	var best: ItemStack = null
+	for stack in grid.stacks:
+		if stack.item.find(FuelProperties) != null and (best == null or stack.item.properties.size() < best.item.properties.size()):
+			best = stack
+	return best
+
+
+func _find_igniter(grid: InventoryGrid) -> ItemStack:
+	for stack in grid.stacks:
+		if stack.item.find(IgniterProperties) != null:
+			return stack
+	return null

@@ -42,6 +42,16 @@ func get_protection() -> float:
 	return minf(total, 0.75)
 
 
+## Degrees of cold held off by everything worn.
+func get_insulation() -> float:
+	var total := 0.0
+	for stack: ItemStack in equipment.values():
+		var wearable := stack.item.find(WearableProperties) as WearableProperties
+		if wearable != null:
+			total += wearable.insulation
+	return total
+
+
 ## Puts on a stack lying in `source` (default: the own grid). Whatever was worn there
 ## goes back to `source`. Fails, changing nothing, if there is no room for the exchange.
 func equip(stack: ItemStack, source: InventoryGrid = null) -> bool:

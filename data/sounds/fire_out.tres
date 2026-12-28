@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundEvent" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_event.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/fire_out_1.wav" id="s1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fire_out"
+streams = Array[AudioStream]([ExtResource("s1")])
+volume_db = -11.0
+pitch_spread = 0.05
+range_m = 12.0
+noise_m = 2.0
+max_voices = 1
+priority = 2

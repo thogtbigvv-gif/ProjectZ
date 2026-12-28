@@ -34,6 +34,8 @@ var _step_distance := 0.0
 @onready var needs: NeedsComponent = $Needs
 @onready var item_use: ItemUseComponent = $ItemUse
 @onready var melee: MeleeComponent = $Melee
+@onready var body_temperature: BodyTemperatureComponent = $BodyTemperature
+@onready var exposure: ExposureComponent = $Exposure
 
 
 func _ready() -> void:
@@ -79,6 +81,7 @@ func try_attack(aim := Vector2.ZERO) -> bool:
 	if not _begin_strike(State.ATTACK, aim, weapon.reach, weapon.stamina):
 		return false
 	animator.trigger(&"swing", facing, SWING_SECONDS / weapon.total_time)
+	melee.swing()
 	return true
 
 
@@ -105,7 +108,8 @@ func receive_hit(amount: float, source: Node2D) -> bool:
 func save_state() -> Dictionary:
 	return {position = SaveFile.pack_point(global_position), facing = facing, health = snappedf(health.current, 0.01),
 		stamina = snappedf(stamina.current, 0.01), is_exhausted = stamina.is_exhausted,
-		satiety = snappedf(needs.satiety, 0.01), hydration = snappedf(needs.hydration, 0.01), inventory = inventory.to_dict()}
+		satiety = snappedf(needs.satiety, 0.01), hydration = snappedf(needs.hydration, 0.01),
+		body_temperature = snappedf(body_temperature.value, 0.001), inventory = inventory.to_dict()}
 
 
 ## Returns items that no longer fit into the bag.
@@ -116,6 +120,7 @@ func load_state(data: Dictionary) -> Array[ItemStack]:
 	health.restore(maxf(data.get("health", health.maximum), 1.0))
 	stamina.restore(data.get("stamina", stamina.maximum), data.get("is_exhausted", false))
 	needs.set_values(data.get("satiety", NeedsComponent.MAXIMUM), data.get("hydration", NeedsComponent.MAXIMUM))
+	body_temperature.set_value(data.get("body_temperature", BodyTemperatureComponent.NORMAL))
 	return inventory.load_dict(data.get("inventory", {}))
 
 
@@ -133,7 +138,7 @@ func _process_move(delta: float, speed_factor: float) -> void:
 	is_running = input.wants_run() and not stamina.is_exhausted and move.length() > 0.5 and state == State.MOVE
 	if is_running:
 		item_use.cancel()
-	var speed := (config.run_speed if is_running else config.walk_speed) * speed_factor * get_load_factor()
+	var speed := (config.run_speed if is_running else config.walk_speed) * speed_factor * get_load_factor() * body_temperature.get_speed_factor()
 	_velocity = _velocity.move_toward(move.limit_length() * speed, config.acceleration * delta)
 	move_on_ground(_velocity, delta)
 	if is_running and ground_velocity.length() > 0.5:
@@ -170,7 +175,7 @@ func _process_strike(delta: float, hit_time: float, total_time: float) -> void:
 
 
 func _land_shove() -> void:
-	NoiseBus.emit_noise(global_position, config.shove_noise, self)
+	Sounds.play(&"shove", global_position, self, config.shove_noise)
 	for zombie in melee.zombies_in_front(_strike_direction, config.shove_reach, config.shove_half_angle_deg):
 		zombie.receive_shove(Iso.direction(global_position, zombie.global_position) * config.shove_knockback_speed)
 
@@ -190,7 +195,9 @@ func _emit_steps(delta: float) -> void:
 	_step_distance += ground_velocity.length() * delta
 	if _step_distance >= config.step_length:
 		_step_distance = 0.0
-		NoiseBus.emit_noise(global_position, config.run_noise if is_running else config.walk_noise, self)
+		var floor_type := District.floor_at(self)
+		Sounds.play(floor_type.step_sound, global_position, self,
+				(config.run_noise if is_running else config.walk_noise) * floor_type.noise_factor, config.run_loudness_db if is_running else 0.0)
 
 
 func _set_facing(direction: Vector2) -> void:

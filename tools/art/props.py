@@ -51,8 +51,12 @@ def rusty(name, seed, amount=0.62):
 
 
 # --- gers -----------------------------------------------------------------------------
+GER_RADIUS, GER_WALL = 2.55, 1.45
+
+
 def ger(door_axis="y"):
-    rad, wall, top = 2.55, 1.45, 2.42
+    """Outside. The doorway is dark; the leaf that hangs in it is a door of its own."""
+    rad, wall, top = GER_RADIUS, GER_WALL, 2.42
 
     def felt(q, n):
         ang = np.arctan2(q[:, 1], q[:, 0])
@@ -93,19 +97,70 @@ def ger(door_axis="y"):
     def door(q, n):
         a = q[:, 0] if door_axis == "y" else -q[:, 1]
         z = q[:, 2]
-        r = np.full(len(q), I["orange"])
-        b = (n3(q, 6, 4) - 0.5) * 0.8
-        frame = (np.abs(a) > 0.40) | (z > 1.32)
-        r[frame] = I["blood"]
-        panel = (np.abs(np.abs(a) - 0.20) < 0.115) & (np.abs(z - 0.42) < 0.24)
-        r[panel], b[panel] = I["ornament"], 0.1
-        knot = (np.abs(np.abs(a) - 0.20) + np.abs(z - 0.95) < 0.13) & (np.abs(np.abs(a) - 0.20) + np.abs(z - 0.95) > 0.05)
-        r[knot], b[knot] = I["sash"], 0.4
-        b[np.abs(a) < 0.018] -= 1.6
+        r = np.full(len(q), I["dark"])
+        b = np.full(len(q), -1.5)
+        frame = (np.abs(a) > 0.47) | (z > 1.42)
+        r[frame], b[frame] = I["blood"], ((n3(q, 6, 4) - 0.5) * 0.8)[frame]
         return r, b
-    size, off = ((1.02, 0.34, 1.46), (0, rad - 0.10, 0.73)) if door_axis == "y" else ((0.34, 1.02, 1.46), (rad - 0.10, 0, 0.73))
+    size, off = ((1.12, 0.34, 1.52), (0, rad - 0.10, 0.76)) if door_axis == "y" else ((0.34, 1.12, 1.52), (rad - 0.10, 0, 0.76))
     parts.append(tile_part(moved(box(size, 0.01), off), door))
     return dict(parts=parts, circle=rad + 0.05, height=2.5, sight=True, fade=True)
+
+
+def _ger_ring(height, keep, door_axis=None):
+    """Part of the round wall. `keep` is a solid that bounds it."""
+    ring = cut(moved(cylinder(GER_RADIUS, height), (0, 0, height / 2)), moved(cylinder(GER_RADIUS - 0.10, height * 3), (0, 0, 0)))
+    shape = lambda p: np.maximum(ring(p), keep(p))
+    if door_axis is None:
+        return shape
+    gap = box((1.04, 1.2, 4.0)) if door_axis == "y" else box((1.2, 1.04, 4.0))
+    return cut(shape, moved(gap, (0, GER_RADIUS, 0) if door_axis == "y" else (GER_RADIUS, 0, 0)))
+
+
+def ger_back():
+    """The far half of the wall, seen from inside: a wooden lattice in front of the felt."""
+    def lattice(q, n):
+        ang, z = np.arctan2(q[:, 1], q[:, 0]) * GER_RADIUS, q[:, 2]
+        r = np.full(len(q), I["felt"])
+        b = (noise.value(ang + 20, z + 4, 4, 64, 3) - 0.5) * 0.8 - 1.3
+        k = 3.1
+        bars = (((ang + z) * k) % 1 < 0.17) | (((ang - z) * k) % 1 < 0.17)
+        r[bars], b[bars] = I["orange"], -0.2 + (noise.value(ang + 20, z + 9, 9, 64, 5) - 0.5)[bars]
+        rail = z > GER_WALL - 0.10
+        r[rail], b[rail] = I["blood"], 0.6
+        band = np.abs(z - GER_WALL + 0.22) < 0.075
+        r[band], b[band] = I["ornament"], np.where((ang * 5.0)[band] % 1 < 0.5, 0.9, -0.3)
+        b[z < 0.08] -= 0.9
+        return r, b
+    far = lambda p: (p[..., 0] + p[..., 1]) * 0.7071
+    return dict(parts=[tile_part(_ger_ring(GER_WALL, far), lattice)], size=(1, 1), height=1.5, sight=False, no_shadow=True)
+
+
+def ger_front(door_axis):
+    """The near half, cut down so that one can look in."""
+    near = lambda p: -(p[..., 0] + p[..., 1]) * 0.7071
+    return dict(parts=[tile_part(_ger_ring(0.26, near, door_axis), mat("felt", 0.7, 4, bias=-0.2))], size=(1, 1), height=0.3, sight=False, no_shadow=True)
+
+
+def ger_floor():
+    def boards(q, n):
+        r = np.full(len(q), I["wood"])
+        i = np.floor(q[:, 1] * 4.2)
+        b = (noise.cells(i / 7 + 9.01, np.floor(q[:, 0] * 0.8 + i * 0.37) / 7 + 5, 7, 64, 3) - 0.5) * 1.1 - 0.5
+        b[(q[:, 1] * 4.2) % 1 < 0.13] -= 0.9
+        d = np.hypot(q[:, 0], q[:, 1])
+        ang = np.arctan2(q[:, 1], q[:, 0])
+        rug = (d < 1.62) & (d > 0.62)
+        r[rug], b[rug] = I["blood"], (n3(q, 9, 5) - 0.5)[rug] * 0.7 + 0.6
+        for at, width, ramp in ((1.54, 0.05, "sash"), (0.70, 0.05, "sash")):
+            m = np.abs(d - at) < width
+            r[m], b[m] = I[ramp], 0.2
+        wave = rug & (np.abs(d - 1.12 - 0.17 * np.sin(ang * 12)) < 0.055)
+        r[wave], b[wave] = I["ornament"], 0.8
+        plate = (np.abs(q[:, 0]) < 0.52) & (np.abs(q[:, 1]) < 0.46)
+        r[plate], b[plate] = I["metal"], (n3(q, 6, 8) - 0.5)[plate] - 0.8
+        return r, b
+    return dict(parts=[tile_part(moved(cylinder(GER_RADIUS - 0.02, 0.02), (0, 0, 0.01)), boards)], size=(1, 1), height=0.0, sight=False, no_shadow=True)
 
 
 # --- vehicles ---------------------------------------------------------------------------
@@ -560,6 +615,70 @@ def stove():
     return dict(parts=[tile_part(body, m), tile_part(pipe, mat("metal", 0.7, 4, bias=-0.7)), tile_part(legs, "dark")], size=(0.65, 0.5), height=0.7, sight=False)
 
 
+def ger_stove():
+    """Sheet-metal box on short legs. The pipe leaves through the crown of the roof."""
+    body = moved(box((0.58, 0.44, 0.42), 0.02), (0, 0, 0.34))
+    top = moved(box((0.64, 0.50, 0.03)), (0, 0, 0.56))
+    pipe = moved(cylinder(0.06, 1.95), (0, -0.13, 1.54))
+    pot = union(moved(cylinder(0.17, 0.12, 0.02), (0.02, 0.10, 0.64)), moved(ellipsoid((0.17, 0.17, 0.05)), (0.02, 0.10, 0.70)))
+    legs = union(*[moved(box((0.05, 0.05, 0.14)), (x * 0.24, y * 0.17, 0.07)) for x in (-1, 1) for y in (-1, 1)])
+
+    def m(q, n):
+        r = np.full(len(q), I["rust"])
+        b = (n3(q, 6, 3) - 0.5) * 1.3 - 0.6
+        hatch = (n[:, 1] > 0.5) & (np.abs(q[:, 0]) < 0.15) & (np.abs(q[:, 2] - 0.34) < 0.12)
+        r[hatch], b[hatch] = I["dark"], 0.9
+        seam = (np.abs(np.abs(q[:, 0]) - 0.26) < 0.015) & ~hatch
+        b[seam] -= 1.0
+        return r, b
+    return dict(parts=[tile_part(body, m), tile_part(top, mat("dark", 0.5, 4, bias=0.9)), tile_part(pipe, mat("metal", 0.7, 4, bias=-0.5)), tile_part(pot, mat("metal", 0.4, 6, bias=0.9)), tile_part(legs, "dark")],
+                size=(0.62, 0.48), height=0.7, sight=False)
+
+
+def fireplace():
+    """Brick stove with an open hearth, as in the houses at the edge of the city."""
+    block = cut(moved(box((1.20, 0.60, 1.20), 0.01), (0, 0, 0.60)), moved(box((0.56, 0.60, 0.50)), (0, 0.18, 0.39)))
+    shelf = moved(box((1.30, 0.70, 0.07), 0.01), (0, 0, 1.23))
+    chimney = moved(box((0.42, 0.36, 1.30)), (0, -0.10, 1.90))
+
+    def bricks(q, n):
+        r = np.full(len(q), I["brick"])
+        k = np.where(np.abs(n[:, 1]) > 0.5, q[:, 0], q[:, 1])
+        row = np.floor(q[:, 2] * 9.5)
+        col = k * 4.6 + (row % 2) * 0.5
+        b = (noise.cells(np.floor(col) / 7 + 9.01, row / 7 + 9.01, 7, 64, 4) - 0.5) * 1.5 + 0.2
+        joint = ((q[:, 2] * 9.5) % 1 < 0.20) | (col % 1 < 0.12)
+        r[joint], b[joint] = I["concrete"], -0.4
+        soot = (q[:, 2] > 0.62) & (np.abs(q[:, 0]) < 0.30) & (n[:, 1] > 0.5) & (n3(q, 6, 5) + (0.95 - q[:, 2]) > 0.62)
+        b[soot] -= 1.4
+        inside = (np.abs(q[:, 0]) < 0.285) & (q[:, 1] < 0.28) & (q[:, 2] > 0.13) & (q[:, 2] < 0.645)
+        r[inside], b[inside] = I["dark"], -0.6
+        return r, b
+    grate = union(*[limb((-0.24 + i * 0.12, 0.24, 0.20), (-0.24 + i * 0.12, 0.24, 0.34), 0.012) for i in range(5)], limb((-0.27, 0.24, 0.32), (0.27, 0.24, 0.32), 0.014))
+    logs = union(limb((-0.18, 0.10, 0.20), (0.16, 0.14, 0.22), 0.05), limb((-0.12, 0.16, 0.28), (0.18, 0.08, 0.27), 0.045))
+    return dict(parts=[tile_part(block, bricks), tile_part(shelf, mat("concrete", 0.7, 3, bias=0.3)), tile_part(chimney, bricks), tile_part(grate, mat("metal", 0.3, 4)), tile_part(logs, mat("wood", 0.8, 5, bias=-0.4))],
+                size=(1.20, 0.60), slice="x", height=1.3, sight=False)
+
+
+def fire_barrel():
+    """A drum with holes punched into it, for burning whatever there is."""
+    shell = cut(moved(cylinder(0.30, 0.86, 0.01), (0, 0, 0.43)), moved(cylinder(0.265, 0.60), (0, 0, 0.75)))
+
+    def m(q, n):
+        r = np.full(len(q), I["rust"])
+        b = (n3(q, 6, 4) - 0.5) * 1.6 - 0.4
+        ang = np.arctan2(q[:, 1], q[:, 0])
+        inside = np.hypot(q[:, 0], q[:, 1]) < 0.28
+        r[inside], b[inside] = I["dark"], -0.4
+        holes = ~inside & (np.hypot(((ang * 2.2) % 1 - 0.5) * 0.45, q[:, 2] - 0.20) < 0.055)
+        r[holes], b[holes] = I["dark"], -1.5
+        b[~inside & ((np.abs(q[:, 2] - 0.32) < 0.025) | (np.abs(q[:, 2] - 0.58) < 0.025))] += 1.0
+        b[~inside & (q[:, 2] > 0.70)] -= 0.9
+        return r, b
+    coals = moved(cylinder(0.26, 0.04), (0, 0, 0.62))
+    return dict(parts=[tile_part(shell, m), tile_part(coals, mat("dark", 1.6, 5, bias=0.3))], circle=0.32, height=0.9, sight=False)
+
+
 # --- wall-mounted: origin is the tile's top vertex ("n") or left vertex ("w") ----------------------------------
 def wall_prop(items, axis, lift=0.0, **meta):
     basis, origin = _wall_basis(axis)
@@ -570,13 +689,14 @@ def wall_prop(items, axis, lift=0.0, **meta):
 def door_leaf(axis, style, state):
     """`state`: closed, damaged, open or broken (rubble on the floor)."""
     s0 = (TILE - DOOR_W) / 2 + 0.07
-    w, h, t = DOOR_W - 0.14, DOOR_H - 0.08, 0.05
-    name = {"wood": "wood", "steel": "blue"}[style]
+    w, h, t = DOOR_W - 0.14, (1.42 if style == "ger" else DOOR_H - 0.08), 0.05
+    name = {"wood": "wood", "steel": "blue", "ger": "orange"}[style]
     if state == "broken":
-        rng = np.random.default_rng(4 if style == "wood" else 5)
+        light = style != "steel"
+        rng = np.random.default_rng(4 if light else 5)
         pieces = []
-        for i in range(7 if style == "wood" else 3):
-            size = (rng.uniform(0.35, 0.75), rng.uniform(0.07, 0.16), 0.035) if style == "wood" else (rng.uniform(0.5, 0.8), rng.uniform(0.35, 0.55), 0.04)
+        for i in range(7 if light else 3):
+            size = (rng.uniform(0.35, 0.75), rng.uniform(0.07, 0.16), 0.035) if light else (rng.uniform(0.5, 0.8), rng.uniform(0.35, 0.55), 0.04)
             turn = yaw_basis(rng.uniform(0, 180))
             at = np.array([s0 + w / 2 + rng.uniform(-0.22, 0.22), rng.uniform(-0.75, 0.05), 0.03 + 0.02 * i])
             pieces.append(lambda q, size=size, turn=turn, at=at: box(size)((q - at) @ turn.T))
@@ -598,6 +718,14 @@ def door_leaf(axis, style, state):
             p = f & (np.abs(a - w / 2) < w / 2 - 0.14) & ((np.abs(z - 0.55) < 0.34) | (np.abs(z - 1.42) < 0.38))
             edge = p & ~((np.abs(a - w / 2) < w / 2 - 0.19) & ((np.abs(z - 0.55) < 0.29) | (np.abs(z - 1.42) < 0.33)))
             b[edge] -= 1.3
+        elif style == "ger":
+            c = np.abs(a - w / 2)
+            panel = f & (np.abs(c - 0.20) < 0.12) & (np.abs(z - 0.36) < 0.22)
+            r[panel], b[panel] = I["ornament"], 0.1
+            d = np.abs(c - 0.20) + np.abs(z - 0.92)
+            knot = f & (d < 0.15) & (d > 0.06)
+            r[knot], b[knot] = I["sash"], 0.4
+            b[f & (c < 0.018)] -= 1.6
         else:
             rust = n3(q, 7, 3) > 0.66
             r[rust], b[rust] = I["rust"], 0.2
@@ -609,7 +737,7 @@ def door_leaf(axis, style, state):
             hole = f & (np.hypot((a - w * 0.55) * 1.2, z - 1.34) < 0.12 + ragged)
             rim = f & ~hole & (np.hypot((a - w * 0.55) * 1.2, z - 1.34) < 0.19 + ragged)
             crack = f & (np.abs(a - w * 0.45 - 0.10 * np.sin(z * 9) - 0.12 * (z - 1.0)) < 0.020) & (z > 0.3)
-            b[rim] += 1.4 if style == "wood" else -1.6
+            b[rim] += -1.6 if style == "steel" else 1.4
             b[crack] -= 2.4
             r[hole], b[hole] = I["dark"], -2.0
         return r, b
@@ -678,7 +806,7 @@ def entrance_canopy(axis):
 
 
 CATALOGUE = {
-    "ger_a": lambda: ger("y"), "ger_b": lambda: ger("x"),
+    "ger_a": lambda: ger("y"), "ger_b": lambda: ger("x"), "ger_back": ger_back, "ger_front_a": lambda: ger_front("y"), "ger_front_b": lambda: ger_front("x"), "ger_floor": ger_floor,
     "car_blue_x": lambda: hatchback("x", "blue", 2), "car_blue_y": lambda: hatchback("y", "blue", 2),
     "car_white_x": lambda: hatchback("x", "white", 4), "car_white_y": lambda: hatchback("y", "white", 4),
     "car_wreck_x": lambda: hatchback("x", "dark", 6, True), "car_red_y": lambda: hatchback("y", "red", 8),
@@ -688,7 +816,7 @@ CATALOGUE = {
     "crates": crates, "barrel": barrel, "woodpile": woodpile, "outhouse": outhouse, "road_block": road_block,
     "shelf_x": lambda: shelf("x"), "shelf_y": lambda: shelf("y"), "counter_x": lambda: counter("x"), "counter_y": lambda: counter("y"),
     "fridge": fridge, "bed_x": lambda: bed("x"), "bed_y": lambda: bed("y"), "table": table,
-    "cabinet_x": lambda: cabinet("x"), "cabinet_y": lambda: cabinet("y"), "stove": stove,
+    "cabinet_x": lambda: cabinet("x"), "cabinet_y": lambda: cabinet("y"), "stove": stove, "ger_stove": ger_stove, "fireplace": fireplace, "fire_barrel": fire_barrel,
     "kitchen_cabinet_x": lambda: kitchen_cabinet("x"), "wardrobe_x": lambda: wardrobe("x"), "wardrobe_y": lambda: wardrobe("y"),
     "medical_cabinet_x": lambda: medical_cabinet("x"), "item_pile": item_pile,
     "sign_shop": lambda: sign("n", "ДЭЛГҮҮР", 4, "red", "white"),
@@ -699,7 +827,7 @@ CATALOGUE = {
 for _a in ("n", "w"):
     for _e in (0, 1):
         CATALOGUE[f"balcony_{'glazed' if _e else 'open'}_{_a}"] = lambda a=_a, e=_e: balcony(a, bool(e))
-    for _s in ("wood", "steel"):
+    for _s in ("wood", "steel", "ger"):
         for _o in ("closed", "open", "damaged", "broken"):
             CATALOGUE[f"door_{_s}_{_a}_{_o}"] = lambda a=_a, s=_s, o=_o: door_leaf(a, s, o)
 

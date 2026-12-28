@@ -16,8 +16,18 @@ static func capture(main: Main) -> Dictionary:
 		corpses = _collect(main, &"corpses"),
 		piles = _collect(main, &"ground_piles"),
 		doors = _collect(main, &"doors"),
+		world = {clock = main.clock.save_state(), weather = main.weather.save_state()},
+		rooms = _collect(main, &"room_climates"),
+		fires = {},
+		windows = {},
 		containers = {},
 	}
+	for fire: HeatSource in main.get_tree().get_nodes_in_group(&"heat_sources"):
+		if fire.fuel_minutes > 0.0:
+			data.fires[EntityId.of(fire)] = fire.save_state()
+	for window: WindowPane in main.get_tree().get_nodes_in_group(&"windows"):
+		if window.is_broken:
+			data.windows[EntityId.of(window)] = window.save_state()
 	for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
 		if container.is_opened():
 			data.containers[EntityId.of(container)] = container.save_state()
@@ -27,6 +37,12 @@ static func capture(main: Main) -> Dictionary:
 ## Fills a freshly loaded district that has a player but nobody else.
 static func restore(main: Main, data: Dictionary) -> void:
 	EntityId.next_number = int(data.get("next_id", 1))
+	main.clock.load_state(data.world.get("clock", {}))
+	main.weather.load_state(data.world.get("weather", {}))
+	for climate: RoomClimate in main.get_tree().get_nodes_in_group(&"room_climates"):
+		climate.load_state(data.rooms.get(EntityId.of(climate), {}))
+	for fire: HeatSource in main.get_tree().get_nodes_in_group(&"heat_sources"):
+		fire.load_state(data.fires.get(EntityId.of(fire), {}))
 	for id: String in data.piles:
 		main.item_drops.create_pile(SaveFile.unpack_point(data.piles[id].get("position")), StringName(id))
 	for id: String in data.corpses:
@@ -44,6 +60,8 @@ static func restore(main: Main, data: Dictionary) -> void:
 		var id := EntityId.of(door)
 		if data.doors.has(id):
 			door.load_state(data.doors[id])
+	for window: WindowPane in main.get_tree().get_nodes_in_group(&"windows"):
+		window.load_state(data.windows.get(EntityId.of(window), {}))
 	for stack in main.player.load_state(data.player):
 		main.item_drops.drop(stack, main.player.global_position)
 	for id: String in data.zombies:

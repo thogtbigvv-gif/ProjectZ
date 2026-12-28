@@ -2,6 +2,7 @@ class_name ArtBaker
 extends RefCounted
 ## Sprite sheets -> SpriteFrames, atlases -> TileSets.
 
+const FLAMES := {flame_large = 18, flame_small = 14, embers = 9}
 const GROUND_TILESET := "res://world/tilesets/ground.tres"
 const WALLS_TILESET := "res://world/tilesets/walls.tres"
 ## Same tiles without physics, for storeys above ground and cut-down walls. Merely
@@ -13,10 +14,12 @@ const WALLS_VISUAL_TILESET := "res://world/tilesets/walls_visual.tres"
 ## one full tile long cannot be y-sorted correctly against somebody standing at its
 ## far end; half a tile can, given the characters' collision radius.
 const WALL_GRID := Vector2i(32, 16)
+## Ground material -> FloorType.
+const FLOORS := {snow = "snow", trampled = "snow", asphalt = "hard", pavers = "hard", screed = "hard", boards = "wood", lino = "hard", rug = "soft", roof = "hard"}
 
 
 func run() -> bool:
-	return _frames("survivor") and _frames("walker") and _held() and _ground() and _walls(true) and _walls(false)
+	return _frames("survivor") and _frames("walker") and _held() and _fire() and _ground() and _walls(true) and _walls(false)
 
 
 func _frames(character: String) -> bool:
@@ -42,6 +45,23 @@ func _frames(character: String) -> bool:
 
 
 ## Overlays for the survivor's hand: same animation names and frame counts as the body.
+## Flames and glowing hatches: every frame as wide as FLAMES says.
+func _fire() -> bool:
+	var ok := true
+	for sheet: String in FLAMES:
+		var texture := load(BakeUtil.ART + "fx/%s.png" % sheet) as Texture2D
+		var frames := SpriteFrames.new()
+		frames.set_animation_speed(&"default", 9.0)
+		var width: int = FLAMES[sheet]
+		for i in texture.get_width() / width:
+			var region := AtlasTexture.new()
+			region.atlas = texture
+			region.region = Rect2(i * width, 0, width, texture.get_height())
+			frames.add_frame(&"default", region)
+		ok = BakeUtil.save(frames, BakeUtil.ART + "fx/%s_frames.tres" % sheet) and ok
+	return ok
+
+
 func _held() -> bool:
 	var dir := BakeUtil.ART + "characters/held/"
 	var sheet := BakeUtil.read_json(dir + "sheet.json")
@@ -73,6 +93,10 @@ func _ground() -> bool:
 	tiles.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
 	tiles.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
 	tiles.tile_size = Iso.TILE_SIZE
+	tiles.add_custom_data_layer()
+	tiles.set_custom_data_layer_name(0, "floor")
+	tiles.set_custom_data_layer_type(0, TYPE_STRING)
+	var materials: Array = BakeUtil.read_json(BakeUtil.ART + "tiles/tiles.json").ground_rows
 	for file: String in ["ground", "snow_overlay", "decals"]:
 		var source := _atlas("tiles/%s.png" % file, Iso.TILE_SIZE)
 		tiles.add_source(source)
@@ -82,6 +106,8 @@ func _ground() -> bool:
 				if file == "snow_overlay" and x == 0:
 					continue            # mask 0 is empty
 				source.create_tile(Vector2i(x, y))
+				if file == "ground":
+					source.get_tile_data(Vector2i(x, y), 0).set_custom_data("floor", FLOORS[materials[y]])
 	return BakeUtil.save(tiles, GROUND_TILESET)
 
 

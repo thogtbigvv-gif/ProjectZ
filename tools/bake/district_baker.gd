@@ -20,6 +20,8 @@ func run(tree: SceneTree) -> bool:
 	_builder = BuildingBaker.new()
 	var ok := _builder.bake(Blueprints.apartment_block(), BUILDINGS + "apartment_block.tscn")
 	ok = _builder.bake(Blueprints.corner_shop(), BUILDINGS + "corner_shop.tscn") and ok
+	for look: String in ["a", "b"]:
+		ok = _builder.bake_ger(Blueprints.ger(look), BUILDINGS + "ger_%s.tscn" % look) and ok
 	return await _district(tree, Blueprints.test_district()) and ok
 
 

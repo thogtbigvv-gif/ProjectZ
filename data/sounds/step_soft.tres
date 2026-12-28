@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SoundEvent" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_event.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/step_soft_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/step_soft_2.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/step_soft_3.wav" id="s3"]
+
+[resource]
+script = ExtResource("1")
+id = &"step_soft"
+streams = Array[AudioStream]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3")])
+volume_db = -16.0
+pitch_spread = 0.1
+range_m = 8.0
+noise_m = 3.5
+priority = 0

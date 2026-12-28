@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_stamina.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_food.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_water.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_warmth.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/prototype/fx/frost.png" id="8"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 10
@@ -19,6 +21,15 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.4, 0.05, 0.07, 0)
 
+[node name="Frost" type="TextureRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("8")
+expand_mode = 1
+
 [node name="Safe" type="Control" parent="."]
 theme = ExtResource("theme")
 layout_mode = 3
@@ -30,7 +41,7 @@ mouse_filter = 2
 [node name="Bars" type="GridContainer" parent="Safe"]
 layout_mode = 0
 offset_right = 104.0
-offset_bottom = 34.0
+offset_bottom = 43.0
 mouse_filter = 2
 theme_override_constants/h_separation = 3
 theme_override_constants/v_separation = 2
@@ -92,12 +103,25 @@ mouse_filter = 2
 script = ExtResource("2")
 fill = Color(0.42, 0.565, 0.647, 1)
 
+[node name="WarmthIcon" type="TextureRect" parent="Safe/Bars"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("7")
+
+[node name="Warmth" type="Control" parent="Safe/Bars"]
+custom_minimum_size = Vector2(60, 5)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2")
+
 [node name="Weapon" type="PanelContainer" parent="Safe"]
 visible = false
 layout_mode = 0
-offset_top = 42.0
+offset_top = 51.0
 offset_right = 72.0
-offset_bottom = 60.0
+offset_bottom = 69.0
 mouse_filter = 2
 
 [node name="Rows" type="VBoxContainer" parent="Safe/Weapon"]
@@ -114,6 +138,17 @@ layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
 script = ExtResource("2")
+
+[node name="Time" type="PanelContainer" parent="Safe"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Safe/Time"]
+layout_mode = 2
 
 [node name="Prompt" type="PanelContainer" parent="Safe"]
 layout_mode = 1

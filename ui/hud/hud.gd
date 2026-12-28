@@ -4,8 +4,17 @@ extends CanvasLayer
 ## Reads components through signals and never changes game state.
 
 const HINT_SECONDS := 9.0
+const WARMING := Color("c37c4a")
+const COOLING := Color("c0cbd3")
+## Body temperatures between which ice creeps over the picture.
+const FROST_FROM := 35.5
+const FROST_TO := 32.0
+
+## Shown at the top. Set once by Main.
+var clock: GameClock
 
 var _touch := false
+var _body: BodyTemperatureComponent
 var _prompt_target: Interactable
 var _prompt_text := ""
 
@@ -14,9 +23,12 @@ var _prompt_text := ""
 @onready var _stamina: StatBar = $Safe/Bars/Stamina
 @onready var _satiety: StatBar = $Safe/Bars/Satiety
 @onready var _hydration: StatBar = $Safe/Bars/Hydration
+@onready var _warmth: StatBar = $Safe/Bars/Warmth
+@onready var _frost: TextureRect = $Frost
 @onready var _weapon: Control = $Safe/Weapon
 @onready var _weapon_name: Label = $Safe/Weapon/Rows/Name
 @onready var _weapon_bar: StatBar = $Safe/Weapon/Rows/Condition
+@onready var _time: Label = $Safe/Time/Label
 @onready var _prompt: PanelContainer = $Safe/Prompt
 @onready var _prompt_label: Label = $Safe/Prompt/Label
 @onready var _hint: PanelContainer = $Safe/Hint
@@ -45,6 +57,7 @@ func bind(player: Player) -> void:
 	player.needs.changed.connect(func(satiety: float, hydration: float) -> void:
 		_satiety.reset(satiety / NeedsComponent.MAXIMUM)
 		_hydration.reset(hydration / NeedsComponent.MAXIMUM))
+	_body = player.body_temperature
 	player.inventory.equipment_changed.connect(func(slot: ItemDefinition.Slot) -> void:
 		if slot == ItemDefinition.Slot.HAND:
 			_show_weapon(player.inventory.get_equipped(slot)))
@@ -54,7 +67,7 @@ func bind(player: Player) -> void:
 
 func set_touch(enabled: bool) -> void:
 	_touch = enabled
-	for label: Label in [_weapon_name, _prompt_label, _subtitle]:
+	for label: Label in [_weapon_name, _prompt_label, _subtitle, _time]:
 		label.add_theme_font_size_override(&"font_size", 16 if enabled else 8)
 	_hint.visible = not enabled
 	if not enabled:
@@ -79,6 +92,12 @@ func show_message(title_key: String, subtitle_key: String) -> void:
 	_message.show()
 
 
+## Leaves only the dark background, for a menu that needs the room.
+func set_message_text_visible(is_shown: bool) -> void:
+	_title.visible = is_shown
+	_subtitle.visible = is_shown
+
+
 func hide_message() -> void:
 	_message.hide()
 
@@ -93,8 +112,29 @@ func _on_focus_changed(target: Interactable) -> void:
 	_prompt_text = ""
 
 
-## A door's own text changes when it is used, so watch it while it is on show.
 func _process(_delta: float) -> void:
+	refresh()
+
+
+## Also needed once when a game is loaded into the pause menu, where nothing is processed.
+func refresh() -> void:
+	_time.text = tr("HUD_TIME") % [clock.day, clock.get_time_text(), roundi(_body.air)] if is_instance_valid(_body) else ""
+	_update_prompt()
+	_update_warmth()
+
+
+## The bar turns blue as soon as the body loses warmth, long before it does any harm.
+func _update_warmth() -> void:
+	if not is_instance_valid(_body):
+		return
+	_warmth.fill = COOLING if _body.deficit > 0.0 else WARMING
+	_warmth.reset(_body.get_ratio())
+	_frost.modulate.a = clampf(inverse_lerp(FROST_FROM, FROST_TO, _body.value), 0.0, 1.0)
+	_frost.visible = _frost.modulate.a > 0.0
+
+
+## A door's own text changes when it is used, so watch it while it is on show.
+func _update_prompt() -> void:
 	if not is_instance_valid(_prompt_target) or _prompt_target.get_prompt() == _prompt_text:
 		return
 	_prompt_text = _prompt_target.get_prompt()

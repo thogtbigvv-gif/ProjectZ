@@ -2,6 +2,7 @@ extends TestSuite
 ## Saving and loading: the file itself, the session in it, the rules and the menu.
 
 const FIXTURE := "res://tests/data/save_v1.json"
+const FIXTURE_2 := "res://tests/data/save_v2.json"
 const IDS := "res://tests/data/entity_ids.txt"
 const WALKER := "res://entities/zombie/walker.tres"
 
@@ -15,7 +16,9 @@ func after_each() -> void:
 
 ## The least that counts as a sound save.
 func _minimal(marker: String) -> Dictionary:
-	var data := {settings = {}, player = {}, zombies = {}, corpses = {}, piles = {}, doors = {}, containers = {}}
+	var data := {}
+	for section in SaveFile.SECTIONS:
+		data[section] = {}
 	data.marker = marker
 	return data
 
@@ -40,6 +43,13 @@ func _door(main: Main, tile: Vector2) -> Door:
 		if Iso.distance(door.get_centre(), Iso.tile_to_screen(tile)) < 1.0:
 			return door
 	assert(main != null)
+	return null
+
+
+func _window(id: StringName) -> WindowPane:
+	for window: WindowPane in get_tree().get_nodes_in_group(&"windows"):
+		if window.entity_id == id:
+			return window
 	return null
 
 
@@ -87,6 +97,7 @@ func _play(main: Main) -> void:
 	main.item_drops.drop(ItemDatabase.make(&"hammer", 1, 0.5), Iso.tile_to_screen(Vector2(12.0, 14.0)))
 	_door(main, Vector2(9.5, 10.0)).set_open(true)
 	_door(main, Vector2(4.5, 7.0)).receive_hit(1000.0, player)
+	_window(&"window_n@3.00,6.00").receive_hit(10.0, player)
 	var victim := _zombie(&"walker@14.50,20.60")
 	put(victim, Vector2(14.5, 14.0))
 	victim.face(Vector2.UP)
@@ -95,11 +106,27 @@ func _play(main: Main) -> void:
 	hunter.health.take_damage(33.0)
 	hunter.perception.alert(player.global_position)
 	hunter.change_state(&"chase")
+	main.clock.advance(95.0)
+	main.weather.set_type(WeatherType.find(&"snowstorm"), 5.0)
+	var stove := _fire("ger_a@5.60,32.40/ger_stove")
+	stove.add_fuel(200.0)
+	stove.ignite()
+	_fire("fire_barrel@12.90,17.40").add_fuel(45.0)           # laid but not lit
+	main.clock.advance(40.0)
+	player.body_temperature.set_value(34.5)
 	var walker := _zombie(&"walker@24.60,33.00")
 	put(walker, Vector2(25.0, 30.0))
 	walker.face(Vector2(-1.0, 0.4))
 	walker.change_state(&"roam")
 	await get_tree().physics_frame
+
+
+func _fire(id: String) -> HeatSource:
+	for fire: HeatSource in get_tree().get_nodes_in_group(&"heat_sources"):
+		if EntityId.of(fire).begins_with(id):
+			return fire
+	check(false, "no fire " + id)
+	return null
 
 
 # --- the file ---------------------------------------------------------------------------------
@@ -118,7 +145,7 @@ func test_a_damaged_file_falls_back_to_the_one_before() -> void:
 	SaveFile.write(_minimal("two"))
 	check(SaveFile.read().data.marker == "two", "the latest counts")
 	var text := FileAccess.get_file_as_string(SaveFile.file_path())
-	for broken: String in ["", "{", text.left(text.length() / 2), "[1, 2]", "{\"version\": 1}", "{\"version\": \"x\"}"]:
+	for broken: String in ["", "{", text.left(text.length() / 2), "[1, 2]", "{\"version\": %d}" % SaveFile.VERSION, "{\"version\": \"x\"}"]:
 		_overwrite(broken)
 		var result := SaveFile.read()
 		check(result.data.get("marker") == "one" and result.problem == "damaged", "fell back from '%s'" % broken.left(12))
@@ -172,7 +199,7 @@ func test_every_persistent_thing_has_its_known_id() -> void:
 	SandboxSettings.active.zombie_amount = 2.0
 	var main := await start_game()
 	var found := {}
-	for group: StringName in [&"doors", &"containers", &"zombies"]:
+	for group: StringName in [&"doors", &"windows", &"containers", &"zombies", &"heat_sources"]:
 		for node in get_tree().get_nodes_in_group(group):
 			var id := EntityId.of(node)
 			check(not id.is_empty() and not found.has(id), "%s has an ID of its own: '%s'" % [node.get_path(), id])
@@ -222,6 +249,7 @@ func test_the_loaded_world_looks_and_works_the_same() -> void:
 	check((main.hud.get_node(^"Safe/Weapon") as Control).visible, "and on the HUD")
 	check(player.inventory.grid.count_of(&"bandage") == 3, "bandages")
 	check(_door(main, Vector2(9.5, 10.0)).is_open and _door(main, Vector2(4.5, 7.0)).is_broken, "doors")
+	check(_window(&"window_n@3.00,6.00").is_broken and not _window(&"window_n@4.00,6.00").is_broken, "windows")
 	var zombies := get_tree().get_nodes_in_group(&"zombies")
 	check(zombies.size() == 9 and _zombie(&"walker@14.50,20.60") == null, "the dead stay dead")
 	check(Iso.distance(_zombie(&"walker@24.60,33.00").global_position, Iso.tile_to_screen(Vector2(25.0, 30.0))) < 0.1, "the others are where they were")
@@ -322,6 +350,29 @@ func test_a_real_save_from_version_1_loads() -> void:
 	check(get_tree().get_node_count_in_group(&"zombies") == 9 and _zombie(&"walker@14.50,20.60") == null, "zombies")
 	var fridges := get_tree().get_nodes_in_group(&"containers").filter(func(node: LootContainer) -> bool: return node.is_opened() and "fridge" in EntityId.of(node))
 	check(fridges.size() == 1 and (fridges[0] as LootContainer).get_grid().count_of(&"canned_beef") == 2, "fridge")
+	# What version 1 knew nothing about
+	check(main.clock.day == 1 and main.clock.hour < 10.1, "the first morning: day %d %s" % [main.clock.day, main.clock.get_time_text()])
+	check(player.body_temperature.stage == BodyTemperatureComponent.Stage.WARM, "warm")
+	check(main.weather.type.wind < 0.5, "calm weather")
+	check(get_tree().get_nodes_in_group(&"heat_sources").all(func(fire: HeatSource) -> bool: return not fire.is_burning), "no fires")
+	check(get_tree().get_nodes_in_group(&"windows").all(func(window: WindowPane) -> bool: return not window.is_broken), "whole windows")
+
+
+func test_a_real_save_from_version_2_loads() -> void:
+	_overwrite(FileAccess.get_file_as_string(FIXTURE_2))
+	var main := await start_game()
+	check(main.weather.type.id == &"snowstorm" and main.weather.wind == 1.0, "a storm")
+	check(main.clock.day == 1 and main.clock.get_time_text() == "12:15", "a quarter past twelve: %s" % main.clock.get_time_text())
+	check_near(main.player.body_temperature.value, 34.5, 0.1, "a cold survivor")
+	var stove := _fire("ger_a@5.60,32.40/ger_stove")
+	check_near(stove.fuel_minutes, 164.0, 1.0, "fuel in the stove")
+	check(stove.is_burning and Sounds.has_loop(stove), "it burns")
+	var barrel := _fire("fire_barrel@12.90,17.40")
+	check(not barrel.is_burning and barrel.fuel_minutes == 45.0, "the barrel waits for a flame")
+	var ger := District.building_at(stove).get_climate()
+	check(ger.temperatures[0] > main.weather.outdoor_temperature + 15.0, "warm in the ger: %.1f" % ger.temperatures[0])
+	check(_window(&"window_n@3.00,6.00").is_broken, "a broken window")
+	check(main.player.inventory.get_equipped(ItemDefinition.Slot.BODY).item.id == &"winter_deel", "a deel")
 
 
 # --- rules ------------------------------------------------------------------------------------------------------
@@ -354,7 +405,7 @@ func test_rules_survive_saving_and_nonsense() -> void:
 	check(rules.with_new_seed().loot_amount == 1.5, "a new world keeps the rules")
 	for property: String in SandboxSettings.CHOICES:
 		check(rules.get(property) != null, property + " exists")
-		check(1.0 in SandboxSettings.CHOICES[property].values(), property + " offers the normal level")
+		check(SandboxSettings.new().get(property) in SandboxSettings.CHOICES[property].values(), property + " offers the normal level")
 		for level: String in SandboxSettings.CHOICES[property]:
 			var before: float = SandboxSettings.CHOICES[property][level]
 			check(SandboxSettings.from_dict({property: before}).get(property) == before, "%s %s is within the limits" % [property, level])
@@ -414,14 +465,14 @@ func test_a_new_game_with_other_rules() -> void:
 	main.save_game()
 	await tap_key(KEY_ESCAPE)
 	await _press(_button(main, "NewGame"))
-	check(main.menu.is_choosing_rules() and _button(main, "Start").is_visible_in_tree(), "rules")
+	check(main.menu.is_in_panel() and _button(main, "Start").is_visible_in_tree(), "rules")
 	check((main.menu.get_node(^"%Warning") as Control).visible, "warns about the save")
 	var amount := main.menu.get_node(^"%Choices").get_child(1) as Button
-	check(amount.text == "LEVEL_NORMAL", "shows the current level")
+	check(amount.text == tr("LEVEL_NORMAL"), "shows the current level: %s" % amount.text)
 	await _press(amount)
-	check(amount.text == "LEVEL_MANY", "next level")
+	check(amount.text == tr("LEVEL_MANY"), "next level: %s" % amount.text)
 	await tap_key(KEY_ESCAPE)
-	check(get_tree().paused and not main.menu.is_choosing_rules(), "Esc goes one step back")
+	check(get_tree().paused and not main.menu.is_in_panel(), "Esc goes one step back")
 	await _press(_button(main, "NewGame"))
 	await _press(_button(main, "Start"))
 	check(not get_tree().paused, "runs")
@@ -449,6 +500,8 @@ func test_the_menu_fits_every_screen() -> void:
 			await get_tree().process_frame
 			await get_tree().process_frame
 			var rules := (main.menu.get_node(^"%Rules") as Control).get_global_rect()
+			for button: Button in main.menu.get_node(^"%Choices").find_children("*", "Button", false, false):
+				check(button.get_theme_font(&"font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x < button.size.x - 6.0, "'%s' fits its button" % button.text)
 			check(screen.encloses(rules), "rules at %s, %s: %s in %s" % [window, touch_mode, rules, screen])
 			main.set_paused(false)
 	get_window().size = Vector2i(1280, 720)

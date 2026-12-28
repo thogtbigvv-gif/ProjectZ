@@ -35,6 +35,7 @@ var _selected_grid: InventoryGrid    ## Null if the selected stack is worn.
 @onready var _other_title: Label = %OtherTitle
 @onready var _weight: Label = %Weight
 @onready var _protection: Label = %Protection
+@onready var _insulation: Label = %Insulation
 @onready var _item_name: Label = %ItemName
 @onready var _item_facts: Label = %ItemFacts
 @onready var _item_text: Label = %ItemText
@@ -196,6 +197,7 @@ func _use_selected() -> void:
 
 func _put_on(stack: ItemStack, from: InventoryGrid) -> void:
 	if player.inventory.equip(stack, from):
+		_sound(&"equip")
 		_select(stack, null)
 	else:
 		notice.emit(tr("NOTICE_NO_ROOM"))
@@ -204,6 +206,7 @@ func _put_on(stack: ItemStack, from: InventoryGrid) -> void:
 func _take_off(slot: ItemDefinition.Slot) -> void:
 	var stack := player.inventory.get_equipped(slot)
 	if player.inventory.unequip(slot):
+		_sound(&"equip")
 		_select(stack, player.inventory.grid)
 	else:
 		notice.emit(tr("NOTICE_NO_ROOM"))
@@ -219,13 +222,17 @@ func _transfer_selected() -> void:
 	else:
 		moved = _selected_grid.transfer(_selected, own if _selected_grid == other else other)
 	if moved:
+		_sound(&"pickup")
 		_select(null, null)
 	else:
 		notice.emit(tr("NOTICE_TOO_HEAVY" if _is_too_heavy(_selected, own if _selected_grid == other else other) else "NOTICE_NO_ROOM"))
 
 
 func _take_all() -> void:
-	if other != null and not other.transfer_all(player.inventory.grid):
+	if other == null:
+		return
+	_sound(&"pickup")
+	if not other.transfer_all(player.inventory.grid):
 		notice.emit(tr("NOTICE_NOT_EVERYTHING"))
 
 
@@ -241,7 +248,13 @@ func _on_dropped(drag: ItemDrag, cell: Vector2i, onto_own: bool) -> void:
 			notice.emit(tr("NOTICE_NO_ROOM"))
 	else:
 		drag.grid.move(drag.stack, target, cell, drag.rotated)
+	_sound(&"pickup")
 	_select(drag.stack if drag.stack in target.stacks else null, target)
+
+
+## Handling things is a real, if quiet, noise at the player's place.
+func _sound(id: StringName) -> void:
+	Sounds.play(id, player.global_position, player)
 
 
 func _is_too_heavy(stack: ItemStack, target: InventoryGrid) -> bool:
@@ -271,7 +284,8 @@ func _refresh() -> void:
 		slot_view.queue_redraw()
 	_weight.text = "%.1f / %d kg" % [inventory.grid.get_weight(), roundi(inventory.grid.capacity_kg)]
 	_weight.modulate = Color.WHITE if inventory.get_load_ratio() <= player.config.light_load else Color("d6a072")
-	_protection.text = "%s\n%d%%" % [tr("STAT_PROTECTION"), roundi(inventory.get_protection() * 100.0)]
+	_protection.text = "%d%%" % roundi(inventory.get_protection() * 100.0)
+	_insulation.text = "+%d°" % roundi(inventory.get_insulation())
 	_show_details()
 
 

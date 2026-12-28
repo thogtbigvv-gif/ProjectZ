@@ -25,6 +25,9 @@ var satiety := MAXIMUM
 var hydration := MAXIMUM
 ## Sandbox setting. 0 switches hunger and thirst off.
 var rate := 1.0
+## Set by the body's temperature: keeping warm uses up food, and a cold body does not heal.
+var hunger_factor := 1.0
+var can_heal := true
 
 var _tick_left := TICK_SECONDS
 var _pending_damage := 0.0
@@ -41,9 +44,9 @@ func advance(seconds: float) -> void:
 	if health.is_dead:
 		return
 	var minutes := seconds / 60.0
-	satiety = maxf(satiety - MAXIMUM / satiety_minutes * minutes * rate, 0.0)
+	satiety = maxf(satiety - MAXIMUM / satiety_minutes * minutes * rate * hunger_factor, 0.0)
 	hydration = maxf(hydration - MAXIMUM / hydration_minutes * minutes * rate, 0.0)
-	if satiety >= heal_above and hydration >= heal_above:
+	if can_heal and satiety >= heal_above and hydration >= heal_above:
 		health.heal(heal_per_minute * minutes)
 	_pending_damage += (starving_damage_per_minute * float(satiety <= 0.0) + parched_damage_per_minute * float(hydration <= 0.0)) * minutes
 	if _pending_damage >= 1.0:          # whole points, or the screen would flash all the time
@@ -66,5 +69,5 @@ func set_values(new_satiety: float, new_hydration: float) -> void:
 
 
 func _apply() -> void:
-	stamina.regen_multiplier = lerpf(weakest_regen, 1.0, clampf(minf(satiety, hydration) / weak_below, 0.0, 1.0))
+	stamina.set_regen_factor(&"needs", lerpf(weakest_regen, 1.0, clampf(minf(satiety, hydration) / weak_below, 0.0, 1.0)))
 	changed.emit(satiety, hydration)

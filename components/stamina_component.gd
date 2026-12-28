@@ -12,8 +12,10 @@ signal changed(current: float, maximum: float)
 
 var current := 0.0
 var is_exhausted := false
-## Set by survival systems later on (hunger, fatigue). 1 = unaffected.
+## Product of everything that slows recovery down: hunger, cold. 1 = unaffected.
 var regen_multiplier := 1.0
+
+var _regen_factors: Dictionary[StringName, float] = {}
 
 var _rest_time := 0.0
 
@@ -30,6 +32,14 @@ func _physics_process(delta: float) -> void:
 	if is_exhausted and current >= maximum * recovered_at:
 		is_exhausted = false
 	changed.emit(current, maximum)
+
+
+## Each survival system sets a factor of its own.
+func set_regen_factor(id: StringName, factor: float) -> void:
+	_regen_factors[id] = factor
+	regen_multiplier = 1.0
+	for each: float in _regen_factors.values():
+		regen_multiplier *= each
 
 
 func restore(value: float, exhausted: bool) -> void:

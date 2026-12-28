@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundEvent" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_event.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/zombie_attack_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/zombie_attack_2.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/zombie_attack_3.wav" id="s3"]
+
+[resource]
+script = ExtResource("1")
+id = &"zombie_attack"
+streams = Array[AudioStream]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3")])
+volume_db = -6.0
+pitch_spread = 0.1
+range_m = 20.0
+priority = 3

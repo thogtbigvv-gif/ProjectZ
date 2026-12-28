@@ -4,8 +4,6 @@ extends Interactable
 ## are decided when it is opened for the first time, from the world seed and its ID,
 ## so an untouched container costs nothing and need not be saved.
 
-const NOISE_RADIUS := 2.5
-
 @export var type: LootContainerType
 
 var _grid: InventoryGrid
@@ -18,7 +16,7 @@ func _ready() -> void:
 func interact(by: Node2D) -> void:
 	super(by)
 	if enabled and by is Player:
-		NoiseBus.emit_noise(global_position, NOISE_RADIUS, by)
+		Sounds.play(type.open_sound, global_position, by)
 		(by as Player).container_opened.emit(self)
 
 

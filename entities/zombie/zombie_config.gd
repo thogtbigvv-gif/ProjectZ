@@ -16,6 +16,8 @@ extends Resource
 
 @export_group("Senses")
 @export var vision_range := 12.0
+## Share of that range at which it sees somebody in complete darkness.
+@export_range(0, 1) var night_vision := 0.4
 @export_range(0, 360) var vision_angle_deg := 130.0
 ## Inside this radius the target is noticed from any side, if nothing is between.
 @export var proximity_range := 1.8
@@ -46,6 +48,18 @@ extends Resource
 @export var door_damage := 8.0
 @export var door_blow_time := 1.1
 @export var door_patience := 25.0
+
+@export_group("Voice")
+@export var groan_sound: StringName = &"zombie_groan"
+@export var growl_sound: StringName = &"zombie_growl"
+@export var attack_sound: StringName = &"zombie_attack"
+@export var hurt_sound: StringName = &"zombie_hurt"
+@export var death_sound: StringName = &"zombie_death"
+## Seconds between two groans. While chasing, a third of that.
+@export var groan_gap_min := 7.0
+@export var groan_gap_max := 20.0
+@export var step_length := 0.6
+@export var step_loudness_db := -3.0
 
 @export_group("Processing (s between decisions)")
 @export var think_interval := 0.12

@@ -355,7 +355,11 @@ def _axe(a, side):
     return [(limb(a * -0.14, a * 0.68, 0.026), "wood"), (head, "metal")]
 
 
-HELD = {"blade": _blade, "hammer": _hammer, "club": _club, "axe": _axe}
+def _flashlight(a, side):
+    return [(limb(a * -0.10, a * 0.14, 0.026), "dark"), (limb(a * 0.14, a * 0.22, 0.034, 0.046), "metal"), (limb(a * 0.225, a * 0.235, 0.036), "sash")]
+
+
+HELD = {"flashlight": _flashlight, "blade": _blade, "hammer": _hammer, "club": _club, "axe": _axe}
 
 
 def held_parts(look, pose):
@@ -387,12 +391,12 @@ def held_frame(args):
     return Image.fromarray(rgba, "RGBA")
 
 
-def build_held(out: Path, pool):
+def build_held(out: Path, pool, only=None):
     """One sheet per look: rows = directions, columns = frames of all HELD_ACTIONS in order."""
     out.mkdir(parents=True, exist_ok=True)
     actions = SETS["survivor"][1]
     columns = [(a, i) for a in HELD_ACTIONS for i in range(actions[a][1])]
-    for look in HELD:
+    for look in only or HELD:
         jobs = [(look, a, d, i) for d in range(8) for a, i in columns]
         sheet = Image.new("RGBA", (CELL * len(columns), CELL * 8))
         for k, im in enumerate(pool.map(held_frame, jobs, chunksize=8)):
@@ -428,7 +432,7 @@ def build_all(out: Path, only=None, pool=None):
             sheet.save(out / name / f"{action}.png", optimize=True)
         (out / name / "sheet.json").write_text(json.dumps(meta, indent=2) + "\n")
         print("character", name)
-    if not only or "held" in only:
+    if not only or "held" in only or any(o in HELD for o in only):
         build_held(out / "held", pool)
 
 

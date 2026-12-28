@@ -5,24 +5,24 @@
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_fur7i"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/dumpster.png" id="4_hrxlh"]
 
-[node name="Dumpster" type="StaticBody2D" unique_id=594515076]
+[node name="Dumpster" type="StaticBody2D" unique_id=1602558632]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_qs4v7")
 cover_rect = Rect2(-30, -46, 66, 63)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=5820788]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1738617828]
 z_index = -10
 texture = ExtResource("2_j6wc7")
 centered = false
 offset = Vector2(-25, -22)
 
-[node name="Visual" type="Node2D" parent="." unique_id=377624449]
+[node name="Visual" type="Node2D" parent="." unique_id=489589997]
 y_sort_enabled = true
 script = ExtResource("3_fur7i")
 texture = ExtResource("4_hrxlh")
 origin = Vector2(30, 46)
 span = Vector2(-18.10192, 18.10192)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1948428469]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=236748756]
 polygon = PackedVector2Array(-6.788226, -14.707821, 29.415642, 3.394113, 6.788226, 14.707821, -29.415642, -3.394113)

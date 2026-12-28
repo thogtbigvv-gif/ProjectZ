@@ -47,7 +47,7 @@ func _draw() -> void:
 		var cone := PackedVector2Array([at])
 		for i in 13:
 			var direction := zombie.look.rotated(lerpf(-half, half, i / 12.0))
-			cone.append(at + Iso.to_screen(direction * zombie.config.vision_range))
+			cone.append(at + Iso.to_screen(direction * zombie.get_vision_range()))
 		draw_colored_polygon(cone, ALERT_COLOUR if zombie.perception.sees_target else CONE_COLOUR)
 		if zombie.path.is_active and zombie.path.points.size() > 1:
 			draw_polyline(zombie.path.points, Color(0.4, 0.8, 1.0, 0.6), 1.0)

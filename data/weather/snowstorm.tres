@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeatherType" format=3]
+
+[ext_resource type="Script" path="res://world/climate/weather_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"snowstorm"
+weight = 1.6
+hours_min = 4.0
+hours_max = 9.0
+temperature_offset = -7.0
+wind = 1.0
+snowfall = 1.0
+sight = 0.45
+noise_carry = 0.5
+tint = Color(0.72, 0.77, 0.85, 1)
+notice_key = "NOTICE_STORM"

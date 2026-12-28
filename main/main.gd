@@ -7,7 +7,7 @@ extends Node
 @export var player_scene: PackedScene
 @export var zombie_scene: PackedScene
 ## What a new survivor has in their pockets: item ID -> number.
-@export var starting_kit: Dictionary[StringName, int] = {&"water_bottle": 1, &"boortsog": 2, &"bandage": 1}
+@export var starting_kit: Dictionary[StringName, int] = {&"water_bottle": 1, &"boortsog": 2, &"bandage": 1, &"flashlight": 1, &"lighter": 1}
 
 var district: District
 var player: Player
@@ -19,6 +19,8 @@ var first_settings: SandboxSettings
 var _touch_mode := false
 
 @onready var item_drops: ItemDrops = $ItemDrops
+@onready var clock: GameClock = $Clock
+@onready var weather: Weather = $Weather
 @onready var camera: IsoCamera = $Camera
 @onready var hud: Hud = $Hud
 @onready var touch_controls: TouchControls = $TouchControls
@@ -29,6 +31,7 @@ var _touch_mode := false
 
 
 func _ready() -> void:
+	DeviceSettings.load_file()
 	inventory_screen.drop_requested.connect(drop_item)
 	inventory_screen.notice.connect(notices.show_toast)
 	inventory_screen.visibility_toggled.connect(func(is_open: bool) -> void:
@@ -39,7 +42,12 @@ func _ready() -> void:
 	menu.load_requested.connect(load_game)
 	menu.new_game_requested.connect(start_session)
 	menu.quit_requested.connect(_quit)
+	menu.panel_toggled.connect(func(is_open: bool) -> void: hud.set_message_text_visible(not is_open))
 	($Autosave as Timer).timeout.connect(_autosave)
+	hud.clock = clock
+	weather.changed.connect(func(type: WeatherType) -> void:
+		if not type.notice_key.is_empty():
+			notices.show_toast(tr(type.notice_key)))
 	_touch_mode = _wants_touch()
 	if load_game():
 		set_paused(true)
@@ -54,7 +62,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var tapped := event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed
 	if event.is_action_pressed(&"pause") and menu.go_back():
 		return
-	if menu.is_choosing_rules():
+	if menu.is_in_panel():
 		return
 	if not player.is_alive():
 		if hud.is_message_visible() and (tapped or event.is_action_pressed(&"interact")):
@@ -95,9 +103,12 @@ func _notification(what: int) -> void:
 ## Replaces the running session, if any, with a new one or, given `saved`, an old one.
 func start_session(settings: SandboxSettings, saved := {}) -> void:
 	inventory_screen.close()
+	Sounds.stop_all()
 	if district != null:
 		district.free()
 	SandboxSettings.active = settings
+	clock.load_state({})                 # the rooms of the district begin as cold as it is outside
+	weather.load_state({})
 	EntityId.next_number = 1
 	district = district_scene.instantiate() as District
 	district.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -110,12 +121,15 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 		_spawn_zombies()
 	else:
 		SessionState.restore(self, saved)
+	Sounds.listener = player
 	camera.bounds_tiles = district.get_camera_bounds()
 	camera.target = player
 	camera.snap_to_target()
 	debug.player = player
 	debug.camera = camera
 	hud.bind(player)
+	player.body_temperature.feel()
+	hud.refresh()
 	notices.bind(player)
 	inventory_screen.bind(player)
 	touch_controls.set_armed(player.melee.get_weapon() != null)
@@ -217,15 +231,20 @@ func _give_starting_kit() -> void:
 func drop_item(stack: ItemStack, from: InventoryGrid) -> void:
 	if from != null:
 		from.remove(stack)
-		item_drops.drop(stack, player.global_position)
+		_put_down(stack)
 		return
 	# Worn: move it into a grid of its own first, which fails if a bag is still needed.
 	var hand_over := InventoryGrid.new(4, 4, 1000.0)
 	if player.inventory.unequip(stack.item.slot, hand_over):
 		hand_over.remove(stack)
-		item_drops.drop(stack, player.global_position)
+		_put_down(stack)
 	else:
 		notices.show_toast(tr("NOTICE_BAG_IN_USE"))
+
+
+func _put_down(stack: ItemStack) -> void:
+	item_drops.drop(stack, player.global_position)
+	Sounds.play(&"drop", player.global_position, player)
 
 
 func _spawn_zombies() -> void:

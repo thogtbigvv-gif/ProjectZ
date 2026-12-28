@@ -77,3 +77,13 @@ CATEGORY_WEAPON,Weapon,Зэвсэг
 CATEGORY_TOOL,Tool,Багаж
 CATEGORY_CLOTHING,Clothing,Хувцас
 CATEGORY_BAG,Bag,Цүнх
+ITEM_FLASHLIGHT,Flashlight,Гар чийдэн
+ITEM_FLASHLIGHT_DESC,"Lights the way in the dark. Whoever carries it is seen from afar.","Харанхуйд зам гэрэлтүүлнэ. Барьсан хүн нь ч холоос харагдана."
+STAT_LIGHT,Light,Гэрэл
+ITEM_FIREWOOD,Firewood,Түлээ
+ITEM_FIREWOOD_DESC,Split larch. Burns in any stove.,Хагалсан шинэс. Ямар ч зууханд шатна.
+ITEM_LIGHTER,Lighter,Асаагуур
+ITEM_LIGHTER_DESC,Lights a stove as long as it is in your bag.,Цүнхэнд чинь байхад зуух асаана.
+STAT_INSULATION,Warmth,Дулаан
+STAT_BURNS,Burns,Шатах хугацаа
+STAT_LIGHTS_FIRES,Lights fires,Гал асаана

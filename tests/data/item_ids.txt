@@ -29,3 +29,6 @@ steel_pipe
 water_bottle
 winter_deel
 wooden_plank
+flashlight
+firewood
+lighter

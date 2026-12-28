@@ -22,6 +22,25 @@ const SHOTS := {
 	shove = {tile = Vector2(20.0, 20.0), stage = "shove"},
 	fight = {tile = Vector2(20.0, 20.0), stage = "fight"},
 	door = {tile = Vector2(4.6, 8.3), stage = "door"},
+	windows = {tile = Vector2(6.6, 10.9), stage = "windows"},
+	windows_inside = {tile = Vector2(4.6, 5.6)},
+	shop_windows = {tile = Vector2(29.5, 16.5)},
+	dawn = {tile = Vector2(10.0, 12.6), hour = 8.3},
+	dusk = {tile = Vector2(29.5, 16.5), hour = 17.3},
+	night = {tile = Vector2(10.0, 12.6), hour = 22.0},
+	flashlight = {tile = Vector2(12.0, 14.0), hour = 22.0, stage = "flashlight"},
+	flashlight_inside = {tile = Vector2(8.6, 9.0), hour = 22.0, stage = "flashlight"},
+	volumes = {tile = Vector2(20.0, 20.0), stage = "volumes"},
+	ger = {tile = Vector2(7.4, 36.2)},
+	ger_inside = {tile = Vector2(5.9, 33.5), hour = 20.0, stage = "fires"},
+	ger_b_inside = {tile = Vector2(15.7, 33.2), stage = "fires"},
+	stove = {tile = Vector2(5.55, 5.3), hour = 20.0, stage = "fires"},
+	fireplace = {tile = Vector2(30.6, 13.3), hour = 20.0, stage = "fires"},
+	fire_barrel = {tile = Vector2(13.4, 18.3), hour = 20.0, stage = "fires"},
+	snowfall = {tile = Vector2(20.0, 20.5), weather = "snowfall"},
+	snowstorm = {tile = Vector2(20.0, 20.5), weather = "snowstorm"},
+	storm_night = {tile = Vector2(13.4, 18.3), hour = 22.0, weather = "snowstorm", stage = "fires"},
+	freezing = {tile = Vector2(20.0, 20.5), weather = "snowstorm", stage = "freezing"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
@@ -39,6 +58,7 @@ func _ready() -> void:
 		elif argument.begins_with("--only="):
 			only = argument.trim_prefix("--only=").split(",")
 	SaveFile.directory = out.path_join("saves")
+	DeviceSettings.path = out.path_join("settings.cfg")
 	SaveFile.delete()
 	DirAccess.make_dir_recursive_absolute(out)
 	var main := (load("res://main/main.tscn") as PackedScene).instantiate() as Main
@@ -49,6 +69,10 @@ func _ready() -> void:
 		if not only.is_empty() and shot not in only:
 			continue
 		var info: Dictionary = SHOTS[shot]
+		main.set_paused(false)
+		main.clock.minutes = info.get("hour", 11.0) * 60.0
+		main.weather.set_type(WeatherType.find(StringName(info.get("weather", "overcast"))), 100.0, true)
+		main.player.body_temperature.set_value(37.0)
 		main.player.health.current = 100.0
 		main.player.global_position = Iso.tile_to_screen(info.tile)
 		main.player.reset_physics_interpolation()
@@ -60,6 +84,7 @@ func _ready() -> void:
 		await _stage(main, info.get("stage", ""))
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, shot])
+		print("%s: %d draw calls" % [shot, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 		main.camera.step_zoom(-info.get("zoom_steps", 0))
 	get_tree().quit()
 
@@ -97,6 +122,28 @@ func _stage(main: Main, stage: String) -> void:
 			var doors: Array[Node] = main.district.find_children("*", "Door", true, false)
 			for i in doors.size():
 				(doors[i] as Door).receive_hit(1000.0 if i % 2 == 0 else (doors[i] as Door).health.maximum * 0.7, main.player)
+			await _frames(30)
+		"windows":
+			for window: WindowPane in get_tree().get_nodes_in_group(&"windows"):
+				if window.cell.x % 2 == 1:
+					window.receive_hit(10.0, main.player)
+			await _frames(4)
+		"volumes":
+			main.set_paused(true)
+			(main.menu.get_node(^"%Sound") as Button).pressed.emit()
+			await _frames(3)
+		"flashlight":
+			_arm(main.player, &"flashlight")
+			main.player.call(&"_set_facing", Vector2(1, -0.5))
+			for offset: Vector2 in [Vector2(4.0, -1.5), Vector2(-3.0, 3.4)]:
+				main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
+			await _frames(20)
+		"fires":
+			for fire: HeatSource in get_tree().get_nodes_in_group(&"heat_sources"):
+				fire.load_state({fuel = 200.0, is_burning = true})
+			await _frames(30)
+		"freezing":
+			main.player.body_temperature.set_value(32.4)
 			await _frames(30)
 		"inventory", "container":
 			_fill_bag(main.player.inventory)

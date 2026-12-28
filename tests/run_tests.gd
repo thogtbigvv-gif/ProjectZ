@@ -5,7 +5,7 @@ extends Node
 ##
 ## Exit code 0 only if every check passed. tests/run.sh also fails on engine errors.
 
-const SUITES := ["project", "iso", "items", "inventory", "player", "camera", "zombie", "combat", "touch", "inventory_screen", "loot", "save", "session", "performance"]
+const SUITES := ["project", "iso", "items", "inventory", "player", "camera", "zombie", "combat", "touch", "inventory_screen", "loot", "sound", "day_night", "winter", "save", "session", "performance"]
 
 
 func _ready() -> void:
@@ -14,6 +14,8 @@ func _ready() -> void:
 
 func _run() -> void:
 	SaveFile.directory = "user://test_saves/%d" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(SaveFile.directory)
+	DeviceSettings.path = SaveFile.directory.path_join("settings.cfg")
 	var wanted := OS.get_cmdline_user_args()
 	var failed := 0
 	var total := 0
@@ -46,6 +48,12 @@ func _run() -> void:
 		suite.queue_free()
 		await get_tree().process_frame
 	SaveFile.delete()
+	DirAccess.remove_absolute(DeviceSettings.path)
 	DirAccess.remove_absolute(SaveFile.directory)
+	for player: AudioStreamPlayer in Sounds.find_children("*", "AudioStreamPlayer", true, false):
+		player.stop()
+	await get_tree().process_frame
+	OS.delay_msec(120)                  # the sound thread lets go of what was still playing
+	await get_tree().process_frame
 	print("RESULT: %d checks, %d failed" % [total, failed])
 	get_tree().quit(1 if failed > 0 or total == 0 else 0)

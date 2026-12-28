@@ -27,9 +27,12 @@ extends Resource
 @export var hurt_speed_factor := 0.45
 @export var invulnerable_time := 0.6
 
+## Zombies hear footsteps this far on snow; other floors multiply it (FloorType).
 @export_group("Noise radius")
 @export var walk_noise := 3.5
 @export var run_noise := 10.0
 @export var shove_noise := 5.0
 ## Metres travelled between two audible steps.
 @export var step_length := 0.72
+## How much louder running sounds to the player.
+@export var run_loudness_db := 5.0

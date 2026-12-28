@@ -4,6 +4,11 @@
 [ext_resource type="Script" path="res://items/properties/weapon_properties.gd" id="2"]
 [ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
 [ext_resource type="Texture2D" path="res://assets/prototype/items/wooden_plank.png" id="4"]
+[ext_resource type="Script" path="res://items/properties/fuel_properties.gd" id="5"]
+
+[sub_resource type="Resource" id="fuel"]
+script = ExtResource("5")
+minutes = 60.0
 
 [sub_resource type="Resource" id="weapon"]
 script = ExtResource("2")
@@ -33,4 +38,4 @@ weight_kg = 1.5
 grid_size = Vector2i(1, 3)
 max_durability = 16
 slot = 1
-properties = Array[ExtResource("3")]([SubResource("weapon")])
+properties = Array[ExtResource("3")]([SubResource("weapon"), SubResource("fuel")])

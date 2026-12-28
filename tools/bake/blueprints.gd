@@ -12,7 +12,7 @@ extends RefCounted
 ## Soviet-era panel block: stairwell in the middle, one flat on either side.
 static func apartment_block() -> Dictionary:
 	return {
-		size = Vector2i(14, 6), storeys = 5, skin = "panel",
+		size = Vector2i(14, 6), storeys = 5, skin = "panel", holds_warmth_for = 150.0,
 		rooms = [
 			{rect = Rect2i(6, 0, 2, 6), skin = "stair", floor = "screed"},
 			{rect = Rect2i(0, 3, 6, 3), skin = "flat", floor = "boards"},
@@ -47,7 +47,7 @@ static func apartment_block() -> Dictionary:
 ## Corner grocery with a storeroom behind the sales floor.
 static func corner_shop() -> Dictionary:
 	return {
-		size = Vector2i(7, 5), storeys = 1, skin = "shop",
+		size = Vector2i(7, 5), storeys = 1, skin = "shop", holds_warmth_for = 90.0,
 		rooms = [
 			{rect = Rect2i(0, 2, 7, 3), skin = "store", floor = "lino"},
 			{rect = Rect2i(0, 0, 4, 2), skin = "stair", floor = "screed"},
@@ -60,9 +60,16 @@ static func corner_shop() -> Dictionary:
 		fixtures = [["sign_shop", 1, 5], ["sign_bread", 7, 3]],
 		furniture = [
 			["shelf_x", 0.9, 2.3], ["shelf_x", 4.6, 2.3], ["shelf_x", 5.7, 2.3], ["shelf_y", 0.45, 3.6], ["shelf_y", 2.0, 3.75],
-			["counter_y", 5.4, 4.02], ["crates", 0.6, 0.6], ["crates", 3.2, 0.7], ["shelf_x", 2.0, 0.3], ["barrel", 6.6, 0.4], ["medical_cabinet_x", 4.42, 0.26],
+			["counter_y", 5.4, 4.02], ["crates", 0.6, 0.6], ["crates", 3.2, 0.7], ["shelf_x", 2.0, 0.3], ["barrel", 6.6, 0.4], ["medical_cabinet_x", 4.42, 0.26], ["fireplace", 3.58, 2.33],
 		],
 	}
+
+
+## Beds to either side, the chest opposite the door, the stove in the middle.
+static func ger(look: String) -> Dictionary:
+	if look == "a":
+		return {look = look, door = "n", furniture = [["ger_stove", 0, 0], ["bed_y", -1.13, 0.1], ["bed_y", 1.13, 0.1], ["cabinet_x", 0, -1.42]]}
+	return {look = look, door = "w", furniture = [["ger_stove", 0, 0], ["bed_x", -0.1, -1.08], ["bed_x", -0.1, 1.08], ["cabinet_y", -1.42, 0]]}
 
 
 ## Test district. Playable area is 40 x 40; the ground is painted well beyond it so
@@ -91,7 +98,7 @@ static func test_district() -> Dictionary:
 			[0.13, Rect2i(-20, 19, 80, 5)], [0.13, Rect2i(23, 22, 5, 38)], [0.30, Rect2i(19, 8, 5, 12)],
 			[0.12, Rect2i(9, 28, 3, 9)],
 		],
-		buildings = [["apartment_block", 3, 4], ["corner_shop", 27, 10]],
+		buildings = [["apartment_block", 3, 4], ["corner_shop", 27, 10], ["ger_a", 5.6, 32.4], ["ger_b", 14.6, 33.0], ["ger_a", 35.4, 30.0], ["ger_b", 33.8, 35.4]],
 		## [axis, x, y, length]: n runs along +x, w runs along +y.
 		fences = [
 			["n", 1, 26, 4], ["n", 7, 26, 13], ["w", 1, 26, 12], ["n", 1, 38, 19], ["w", 11, 26, 12],
@@ -112,11 +119,13 @@ static func test_district() -> Dictionary:
 			["dumpster", 36.0, 11.6], ["crates", 34.8, 13.2], ["barrel", 34.9, 10.6], ["barrel", 35.5, 10.2], ["pine_a", 26.0, 4.0], ["pine_b", 29.4, 6.2],
 			["pine_a", 33.6, 4.6], ["pine_b", 37.0, 6.6], ["tree_a", 24.8, 7.4], ["bench", 25.4, 16.4], ["tree_b", 38.4, 15.4],
 			# Yard one
-			["ger_a", 5.6, 32.4], ["outhouse", 2.4, 36.4], ["woodpile", 9.3, 27.4], ["crates", 9.9, 36.6], ["barrel", 2.0, 28.0], ["tree_b", 9.6, 32.0],
+			["outhouse", 2.4, 36.4], ["woodpile", 9.3, 27.4], ["crates", 9.9, 36.6], ["barrel", 2.0, 28.0], ["tree_b", 9.6, 32.0],
 			# Yard two
-			["ger_b", 14.6, 33.0], ["woodpile", 13.0, 27.4], ["outhouse", 18.6, 36.4], ["car_wreck_x", 17.2, 28.2], ["barrel", 18.8, 33.4], ["barrel", 12.0, 37.0],
+			["woodpile", 13.0, 27.4], ["outhouse", 18.6, 36.4], ["car_wreck_x", 17.2, 28.2], ["barrel", 18.8, 33.4], ["barrel", 12.0, 37.0],
 			# Yard three
-			["ger_a", 35.4, 30.0], ["ger_b", 33.8, 35.4], ["outhouse", 37.8, 36.8], ["woodpile", 36.8, 33.2], ["crates", 31.2, 27.2], ["utility_pole", 31.4, 37.2],
+			["outhouse", 37.8, 36.8], ["woodpile", 36.8, 33.2], ["crates", 31.2, 27.2], ["utility_pole", 31.4, 37.2],
+			# Somebody kept warm here
+			["fire_barrel", 12.9, 17.4], ["fire_barrel", 28.4, 24.4], ["fire_barrel", 32.6, 32.6],
 			# Road closures at the edge of the test area
 			["road_block", 1.0, 20.0], ["road_block", 1.2, 22.0], ["road_block", 38.8, 20.2], ["road_block", 38.6, 21.9], ["road_block", 24.0, 38.8], ["road_block", 26.0, 38.6],
 		],

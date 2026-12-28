@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"refrigerator"
 name_key = "CONTAINER_REFRIGERATOR"
+open_sound = &"container_metal"
 columns = 5
 rows = 5
 capacity_kg = 40.0

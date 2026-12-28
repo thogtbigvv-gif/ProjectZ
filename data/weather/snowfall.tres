@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeatherType" format=3]
+
+[ext_resource type="Script" path="res://world/climate/weather_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"snowfall"
+weight = 2.5
+hours_min = 3.0
+hours_max = 8.0
+temperature_offset = 4.0
+wind = 0.3
+snowfall = 0.45
+sight = 0.85
+noise_carry = 0.85
+tint = Color(0.86, 0.89, 0.94, 1)

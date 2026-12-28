@@ -12,6 +12,13 @@
 [ext_resource type="PackedScene" path="res://ui/notices/notices.tscn" id="10"]
 [ext_resource type="Script" path="res://world/item_drops.gd" id="11"]
 [ext_resource type="PackedScene" path="res://ui/menu/game_menu.tscn" id="12"]
+[ext_resource type="Script" path="res://audio/ambience.gd" id="13"]
+[ext_resource type="Script" path="res://world/climate/game_clock.gd" id="14"]
+[ext_resource type="Script" path="res://world/climate/daylight.gd" id="15"]
+[ext_resource type="Gradient" path="res://data/daylight/winter.tres" id="16"]
+[ext_resource type="Script" path="res://world/climate/weather.gd" id="17"]
+[ext_resource type="Resource" path="res://data/weather/overcast.tres" id="18"]
+[ext_resource type="Script" path="res://world/climate/snowfall.gd" id="19"]
 
 [node name="Main" type="Node"]
 process_mode = 3
@@ -24,10 +31,46 @@ zombie_scene = ExtResource("4")
 process_mode = 1
 script = ExtResource("11")
 
+[node name="Clock" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("14")
+
+[node name="Weather" type="Node" parent="." node_paths=PackedStringArray("clock")]
+process_mode = 1
+script = ExtResource("17")
+clock = NodePath("../Clock")
+first_type = ExtResource("18")
+
+[node name="Daylight" type="CanvasModulate" parent="." node_paths=PackedStringArray("clock", "weather")]
+script = ExtResource("15")
+colours = ExtResource("16")
+clock = NodePath("../Clock")
+weather = NodePath("../Weather")
+
+[node name="Ambience" type="Node" parent="." node_paths=PackedStringArray("clock", "weather")]
+script = ExtResource("13")
+clock = NodePath("../Clock")
+weather = NodePath("../Weather")
+
 [node name="Camera" type="Camera2D" parent="."]
 process_mode = 1
 process_callback = 0
 script = ExtResource("5")
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Snowfall" type="Control" parent="Sky" node_paths=PackedStringArray("weather", "daylight", "camera")]
+texture_repeat = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("19")
+weather = NodePath("../../Weather")
+daylight = NodePath("../../Daylight")
+camera = NodePath("../../Camera")
 
 [node name="Debug" parent="." instance=ExtResource("8")]
 process_mode = 1

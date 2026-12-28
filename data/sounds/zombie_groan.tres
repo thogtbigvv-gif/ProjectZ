@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SoundEvent" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_event.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/zombie_groan_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/zombie_groan_2.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/zombie_groan_3.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/zombie_groan_4.wav" id="s4"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/zombie_groan_5.wav" id="s5"]
+
+[resource]
+script = ExtResource("1")
+id = &"zombie_groan"
+streams = Array[AudioStream]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5")])
+volume_db = -10.0
+pitch_spread = 0.12
+range_m = 22.0
+max_voices = 4
