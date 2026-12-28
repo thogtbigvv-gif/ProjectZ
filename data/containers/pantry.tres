@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LootContainerType" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_container_type.gd" id="1"]
+[ext_resource type="Resource" path="res://data/loot/home_pantry.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"pantry"
+name_key = "CONTAINER_PANTRY"
+columns = 6
+rows = 5
+capacity_kg = 50.0
+loot = ExtResource("2")

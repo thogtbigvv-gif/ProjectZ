@@ -71,6 +71,9 @@ func get_risk() -> float:
 	if not is_enclosed:
 		risk *= 3.0
 	risk *= 1.0 + 0.6 * mini(broken_windows, 2)
+	var home := Home.find(_who)
+	if home != null and building == home.building:
+		risk *= home.get_exposure()
 	var weather := Weather.find(_who)
 	if weather != null:
 		risk *= 1.0 - 0.5 * weather.wind        # a storm covers every trace
@@ -80,39 +83,44 @@ func get_risk() -> float:
 ## Lets the nearest zombie outdoors find the way here: it turns up not far away and knows
 ## that somebody is there. Nobody is created. Null if there is none.
 func send_visitor(rng: RandomNumberGenerator) -> Zombie:
+	return lead_to(_who, _who.global_position, rng)
+
+
+## The same for any place, such as the home while nobody but the sister is there.
+static func lead_to(who: Node2D, place: Vector2, rng: RandomNumberGenerator) -> Zombie:
 	var best: Zombie = null
 	var nearest := AROUND_M
-	for zombie: Zombie in _who.get_tree().get_nodes_in_group(&"zombies"):
-		var distance := Iso.distance(zombie.global_position, _who.global_position)
+	for zombie: Zombie in who.get_tree().get_nodes_in_group(&"zombies"):
+		var distance := Iso.distance(zombie.global_position, place)
 		if distance < nearest and District.building_at(zombie) == null:
 			nearest = distance
 			best = zombie
 	if best == null:
 		return null
 	if nearest > VISIT_TO_M:
-		var start := _find_approach(rng)
+		var start := _find_approach(who, place, rng)
 		if start == Vector2.INF:
 			return null
 		best.global_position = start
 		best.reset_physics_interpolation()
-	best.perception.set_lead(_who.global_position)
+	best.perception.set_lead(place)
 	best.perception.is_sure = true              # worth breaking down a door for
 	best.change_state(&"search")
 	return best
 
 
-## A place outdoors from which one can walk here, or Vector2.INF.
-func _find_approach(rng: RandomNumberGenerator) -> Vector2:
-	var map := _who.get_world_2d().navigation_map
+## A place outdoors from which one can walk to `place`, or Vector2.INF.
+static func _find_approach(who: Node2D, place: Vector2, rng: RandomNumberGenerator) -> Vector2:
+	var map := who.get_world_2d().navigation_map
 	var turn := rng.randf() * TAU
 	for i in 12:
-		var wanted := _who.global_position + Iso.to_screen(Vector2.from_angle(turn + i * TAU / 12.0) * rng.randf_range(VISIT_FROM_M, VISIT_TO_M))
-		var point := PathFollower.nearest_walkable(_who, wanted)
-		var distance := Iso.distance(point, _who.global_position)
-		if distance < VISIT_FROM_M - 1.0 or distance > VISIT_TO_M + 1.0 or District.building_at_point(_who, point) != null:
+		var wanted := place + Iso.to_screen(Vector2.from_angle(turn + i * TAU / 12.0) * rng.randf_range(VISIT_FROM_M, VISIT_TO_M))
+		var point := PathFollower.nearest_walkable(who, wanted)
+		var distance := Iso.distance(point, place)
+		if distance < VISIT_FROM_M - 1.0 or distance > VISIT_TO_M + 1.0 or District.building_at_point(who, point) != null:
 			continue
-		var path := NavigationServer2D.map_get_path(map, point, _who.global_position, true)
-		if not path.is_empty() and Iso.distance(path[path.size() - 1], _who.global_position) < 1.5 and _get_length(path) <= LONGEST_WALK_M:
+		var path := NavigationServer2D.map_get_path(map, point, place, true)
+		if not path.is_empty() and Iso.distance(path[path.size() - 1], place) < 1.5 and _get_length(path) <= LONGEST_WALK_M:
 			return point
 	return Vector2.INF
 

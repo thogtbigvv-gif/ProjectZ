@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_ulkna"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/big_chest_shadow.png" id="2_odgq2"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_75nqn"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/big_chest.png" id="4_snm66"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="5_bqlhd"]
+[ext_resource type="Resource" path="res://data/containers/big_chest.tres" id="6_344dk"]
+
+[node name="BigChest" type="StaticBody2D" unique_id=934138307]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_ulkna")
+cover_rect = Rect2(-22, -31, 44, 42)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=885779927]
+z_index = -10
+texture = ExtResource("2_odgq2")
+centered = false
+offset = Vector2(-21, -15)
+
+[node name="Visual" type="Node2D" parent="." unique_id=1022578928]
+y_sort_enabled = true
+script = ExtResource("3_75nqn")
+texture = ExtResource("4_snm66")
+origin = Vector2(22, 31)
+span = Vector2(-14.707809, 14.707809)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=175953440]
+polygon = PackedVector2Array(-7.693321, -10.86116, 21.72232, 3.8466606, 7.693321, 10.86116, -21.72232, -3.8466606)
+
+[node name="Container" type="Area2D" parent="." unique_id=254138737]
+position = Vector2(-9.72979, 4.864895)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("5_bqlhd")
+type = ExtResource("6_344dk")
+
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1562355865]
+polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

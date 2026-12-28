@@ -1,0 +1,73 @@
+class_name Trap
+extends Area2D
+## Something in the snow that waits for uninvited guests: nails that bring them down, or a
+## line with tins that tells everybody in the house. The survivor knows where it is.
+
+signal sprung(trap: Trap, zombie: Zombie)
+
+## The same one does not set it off twice within this time.
+const AGAIN_SECONDS := 3.0
+
+## "nails" or "tins"
+@export var kind: StringName = &"nails"
+@export var damage := 22.0
+@export var impact := 70.0
+## How many will fall for it before it has to be mended. 0 = it lasts.
+@export var uses := 0
+
+var uses_left := 0
+
+var _last: Dictionary[int, int] = {}
+
+
+func _init() -> void:
+	collision_layer = 0
+	collision_mask = CollisionLayers.ZOMBIE | CollisionLayers.DOWNED
+	monitorable = false
+
+
+func _ready() -> void:
+	add_to_group(&"traps")
+	uses_left = uses
+	body_entered.connect(_on_body_entered)
+
+
+func is_worn_out() -> bool:
+	return uses > 0 and uses_left <= 0
+
+
+func save_state() -> Dictionary:
+	return {uses = uses_left}
+
+
+func load_state(state: Dictionary) -> void:
+	uses_left = clampi(int(state.get("uses", uses)), 0, uses)
+	_apply()
+
+
+func mend() -> void:
+	uses_left = uses
+	_apply()
+
+
+func _on_body_entered(body: Node2D) -> void:
+	var zombie := body as Zombie
+	if zombie == null or is_worn_out() or zombie.is_down():
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last.get(zombie.get_instance_id(), -INF) < AGAIN_SECONDS * 1000.0:
+		return
+	_last[zombie.get_instance_id()] = now
+	if uses > 0:
+		uses_left -= 1
+		_apply()
+	Sounds.play(&"trap_tins" if kind == &"tins" else &"trap_nails", global_position, zombie)
+	if damage > 0.0:
+		zombie.receive_hit(damage, Vector2.ZERO, 0.8, null, impact)
+	sprung.emit(self, zombie)
+
+
+func _apply() -> void:
+	var prop := get_parent() as CanvasItem
+	if prop != null:
+		prop.modulate = Color(0.75, 0.72, 0.72, 0.6) if is_worn_out() else Color.WHITE

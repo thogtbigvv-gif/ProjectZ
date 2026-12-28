@@ -176,6 +176,7 @@ func test_light_stays_on_its_side_of_the_wall() -> void:
 func test_flashlight() -> void:
 	var main := await start_game()
 	await remove_zombies(main)
+	put(main.player, Vector2(10.0, 12.6))
 	var beam := main.player.get_node(^"HeldLight") as HeldLight
 	await _set_time(main, 23.0)
 	_hold(main, &"hammer")
@@ -244,6 +245,7 @@ func test_sneaking_past_at_night() -> void:
 func test_firelight_gives_the_player_away() -> void:
 	var main := await start_game()
 	await remove_zombies(main)
+	put(main.player, Vector2(10.0, 12.6))
 	await _set_time(main, 23.0)
 	_hold(main, &"hammer")
 	var fire := WorldLight.new()
@@ -285,7 +287,8 @@ func test_the_street_steps_back_behind_a_room() -> void:
 	var ground := main.district.get_node(^"Ground") as CanvasItem
 	var inside := main.district.sorted.get_node(^"ApartmentBlock") as CanvasItem
 	var other := main.district.sorted.get_node(^"GerA") as CanvasItem
-	await seconds(0.6)
+	put(main.player, Vector2(10.0, 12.6))
+	await seconds(0.8)
 	check(ground.modulate == Color.WHITE, "full light outside")
 	put(main.player, Vector2(7.0, 4.6))
 	await seconds(0.7)

@@ -163,11 +163,39 @@ mouse_filter = 2
 theme_override_constants/separation = 4
 script = ExtResource("3")
 
-[node name="Notes" type="Button" parent="Safe/Page/State/Rows"]
+[node name="Mind" type="VBoxContainer" parent="Safe/Page/State/Rows"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-size_flags_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Safe/Page/State/Rows/Mind"]
+layout_mode = 2
+text = "MENU_MIND"
+
+[node name="Thoughts" type="VBoxContainer" parent="Safe/Page/State/Rows/Mind"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("3")
+
+[node name="Read" type="HBoxContainer" parent="Safe/Page/State/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Story" type="Button" parent="Safe/Page/State/Rows/Read"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ListButton"
+text = "MENU_STORY"
+
+[node name="Notes" type="Button" parent="Safe/Page/State/Rows/Read"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
 theme_type_variation = &"ListButton"
 
 [node name="Controls" type="VBoxContainer" parent="Safe/Page/State/Rows"]

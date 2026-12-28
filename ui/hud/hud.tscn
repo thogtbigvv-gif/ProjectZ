@@ -171,6 +171,13 @@ layout_mode = 2
 theme_type_variation = &"Dim"
 horizontal_alignment = 1
 
+[node name="Mind" type="Label" parent="Safe/Time/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Dim"
+horizontal_alignment = 1
+
 [node name="Prompt" type="PanelContainer" parent="Safe"]
 unique_name_in_owner = true
 visible = false

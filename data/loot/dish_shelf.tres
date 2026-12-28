@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/items/borts.tres" id="borts"]
 [ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
 [ext_resource type="Resource" path="res://data/items/jam_jar.tres" id="jam_jar"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="flour"]
 
 [sub_resource type="Resource" id="entry_aaruul"]
 script = ExtResource("entry")
@@ -54,9 +55,14 @@ script = ExtResource("entry")
 item = ExtResource("jam_jar")
 weight = 1.0
 
+[sub_resource type="Resource" id="entry_flour"]
+script = ExtResource("entry")
+item = ExtResource("flour")
+weight = 2.0
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.25
 rolls_min = 1
 rolls_max = 2
-entries = Array[ExtResource("entry")]([SubResource("entry_aaruul"), SubResource("entry_boortsog"), SubResource("entry_milk_tea"), SubResource("entry_kitchen_knife"), SubResource("entry_frying_pan"), SubResource("entry_borts"), SubResource("entry_empty_bottle"), SubResource("entry_jam_jar")])
+entries = Array[ExtResource("entry")]([SubResource("entry_aaruul"), SubResource("entry_boortsog"), SubResource("entry_milk_tea"), SubResource("entry_kitchen_knife"), SubResource("entry_frying_pan"), SubResource("entry_borts"), SubResource("entry_empty_bottle"), SubResource("entry_jam_jar"), SubResource("entry_flour")])

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/sheet_metal.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"sheet_metal"
+name_key = "ITEM_SHEET_METAL"
+description_key = "ITEM_SHEET_METAL_DESC"
+category = 7
+rarity = 1
+icon = ExtResource("4")
+weight_kg = 2.4
+max_stack = 2
+grid_size = Vector2i(2, 2)

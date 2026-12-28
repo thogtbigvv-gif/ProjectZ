@@ -1,0 +1,97 @@
+{
+  "cell": 64,
+  "origin": [
+    32,
+    54
+  ],
+  "directions": [
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne"
+  ],
+  "actions": {
+    "idle": {
+      "frames": 6,
+      "fps": 4,
+      "loop": true,
+      "speed": 0
+    },
+    "walk": {
+      "frames": 8,
+      "fps": 11,
+      "loop": true,
+      "speed": 1.1
+    },
+    "run": {
+      "frames": 8,
+      "fps": 14,
+      "loop": true,
+      "speed": 2.4
+    },
+    "sit": {
+      "frames": 6,
+      "fps": 3,
+      "loop": true,
+      "speed": 0
+    },
+    "read": {
+      "frames": 6,
+      "fps": 2,
+      "loop": true,
+      "speed": 0
+    },
+    "draw": {
+      "frames": 6,
+      "fps": 5,
+      "loop": true,
+      "speed": 0
+    },
+    "play": {
+      "frames": 6,
+      "fps": 5,
+      "loop": true,
+      "speed": 0
+    },
+    "perch": {
+      "frames": 6,
+      "fps": 4,
+      "loop": true,
+      "speed": 0
+    },
+    "eat": {
+      "frames": 6,
+      "fps": 4,
+      "loop": true,
+      "speed": 0
+    },
+    "sleep": {
+      "frames": 4,
+      "fps": 1.5,
+      "loop": true,
+      "speed": 0
+    },
+    "hide": {
+      "frames": 4,
+      "fps": 6,
+      "loop": true,
+      "speed": 0
+    },
+    "hug": {
+      "frames": 4,
+      "fps": 2,
+      "loop": true,
+      "speed": 0
+    },
+    "sweep": {
+      "frames": 6,
+      "fps": 5,
+      "loop": true,
+      "speed": 0
+    }
+  }
+}

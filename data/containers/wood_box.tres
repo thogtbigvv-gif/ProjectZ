@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LootContainerType" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_container_type.gd" id="1"]
+[ext_resource type="Resource" path="res://data/loot/wood_box.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"wood_box"
+name_key = "CONTAINER_WOOD_BOX"
+columns = 6
+rows = 4
+capacity_kg = 60.0
+loot = ExtResource("2")

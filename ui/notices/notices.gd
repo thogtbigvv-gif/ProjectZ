@@ -13,6 +13,8 @@ const TOAST_WIDTH := 300.0
 const TOAST_WIDTH_TOUCH := 380.0
 
 var show_progress := true
+## What may need the place where messages usually stand.
+var panels: Array[WorldPanel] = []
 
 var _player: Player
 var _satiety_level := 2
@@ -20,6 +22,7 @@ var _hydration_level := 2
 var _rest_stage := RestComponent.Stage.RESTED
 var _was_limping := false
 var _is_raised := false
+var _is_at_top := false
 var _threat := Shelter.Threat.NONE
 var _look_left := 0.0
 var _cold_stage := BodyTemperatureComponent.Stage.WARM
@@ -64,11 +67,8 @@ func show_toast(text: String, level := Condition.Level.FINE) -> void:
 		if toast.get_meta(&"text") == text:
 			_toasts.remove_child(toast)
 			toast.queue_free()
-	var most := 1 if _is_raised else MOST_TOASTS
-	while _toasts.get_child_count() >= most:
-		var oldest := _toasts.get_child(0)
-		_toasts.remove_child(oldest)
-		oldest.queue_free()
+	_find_place()
+	_keep((1 if _is_at_top else MOST_TOASTS) - 1)
 	var toast := _make_toast(text, level)
 	_toasts.add_child(toast)
 	var tween := toast.create_tween()
@@ -88,19 +88,43 @@ func set_raised(is_raised: bool) -> void:
 	_is_raised = is_raised
 	if is_raised:
 		clear()                              # the bag itself says how things stand
-	_stack.anchor_top = 0.0 if is_raised else 1.0
-	_stack.anchor_bottom = _stack.anchor_top
-	_stack.offset_top = 0.0 if is_raised else FROM_BELOW
-	_stack.offset_bottom = _stack.offset_top
-	_stack.grow_vertical = Control.GROW_DIRECTION_END if is_raised else Control.GROW_DIRECTION_BEGIN
+	_find_place()
 	_threat = Shelter.Threat.HUNTED if is_raised else Shelter.Threat.NONE     # what one saw before is no news
 	_look_left = LOOK_SECONDS
 
 
 func clear() -> void:
-	for toast in _toasts.get_children():
-		_toasts.remove_child(toast)
-		toast.queue_free()
+	_keep(0)
+
+
+## Where messages stand; nowhere if there are none.
+func get_area() -> Rect2:
+	return _toasts.get_global_rect() if _toasts.get_child_count() > 0 else Rect2()
+
+
+## Only the newest `number` of them.
+func _keep(number: int) -> void:
+	while _toasts.get_child_count() > number:
+		var oldest := _toasts.get_child(0)
+		_toasts.remove_child(oldest)
+		oldest.queue_free()
+
+
+## Usually near the hands. While something else needs that place, at the top, one at a time:
+## a message must never lie over a button.
+func _find_place() -> void:
+	var usual := Rect2(_safe.global_position + Vector2(_safe.size.x / 2.0, _safe.size.y + FROM_BELOW), Vector2.ZERO).grow_individual(TOAST_WIDTH / 2.0, 24.0, TOAST_WIDTH / 2.0, 0.0)
+	var is_at_top := _is_raised or panels.any(func(panel: WorldPanel) -> bool: return panel.get_area().intersects(usual))
+	if is_at_top == _is_at_top:
+		return
+	_is_at_top = is_at_top
+	if is_at_top:
+		_keep(1)
+	_stack.anchor_top = 0.0 if is_at_top else 1.0
+	_stack.anchor_bottom = _stack.anchor_top
+	_stack.offset_top = 0.0 if is_at_top else FROM_BELOW
+	_stack.offset_bottom = _stack.offset_top
+	_stack.grow_vertical = Control.GROW_DIRECTION_END if is_at_top else Control.GROW_DIRECTION_BEGIN
 
 
 func _make_toast(text: String, level: Condition.Level) -> Control:
@@ -181,6 +205,7 @@ func _look_for_danger(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_find_place()
 	if _is_raised and is_instance_valid(_player):
 		_look_for_danger(delta)
 	_progress.visible = show_progress and is_instance_valid(_player) and _player.get_work_progress() >= 0.0

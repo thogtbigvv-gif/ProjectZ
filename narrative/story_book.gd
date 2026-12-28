@@ -1,0 +1,115 @@
+class_name StoryBook
+extends RefCounted
+## The chapters, what is on his mind in each of them, and the small things that happen on the
+## way, read from data/story/story.json. More of the story is more entries in that file.
+
+const FILE := "res://data/story/story.json"
+
+
+class Objective:
+	var id: StringName
+	var chapter := 0
+	## Translation key.
+	var text: String
+	## When it comes to his mind, and when it is off it again. See Conditions.
+	var when := []
+	var done := []
+	## See Story.run().
+	var does: Array[String] = []
+
+
+class Chapter:
+	var number := 0
+	var title: String
+	## Shown one after the other on the title card.
+	var pages: Array[String] = []
+	## When it begins.
+	var when := []
+	var does: Array[String] = []
+
+
+class Event:
+	var id: StringName
+	var when := []
+	## Chance per game hour that it happens while the conditions are met. 1 = at once.
+	var chance := 1.0
+	## Game hours before it may happen again, or 0 if it happens only once.
+	var again_hours := 0.0
+	var does: Array[String] = []
+
+
+static var _chapters: Array[Chapter] = []
+static var _objectives: Array[Objective] = []
+static var _cards: Dictionary = {}
+static var _events: Array[Event] = []
+
+
+static func get_chapters() -> Array[Chapter]:
+	_read()
+	return _chapters
+
+
+static func get_objectives() -> Array[Objective]:
+	_read()
+	return _objectives
+
+
+static func get_events() -> Array[Event]:
+	_read()
+	return _events
+
+
+static func find_chapter(number: int) -> Chapter:
+	for chapter in get_chapters():
+		if chapter.number == number:
+			return chapter
+	return null
+
+
+## Everything that was told up to a chapter, to be read again.
+static func get_pages_until(number: int) -> Array[String]:
+	var pages: Array[String] = []
+	for chapter in get_chapters():
+		if chapter.number <= number:
+			pages.append_array(chapter.pages)
+	return pages
+
+
+## Pages of a card that belongs to no chapter.
+static func get_card(id: String) -> Array[String]:
+	_read()
+	var pages: Array[String] = []
+	pages.assign(_cards[id])
+	return pages
+
+
+static func _read() -> void:
+	if not _chapters.is_empty():
+		return
+	var data: Dictionary = (load(FILE) as JSON).data
+	_cards = data.cards
+	for entry: Dictionary in data.chapters:
+		var chapter := Chapter.new()
+		chapter.number = int(entry.number)
+		chapter.title = entry.title
+		chapter.pages.assign(entry.pages)
+		chapter.when = entry.get("when", [])
+		chapter.does.assign(entry.get("does", []))
+		_chapters.append(chapter)
+	for entry: Dictionary in data.objectives:
+		var objective := Objective.new()
+		objective.id = StringName(entry.id)
+		objective.chapter = int(entry.chapter)
+		objective.text = "OBJECTIVE_" + (entry.id as String).to_upper()
+		objective.when = entry.get("when", [])
+		objective.done = entry.get("done", [])
+		objective.does.assign(entry.get("does", []))
+		_objectives.append(objective)
+	for entry: Dictionary in data.events:
+		var event := Event.new()
+		event.id = StringName(entry.id)
+		event.when = entry.get("when", [])
+		event.chance = entry.get("chance", 1.0)
+		event.again_hours = entry.get("again", 0.0)
+		event.does.assign(entry.get("does", []))
+		_events.append(event)

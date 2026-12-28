@@ -8,6 +8,8 @@ extends Interactable
 @export_range(0, 1) var quality := 1.0
 ## What blankets or upholstery are worth, in degrees.
 @export var bedding := 7.0
+## Blankets that somebody added.
+var extra_bedding := 0.0
 @export_group("Shelter")
 ## Share of the wind that it keeps off whoever is within `shelter_m`.
 @export_range(0, 1) var shelter := 0.0

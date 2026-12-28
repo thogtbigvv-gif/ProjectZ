@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/juice_carton.tres" id="juice_carton"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://data/items/frozen_buuz.tres" id="frozen_buuz"]
+
+[sub_resource type="Resource" id="entry_juice_carton"]
+script = ExtResource("entry")
+item = ExtResource("juice_carton")
+weight = 4.0
+
+[sub_resource type="Resource" id="entry_water_bottle"]
+script = ExtResource("entry")
+item = ExtResource("water_bottle")
+weight = 4.0
+
+[sub_resource type="Resource" id="entry_frozen_buuz"]
+script = ExtResource("entry")
+item = ExtResource("frozen_buuz")
+weight = 5.0
+count_min = 2
+count_max = 4
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.0
+rolls_min = 3
+rolls_max = 3
+entries = Array[ExtResource("entry")]([SubResource("entry_juice_carton"), SubResource("entry_water_bottle"), SubResource("entry_frozen_buuz")])

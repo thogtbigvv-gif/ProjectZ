@@ -6,8 +6,8 @@ const FIXTURE_2 := "res://tests/data/save_v2.json"
 const FIXTURE_3 := "res://tests/data/save_v3.json"
 const IDS := "res://tests/data/entity_ids.txt"
 ## In a new world with normal rules, and with the most.
-const ZOMBIES := 10
-const ZOMBIES_MANY := 17
+const ZOMBIES := 11
+const ZOMBIES_MANY := 19
 const WALKER := "res://entities/zombie/walker.tres"
 
 
@@ -302,7 +302,8 @@ func test_untouched_containers_keep_their_loot() -> void:
 	main.load_game()
 	check(SandboxSettings.active.world_seed == 77, "same world")
 	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
-		check(not container.is_opened(), "still closed")
+		if not main.sister.home.building.is_ancestor_of(container):      # they know what they have at home
+			check(not container.is_opened(), "%s: still closed" % EntityId.of(container))
 		check(container.get_grid().to_array() == seen[EntityId.of(container)], "%s holds the same" % EntityId.of(container))
 
 
@@ -317,7 +318,7 @@ func test_changing_games_leaves_nothing_behind() -> void:
 		await seconds(0.2)
 		check(get_tree().get_node_count_in_group(&"player") == 1, "one player")
 		check(get_tree().get_node_count_in_group(&"zombies") == ZOMBIES, "as many zombies as in a new world, not %d" % get_tree().get_node_count_in_group(&"zombies"))
-		check(NoiseBus.noise_made.get_connections().size() == ZOMBIES, "nobody else listens")
+		check(NoiseBus.noise_made.get_connections().size() == ZOMBIES + 1, "only they and the sister listen")
 	key(KEY_D, true)
 	var from := main.player.global_position
 	await seconds(0.5)
@@ -367,7 +368,7 @@ func test_a_real_save_from_version_1_loads() -> void:
 	check(main.clock.day == 1 and main.clock.hour < 10.1, "the first morning: day %d %s" % [main.clock.day, main.clock.get_time_text()])
 	check(player.body_temperature.stage == BodyTemperatureComponent.Stage.WARM, "warm")
 	check(main.weather.type.wind < 0.5, "calm weather")
-	check(get_tree().get_nodes_in_group(&"heat_sources").all(func(fire: HeatSource) -> bool: return not fire.is_burning), "no fires")
+	check(get_tree().get_nodes_in_group(&"heat_sources").all(func(fire: HeatSource) -> bool: return fire.is_burning == (fire is HomeStove)), "no fires but the one at home")
 	check(get_tree().get_nodes_in_group(&"windows").all(func(window: WindowPane) -> bool: return not window.is_broken), "whole windows")
 
 

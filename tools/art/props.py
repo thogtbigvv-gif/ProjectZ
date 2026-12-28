@@ -13,11 +13,12 @@ from pathlib import Path
 import numpy as np
 
 import noise
+import props_family
 import props_homes
 import props_street
 from prop_kit import I, _axis_part, _front, mat, n3, rusty, text_mask, wall_prop
 from render import TILE, Part, box, cone, cut, cylinder, despeckle, ellipsoid, limb, moved, render, tile_part, union, yaw_basis
-from tiles import DOOR_H, DOOR_W, THICK, WALL_H
+from tiles import DOOR_H, DOOR_W, FENCE_H, THICK, WALL_H
 
 
 # --- gers -----------------------------------------------------------------------------
@@ -633,8 +634,8 @@ def fire_barrel():
 def door_leaf(axis, style, state):
     """`state`: closed, damaged, open or broken (rubble on the floor)."""
     s0 = (TILE - DOOR_W) / 2 + 0.07
-    w, h, t = DOOR_W - 0.14, (1.42 if style == "ger" else DOOR_H - 0.08), 0.05
-    name = {"wood": "wood", "steel": "blue", "ger": "orange"}[style]
+    w, h, t = DOOR_W - 0.14, {"ger": 1.42, "gate": FENCE_H - 0.10}.get(style, DOOR_H - 0.08), 0.05
+    name = {"wood": "wood", "steel": "blue", "ger": "orange", "gate": "greywood"}[style]
     if state == "broken":
         light = style != "steel"
         rng = np.random.default_rng(4 if light else 5)
@@ -670,6 +671,10 @@ def door_leaf(axis, style, state):
             knot = f & (d < 0.15) & (d > 0.06)
             r[knot], b[knot] = I["sash"], 0.4
             b[f & (c < 0.018)] -= 1.6
+        elif style == "gate":
+            b[f & (((a * 6.2) % 1) < 0.16)] -= 1.6
+            brace = f & ((np.abs(z - 0.28) < 0.06) | (np.abs(z - 1.20) < 0.06) | (np.abs(z - 0.28 - (a - 0.06) * 1.12) < 0.07) & (z < 1.2))
+            r[brace], b[brace] = I["wood"], 0.7
         else:
             rust = n3(q, 7, 3) > 0.66
             r[rust], b[rust] = I["rust"], 0.2
@@ -768,19 +773,19 @@ for _a in ("n", "w"):
     CATALOGUE[f"door_{_a}_boards"] = lambda a=_a: door_boards(a)
     for _e in (0, 1):
         CATALOGUE[f"balcony_{'glazed' if _e else 'open'}_{_a}"] = lambda a=_a, e=_e: balcony(a, bool(e))
-    for _s in ("wood", "steel", "ger"):
+    for _s in ("wood", "steel", "ger", "gate"):
         for _o in ("closed", "open", "damaged", "broken"):
             CATALOGUE[f"door_{_s}_{_a}_{_o}"] = lambda a=_a, s=_s, o=_o: door_leaf(a, s, o)
 CATALOGUE.update(props_homes.CATALOGUE)
 CATALOGUE.update(props_street.CATALOGUE)
+CATALOGUE.update(props_family.CATALOGUE)
 
 
 def make(args):
     name, out = args
     spec = CATALOGUE[name]()
-    w, h, ox, oy = 340, 340, 170, 230
-    reach = 12.0
-    res = render(spec["parts"], w, h, ox, oy, reach=reach, steps=110, shadows=not spec.get("no_shadow"), outline=0.8,
+    w, h, ox, oy, reach, steps = spec.get("canvas", (340, 340, 170, 230, 12.0, 110))
+    res = render(spec["parts"], w, h, ox, oy, reach=reach, steps=steps, shadows=not spec.get("no_shadow"), outline=0.8,
                  clip_ground=not spec.get("wall"), ambient=0.42, diffuse=0.50)
     img = despeckle(res.image())
     meta = {k: spec[k] for k in ("size", "circle", "slice", "height", "sight", "fade", "wall", "slice_wall", "tiles", "solids") if k in spec}

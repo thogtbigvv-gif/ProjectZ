@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/sister/sister.gd" id="1"]
+[ext_resource type="Script" path="res://components/directional_animator.gd" id="3"]
+[ext_resource type="SpriteFrames" path="res://assets/prototype/characters/sister/sister_frames.tres" id="4"]
+[ext_resource type="Texture2D" path="res://assets/prototype/fx/blob_shadow.png" id="5"]
+[ext_resource type="Script" path="res://entities/sister/sister_needs.gd" id="6"]
+[ext_resource type="Material" path="res://fx/moonlit.tres" id="7"]
+[ext_resource type="Script" path="res://entities/sister/sister_senses.gd" id="8"]
+[ext_resource type="Script" path="res://entities/sister/sister_mind.gd" id="9"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="10"]
+
+[sub_resource type="ConvexPolygonShape2D" id="reach"]
+points = PackedVector2Array(12.000, 0.000, 8.485, 4.243, 0.000, 6.000, -8.485, 4.243, -12.000, 0.000, -8.485, -4.243, 0.000, -6.000, 8.485, -4.243)
+
+[node name="Sister" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 0
+motion_mode = 1
+script = ExtResource("1")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+light_mask = 3
+z_index = -9
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("5")
+
+[node name="Animator" type="AnimatedSprite2D" parent="."]
+material = ExtResource("7")
+light_mask = 3
+sprite_frames = ExtResource("4")
+animation = &"idle_s"
+centered = false
+offset = Vector2(-32, -54)
+script = ExtResource("3")
+
+[node name="Needs" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="Senses" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="Mind" type="Node" parent="."]
+script = ExtResource("9")
+
+[node name="Interactable" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("10")
+prompt_key = "ACTION_TALK_TO_HER"
+label_height = 38.0
+
+[node name="Shape" type="CollisionShape2D" parent="Interactable"]
+shape = SubResource("reach")

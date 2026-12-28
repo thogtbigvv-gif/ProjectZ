@@ -11,6 +11,9 @@ extends Interactable
 ## How much is left of it. 1 = nobody has been here, 0.3 = others came first.
 @export_range(0, 2) var stock := 1.0
 
+## The family's own: nobody searches it, one knows what is in it.
+var is_familiar := false
+
 var _grid: InventoryGrid
 
 
@@ -32,6 +35,8 @@ func get_action() -> String:
 
 func get_subject() -> String:
 	var title := tr(type.name_key)
+	if is_familiar and not is_spent():
+		return title
 	return "%s (%s)" % [title, tr("CONTAINER_EMPTY" if is_spent() else "CONTAINER_SEARCHED")] if is_opened() else title
 
 

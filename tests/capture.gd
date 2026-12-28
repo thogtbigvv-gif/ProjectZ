@@ -65,6 +65,25 @@ const SHOTS := {
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
 	reader = {tile = Vector2(20.0, 20.0), stage = "reader"},
 	rules = {tile = Vector2(20.0, 20.0), stage = "rules"},
+	home_street = {tile = Vector2(47.0, 24.0)},
+	home_yard = {tile = Vector2(52.6, 32.6)},
+	home = {tile = Vector2(46.6, 31.6)},
+	home_children = {tile = Vector2(44.5, 28.6)},
+	home_store = {tile = Vector2(50.0, 28.6)},
+	home_night = {tile = Vector2(46.6, 31.6), hour = 22.0, stage = "fires"},
+	home_out_night = {tile = Vector2(53.0, 32.2), hour = 21.0, stage = "fires"},
+	neighbour = {tile = Vector2(50.0, 15.2)},
+	sister = {tile = Vector2(45.6, 31.9), stage = "sister"},
+	sister_give = {tile = Vector2(45.6, 31.9), stage = "sister_give"},
+	sister_ask = {tile = Vector2(45.6, 31.9), hour = 17.0, stage = "sister_ask"},
+	talk = {tile = Vector2(45.6, 31.9), hour = 18.5, stage = "talk"},
+	home_stove = {tile = Vector2(46.9, 31.2), stage = "home_stove"},
+	stove_cook = {tile = Vector2(46.9, 31.2), stage = "stove_cook"},
+	work = {tile = Vector2(50.2, 31.0), stage = "work"},
+	built = {tile = Vector2(52.6, 32.6), stage = "built"},
+	improved = {tile = Vector2(46.6, 31.6), stage = "built"},
+	card = {tile = Vector2(46.6, 31.6), stage = "card"},
+	mind = {tile = Vector2(46.6, 31.6), stage = "mind"},
 	dead = {tile = Vector2(20.0, 20.0), stage = "dead"},
 }
 
@@ -84,12 +103,15 @@ func _ready() -> void:
 	var main := (load("res://main/main.tscn") as PackedScene).instantiate() as Main
 	main.first_settings = SandboxSettings.new()
 	add_child(main)
-	await get_tree().physics_frame
+	for _i in 3:
+		await get_tree().process_frame
+	main.card.close()                        # the prologue has its own picture
 	RenderingServer.render_loop_enabled = false
 	for shot: String in SHOTS:
 		if not only.is_empty() and shot not in only:
 			continue
 		var info: Dictionary = SHOTS[shot]
+		main.card.close()
 		main.set_paused(false)
 		main.clock.minutes = info.get("hour", 11.0) * 60.0
 		main.weather.set_type(WeatherType.find(StringName(info.get("weather", "overcast"))), 100.0, true)
@@ -118,6 +140,58 @@ func _stage(main: Main, stage: String) -> void:
 	var at := main.player.global_position
 	var config := load("res://entities/zombie/walker.tres") as ZombieConfig
 	match stage:
+		"sister", "sister_give", "sister_ask", "talk":
+			for id: StringName in [&"canned_beef", &"chocolate", &"crayons", &"toy_horse", &"aaruul", &"boortsog", &"hot_soup"]:
+				main.player.inventory.grid.add(ItemDatabase.make(id))
+			main.sister.mind.begin(&"read")
+			main.sister.appear_at(main.sister.mind.spot)
+			for _i in 30:
+				await get_tree().physics_frame
+			main.player.global_position = PathFollower.nearest_walkable(main.player, main.sister.global_position + Iso.to_screen(Vector2(1.0, 0.2)))
+			main.player.reset_physics_interpolation()
+			main.camera.snap_to_target()
+			main.sister.needs.satiety = 34.0
+			main.sister.needs.joy = 58.0
+			main.sister.needs.refresh()
+			main.speech.clear()
+			main.sister_panel.close()
+			if stage == "talk":
+				main.sister.mind.hold()
+				var line: DialogueLine = null
+				while line == null or line.choices.is_empty():
+					line = main.story.book.pick(&"talk", Facts.of(main), main.clock.minutes)
+					main.story.book.remember(line, main.clock.minutes)
+				main.talk_panel.show_line(line, "SPEAKER_HER")
+				while main.talk_panel.get_node(^"%Next").visible:
+					main.talk_panel.go_on()
+				return
+			main.sister_panel.open(main.sister)
+			if stage == "sister_give":
+				main.sister_panel.press("give")
+				main.sister_panel.press("give_crayons")
+			elif stage == "sister_ask":
+				main.sister_panel.press("ask")
+		"home_stove", "stove_cook":
+			for id: StringName in [&"borts", &"flour", &"firewood", &"instant_noodles"]:
+				main.player.inventory.grid.add(ItemDatabase.make(id))
+			main.player.stove_opened.emit(main.sister.home.get_stove())
+			if stage == "stove_cook":
+				main.stove_panel.press("cook_soup_borts")
+		"work":
+			for id: StringName in [&"wooden_plank", &"nails", &"felt", &"sheet_metal"]:
+				main.player.inventory.grid.add(ItemDatabase.make(id))
+			main.player.toolbox_opened.emit(main.sister.home.building.find_children("*", "Toolbox", true, false)[0])
+			main.work_panel.press("build_door")
+		"built":
+			for upgrade in Home.get_upgrades():
+				for _level in upgrade.levels:
+					main.sister.home.build(upgrade)
+		"card":
+			main.story.card_wanted.emit("CHAPTER_2", StoryBook.find_chapter(2).pages)
+			await get_tree().create_timer(1.0).timeout
+		"mind":
+			main.story.look(5.0)
+			main.set_paused(true)
 		"trouble":                              # everything is running low at once
 			_arm(main.player, &"axe")
 			main.player.inventory.get_equipped(ItemDefinition.Slot.HAND).durability *= 0.12

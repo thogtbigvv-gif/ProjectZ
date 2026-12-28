@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/roast_hare.png" id="4"]
+[ext_resource type="Script" path="res://items/properties/consumable_properties.gd" id="consumable"]
+
+[sub_resource type="Resource" id="consumable"]
+script = ExtResource("consumable")
+satiety = 30.0
+hydration = 2.0
+health = 0.0
+warmth = 8.0
+use_seconds = 2.0
+action_key = "ACTION_EAT"
+
+[resource]
+script = ExtResource("1")
+id = &"roast_hare"
+name_key = "ITEM_ROAST_HARE"
+description_key = "ITEM_ROAST_HARE_DESC"
+category = 0
+icon = ExtResource("4")
+weight_kg = 0.35
+max_stack = 3
+properties = Array[ExtResource("3")]([SubResource("consumable")])

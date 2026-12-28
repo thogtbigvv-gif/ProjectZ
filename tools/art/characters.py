@@ -123,11 +123,9 @@ def survivor(p: Pose) -> list[Part]:
         b = np.full(len(q), 0.15)
         fwd = q[:, 0] > 0.06
         eyes = fwd & (np.abs(np.abs(q[:, 1]) - 0.052) < 0.022) & (np.abs(q[:, 2] - 0.012) < 0.022)
-        stubble = fwd & (q[:, 2] < -0.055)
         hair = (q[:, 0] < -0.01) & (q[:, 2] > -0.09)
         r[hair] = pal.INDEX["dark"]
         r[eyes], b[eyes] = pal.INDEX["dark"], -3
-        b[stubble] = -1.0
         return r, b
 
     def beanie(q, n):
@@ -225,6 +223,100 @@ def walker(p: Pose) -> list[Part]:
     return parts
 
 
+CHILD = 0.66                          # size of a seven-year-old next to the grown-up skeleton
+CHILD_HEAD = 1.52                     # her head is as large as an adult's
+
+
+def _shrunk(part: Part, size=CHILD) -> Part:
+    """The same part, smaller, towards the ground between the feet. Its material does not notice."""
+    mat = part.mat if not callable(part.mat) else (lambda q, n, m=part.mat: m(q / size, n))
+    return replace(part, sdf=lambda q, f=part.sdf: f(q / size) * size, mat=mat, pos=part.pos * size)
+
+
+def sister(p: Pose) -> list[Part]:
+    """The little sister: knitted dress, felt boots, two braids with red ribbons.
+    `extra` may hold what she is busy with: blanket, book, toy, paper, bowl or broom."""
+    g = solve(p)
+    j, tb, hb = g.f, g.torso_basis, g.head_basis
+    head = g.neck + (g.head - g.neck) * 1.42
+    prop = p.extra.get("with", "")
+
+    def knit(q, n):
+        band = np.abs(q[:, 2] - 0.20) < 0.030
+        collar = q[:, 2] > 0.52
+        return np.where(band, pal.INDEX["red"], np.where(collar, pal.INDEX["white"], pal.INDEX["sash"])), np.where(band, 0.9, 0.35)
+
+    def skirt(q, n):
+        return _const("sash", len(q)), np.where(((np.arctan2(q[:, 1], q[:, 0] + 0.001) * 3.4) % 1) < 0.25, -0.6, 0.25)
+
+    def face(q, n):
+        r = _const("skin", len(q))
+        b = np.full(len(q), 0.75)
+        fwd = q[:, 0] > 0.05
+        eyes = fwd & (np.abs(np.abs(q[:, 1]) - 0.054) < 0.017) & (np.abs(q[:, 2] + 0.004) < 0.026)
+        cheeks = fwd & (np.abs(np.abs(q[:, 1]) - 0.078) < 0.026) & (np.abs(q[:, 2] + 0.052) < 0.020)
+        parting = (np.abs(q[:, 1]) < 0.010) & (q[:, 2] > 0.06)
+        hair = (q[:, 0] < 0.015) & (q[:, 2] > -0.10) | (q[:, 2] > 0.062)
+        r[hair], b[hair] = pal.INDEX["dark"], np.where(parting, -0.8, 0.9)[hair]
+        r[cheeks & ~hair], b[cheeks & ~hair] = pal.INDEX["red"], 1.4
+        r[eyes & ~hair], b[eyes & ~hair] = pal.INDEX["dark"], -3 if not p.extra.get("asleep") else 1.5
+        return r, b
+
+    skull = ellipsoid((0.135, 0.138, 0.150))
+    parts = [Part(lambda q: skull(q / CHILD_HEAD) * CHILD_HEAD, lambda q, n: face(q / CHILD_HEAD, n), head, hb)]
+    for s in (-1, 1):
+        root = head - hb[0] * 0.07 + hb[1] * s * 0.195 - hb[2] * 0.04
+        end = root - hb[2] * 0.27 + hb[1] * s * 0.035 - hb[0] * 0.01 if p.fall < 0.5 else root - hb[2] * 0.02 + hb[1] * s * 0.16 + hb[0] * 0.02
+        parts.append(Part(limb(root, end, 0.052, 0.036), "dark"))
+        parts.append(Part(moved(ellipsoid((0.075, 0.070, 0.050)), root), "red"))
+        parts.append(Part(moved(ellipsoid((0.046, 0.046, 0.034)), end), "red"))
+    parts.append(Part(union(moved(ellipsoid((0.135, 0.175, 0.29)), (0, 0, 0.31)), moved(ellipsoid((0.145, 0.175, 0.17)), (0, 0, 0.06)), k=0.08), knit, g.pelvis, tb))
+    hems = []
+    for s in ("l", "r"):
+        hems.append(limb(j[f"hip_{s}"], j[f"hip_{s}"] + (j[f"knee_{s}"] - j[f"hip_{s}"]) * 0.62, 0.135, 0.165))
+        parts.append(Part(limb(j[f"sh_{s}"], j[f"el_{s}"], 0.080, 0.072), "sash"))
+        el, ha = j[f"el_{s}"], j[f"ha_{s}"]
+        parts.append(Part(limb(el, el + (ha - el) * 0.86, 0.072, 0.070), "sash"))
+        parts.append(Part(moved(ellipsoid((0.066, 0.066, 0.068)), ha + (ha - el) * 0.14), "skin"))
+        parts.append(Part(limb(j[f"knee_{s}"], j[f"ankle_{s}"], 0.084, 0.080), "jeans"))
+        shaft = j[f"ankle_{s}"] + (j[f"knee_{s}"] - j[f"ankle_{s}"]) * 0.45
+        parts.append(Part(union(limb(shaft, j[f"ankle_{s}"], 0.090, 0.088), limb(j[f"ankle_{s}"], j[f"toe_{s}"], 0.088, 0.070)), "felt"))
+    parts.append(Part(union(*hems, k=0.10), skirt))
+    hands = (j["ha_l"] + j["ha_r"]) / 2
+    fwd = np.array([1.0, 0, 0])
+    if prop == "blanket":
+        def patches(q, n):
+            c = (np.floor(q[:, 0] * 5.5) + np.floor(q[:, 1] * 5.5)) % 3
+            return np.choose(c.astype(int), [pal.INDEX["red"], pal.INDEX["ornament"], pal.INDEX["straw"]]), np.full(len(q), 0.6)
+        lift = 0.03 * p.extra.get("breath", 0.0)
+        parts.append(Part(moved(ellipsoid((0.98, 0.40, 0.25 + lift)), (0.30, 0, 0.09)), patches))
+        parts.append(Part(moved(ellipsoid((0.24, 0.36, 0.10)), (-0.86, 0, 0.0)), "white"))
+    elif prop == "book":
+        open_book = union(*[lambda q, s=s: box((0.24, 0.19, 0.022))(np.stack([q[:, 0], q[:, 1] * 0.95 - s * 0.095 + 0 * q[:, 2], q[:, 2] - np.abs(q[:, 1]) * 0.30], -1)) for s in (-1, 1)])
+        parts.append(Part(open_book, lambda q, n: (np.where(n[:, 2] > 0.3, pal.INDEX["white"], pal.INDEX["red"]), np.where(((q[:, 0] * 22) % 1) < 0.35, -0.2, 1.0)), hands + fwd * 0.07 + np.array([0, 0, 0.02])))
+    elif prop == "toy":
+        horse = union(limb((-0.10, 0, 0.14), (0.09, 0, 0.14), 0.05), limb((0.09, 0, 0.15), (0.16, 0, 0.25), 0.035), limb((0.16, 0, 0.25), (0.22, 0, 0.23), 0.028),
+                      *[limb((x, y, 0.12), (x, y, 0.02), 0.020) for x in (-0.09, 0.08) for y in (-0.03, 0.03)])
+        parts.append(Part(horse, "pack", j["ha_r"] + fwd * 0.10 - np.array([0, 0, 0.13 - p.extra.get("hop", 0.0)])))
+    elif prop == "paper":
+        def picture(q, n):
+            r, b = _const("white", len(q)), np.full(len(q), 0.9)
+            sun = np.hypot(q[:, 0] - 0.08, q[:, 1] - 0.09) < 0.04
+            home = (np.abs(q[:, 0] + 0.05) < 0.05) & (np.abs(q[:, 1] + 0.05) < 0.06)
+            r[sun], r[home] = pal.INDEX["orange"], pal.INDEX["blue"]
+            return r, b
+        parts.append(Part(box((0.32, 0.36, 0.014)), picture, np.array([hands[0] + 0.05, 0.02, 0.012])))
+        parts.append(Part(limb(j["ha_r"], j["ha_r"] + np.array([0.05, 0, -0.07]), 0.016), "red"))
+    elif prop == "bowl":
+        parts.append(Part(cut(moved(ellipsoid((0.105, 0.105, 0.085)), (0, 0, 0)), moved(box((0.4, 0.4, 0.1)), (0, 0, 0.09))), "ornament", j["ha_l"] + fwd * 0.09 + np.array([0, 0, 0.04])))
+    elif prop == "broom":
+        top = hands + np.array([-0.10, 0, 0.30])
+        foot = np.array([hands[0] + 0.30, hands[1] + p.extra.get("sweep", 0.0), 0.06])
+        parts.append(Part(limb(top, foot, 0.020), "wood"))
+        parts.append(Part(limb(foot + (top - foot) * 0.16, foot, 0.035, 0.085), "straw"))
+    return [_shrunk(q) for q in parts]
+
+
 # --- animation --------------------------------------------------------------------
 def _gait(t, a, k0, k1):
     hips = (a * sin(t), a * sin(t + pi))
@@ -316,6 +408,74 @@ def zb_stagger(u):
                 elbows=(0.5, 0.6), spread=(0.55 * w + 0.1, 0.65 * w + 0.1), head_pitch=-0.25 * w, head_roll=0.2)
 
 
+# The little sister. Sitting means on the floor, legs in front; `perch` is for chairs.
+def si_idle(t):
+    b = sin(t)
+    return Pose(lean=0.02, roll=0.04 * b, hips=(0.03, -0.03), shoulders=(0.05 + 0.05 * b, 0.05 - 0.05 * b), elbows=(0.35, 0.35), spread=(0.20, 0.20), head_roll=0.07 * b)
+
+
+def si_walk(t):
+    h, k = _gait(t, 0.52, 0.10, 0.85)
+    return Pose(lean=0.05, roll=0.05 * sin(t), twist=0.12 * sin(t), hips=h, knees=k, shoulders=(-0.55 * sin(t), 0.55 * sin(t)), elbows=(0.35, 0.35), spread=(0.22, 0.22), lift=0.03 * abs(cos(t)))
+
+
+def si_run(t):
+    h, k = _gait(t, 0.75, 0.22, 1.45)
+    return Pose(lean=0.26, twist=0.16 * sin(t), hips=(h[0] + 0.12, h[1] + 0.12), knees=k, shoulders=(-0.9 * sin(t), 0.9 * sin(t)), elbows=(1.3, 1.3), spread=(0.24, 0.24),
+                head_pitch=-0.10, lift=0.06 * abs(cos(t)))
+
+
+def _on_floor(**kw):
+    return Pose(**(dict(lean=0.05, hips=(1.42, 1.50), knees=(0.55, 0.30), spread=(0.16, 0.16)) | kw))
+
+
+def si_sit(t):
+    b = sin(t)
+    return _on_floor(roll=0.05 * b, shoulders=(0.30, 0.30), elbows=(0.35, 0.35), head_roll=0.12 * b, head_pitch=0.04)
+
+
+def si_read(t):
+    turn = max(0.0, sin(t) - 0.6) * 2.2
+    return _on_floor(lean=0.12, shoulders=(0.62, 0.62 + 0.25 * turn), elbows=(0.95, 0.95 - 0.3 * turn), spread=(0.02, 0.02), head_pitch=0.32, head_roll=0.05 * sin(t), extra={"with": "book"})
+
+
+def si_draw(t):
+    return _on_floor(lean=0.50, hips=(1.25, 1.30), knees=(2.72, 2.72), shoulders=(0.55, 0.62 + 0.10 * sin(t * 2)), elbows=(0.25, 0.35 + 0.12 * cos(t)), spread=(0.30, 0.05 + 0.10 * sin(t)), head_pitch=0.30, extra={"with": "paper"})
+
+
+def si_play(t):
+    hop = 0.10 * abs(sin(t))
+    return _on_floor(lean=0.22, shoulders=(0.35, 0.80 + 0.2 * sin(t)), elbows=(0.30, 0.45), spread=(0.25, 0.10), head_pitch=0.20, head_roll=0.10 * sin(t), extra={"with": "toy", "hop": hop})
+
+
+def si_perch(t):
+    b = sin(t)
+    return Pose(lean=0.06, hips=(1.50, 1.50), knees=(1.35 + 0.18 * b, 1.35 - 0.18 * b), shoulders=(0.45, 0.45), elbows=(0.5, 0.5), spread=(0.12, 0.12), head_roll=0.08 * b)
+
+
+def si_eat(u):
+    up = [0.0, 0.5, 1.0, 1.0, 0.5, 0.0][int(u)]
+    return Pose(lean=0.12, hips=(1.50, 1.50), knees=(1.4, 1.4), shoulders=(0.70, 0.55 + 0.45 * up), elbows=(1.25, 0.85 + 1.15 * up), spread=(0.02, 0.10), head_pitch=0.16 - 0.10 * up, extra={"with": "bowl"})
+
+
+def si_sleep(t):
+    return Pose(lean=0.0, hips=(0.10, 0.30), knees=(0.3, 0.6), shoulders=(0.05, 0.05), elbows=(0.1, 0.1), spread=(0.05, 0.05), fall=1.0, head_roll=0.25, extra={"with": "blanket", "asleep": True, "breath": sin(t)})
+
+
+def si_hide(t):
+    shake = 0.05 * sin(t * 2)
+    return Pose(lean=0.62, roll=shake, hips=(1.95, 1.95), knees=(2.35, 2.35), shoulders=(1.9, 1.9), elbows=(2.0, 2.0), spread=(0.30, 0.30), head_pitch=0.35, head_roll=shake)
+
+
+def si_hug(t):
+    return Pose(lean=0.14, roll=0.03 * sin(t), hips=(0.08, 0.02), shoulders=(1.25, 1.25), elbows=(0.55, 0.55), spread=(0.18, 0.18), head_pitch=0.02, head_roll=0.18)
+
+
+def si_sweep(t):
+    s = sin(t)
+    return Pose(lean=0.16, twist=0.25 * s, hips=(0.15, -0.12), shoulders=(0.75, 0.95), elbows=(0.55, 0.75), spread=(0.02, 0.02), head_pitch=0.18, extra={"with": "broom", "sweep": 0.20 * s})
+
+
 CYC = 2 * pi
 # action: (pose function, frames, fps, loops, reference ground speed m/s or 0)
 SETS = {
@@ -325,6 +485,11 @@ SETS = {
     "walker": (walker, {
         "idle": (zb_idle, 4, 3, True, 0), "walk": (zb_walk, 8, 6, True, 0.6), "chase": (zb_chase, 8, 9, True, 1.35),
         "attack": (zb_attack, 6, 9, False, 0), "stagger": (zb_stagger, 4, 8, False, 0), "death": (zb_death, 6, 10, False, 0)}),
+    "sister": (sister, {
+        "idle": (si_idle, 6, 4, True, 0), "walk": (si_walk, 8, 11, True, 1.1), "run": (si_run, 8, 14, True, 2.4),
+        "sit": (si_sit, 6, 3, True, 0), "read": (si_read, 6, 2, True, 0), "draw": (si_draw, 6, 5, True, 0), "play": (si_play, 6, 5, True, 0),
+        "perch": (si_perch, 6, 4, True, 0), "eat": (si_eat, 6, 4, True, 0), "sleep": (si_sleep, 4, 1.5, True, 0), "hide": (si_hide, 4, 6, True, 0),
+        "hug": (si_hug, 4, 2, True, 0), "sweep": (si_sweep, 6, 5, True, 0)}),
 }
 
 
@@ -418,7 +583,12 @@ def frame(args):
 
 
 def build_all(out: Path, only=None, pool=None):
+    """`only` is a list of actions, held things, or names of characters."""
+    who = [o for o in only or [] if o in SETS]
+    only = [o for o in only or [] if o not in SETS] or None
     for name, (_, actions) in SETS.items():
+        if who and name not in who:
+            continue
         meta = {"cell": CELL, "origin": ORIGIN, "directions": DIRS, "actions": {}}
         (out / name).mkdir(parents=True, exist_ok=True)
         for action, (_, n, fps, loop, speed) in actions.items():
@@ -432,7 +602,7 @@ def build_all(out: Path, only=None, pool=None):
             sheet.save(out / name / f"{action}.png", optimize=True)
         (out / name / "sheet.json").write_text(json.dumps(meta, indent=2) + "\n")
         print("character", name)
-    if not only or "held" in only or any(o in HELD for o in only):
+    if not who and (not only or "held" in only or any(o in HELD for o in only)):
         build_held(out / "held", pool)
 
 

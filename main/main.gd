@@ -6,19 +6,25 @@ extends Node
 @export var district_scene: PackedScene
 @export var player_scene: PackedScene
 @export var zombie_scene: PackedScene
+@export var sister_scene: PackedScene
 ## What a new survivor has in their pockets: item ID -> number.
 @export var starting_kit: Dictionary[StringName, int] = {&"water_bottle": 1, &"boortsog": 2, &"bandage": 1, &"flashlight": 1, &"lighter": 1}
 
 var district: District
 var player: Player
+var sister: Sister
 
 ## Rules of the very first game, before there is a save. Null = the normal ones in a
 ## random world.
 var first_settings: SandboxSettings
+## False for tests about something else: no prologue, and the sister needs nothing.
+var has_story := true
 
 var _touch_mode := false
 ## Who dealt the last blow, or null if it was hunger or cold.
 var _last_blow_by: Node2D
+## The sister is gone. There is nothing left to save.
+var _is_over := false
 
 @onready var item_drops: ItemDrops = $ItemDrops
 @onready var clock: GameClock = $Clock
@@ -30,6 +36,14 @@ var _last_blow_by: Node2D
 @onready var notices: Notices = $Notices
 @onready var note_panel: NotePanel = $NotePanel
 @onready var rest_panel: RestPanel = $RestPanel
+@onready var sister_panel: SisterPanel = $SisterPanel
+@onready var stove_panel: StovePanel = $StovePanel
+@onready var work_panel: WorkPanel = $WorkPanel
+@onready var talk_panel: TalkPanel = $TalkPanel
+@onready var speech: Speech = $Speech
+@onready var card: StoryCard = $StoryCard
+@onready var story: Story = $Story
+@onready var home_watch: HomeWatch = $HomeWatch
 @onready var debug: DebugOverlay = $Debug
 @onready var menu: GameMenu = $GameMenu
 
@@ -45,20 +59,27 @@ func _ready() -> void:
 		notices.set_raised(is_open)
 		if is_open:
 			player.sleep.wake()
-			rest_panel.close()
+			_close_panels()
 		_make_room())
-	rest_panel.toggled.connect(func(is_open: bool) -> void:
-		if is_open:
-			notices.clear()
-		_make_room())
+	for panel in _get_panels():
+		panel.toggled.connect(_on_panel_toggled.bind(panel))
 	note_panel.visibility_changed.connect(_make_room)
 	menu.continued.connect(set_paused.bind(false))
+	menu.story_requested.connect(func() -> void: card.open("MENU_STORY", StoryBook.get_pages_until(story.chapter)))
 	menu.save_requested.connect(func() -> void: menu.show_saved(save_game()))
 	menu.load_requested.connect(load_game)
 	menu.new_game_requested.connect(start_session)
 	menu.quit_requested.connect(_quit)
 	($Autosave as Timer).timeout.connect(_autosave)
+	_connect_story()
 	hud.clock = clock
+	hud.story = story
+	notices.panels = _get_panels()
+	hud.covers = [notices.get_area]
+	for panel in _get_panels():
+		hud.covers.append(panel.get_area)
+	speech.prompt = hud.get_node(^"%Prompt") as Control
+	speech.keep_free = [hud.get_node(^"Safe/Self") as Control, hud.get_node(^"Safe/Time") as Control]
 	weather.changed.connect(func(type: WeatherType) -> void:
 		if not type.notice_key.is_empty():
 			notices.show_toast(tr(type.notice_key)))
@@ -74,18 +95,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	var tapped := event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed
 	if event.is_action_pressed(&"pause") and menu.go_back():
 		return
-	if menu.is_in_panel():
+	if menu.is_in_panel() or card.visible:
 		return
-	if not player.is_alive():
+	if not _is_playing():
 		if menu.visible and menu.is_ready_to_choose() and (tapped or event.is_action_pressed(&"interact")):
 			get_viewport().set_input_as_handled()
 			restart()
 	elif event.is_action_pressed(&"pause"):
 		if note_panel.visible:
 			note_panel.close()
-		elif rest_panel.is_open():
-			rest_panel.close()
-		else:
+		elif not _close_panels():
 			set_paused(not get_tree().paused)
 	elif get_tree().paused and tapped:
 		set_paused(false)
@@ -100,22 +119,25 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED:
 			# Phones: a call or app switch must not cost the player their life, and the
 			# system may end the game at any time from here on.
-			if player.is_alive():
+			if _is_playing():
 				if not get_tree().paused:
 					set_paused(true)
 				_autosave()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
+			if card.visible:
+				card.close()
+				return
 			if menu.go_back():
 				return
 			if player.sleep.is_active():
 				player.sleep.wake()
 			elif note_panel.visible:
 				note_panel.close()
-			elif rest_panel.is_open():
-				rest_panel.close()
+			elif _close_panels():
+				pass
 			elif inventory_screen.visible and not get_tree().paused:
 				inventory_screen.close()
-			elif get_tree().paused or not player.is_alive():
+			elif get_tree().paused or not _is_playing():
 				_quit()
 			else:
 				set_paused(true)
@@ -126,6 +148,9 @@ func _notification(what: int) -> void:
 ## Replaces the running session, if any, with a new one or, given `saved`, an old one.
 func start_session(settings: SandboxSettings, saved := {}) -> void:
 	inventory_screen.close()
+	card.hide()
+	speech.clear()
+	_is_over = false
 	Sounds.stop_all()
 	if district != null:
 		district.free()
@@ -139,7 +164,11 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	move_child(district, 0)
 	item_drops.parent = district.sorted
 	_spawn_player()
+	_spawn_sister()
 	if saved.is_empty():
+		story.load_state({})
+		if Home.find(self) != null:
+			Home.find(self).begin()
 		_give_starting_kit()
 		_spawn_zombies()
 	else:
@@ -153,20 +182,22 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	debug.player = player
 	debug.camera = camera
 	hud.bind(player)
+	hud.sister = sister
 	menu.bind(player)
 	player.body_temperature.feel()
 	hud.refresh()
 	notices.bind(player)
 	inventory_screen.bind(player)
 	note_panel.bind(player)
-	rest_panel.bind(player)
+	for panel in _get_panels():
+		panel.bind(player)
 	touch_controls.set_armed(player.melee.get_weapon() != null)
 	($Autosave as Timer).start()
 	set_paused(false)
 
 
 func save_game() -> bool:
-	if not player.is_alive():
+	if not _is_playing():
 		return false
 	var error := SaveFile.write(SessionState.capture(self))
 	if error == OK:
@@ -197,6 +228,8 @@ func restart() -> void:
 
 
 func set_paused(paused: bool, mode := GameMenu.Mode.PAUSED) -> void:
+	if not paused and has_story and story.chapter == 0:
+		_begin_story.call_deferred()         # unless it is only the menu that comes now
 	if paused:
 		inventory_screen.close()
 		note_panel.close()
@@ -204,6 +237,7 @@ func set_paused(paused: bool, mode := GameMenu.Mode.PAUSED) -> void:
 	if paused:
 		if mode == GameMenu.Mode.PAUSED:
 			notices.clear()                  # the menu says all of it, but not that a save is damaged
+		menu.show_story(story)
 		menu.open(mode, "%s   %s" % [_get_time_text(), tr("HUD_AIR") % roundi(player.body_temperature.air)])
 	else:
 		menu.hide()
@@ -215,12 +249,12 @@ func _get_time_text() -> String:
 
 
 func _autosave() -> void:
-	if player.is_alive() and not save_game():
+	if _is_playing() and not save_game():
 		notices.show_toast(tr("NOTICE_SAVE_FAILED"))
 
 
 func _quit() -> void:
-	if player.is_alive() and not save_game():
+	if _is_playing() and not save_game():
 		menu.show_saved(false)          # stay, rather than lose the game without a word
 		return
 	get_tree().quit()
@@ -232,18 +266,20 @@ func set_touch_mode(enabled: bool) -> void:
 	hud.set_touch(enabled)
 	inventory_screen.set_touch(enabled)
 	note_panel.set_touch(enabled)
-	rest_panel.set_touch(enabled)
+	for panel in _get_panels():
+		panel.set_touch(enabled)
+	card.set_touch(enabled)
 	menu.set_touch(enabled)
 	_make_room()
 
 
 ## Whatever is open has the screen to itself: no controls below it, no prompts beside it.
 func _make_room() -> void:
-	var is_busy := inventory_screen.visible or rest_panel.is_open() or note_panel.visible or player.sleep.is_active()
-	touch_controls.visible = _touch_mode and player.is_alive() and not get_tree().paused and not is_busy
-	hud.visible = not menu.visible
+	var is_busy := card.visible or inventory_screen.visible or note_panel.visible or player.sleep.is_active() or _get_panels().any(func(panel: WorldPanel) -> bool: return panel.is_open())
+	touch_controls.visible = _touch_mode and _is_playing() and not get_tree().paused and not is_busy
+	hud.visible = not menu.visible and not card.visible
 	hud.set_covered(inventory_screen.visible)
-	hud.hold_prompt(is_busy or not player.is_alive())
+	hud.hold_prompt(is_busy or not _is_playing())
 
 
 ## Touch UI on phones, or on a PC with `-- --touch` for testing.
@@ -257,8 +293,11 @@ func _spawn_player() -> void:
 	player.position = district.player_start.position
 	player.died.connect(_on_player_died.bind(player))
 	player.container_opened.connect(inventory_screen.open_container)
-	player.note_opened.connect(func(_note: Note) -> void: rest_panel.close())
+	player.note_opened.connect(func(_note: Note) -> void: _close_panels())
+	player.cooked.connect(func(recipe: Recipe) -> void:
+		notices.show_toast(tr("NOTICE_COOKED") % tr(ItemDatabase.get_item(recipe.makes).name_key)))
 	district.sorted.add_child(player)
+	player.task.ended.connect(func(_is_completed: bool) -> void: _let_her_go.call_deferred())
 	player.needs.rate = SandboxSettings.active.needs_rate
 	player.rest.rate = SandboxSettings.active.needs_rate
 	player.inventory.equipment_changed.connect(func(_slot: ItemDefinition.Slot) -> void:
@@ -278,6 +317,102 @@ func _spawn_player() -> void:
 		if source != null:
 			camera.jolt(Iso.direction(source.global_position, player.global_position), 2.0))
 
+
+func _spawn_sister() -> void:
+	sister = null
+	var home := Home.find(self)
+	if home == null:
+		return
+	sister = sister_scene.instantiate() as Sister
+	sister.position = home.building.position + Iso.tile_to_screen(Vector2(2.4, 4.4))
+	district.sorted.add_child(sister)
+	sister.needs.is_paused = not has_story
+	story.is_paused = not has_story
+	home_watch.is_paused = not has_story
+	StoryTeller.new(self).follow(sister, home)
+
+
+# --- the two of them -----------------------------------------------------------------------
+
+func _get_panels() -> Array[WorldPanel]:
+	return [rest_panel, sister_panel, stove_panel, work_panel, talk_panel]
+
+
+## False if none was open.
+func _close_panels() -> bool:
+	var was_open := false
+	for panel in _get_panels():
+		if panel.is_open():
+			was_open = true
+			panel.close()
+	return was_open
+
+
+func _on_panel_toggled(is_open: bool, panel: WorldPanel) -> void:
+	if is_open:
+		notices.clear()
+		for other in _get_panels():
+			if other != panel:
+				other.close()
+	_let_her_go.call_deferred()
+	_make_room()
+
+
+## Nobody is talking to her any more: she goes on with her day.
+func _let_her_go() -> void:
+	if is_instance_valid(sister) and not sister_panel.is_open() and not talk_panel.is_open() and not player.task.is_busy():
+		sister.mind.release()
+
+
+func _connect_story() -> void:
+	talk_panel.bind_story(story)
+	story.card_wanted.connect(_show_card)
+	story.chapter_began.connect(func(chapter: StoryBook.Chapter) -> void:
+		var pages: Array[String] = []
+		if chapter.number == 1:
+			pages.append_array(StoryBook.find_chapter(0).pages)
+		_show_card(chapter.title if chapter.number > 1 else "CHAPTER_0", pages + chapter.pages))
+	story.noticed.connect(func(key: String, level: Condition.Level) -> void: notices.show_toast(tr(key), level))
+	card.closed.connect(func() -> void:
+		if _is_over:
+			_show_end(tr("ENDING_LIVED"))
+		elif not menu.visible:
+			get_tree().paused = false
+		_make_room())
+
+
+## The prologue, once, in a new game or in one from before there was a story.
+func _begin_story() -> void:
+	if story.chapter == 0 and not get_tree().paused:
+		story.begin()
+
+
+## The world stands still while one reads. Whoever is asleep or in a fight reads it afterwards.
+func _show_card(title: String, pages: Array[String]) -> void:
+	_close_panels()
+	inventory_screen.close()
+	get_tree().paused = true
+	card.open(title, pages)
+	_make_room()
+
+
+func _is_playing() -> bool:
+	return player.is_alive() and not _is_over
+
+
+func end_story(pages: Array[String]) -> void:
+	_is_over = true
+	player.sleep.wake()
+	notices.clear()
+	speech.clear()
+	_show_card("ENDING_TITLE", pages)
+
+
+func _show_end(text: String) -> void:
+	menu.open(GameMenu.Mode.DEAD, "%s\n%s" % [text, tr("DEATH_LIVED") % Condition.get_duration_text((clock.minutes - clock.start_hour * 60.0) / 60.0)])
+
+
+# --- things and others ----------------------------------------------------------------------
 
 func _give_starting_kit() -> void:
 	for id: StringName in starting_kit:

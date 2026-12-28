@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 1.0
+
+[resource]
+script = ExtResource("table")
+empty_chance = 1.0
+rolls_min = 0
+rolls_max = 0
+entries = Array[ExtResource("entry")]([SubResource("entry_rag")])

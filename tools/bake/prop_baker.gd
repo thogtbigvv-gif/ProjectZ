@@ -6,7 +6,7 @@ const DIR := "res://world/props/baked/"
 const PX_PER_AXIS_M := 22.6274      # screen x per metre along a tile axis
 const SHADOW_Z := -10
 const RUBBLE_Z := -8                 # on the floor, above shadows
-const DOOR_HEALTH := {wood = 120.0, steel = 600.0, ger = 90.0}
+const DOOR_HEALTH := {wood = 120.0, steel = 600.0, ger = 90.0, gate = 100.0}
 const TALL_ENOUGH_TO_HIDE := 1.6
 const CONTAINERS := {
 	fridge = "refrigerator", kitchen_cabinet_x = "kitchen_cabinet", wardrobe_x = "wardrobe", wardrobe_y = "wardrobe",
@@ -16,6 +16,8 @@ const CONTAINERS := {
 	washer = "washing_machine", workbench = "workbench", ger_shelf_x = "dish_shelf", ger_shelf_y = "dish_shelf", counter_x = "counter", counter_y = "counter",
 	car_blue_x = "car", car_blue_y = "car", car_white_x = "car", car_white_y = "car", car_red_y = "car", car_wreck_x = "car", van_x = "van", van_y = "van",
 	kiosk = "kiosk", shed = "shed", outhouse = "outhouse", doghouse = "doghouse", water_cart = "water_cart", coal_bin = "coal_bin",
+	pantry_shelf = "pantry", wood_box = "wood_box", big_chest = "big_chest", bookshelf_x = "bookshelf", bookshelf_y = "bookshelf", child_bed = "under_bed",
+	basket = "basket",
 	dumpster = "dumpster", trash_bin = "trash", trash_heap = "trash",
 }
 ## Things one can make a fire in: [type, flame, where its foot is (x, y and height in metres)].
@@ -24,6 +26,7 @@ const FIRES := {
 	ger_stove = ["ger_stove", "embers", Vector3(0.0, 0.23, 0.25)],
 	fireplace = ["fireplace", "flame_small", Vector3(0.0, 0.26, 0.20)],
 	fire_barrel = ["fire_barrel", "flame_large", Vector3(0.0, 0.0, 0.72)],
+	home_stove = ["home_stove", "embers", Vector3(-0.22, 0.31, 0.27)],
 }
 ## Where one can lie or sit down: [name, how well one sleeps, bedding in degrees, share of the wind kept off].
 const REST_SPOTS := {
@@ -37,11 +40,21 @@ const BREAKABLES := {
 	crates = [60.0, 1, 0, 0], desk_x = [90.0, 2, 1, 0], desk_y = [90.0, 2, 1, 0], nightstand = [40.0, 1, 0, 0], workbench = [160.0, 2, 2, 0],
 	bed_x = [90.0, 2, 0, 1], bed_y = [90.0, 2, 0, 1], armchair_x = [70.0, 1, 0, 2], armchair_y = [70.0, 1, 0, 2],
 	ger_shelf_x = [50.0, 1, 0, 0], ger_shelf_y = [50.0, 1, 0, 0], bench = [70.0, 2, 0, 0], doghouse = [70.0, 2, 0, 0],
+	chair_x = [30.0, 1, 0, 0], chair_y = [30.0, 1, 0, 0],
+}
+## Trees one can fell: [toughness, firewood].
+const TREES := {tree_a = [260.0, 5], tree_b = [260.0, 5], pine_a = [340.0, 7], pine_b = [340.0, 7]}
+## What waits for uninvited guests: [kind, damage, impact, how many it is good for]. See Trap.
+const TRAPS := {nail_board = ["nails", 24.0, 90.0, 6], tin_line_x = ["tins", 0.0, 0.0, 0], tin_line_y = ["tins", 0.0, 0.0, 0]}
+## Things that have a story, see Memento: [id, name].
+const MEMENTOS := {
+	family_photos_w = ["photos", "MEMENTO_PHOTOS"], telephone = ["telephone", "MEMENTO_TELEPHONE"], coat_rack = ["coats", "MEMENTO_COATS"],
+	radio_table_x = ["radio", "MEMENTO_RADIO"], radio_table_y = ["radio", "MEMENTO_RADIO"], play_corner = ["toys", "MEMENTO_TOYS"],
 }
 ## Vehicles whose battery may have survived the frost, see CarAlarm.
 const ALARMS := ["car_blue_x", "car_blue_y", "car_white_x", "car_white_y", "car_red_y", "van_x", "van_y"]
 ## Parts of buildings, see BuildingBaker.bake_ger().
-const PARTS := ["ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
+const PARTS := ["house_roof", "ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
 
 
 var _debris_origin := Vector2.ZERO
@@ -57,6 +70,10 @@ func run() -> bool:
 			continue
 		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info)
 		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
+		if TREES.has(prop_name):                 # behind the edge of the world nobody fells them
+			for part: NodePath in [^"Breakable", ^"Debris"]:
+				root.get_node(part).free()
+			ok = BakeUtil.save_scene(root, DIR + prop_name + "_far.tscn") and ok
 		root.free()
 	for axis: String in ["n", "w"]:
 		var boards := _sliced(_texture("door_%s_boards" % axis), BakeUtil.vec(props["door_%s_boards" % axis].origin),
@@ -64,7 +81,15 @@ func run() -> bool:
 		boards.name = "Boards"
 		ok = BakeUtil.save_scene(boards, DIR + "door_boards_%s.tscn" % axis) and ok
 		boards.free()
-	for style: String in ["wood", "steel", "ger"]:
+		var braces := _sliced(_texture("door_%s_braces" % axis), BakeUtil.vec(props["door_%s_braces" % axis].origin),
+				0.5 if axis == "n" else -0.5, Vector2(0, 32) if axis == "n" else Vector2(-32, 0), 1.0)
+		braces.name = "Braces"
+		ok = BakeUtil.save_scene(braces, DIR + "door_braces_%s.tscn" % axis) and ok
+		braces.free()
+	var letter := _letter_in_van()
+	ok = BakeUtil.save_scene(letter, DIR + "letter_in_van.tscn") and ok
+	letter.free()
+	for style: String in ["wood", "steel", "ger", "gate"]:
 		for axis: String in ["n", "w"]:
 			var door := _door(style, axis, props)
 			ok = BakeUtil.save_scene(door, DIR + "door_%s_%s.tscn" % [style, axis]) and ok
@@ -101,12 +126,31 @@ func _solid(prop_name: String, info: Dictionary) -> Node2D:
 		_container(root, CONTAINERS[prop_name], prop_name.ends_with("_y"), size)
 	if prop_name in ALARMS:
 		BakeUtil.add(root, CarAlarm.new(), "Alarm")
-	if prop_name == "note":
+	if prop_name in ["note", "letter"]:
 		_note(root)
+	if MEMENTOS.has(prop_name):
+		_memento(root, MEMENTOS[prop_name], Vector2(0, size.y * 0.5 + 0.1) if not prop_name.ends_with("_y") else Vector2(size.x * 0.5 + 0.1, 0))
 	if REST_SPOTS.has(prop_name):
 		_rest_spot(root, REST_SPOTS[prop_name])
 	if BREAKABLES.has(prop_name):
 		_breakable(root, BREAKABLES[prop_name], _debris_origin)
+	if TREES.has(prop_name):
+		var tree: Array = TREES[prop_name]
+		_breakable(root, [tree[0], tree[1], 0, 0], _debris_origin)
+		(root.get_node(^"Breakable") as Breakable).needs_axe = true
+	if TRAPS.has(prop_name):
+		_trap(root, TRAPS[prop_name], size)
+	if prop_name == "toolbox":
+		_touchable(root, Toolbox.new(), "Tools", 0.45)
+	if prop_name == "snare":
+		var catch := _sprite(load(BakeUtil.ART + "items/raw_hare.png") as Texture2D, Vector2(16, 14))
+		catch.visible = false
+		BakeUtil.add(root, catch, "Catch")
+		_touchable(root, Snare.new(), "Snare", 0.45)
+	if prop_name == "oil_lamp":
+		_lamp(root)
+	if prop_name == "basket":
+		BakeUtil.add(root, Neighbour.new(), "Neighbour")
 	if FIRES.has(prop_name):
 		_fire(root, FIRES[prop_name], size.y)
 	root.cover_rect = Rect2(-origin, texture.get_size())
@@ -127,12 +171,46 @@ func _outlines(info: Dictionary) -> Array[PackedVector2Array]:
 	return result
 
 
-func _note(root: Node2D) -> void:
+## Nothing to see: one only looks there after having been told where. See UpgradePart.
+func _letter_in_van() -> Node2D:
+	var root := Node2D.new()
+	root.name = "LetterInVan"
 	var note := Note.new()
-	BakeUtil.add(root, note, "Note")
+	note.prompt_key = "ACTION_LOOK_UNDER_SEAT"
+	note.text_key = "NOTE_LETTER"
+	_touchable(root, note, "Note", 0.6)
+	return root
+
+
+func _note(root: Node2D) -> void:
+	_touchable(root, Note.new(), "Note", 0.4)
+
+
+func _touchable(root: Node2D, thing: Interactable, node_name: String, radius_m: float) -> void:
+	BakeUtil.add(root, thing, node_name)
 	var area := CollisionPolygon2D.new()
-	area.polygon = Iso.ground_circle(0.4)
-	BakeUtil.add(note, area, "Shape")
+	area.polygon = Iso.ground_circle(radius_m)
+	BakeUtil.add(thing, area, "Shape")
+
+
+func _trap(root: Node2D, info: Array, size: Vector2) -> void:
+	var trap := Trap.new()
+	trap.kind = StringName(info[0])
+	trap.damage = info[1]
+	trap.impact = info[2]
+	trap.uses = info[3]
+	BakeUtil.add(root, trap, "Trap")
+	var area := CollisionPolygon2D.new()
+	area.polygon = Iso.ground_box(size.max(Vector2.ONE * 0.4))
+	BakeUtil.add(trap, area, "Shape")
+
+
+func _memento(root: Node2D, info: Array, at_m: Vector2) -> void:
+	var memento := Memento.new()
+	memento.id = StringName(info[0])
+	memento.name_key = info[1]
+	memento.position = Iso.tile_to_screen(at_m / Iso.TILE_SIDE_M)
+	_touchable(root, memento, "Memento", 0.4)
 
 
 ## Used from whichever side is free, so it sits in the middle.
@@ -175,7 +253,7 @@ func _container(root: Node2D, type: String, faces_x: bool, size: Vector2) -> voi
 
 ## Used from the front, like furniture. The flame shines by itself, day and night.
 func _fire(root: Node2D, fire: Array, depth: float) -> void:
-	var heat := HeatSource.new()
+	var heat := HomeStove.new() if fire[0] == "home_stove" else HeatSource.new()
 	heat.type = load("res://data/heat/%s.tres" % fire[0]) as HeatSourceType
 	heat.position = Iso.tile_to_screen(Vector2(0, depth * 0.5 + 0.12) / Iso.TILE_SIDE_M)
 	BakeUtil.add(root, heat, "Heat")
@@ -198,6 +276,28 @@ func _fire(root: Node2D, fire: Array, depth: float) -> void:
 	BakeUtil.add(heat, light, "Light")
 
 
+## The lamp of the home. Its flame is two bright pixels.
+func _lamp(root: Node2D) -> void:
+	const FLAME_M := 0.92
+	var lamp := HomeLamp.new()
+	lamp.texture = load(BakeUtil.ART + "fx/light_pool.png") as Texture2D
+	lamp.color = Color("ffd59a")
+	lamp.radius_m = 5.6
+	lamp.strength = 0.72
+	lamp.flicker = 0.05
+	lamp.is_lit = false
+	BakeUtil.add(root, lamp, "Lamp")
+	var flame := Polygon2D.new()
+	flame.polygon = PackedVector2Array([Vector2(-1, -2), Vector2(1, -2), Vector2(1, 2), Vector2(-1, 2)])
+	flame.position = Vector2(0, -roundf(FLAME_M * Iso.PX_PER_M_UP))
+	flame.color = Color("ffe9b0")
+	var material := CanvasItemMaterial.new()
+	material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	flame.material = material
+	flame.visible = false
+	BakeUtil.add(lamp, flame, "Flame")
+
+
 ## Signs, canopies, balconies: no collision, sorted by the edge they hang on.
 func _mounted(prop_name: String, info: Dictionary) -> Node2D:
 	var root := MountedProp.new()
@@ -212,6 +312,10 @@ func _mounted(prop_name: String, info: Dictionary) -> Node2D:
 	visual.offset.y -= reach
 	root.base_offset = visual.offset
 	BakeUtil.add(root, visual, "Visual")
+	if MEMENTOS.has(prop_name):
+		var middle := Vector2(0.5 * Iso.TILE_SIDE_M, 0.35)
+		_memento(root, MEMENTOS[prop_name], middle if info.wall == "n" else Vector2(middle.y, middle.x))
+		(root.get_node(^"Memento") as Memento).label_height = 60.0
 	return root
 
 
@@ -221,6 +325,7 @@ func _door(style: String, axis: String, props: Dictionary) -> Node2D:
 	root.style = "steel" if style == "steel" else "wood"
 	root.axis = axis
 	root.boards = load(DIR + "door_boards_%s.tscn" % axis) as PackedScene
+	root.braces = load(DIR + "door_braces_%s.tscn" % axis) as PackedScene
 	root.y_sort_enabled = true
 	var north := axis == "n"
 	var closed_name := "door_%s_%s_closed" % [style, axis]

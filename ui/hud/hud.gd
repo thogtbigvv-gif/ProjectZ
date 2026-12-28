@@ -23,6 +23,11 @@ const LIGHT_HOURS := 3.0
 
 ## Shown at the top. Set once by Main.
 var clock: GameClock
+var story: Story
+## May be null.
+var sister: Sister
+## Functions that tell which part of the screen something else needs just now.
+var covers: Array[Callable] = []
 
 var _player: Player
 var _hit := 0.0
@@ -39,9 +44,11 @@ var _alert_left := 0.0
 @onready var _weapon_bar: StatBar = %WeaponBar
 @onready var _alerts: Control = %Alerts
 @onready var _alert_rows: Control = %Alerts/Rows
+@onready var _now: Control = $Safe/Time/Rows/Now
 @onready var _clock: Label = %Clock
 @onready var _air: Label = %Air
 @onready var _light: Label = %Light
+@onready var _mind: Label = %Mind
 @onready var _prompt: InteractionPrompt = %Prompt
 @onready var _hint: Control = %Hint
 
@@ -118,6 +125,17 @@ func refresh() -> void:
 		_alert_left = ALERT_SECONDS
 		_prompt.is_fighting = Shelter.get_threat(_player, FIGHT_M) == Shelter.Threat.HUNTED
 		_show_alerts()
+		_show_mind()
+	for block: Control in [_weapon, _alerts, _now, _light, _mind]:        # transparent, so that the rest stays in its place
+		block.modulate.a = 0.0 if _is_covered(block) else 1.0
+
+
+## The last thing that came to his mind, as long as nothing else is more important.
+func _show_mind() -> void:
+	var open := story.get_open_objectives() if story != null else [] as Array[StoryBook.Objective]
+	_mind.visible = not open.is_empty() and not _prompt.is_fighting
+	if _mind.visible:
+		_mind.text = tr(open[-1].text)
 
 
 func _show_time() -> void:
@@ -150,6 +168,9 @@ func _show_edges() -> void:
 
 func _show_alerts() -> void:
 	var lines := Condition.get_alerts(_player)
+	var about_her := SisterReport.get_alert(sister) if is_instance_valid(sister) else null
+	if about_her != null:                    # second to nothing but a hunter
+		lines.insert(1 if not lines.is_empty() and lines[0].level == Condition.Level.DANGER else 0, about_her)
 	_alerts.visible = not lines.is_empty() and _player.is_alive()
 	for i in MOST_ALERTS:
 		var label := _alert_rows.get_child(i) as Label
@@ -157,6 +178,11 @@ func _show_alerts() -> void:
 		if label.visible:
 			label.text = lines[i].text
 			label.modulate = UiStyle.color_of(lines[i].level)
+
+
+## On a phone a panel may need the place where words stand. Half a word helps nobody.
+func _is_covered(block: Control) -> bool:
+	return covers.any(func(get_area: Callable) -> bool: return (get_area.call() as Rect2).intersects(block.get_global_rect()))
 
 
 func _fit() -> void:

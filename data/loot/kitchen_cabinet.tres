@@ -13,6 +13,8 @@
 [ext_resource type="Resource" path="res://data/items/frying_pan.tres" id="frying_pan"]
 [ext_resource type="Resource" path="res://data/items/lighter.tres" id="lighter"]
 [ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="flour"]
+[ext_resource type="Resource" path="res://data/items/borts.tres" id="borts"]
 
 [sub_resource type="Resource" id="entry_instant_noodles"]
 script = ExtResource("entry")
@@ -29,7 +31,7 @@ count_max = 2
 [sub_resource type="Resource" id="entry_canned_beef"]
 script = ExtResource("entry")
 item = ExtResource("canned_beef")
-weight = 2.5
+weight = 3.0
 
 [sub_resource type="Resource" id="entry_aaruul"]
 script = ExtResource("entry")
@@ -74,9 +76,21 @@ script = ExtResource("entry")
 item = ExtResource("empty_bottle")
 weight = 1.5
 
+[sub_resource type="Resource" id="entry_flour"]
+script = ExtResource("entry")
+item = ExtResource("flour")
+weight = 3.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_borts"]
+script = ExtResource("entry")
+item = ExtResource("borts")
+weight = 2.0
+count_max = 2
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.12
-rolls_min = 2
+rolls_min = 3
 rolls_max = 4
-entries = Array[ExtResource("entry")]([SubResource("entry_instant_noodles"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_aaruul"), SubResource("entry_jam_jar"), SubResource("entry_boortsog"), SubResource("entry_rag"), SubResource("entry_kitchen_knife"), SubResource("entry_frying_pan"), SubResource("entry_lighter"), SubResource("entry_empty_bottle")])
+entries = Array[ExtResource("entry")]([SubResource("entry_instant_noodles"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_aaruul"), SubResource("entry_jam_jar"), SubResource("entry_boortsog"), SubResource("entry_rag"), SubResource("entry_kitchen_knife"), SubResource("entry_frying_pan"), SubResource("entry_lighter"), SubResource("entry_empty_bottle"), SubResource("entry_flour"), SubResource("entry_borts")])

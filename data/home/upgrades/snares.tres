@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HomeUpgrade" format=3]
+
+[ext_resource type="Script" path="res://home/home_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"snares"
+name_key = "UPGRADE_SNARES"
+text_key = "UPGRADE_SNARES_TEXT"
+order = 9
+levels = 3
+costs = Dictionary[StringName, int]({&"wire": 1, &"firewood": 1})
+seconds = 4.0

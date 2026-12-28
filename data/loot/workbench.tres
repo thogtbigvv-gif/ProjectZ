@@ -12,6 +12,9 @@
 [ext_resource type="Resource" path="res://data/items/lighter.tres" id="lighter"]
 [ext_resource type="Resource" path="res://data/items/hard_hat.tres" id="hard_hat"]
 [ext_resource type="Resource" path="res://data/items/flashlight.tres" id="flashlight"]
+[ext_resource type="Resource" path="res://data/items/nails.tres" id="nails"]
+[ext_resource type="Resource" path="res://data/items/wire.tres" id="wire"]
+[ext_resource type="Resource" path="res://data/items/sheet_metal.tres" id="sheet_metal"]
 
 [sub_resource type="Resource" id="entry_hammer"]
 script = ExtResource("entry")
@@ -64,9 +67,26 @@ script = ExtResource("entry")
 item = ExtResource("flashlight")
 weight = 2.0
 
+[sub_resource type="Resource" id="entry_nails"]
+script = ExtResource("entry")
+item = ExtResource("nails")
+weight = 5.0
+count_min = 2
+count_max = 4
+
+[sub_resource type="Resource" id="entry_wire"]
+script = ExtResource("entry")
+item = ExtResource("wire")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_sheet_metal"]
+script = ExtResource("entry")
+item = ExtResource("sheet_metal")
+weight = 2.0
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.1
 rolls_min = 2
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_hammer"), SubResource("entry_steel_pipe"), SubResource("entry_duct_tape"), SubResource("entry_crowbar"), SubResource("entry_axe"), SubResource("entry_wooden_plank"), SubResource("entry_rag"), SubResource("entry_lighter"), SubResource("entry_hard_hat"), SubResource("entry_flashlight")])
+entries = Array[ExtResource("entry")]([SubResource("entry_hammer"), SubResource("entry_steel_pipe"), SubResource("entry_duct_tape"), SubResource("entry_crowbar"), SubResource("entry_axe"), SubResource("entry_wooden_plank"), SubResource("entry_rag"), SubResource("entry_lighter"), SubResource("entry_hard_hat"), SubResource("entry_flashlight"), SubResource("entry_nails"), SubResource("entry_wire"), SubResource("entry_sheet_metal")])

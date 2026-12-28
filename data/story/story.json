@@ -1,0 +1,42 @@
+{
+"chapters": [
+	{"number": 0, "title": "CHAPTER_0", "pages": ["CHAPTER_0_1", "CHAPTER_0_2", "CHAPTER_0_3", "CHAPTER_0_4", "CHAPTER_0_5"], "when": ["chapter < 0"]},
+	{"number": 1, "title": "CHAPTER_1", "pages": ["CHAPTER_1_1"], "when": ["chapter < 0"]},
+	{"number": 2, "title": "CHAPTER_2", "pages": ["CHAPTER_2_1"], "when": ["day >= 2", "hour >= 7", "count.done >= 5 or day >= 4"]},
+	{"number": 3, "title": "CHAPTER_3", "pages": ["CHAPTER_3_1"], "when": ["part == morning", "flag.storm_over", "count.done >= 3 or day >= 8"], "does": ["flag neighbour_smoke"]},
+	{"number": 4, "title": "CHAPTER_4", "pages": ["CHAPTER_4_1"], "when": ["part == evening", "flag.neighbour_talks or day >= 13"]}
+],
+"cards": {"hope": ["CARD_HOPE_1", "CARD_HOPE_2"]},
+"objectives": [
+	{"id": "talk", "chapter": 1, "done": ["moment.talk >= 1"]},
+	{"id": "phone", "chapter": 1, "when": ["moment.talk >= 1 or hour >= 12"], "done": ["flag.looked_telephone"]},
+	{"id": "wood", "chapter": 1, "when": ["moment.talk >= 1 or hour >= 12"], "done": ["firewood >= 14 or fire_hours >= 9"]},
+	{"id": "gate", "chapter": 1, "when": ["flag.looked_telephone or hour >= 13"], "done": ["door.DOOR_BACK_GATE > 0.5"]},
+	{"id": "supper", "chapter": 1, "when": ["hour >= 16"], "done": ["count.fed >= 1 or day >= 2"]},
+	{"id": "night", "chapter": 1, "when": ["hour >= 18"], "done": ["day >= 2", "hour >= 6"], "does": ["bond 4"]},
+	{"id": "food", "chapter": 2, "done": ["food_days >= 3"]},
+	{"id": "fuel", "chapter": 2, "done": ["firewood >= 24"]},
+	{"id": "felt", "chapter": 2, "done": ["built.insulation >= 1"]},
+	{"id": "hold", "chapter": 2, "done": ["built.door >= 1 or built.windows >= 1"]},
+	{"id": "storm", "chapter": 2, "when": ["flag.storm_warning"], "done": ["flag.storm_over"], "does": ["bond 4"]},
+	{"id": "knock", "chapter": 3, "done": ["flag.knocked"]},
+	{"id": "basket", "chapter": 3, "when": ["flag.knocked"], "done": ["count.basket_given >= 1"]},
+	{"id": "trust", "chapter": 3, "when": ["count.basket_given >= 1"], "done": ["flag.neighbour_talks"]},
+	{"id": "battery", "chapter": 4, "done": ["has.battery >= 1 or count.radio_power >= 1 or flag.signal"]},
+	{"id": "listen", "chapter": 4, "done": ["flag.signal"]},
+	{"id": "van", "chapter": 4, "when": ["flag.signal"], "done": ["note.NOTE_LETTER"]},
+	{"id": "letter", "chapter": 4, "when": ["note.NOTE_LETTER"], "done": ["flag.letter_told"]},
+	{"id": "birthday", "chapter": 0, "when": ["flag.birthday_soon"], "done": ["flag.birthday_gift or flag.birthday_over"]}
+],
+"events": [
+	{"id": "storm_warning", "when": ["chapter == 2", "hour >= 9", "hour < 18", "not flag.storm_warning"], "chance": 0.12, "does": ["flag storm_warning", "remark storm_coming", "notice NOTICE_STORM_COMING"]},
+	{"id": "storm_begins", "when": ["flag.storm_warning", "not flag.storm_over", "part == evening"], "does": ["storm 9", "flag storm_on"]},
+	{"id": "storm_ends", "when": ["flag.storm_on", "part == morning", "not storm"], "does": ["flag storm_over", "remark storm_over", "joy 6"]},
+	{"id": "birthday_soon", "when": ["day >= 5", "home", "part == evening", "not asleep", "not flag.birthday_soon"], "chance": 0.6, "does": ["flag birthday_soon", "mark birthday", "remark birthday_soon"]},
+	{"id": "birthday_missed", "when": ["days.birthday >= 2", "not flag.birthday_gift"], "does": ["flag birthday_over", "remark birthday_missed", "joy -18", "bond -5"]},
+	{"id": "nightmare", "when": ["part == night", "asleep", "her_joy < 75"], "chance": 0.035, "again": 40, "does": ["nightmare"]},
+	{"id": "chocolate", "when": ["note.NOTE_MOTHER", "home", "not asleep", "her_joy > 35", "part == afternoon or part == evening"], "chance": 0.12, "does": ["remark found_chocolate", "give chocolate", "joy 8"]},
+	{"id": "song", "when": ["part == evening", "fire", "home", "her_joy > 62", "not asleep"], "chance": 0.25, "again": 44, "does": ["remark song", "joy 2"]},
+	{"id": "wounded", "when": ["home", "his_health < 40", "not asleep"], "again": 12, "does": ["remark sick_brother", "joy -4"]}
+]
+}

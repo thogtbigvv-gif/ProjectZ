@@ -10,7 +10,7 @@ func test_every_item_is_valid() -> void:
 		check(item.validate().is_empty(), "%s: %s" % [id, ", ".join(item.validate())])
 		check(item.resource_path.get_file().get_basename() == id, "%s is in the wrong file: %s" % [id, item.resource_path])
 		check(item.icon != null and item.icon.get_size() == Vector2(item.grid_size * 32), "%s: icon is not 32 px per cell" % id)
-		check(item.properties.size() > 0, "%s does nothing" % id)
+		check(item.properties.size() > 0 or id in _needed_somewhere(), "%s does nothing" % id)
 
 
 ## Saves refer to these IDs. If this fails, do not edit the list: restore the ID or add
@@ -18,10 +18,24 @@ func test_every_item_is_valid() -> void:
 func test_released_ids_still_exist() -> void:
 	var file := FileAccess.open("res://tests/data/item_ids.txt", FileAccess.READ)
 	check(file != null, "list of released IDs is missing")
+	var listed: Array[StringName] = []
 	while file != null and not file.eof_reached():
 		var id := file.get_line().strip_edges()
 		if not id.is_empty():
+			listed.append(StringName(id))
 			check(ItemDatabase.get_item(StringName(id)) != null, "released item is gone: " + id)
+	for id in ItemDatabase.get_all():
+		check(id in listed, "add %s to item_ids.txt, so that it is kept from now on" % id)
+
+
+## What is only good for making something else of it.
+func _needed_somewhere() -> Array[StringName]:
+	var result: Array[StringName] = [&"battery"]             # for the radio
+	for upgrade in Home.get_upgrades():
+		result.append_array(upgrade.costs.keys())
+	for file in ResourceLoader.list_directory(HomeStove.RECIPES):
+		result.append_array((load(HomeStove.RECIPES + file) as Recipe).costs.keys())
+	return result
 
 
 func test_names_are_translated() -> void:

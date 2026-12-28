@@ -97,8 +97,10 @@ func release_all_input() -> void:
 
 # --- world builders ------------------------------------------------------------------
 
-func start_game() -> Main:
+## Without the prologue, and with a sister who needs nothing, unless `with_story`.
+func start_game(with_story := false) -> Main:
 	var main := (load("res://main/main.tscn") as PackedScene).instantiate() as Main
+	main.has_story = with_story
 	main.first_settings = SandboxSettings.active       # a known world
 	add_child(main)
 	await get_tree().physics_frame
@@ -108,6 +110,15 @@ func start_game() -> Main:
 	var deadline := Time.get_ticks_msec() + 5000
 	while not PathFollower.is_map_ready(map) and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
+	return main
+
+
+## With everything the story brings: the prologue has been read, and nobody is outside.
+func start_story() -> Main:
+	var main := await start_game(true)
+	await wait_for(func() -> bool: return main.card.visible, 1.0)
+	main.card.close()
+	await remove_zombies(main)
 	return main
 
 

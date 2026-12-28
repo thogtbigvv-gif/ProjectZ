@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/notes/note.gd" id="1_ps5fa"]
+
+[node name="LetterInVan" type="Node2D" unique_id=1744922808]
+
+[node name="Note" type="Area2D" parent="." unique_id=2038704902]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_ps5fa")
+text_key = "NOTE_LETTER"
+prompt_key = "ACTION_LOOK_UNDER_SEAT"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Note" unique_id=1887033659]
+polygon = PackedVector2Array(19.2, 0, 16.627687, 4.8, 9.599999, 8.313845, -8.392587e-07, 9.6, -9.600001, 8.313844, -16.627687, 4.8000007, -19.2, -8.392587e-07, -16.627687, -4.7999997, -9.599998, -8.313845, 2.2895772e-07, -9.6, 9.599998, -8.313845, 16.627687, -4.800002)

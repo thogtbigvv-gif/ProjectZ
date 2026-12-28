@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/items/chocolate.tres" id="chocolate"]
 [ext_resource type="Resource" path="res://data/items/boortsog.tres" id="boortsog"]
 [ext_resource type="Resource" path="res://data/items/jam_jar.tres" id="jam_jar"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="flour"]
 
 [sub_resource type="Resource" id="entry_instant_noodles"]
 script = ExtResource("entry")
@@ -25,7 +26,8 @@ count_max = 2
 [sub_resource type="Resource" id="entry_canned_beef"]
 script = ExtResource("entry")
 item = ExtResource("canned_beef")
-weight = 2.5
+weight = 3.0
+count_max = 2
 
 [sub_resource type="Resource" id="entry_aaruul"]
 script = ExtResource("entry")
@@ -51,9 +53,15 @@ script = ExtResource("entry")
 item = ExtResource("jam_jar")
 weight = 1.5
 
+[sub_resource type="Resource" id="entry_flour"]
+script = ExtResource("entry")
+item = ExtResource("flour")
+weight = 1.5
+count_max = 2
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.25
-rolls_min = 1
+rolls_min = 2
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_instant_noodles"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_aaruul"), SubResource("entry_chocolate"), SubResource("entry_boortsog"), SubResource("entry_jam_jar")])
+entries = Array[ExtResource("entry")]([SubResource("entry_instant_noodles"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_aaruul"), SubResource("entry_chocolate"), SubResource("entry_boortsog"), SubResource("entry_jam_jar"), SubResource("entry_flour")])

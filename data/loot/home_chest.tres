@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
+[ext_resource type="Resource" path="res://data/items/winter_deel.tres" id="winter_deel"]
+[ext_resource type="Resource" path="res://data/items/fur_hat.tres" id="fur_hat"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/bandage.tres" id="bandage"]
+[ext_resource type="Resource" path="res://data/items/wooden_plank.tres" id="wooden_plank"]
+
+[sub_resource type="Resource" id="entry_felt"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+weight = 4.0
+
+[sub_resource type="Resource" id="entry_winter_deel"]
+script = ExtResource("entry")
+item = ExtResource("winter_deel")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_fur_hat"]
+script = ExtResource("entry")
+item = ExtResource("fur_hat")
+weight = 4.0
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 4.0
+count_max = 3
+
+[sub_resource type="Resource" id="entry_bandage"]
+script = ExtResource("entry")
+item = ExtResource("bandage")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_wooden_plank"]
+script = ExtResource("entry")
+item = ExtResource("wooden_plank")
+weight = 0.5
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.0
+rolls_min = 3
+rolls_max = 4
+entries = Array[ExtResource("entry")]([SubResource("entry_felt"), SubResource("entry_winter_deel"), SubResource("entry_fur_hat"), SubResource("entry_rag"), SubResource("entry_bandage"), SubResource("entry_wooden_plank")])

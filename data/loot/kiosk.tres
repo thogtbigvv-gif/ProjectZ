@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://data/items/aaruul.tres" id="aaruul"]
 [ext_resource type="Resource" path="res://data/items/boortsog.tres" id="boortsog"]
 [ext_resource type="Resource" path="res://data/items/painkillers.tres" id="painkillers"]
+[ext_resource type="Resource" path="res://data/items/battery.tres" id="battery"]
+[ext_resource type="Resource" path="res://data/items/crayons.tres" id="crayons"]
 
 [sub_resource type="Resource" id="entry_soda_can"]
 script = ExtResource("entry")
@@ -60,9 +62,19 @@ script = ExtResource("entry")
 item = ExtResource("painkillers")
 weight = 1.0
 
+[sub_resource type="Resource" id="entry_battery"]
+script = ExtResource("entry")
+item = ExtResource("battery")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_crayons"]
+script = ExtResource("entry")
+item = ExtResource("crayons")
+weight = 1.5
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.15
 rolls_min = 2
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_soda_can"), SubResource("entry_chocolate"), SubResource("entry_instant_noodles"), SubResource("entry_water_bottle"), SubResource("entry_juice_carton"), SubResource("entry_lighter"), SubResource("entry_aaruul"), SubResource("entry_boortsog"), SubResource("entry_painkillers")])
+entries = Array[ExtResource("entry")]([SubResource("entry_soda_can"), SubResource("entry_chocolate"), SubResource("entry_instant_noodles"), SubResource("entry_water_bottle"), SubResource("entry_juice_carton"), SubResource("entry_lighter"), SubResource("entry_aaruul"), SubResource("entry_boortsog"), SubResource("entry_painkillers"), SubResource("entry_battery"), SubResource("entry_crayons")])

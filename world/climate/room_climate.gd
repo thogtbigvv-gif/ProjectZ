@@ -6,6 +6,11 @@ extends Node2D
 
 ## Nobody heats, but walls keep the wind off and hold on to the warmth of the day.
 const SHELTER_DEGREES := 8.0
+## Nobody heats beyond this: the last TAPER degrees come slower and slower.
+const TOO_HOT := 34.0
+const TAPER := 12.0
+## How far from the front of a stove the next room is looked for, in tiles.
+const BEHIND_TILES := 1.0
 ## Share of the difference in temperature that passes per game minute, in a room of
 ## REFERENCE_AREA tiles. Larger rooms react more slowly.
 const THROUGH_DOOR := 1.0 / 16.0
@@ -21,6 +26,9 @@ const OUTSIDE := -1
 @export var open_passages := PackedVector2Array()
 ## Game minutes until a room without a fire has lost two thirds of its extra warmth.
 @export var holds_warmth_for := 120.0
+
+## What people did about it: felt on the walls makes the warmth last this many times as long.
+var insulation := 1.0
 
 ## One per room, in °C.
 var temperatures := PackedFloat32Array()
@@ -42,6 +50,8 @@ class Opening:
 
 var _openings: Array[Opening] = []
 var _fires: Array[Array] = []
+## Stoves on the other side of a wall of the room.
+var _walls: Array[Array] = []
 var _weather: Weather
 
 
@@ -52,6 +62,7 @@ func _ready() -> void:
 	temperatures.fill(_get_unheated())
 	for _room in rooms:
 		_fires.append([])
+		_walls.append([])
 	_collect.call_deferred()                # doors, windows and stoves must be ready first
 	var clock := GameClock.find(self)
 	if clock != null:
@@ -125,8 +136,21 @@ func _collect() -> void:
 			var room := get_room((child as HeatSource).global_position)
 			if room != OUTSIDE:
 				_fires[room].append(child)
+				for behind in _get_rooms_behind(child as HeatSource, room):
+					_walls[behind].append(child)
 	for point in open_passages:
 		_add_opening(global_position + point, null)
+
+
+## The rooms on the other side of the wall a stove stands against.
+func _get_rooms_behind(fire: HeatSource, room: int) -> Array[int]:
+	var behind: Array[int] = []
+	if fire.type.wall_share > 0.0:
+		for step: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1)]:
+			var other := get_room(fire.global_position + Iso.tile_to_screen(step * BEHIND_TILES))
+			if other not in [OUTSIDE, room] and other not in behind:
+				behind.append(other)
+	return behind
 
 
 func _add_opening(centre: Vector2, node: Node2D) -> void:
@@ -145,9 +169,12 @@ func _on_ticked() -> void:
 	change.resize(rooms.size())
 	var outside := _get_outside()
 	for i in rooms.size():
-		change[i] = (_get_unheated() - temperatures[i]) / holds_warmth_for
+		change[i] = (_get_unheated() - temperatures[i]) / (holds_warmth_for * insulation)
+		var share := _get_reaction(i) * clampf((TOO_HOT - temperatures[i]) / TAPER, 0.0, 1.0)
 		for fire: HeatSource in _fires[i]:
-			change[i] += fire.get_warmth() * _get_reaction(i)
+			change[i] += fire.get_warmth() * share
+		for fire: HeatSource in _walls[i]:
+			change[i] += fire.get_warmth() * fire.type.wall_share * share
 	for opening in _openings:
 		var flow := opening.get_flow()
 		if flow <= 0.0:

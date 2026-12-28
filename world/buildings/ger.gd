@@ -25,11 +25,13 @@ func get_floor(point: Vector2) -> FloorType:
 
 
 func hides_inside() -> bool:
-	return view == View.OUTSIDE
+	return view == View.OUTSIDE and not is_closed
 
 
 func set_view(new_view: View) -> void:
 	super(new_view)
+	if is_closed:
+		return
 	# From outside the tent covers what stands in it and a door that swings inwards. Sorting
 	# by position cannot know that, so they are not drawn.
 	$Furniture.visible = view != View.OUTSIDE

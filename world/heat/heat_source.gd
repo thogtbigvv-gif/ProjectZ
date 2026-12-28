@@ -80,11 +80,7 @@ func interact(by: Node2D) -> void:
 	if not is_burning and fuel_minutes > 0.0:
 		var igniter := _find_igniter(grid)
 		if igniter != null:
-			igniter.durability -= 1.0
-			if igniter.durability <= 0.0:
-				grid.remove(igniter)
-			else:
-				grid.changed.emit()
+			_use_igniter(igniter, grid)
 			ignite(by)
 		return
 	var fuel := _find_fuel(grid)
@@ -166,6 +162,14 @@ func _find_fuel(grid: InventoryGrid) -> ItemStack:
 		if stack.item.find(FuelProperties) != null and (best == null or stack.item.properties.size() < best.item.properties.size()):
 			best = stack
 	return best
+
+
+func _use_igniter(igniter: ItemStack, grid: InventoryGrid) -> void:
+	igniter.durability -= 1.0
+	if igniter.durability <= 0.0:
+		grid.remove(igniter)
+	else:
+		grid.changed.emit()
 
 
 func _find_igniter(grid: InventoryGrid) -> ItemStack:
