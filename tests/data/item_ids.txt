@@ -37,3 +37,17 @@ snow_bottle
 frozen_buuz
 buuz
 coal
+battery
+crayons
+felt
+flour
+hot_soup
+nails
+rag_doll
+raw_hare
+roast_hare
+shagai
+sheet_metal
+story_book
+toy_horse
+wire

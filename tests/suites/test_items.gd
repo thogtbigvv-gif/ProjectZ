@@ -18,10 +18,14 @@ func test_every_item_is_valid() -> void:
 func test_released_ids_still_exist() -> void:
 	var file := FileAccess.open("res://tests/data/item_ids.txt", FileAccess.READ)
 	check(file != null, "list of released IDs is missing")
+	var listed: Array[StringName] = []
 	while file != null and not file.eof_reached():
 		var id := file.get_line().strip_edges()
 		if not id.is_empty():
+			listed.append(StringName(id))
 			check(ItemDatabase.get_item(StringName(id)) != null, "released item is gone: " + id)
+	for id in ItemDatabase.get_all():
+		check(id in listed, "add %s to item_ids.txt, so that it is kept from now on" % id)
 
 
 ## What is only good for making something else of it.

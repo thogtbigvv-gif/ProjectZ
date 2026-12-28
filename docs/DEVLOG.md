@@ -54,7 +54,7 @@ worked on, she had visitors in about half of ten simulated days, and one of them
 
 ### Testing
 
-All 24 suites pass on Godot 4.8 and on 4.7.2, 31,660 checks on each. New are `sister` (needs, choices, fear, care, saving, the panels on several screens in both languages), `home`
+All 24 suites pass on Godot 4.8 and on 4.7.2, about 31,700 checks on each. New are `sister` (needs, choices, fear, care, saving, the panels on several screens in both languages), `home`
 (cooking, repairs, every upgrade, heat, visitors, traps) and `story` (every condition and effect, every chapter, talks to the end, the radio, the neighbour, the letter). They
 involve chance, so they were repeated four times.
 
