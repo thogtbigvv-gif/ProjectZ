@@ -105,11 +105,27 @@ func _play(main: Main) -> void:
 	hunter.health.take_damage(33.0)
 	hunter.perception.alert(player.global_position)
 	hunter.change_state(&"chase")
+	main.clock.advance(95.0)
+	main.weather.set_type(WeatherType.find(&"snowstorm"), 5.0)
+	var stove := _fire("ger_a@5.60,32.40/ger_stove")
+	stove.add_fuel(200.0)
+	stove.ignite()
+	_fire("fire_barrel@12.90,17.40").add_fuel(45.0)           # laid but not lit
+	main.clock.advance(40.0)
+	player.body_temperature.set_value(34.5)
 	var walker := _zombie(&"walker@24.60,33.00")
 	put(walker, Vector2(25.0, 30.0))
 	walker.face(Vector2(-1.0, 0.4))
 	walker.change_state(&"roam")
 	await get_tree().physics_frame
+
+
+func _fire(id: String) -> HeatSource:
+	for fire: HeatSource in get_tree().get_nodes_in_group(&"heat_sources"):
+		if EntityId.of(fire).begins_with(id):
+			return fire
+	check(false, "no fire " + id)
+	return null
 
 
 # --- the file ---------------------------------------------------------------------------------

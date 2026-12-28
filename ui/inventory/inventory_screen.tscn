@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://ui/inventory/equipment_slot_view.gd" id="3"]
 [ext_resource type="Script" path="res://ui/hud/stat_bar.gd" id="4"]
 [ext_resource type="Script" path="res://ui/inventory/drop_area.gd" id="5"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_shield.png" id="shield"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_warmth.png" id="warmth"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 6.0
@@ -114,11 +116,34 @@ script = ExtResource("3")
 slot = 4
 label_key = "SLOT_BODY"
 
-[node name="Protection" type="Label" parent="Safe/Panels/Own/Box/Middle/Left"]
+[node name="Clothes" type="GridContainer" parent="Safe/Panels/Own/Box/Middle/Left"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 6
+mouse_filter = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 0
+columns = 2
+
+[node name="ProtectionIcon" type="TextureRect" parent="Safe/Panels/Own/Box/Middle/Left/Clothes"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("shield")
+stretch_mode = 3
+
+[node name="Protection" type="Label" parent="Safe/Panels/Own/Box/Middle/Left/Clothes"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 6
-horizontal_alignment = 1
+
+[node name="InsulationIcon" type="TextureRect" parent="Safe/Panels/Own/Box/Middle/Left/Clothes"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("warmth")
+stretch_mode = 3
+
+[node name="Insulation" type="Label" parent="Safe/Panels/Own/Box/Middle/Left/Clothes"]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="Right" type="VBoxContainer" parent="Safe/Panels/Own/Box/Middle"]
 layout_mode = 2

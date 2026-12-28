@@ -11,6 +11,7 @@ var _player: Player
 var _tween: Tween
 var _satiety_level := 2
 var _hydration_level := 2
+var _cold_stage := BodyTemperatureComponent.Stage.WARM
 
 @onready var _safe: Control = $Safe
 @onready var _toast: PanelContainer = $Safe/Toast
@@ -36,6 +37,8 @@ func bind(player: Player) -> void:
 	_satiety_level = _level(player.needs.satiety)
 	_hydration_level = _level(player.needs.hydration)
 	player.needs.changed.connect(_on_needs_changed)
+	_cold_stage = player.body_temperature.stage
+	player.body_temperature.stage_changed.connect(_on_cold_stage_changed)
 
 
 func set_touch(enabled: bool) -> void:
@@ -69,6 +72,13 @@ func _on_needs_changed(satiety: float, hydration: float) -> void:
 		show_toast(tr("NOTICE_PARCHED" if _hydration_level == 0 else "NOTICE_THIRSTY"))
 	elif _satiety_level < old.x:
 		show_toast(tr("NOTICE_STARVING" if _satiety_level == 0 else "NOTICE_HUNGRY"))
+
+
+## Only on the way down; feeling better needs no words.
+func _on_cold_stage_changed(stage: BodyTemperatureComponent.Stage) -> void:
+	if stage > _cold_stage:
+		show_toast(tr("NOTICE_" + BodyTemperatureComponent.Stage.find_key(stage)))
+	_cold_stage = stage
 
 
 ## 0 = empty, 1 = low, 2 = fine.

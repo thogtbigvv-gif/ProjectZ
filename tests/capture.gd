@@ -31,6 +31,16 @@ const SHOTS := {
 	flashlight = {tile = Vector2(12.0, 14.0), hour = 22.0, stage = "flashlight"},
 	flashlight_inside = {tile = Vector2(8.6, 9.0), hour = 22.0, stage = "flashlight"},
 	volumes = {tile = Vector2(20.0, 20.0), stage = "volumes"},
+	ger = {tile = Vector2(7.4, 36.2)},
+	ger_inside = {tile = Vector2(5.9, 33.5), hour = 20.0, stage = "fires"},
+	ger_b_inside = {tile = Vector2(15.7, 33.2), stage = "fires"},
+	stove = {tile = Vector2(5.55, 5.3), hour = 20.0, stage = "fires"},
+	fireplace = {tile = Vector2(30.6, 13.3), hour = 20.0, stage = "fires"},
+	fire_barrel = {tile = Vector2(13.4, 18.3), hour = 20.0, stage = "fires"},
+	snowfall = {tile = Vector2(20.0, 20.5), weather = "snowfall"},
+	snowstorm = {tile = Vector2(20.0, 20.5), weather = "snowstorm"},
+	storm_night = {tile = Vector2(13.4, 18.3), hour = 22.0, weather = "snowstorm", stage = "fires"},
+	freezing = {tile = Vector2(20.0, 20.5), weather = "snowstorm", stage = "freezing"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
@@ -61,6 +71,8 @@ func _ready() -> void:
 		var info: Dictionary = SHOTS[shot]
 		main.set_paused(false)
 		main.clock.minutes = info.get("hour", 11.0) * 60.0
+		main.weather.set_type(WeatherType.find(StringName(info.get("weather", "overcast"))), 100.0, true)
+		main.player.body_temperature.set_value(37.0)
 		main.player.health.current = 100.0
 		main.player.global_position = Iso.tile_to_screen(info.tile)
 		main.player.reset_physics_interpolation()
@@ -125,6 +137,13 @@ func _stage(main: Main, stage: String) -> void:
 			for offset: Vector2 in [Vector2(4.0, -1.5), Vector2(-3.0, 3.4)]:
 				main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
 			await _frames(20)
+		"fires":
+			for fire: HeatSource in get_tree().get_nodes_in_group(&"heat_sources"):
+				fire.load_state({fuel = 200.0, is_burning = true})
+			await _frames(30)
+		"freezing":
+			main.player.body_temperature.set_value(32.4)
+			await _frames(30)
 		"inventory", "container":
 			_fill_bag(main.player.inventory)
 			var box: InventoryGrid = null

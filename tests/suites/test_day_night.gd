@@ -115,6 +115,7 @@ func test_time_on_the_screen() -> void:
 func test_daylight_over_a_day() -> void:
 	var main := await start_game()
 	var daylight := _daylight(main)
+	main.weather.set_type(WeatherType.find(&"clear"), 1000.0, true)
 	for hour: float in [10.0, 12.0, 15.0]:
 		await _set_time(main, hour)
 		check(daylight.color.is_equal_approx(Color.WHITE) and daylight.brightness == 1.0, "%d:00 is full day: %s" % [hour, daylight.color])

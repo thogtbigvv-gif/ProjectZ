@@ -59,18 +59,87 @@ func bake(plan: Dictionary, path: String) -> bool:
 	var fixtures := _group(root, "Fixtures")
 	for item: Array in plan.get("fixtures", []):
 		_place(fixtures, item[0], Iso.tile_to_screen(Vector2(item[1], item[2])))
-	var furniture := _group(root, "Furniture")
-	for item: Array in plan.get("furniture", []):
-		var prop := _place(furniture, item[0], Iso.tile_to_screen(Vector2(item[1], item[2]))) as Prop
-		prop.entity_id = EntityId.at(item[0], Vector2(item[1], item[2]))
+	_furnish(root, plan)
 	var doors := _group(root, "Doors")
 	for item: Array in plan.get("doors", []):
 		var door := _place(doors, "door_%s_%s" % [item[0], item[1]], Iso.tile_to_screen(Vector2(item[2], item[3]))) as Door
 		door.entity_id = EntityId.at("door", Vector2(item[2], item[3]))
 	_upper(root, plan)
+	_climate(root, plan)
 	var ok := BakeUtil.save_scene(root, path)
 	root.free()
 	return ok
+
+
+## A ger: pictures instead of tiles, and a ring of wall with one door in it. `plan.door` is
+## the axis of the door like in put(), `plan.look` the letter in the names of its pictures.
+func bake_ger(plan: Dictionary, path: String) -> bool:
+	const RADIUS := 2.55
+	const HALF_DOOR := 0.52
+	var props := BakeUtil.read_json(BakeUtil.ART + "props/props.json")
+	var picture := func(parent: Node, node_name: String, file: String, base_y := 0.0, suffix := "") -> Sprite2D:
+		var sprite := Sprite2D.new()
+		sprite.texture = load(BakeUtil.ART + "props/%s%s.png" % [file, suffix]) as Texture2D
+		sprite.centered = false
+		sprite.position.y = base_y
+		sprite.offset = -BakeUtil.vec(props[file]["origin" + suffix]) - Vector2(0, base_y)
+		return BakeUtil.add(parent, sprite, node_name) as Sprite2D
+	var root := Ger.new()
+	root.name = path.get_file().get_basename().to_pascal_case()
+	root.y_sort_enabled = true
+	var floor_picture: Sprite2D = picture.call(root, "Floor", "ger_floor")
+	floor_picture.z_index = -17
+	var depth := RADIUS * Iso.PX_PER_M * 0.5
+	var back: Sprite2D = picture.call(root, "BackWalls", "ger_back", -depth)
+	back.modulate.a = 0.0
+	back.hide()
+	picture.call(root, "FrontStubs", "ger_front_" + plan.look, depth)
+	var upper := _group(root, "Upper")
+	var shadow: Sprite2D = picture.call(upper, "Shadow", "ger_" + plan.look, 0.0, "_shadow")
+	shadow.z_index = PropBaker.SHADOW_Z
+	picture.call(upper, "Tent", "ger_" + plan.look)
+	var walls := StaticBody2D.new()
+	walls.collision_layer = CollisionLayers.WORLD | CollisionLayers.SIGHT
+	walls.collision_mask = 0
+	BakeUtil.add(root, walls, "Walls")
+	var door_angle := PI * 0.5 if plan.door == "n" else 0.0
+	var gap := asin(HALF_DOOR / RADIUS)
+	const SEGMENTS := 18
+	for i in SEGMENTS:
+		var from := door_angle + gap + (TAU - gap * 2.0) * i / SEGMENTS
+		var to := door_angle + gap + (TAU - gap * 2.0) * (i + 1) / SEGMENTS
+		var points := PackedVector2Array()
+		for corner: Vector2 in [Vector2(from, RADIUS - 0.1), Vector2(from, RADIUS + 0.05), Vector2(to, RADIUS + 0.05), Vector2(to, RADIUS - 0.1)]:
+			points.append(Iso.tile_to_screen(Vector2.from_angle(corner.x) * corner.y / Iso.TILE_SIDE_M))
+		var shape := CollisionPolygon2D.new()
+		shape.polygon = points
+		BakeUtil.add(walls, shape, "Wall")
+	_furnish(root, plan)
+	var at := (RADIUS + 0.12) / Iso.TILE_SIDE_M
+	var door := _place(_group(root, "Doors"), "door_ger_" + plan.door, Iso.tile_to_screen(Vector2(-0.5, at) if plan.door == "n" else Vector2(at, -0.5))) as Door
+	door.entity_id = &"door"
+	var climate := RoomClimate.new()
+	climate.rooms = [Rect2i(-2, -2, 4, 4)] as Array[Rect2i]
+	climate.areas = [PI * pow(RADIUS / Iso.TILE_SIDE_M, 2.0)]
+	climate.holds_warmth_for = 110.0
+	BakeUtil.add(root, climate, "Climate")
+	var ok := BakeUtil.save_scene(root, path)
+	root.free()
+	return ok
+
+
+func _climate(root: Node, plan: Dictionary) -> void:
+	var climate := RoomClimate.new()
+	for room: Dictionary in plan.rooms:
+		climate.rooms.append(room.rect)
+	climate.holds_warmth_for = plan.get("holds_warmth_for", climate.holds_warmth_for)
+	for key: String in plan.openings:
+		var parts := key.split(" ")
+		var cell := Vector2(int(parts[1]), int(parts[2]))
+		var has_door := (plan.doors as Array).any(func(door: Array) -> bool: return door[1] == parts[0] and Vector2(door[2], door[3]) == cell)
+		if plan.openings[key] == "door" and not has_door:
+			climate.open_passages.append(Iso.tile_to_screen(cell + (Vector2(0.5, 0) if parts[0] == "n" else Vector2(0, 0.5))))
+	BakeUtil.add(root, climate, "Climate")
 
 
 ## Paints one full-tile wall by the name of its tile. See Building.put_wall().
@@ -189,6 +258,13 @@ func _upper(root: Node, plan: Dictionary) -> void:
 	for y in size.y:
 		put(parapet, "w", Vector2i(0, y), plan.skin + "_stub")
 		put(parapet, "w", Vector2i(size.x, y), plan.skin + "_stub")
+
+
+func _furnish(root: Node, plan: Dictionary) -> void:
+	var furniture := _group(root, "Furniture")
+	for item: Array in plan.get("furniture", []):
+		var prop := _place(furniture, item[0], Iso.tile_to_screen(Vector2(item[1], item[2]))) as Prop
+		prop.entity_id = EntityId.at(item[0], Vector2(item[1], item[2]))
 
 
 func _lift(layer: TileMapLayer, pixels: int) -> void:

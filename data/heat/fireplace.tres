@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HeatSourceType" format=3]
+
+[ext_resource type="Script" path="res://world/heat/heat_source_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fireplace"
+name_key = "HEAT_FIREPLACE"
+capacity_minutes = 480.0
+burn_rate = 1.3
+room_warmth = 0.85
+radiance = 32.0
+reach_m = 3.6
+light_radius_m = 5.0
+light_strength = 0.85

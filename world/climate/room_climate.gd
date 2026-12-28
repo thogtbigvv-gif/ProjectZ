@@ -1,0 +1,144 @@
+class_name RoomClimate
+extends Node2D
+## The temperature of every room of a building. Rooms lose warmth through the walls, much
+## faster through broken windows and open doors, share it with rooms next to them where a
+## door stands open, and gain it from the fires inside.
+
+## Nobody heats, but walls keep the wind off and hold on to the warmth of the day.
+const SHELTER_DEGREES := 8.0
+## Share of the difference in temperature that passes per game minute, in a room of
+## REFERENCE_AREA tiles. Larger rooms react more slowly.
+const THROUGH_DOOR := 1.0 / 16.0
+const THROUGH_WINDOW := 1.0 / 55.0
+const REFERENCE_AREA := 9.0
+const OUTSIDE := -1
+
+## In tiles, from the building's position.
+@export var rooms: Array[Rect2i] = []
+## Real floor area of each room in tiles, where that is not the area of the rectangle.
+@export var areas := PackedFloat32Array()
+## Doorways without a door, in screen pixels from the building's position.
+@export var open_passages := PackedVector2Array()
+## Game minutes until a room without a fire has lost two thirds of its extra warmth.
+@export var holds_warmth_for := 120.0
+
+## One per room, in °C.
+var temperatures := PackedFloat32Array()
+
+
+class Opening:
+	var a := OUTSIDE
+	var b := OUTSIDE
+	## A Door, a WindowPane, or null for a doorway that is always open.
+	var node: Node2D
+
+	func get_flow() -> float:
+		if node is Door:
+			return THROUGH_DOOR if (node as Door).is_open or (node as Door).is_broken else 0.0
+		if node is WindowPane:
+			return THROUGH_WINDOW if (node as WindowPane).is_broken else 0.0
+		return THROUGH_DOOR
+
+
+var _openings: Array[Opening] = []
+var _fires: Array[Array] = []
+var _weather: Weather
+
+
+func _ready() -> void:
+	add_to_group(&"room_climates")
+	_weather = Weather.find(self)
+	temperatures.resize(rooms.size())
+	temperatures.fill(_get_unheated())
+	for _room in rooms:
+		_fires.append([])
+	_collect.call_deferred()                # doors, windows and stoves must be ready first
+	var clock := GameClock.find(self)
+	if clock != null:
+		clock.ticked.connect(_on_ticked)
+
+
+## Index of the room at a global position, or OUTSIDE.
+func get_room(point: Vector2) -> int:
+	var tile := Iso.screen_to_tile(point - global_position)
+	for i in rooms.size():
+		if Rect2(rooms[i]).has_point(tile):
+			return i
+	return OUTSIDE
+
+
+func get_temperature_at(point: Vector2) -> float:
+	var room := get_room(point)
+	return temperatures[room] if room != OUTSIDE else _get_outside()
+
+
+func save_state() -> Dictionary:
+	return {temperatures = Array(temperatures).map(func(value: float) -> float: return snappedf(value, 0.01))}
+
+
+## Rooms the save does not know stay as cold as they are.
+func load_state(state: Dictionary) -> void:
+	var saved: Array = state.get("temperatures", [])
+	for i in rooms.size():
+		temperatures[i] = saved[i] if i < saved.size() else _get_unheated()
+
+
+func _get_outside() -> float:
+	return _weather.outdoor_temperature if _weather != null else Air.MILD
+
+
+func _get_unheated() -> float:
+	return _get_outside() + (SHELTER_DEGREES if _weather != null else 0.0)
+
+
+## Finds out which rooms each door and window lies between, and which room each fire is in.
+func _collect() -> void:
+	var building := get_parent()
+	for child in building.find_children("*", "Node2D", true, false):
+		if child is Door:
+			_add_opening((child as Door).get_centre(), child as Door)
+		elif child is WindowPane:
+			_add_opening((child as WindowPane).get_centre(), child as WindowPane)
+		elif child is HeatSource:
+			var room := get_room((child as HeatSource).global_position)
+			if room != OUTSIDE:
+				_fires[room].append(child)
+	for point in open_passages:
+		_add_opening(global_position + point, null)
+
+
+func _add_opening(centre: Vector2, node: Node2D) -> void:
+	for step: Vector2 in [Vector2(0, 0.4), Vector2(0.4, 0)]:
+		var opening := Opening.new()
+		opening.a = get_room(centre - Iso.tile_to_screen(step))
+		opening.b = get_room(centre + Iso.tile_to_screen(step))
+		opening.node = node
+		if opening.a != opening.b:
+			_openings.append(opening)
+			return
+
+
+func _on_ticked() -> void:
+	var change := PackedFloat32Array()
+	change.resize(rooms.size())
+	var outside := _get_outside()
+	for i in rooms.size():
+		change[i] = (_get_unheated() - temperatures[i]) / holds_warmth_for
+		for fire: HeatSource in _fires[i]:
+			change[i] += fire.get_warmth() * _get_reaction(i)
+	for opening in _openings:
+		var flow := opening.get_flow()
+		if flow <= 0.0:
+			continue
+		var at_a := temperatures[opening.a] if opening.a != OUTSIDE else outside
+		var at_b := temperatures[opening.b] if opening.b != OUTSIDE else outside
+		if opening.a != OUTSIDE:
+			change[opening.a] += (at_b - at_a) * flow * _get_reaction(opening.a)
+		if opening.b != OUTSIDE:
+			change[opening.b] += (at_a - at_b) * flow * _get_reaction(opening.b)
+	for i in rooms.size():
+		temperatures[i] += change[i] * GameClock.TICK_MINUTES
+
+
+func _get_reaction(room: int) -> float:
+	return REFERENCE_AREA / (areas[room] if room < areas.size() else float(rooms[room].get_area()))

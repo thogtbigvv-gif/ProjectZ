@@ -8,6 +8,7 @@
 [sub_resource type="Resource" id="wearable"]
 script = ExtResource("2")
 protection = 0.05
+insulation = 7.0
 extra_rows = 0
 extra_capacity_kg = 0.0
 

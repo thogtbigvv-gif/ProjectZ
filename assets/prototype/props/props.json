@@ -27,6 +27,54 @@
    51
   ]
  },
+ "ger_back": {
+  "size": [
+   1,
+   1
+  ],
+  "height": 1.5,
+  "sight": false,
+  "origin": [
+   82,
+   81
+  ]
+ },
+ "ger_front_a": {
+  "size": [
+   1,
+   1
+  ],
+  "height": 0.3,
+  "sight": false,
+  "origin": [
+   82,
+   7
+  ]
+ },
+ "ger_front_b": {
+  "size": [
+   1,
+   1
+  ],
+  "height": 0.3,
+  "sight": false,
+  "origin": [
+   82,
+   7
+  ]
+ },
+ "ger_floor": {
+  "size": [
+   1,
+   1
+  ],
+  "height": 0.0,
+  "sight": false,
+  "origin": [
+   81,
+   41
+  ]
+ },
  "car_blue_x": {
   "size": [
    4.05,
@@ -555,6 +603,52 @@
    17
   ]
  },
+ "ger_stove": {
+  "size": [
+   0.62,
+   0.48
+  ],
+  "height": 0.7,
+  "sight": false,
+  "origin": [
+   13,
+   72
+  ],
+  "origin_shadow": [
+   10,
+   18
+  ]
+ },
+ "fireplace": {
+  "size": [
+   1.2,
+   0.6
+  ],
+  "slice": "x",
+  "height": 1.3,
+  "sight": false,
+  "origin": [
+   23,
+   76
+  ],
+  "origin_shadow": [
+   20,
+   21
+  ]
+ },
+ "fire_barrel": {
+  "circle": 0.32,
+  "height": 0.9,
+  "sight": false,
+  "origin": [
+   10,
+   29
+  ],
+  "origin_shadow": [
+   10,
+   10
+  ]
+ },
  "kitchen_cabinet_x": {
   "size": [
    1.22,
@@ -746,6 +840,37 @@
    9
   ]
  },
+ "door_ger_n_closed": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -6,
+   38
+  ]
+ },
+ "door_ger_n_open": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -7,
+   48
+  ]
+ },
+ "door_ger_n_damaged": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -6,
+   38
+  ]
+ },
+ "door_ger_n_broken": {
+  "wall": "n",
+  "origin": [
+   -8,
+   7
+  ]
+ },
  "balcony_open_w": {
   "wall": "w",
   "origin": [
@@ -819,6 +944,37 @@
   "wall": "w",
   "origin": [
    48,
+   7
+  ]
+ },
+ "door_ger_w_closed": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   29,
+   38
+  ]
+ },
+ "door_ger_w_open": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   49,
+   38
+  ]
+ },
+ "door_ger_w_damaged": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   29,
+   38
+  ]
+ },
+ "door_ger_w_broken": {
+  "wall": "w",
+  "origin": [
+   37,
    7
   ]
  }

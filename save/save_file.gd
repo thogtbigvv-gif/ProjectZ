@@ -9,7 +9,7 @@ extends RefCounted
 ## Raise this whenever the meaning of saved data changes, and add a step to _steps().
 const VERSION := 2
 const NAME := "session.json"
-const SECTIONS: Array[String] = ["settings", "player", "zombies", "corpses", "piles", "doors", "windows", "containers", "world"]
+const SECTIONS: Array[String] = ["settings", "player", "zombies", "corpses", "piles", "doors", "windows", "containers", "world", "rooms", "fires"]
 
 ## Tests and tools point this somewhere else, so that they never touch a real save.
 static var directory := "user://saves"
@@ -114,11 +114,13 @@ static func _steps() -> Dictionary[int, Callable]:
 	return {1: _from_1_to_2}
 
 
-## 2 (game 0.3) added windows that can break and a world with time of day. An old game goes
-## on in the morning of the first day.
+## 2 (game 0.3) added windows that can break, time and weather, room temperatures and fires.
+## An old game goes on in the morning of the first day, with a warm survivor.
 static func _from_1_to_2(data: Dictionary) -> void:
 	data.windows = {}
 	data.world = {}
+	data.rooms = {}
+	data.fires = {}
 
 
 static func _read_one(path: String) -> Result:

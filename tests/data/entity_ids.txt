@@ -68,3 +68,14 @@ corner_shop@27.00,10.00/window_n@4.00,5.00
 corner_shop@27.00,10.00/window_n@5.00,5.00
 corner_shop@27.00,10.00/window_w@7.00,1.00
 corner_shop@27.00,10.00/window_w@7.00,3.00
+ger_a@5.60,32.40/door
+ger_b@14.60,33.00/door
+ger_a@35.40,30.00/door
+ger_b@33.80,35.40/door
+ger_a@5.60,32.40/cabinet_x@0.00,-1.42
+ger_b@14.60,33.00/cabinet_y@-1.42,0.00
+ger_a@35.40,30.00/cabinet_x@0.00,-1.42
+ger_b@33.80,35.40/cabinet_y@-1.42,0.00
+woodpile@9.30,27.40
+woodpile@13.00,27.40
+woodpile@36.80,33.20

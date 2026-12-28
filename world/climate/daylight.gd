@@ -10,6 +10,7 @@ const BRIGHT := 0.86
 ## Offsets are parts of the day: 0 = midnight, 0.5 = noon.
 @export var colours: Gradient
 @export var clock: GameClock
+@export var weather: Weather
 
 ## 0 on a dark night, 1 by day.
 var brightness := 1.0
@@ -31,5 +32,5 @@ static func brightness_at(node: Node) -> float:
 
 
 func _apply() -> void:
-	color = colours.sample(clock.hour / 24.0)
+	color = colours.sample(clock.hour / 24.0) * weather.tint
 	brightness = clampf(remap(color.get_luminance(), DARK, BRIGHT, 0.0, 1.0), 0.0, 1.0)

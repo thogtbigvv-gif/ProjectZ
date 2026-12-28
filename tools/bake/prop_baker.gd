@@ -6,13 +6,22 @@ const DIR := "res://world/props/baked/"
 const PX_PER_AXIS_M := 22.6274      # screen x per metre along a tile axis
 const SHADOW_Z := -10
 const RUBBLE_Z := -8                 # on the floor, above shadows
-const DOOR_HEALTH := {wood = 120.0, steel = 600.0}
+const DOOR_HEALTH := {wood = 120.0, steel = 600.0, ger = 90.0}
 const TALL_ENOUGH_TO_HIDE := 1.6
 const CONTAINERS := {
 	fridge = "refrigerator", kitchen_cabinet_x = "kitchen_cabinet", wardrobe_x = "wardrobe", wardrobe_y = "wardrobe",
 	crates = "storage_box", shelf_x = "shop_shelf", shelf_y = "shop_shelf", medical_cabinet_x = "medical_cabinet",
-	cabinet_x = "chest", cabinet_y = "chest",
+	cabinet_x = "chest", cabinet_y = "chest", woodpile = "woodpile",
 }
+## Things one can make a fire in: [type, flame, where its foot is (x, y and height in metres)].
+const FIRES := {
+	stove = ["iron_stove", "embers", Vector3(0.06, 0.24, 0.31)],
+	ger_stove = ["ger_stove", "embers", Vector3(0.0, 0.23, 0.25)],
+	fireplace = ["fireplace", "flame_small", Vector3(0.0, 0.26, 0.20)],
+	fire_barrel = ["fire_barrel", "flame_large", Vector3(0.0, 0.0, 0.72)],
+}
+## Parts of buildings, see BuildingBaker.bake_ger().
+const PARTS := ["ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
 
 
 func run() -> bool:
@@ -20,12 +29,12 @@ func run() -> bool:
 	var props := BakeUtil.read_json(BakeUtil.ART + "props/props.json")
 	for prop_name: String in props:
 		var info: Dictionary = props[prop_name]
-		if prop_name.begins_with("door_") or prop_name == "item_pile":
+		if prop_name.begins_with("door_") or prop_name == "item_pile" or prop_name in PARTS:
 			continue
 		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info)
 		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
 		root.free()
-	for style: String in ["wood", "steel"]:
+	for style: String in ["wood", "steel", "ger"]:
 		for axis: String in ["n", "w"]:
 			var door := _door(style, axis, props)
 			ok = BakeUtil.save_scene(door, DIR + "door_%s_%s.tscn" % [style, axis]) and ok
@@ -58,6 +67,9 @@ func _solid(prop_name: String, info: Dictionary) -> Node2D:
 	BakeUtil.add(root, shape, "Shape")
 	if CONTAINERS.has(prop_name):
 		_container(root, CONTAINERS[prop_name], prop_name.ends_with("_y"), BakeUtil.vec(info.size))
+	if FIRES.has(prop_name):
+		var depth: float = info.circle * 2.0 if info.has("circle") else info.size[1]
+		_fire(root, FIRES[prop_name], depth)
 	root.cover_rect = Rect2(-origin, texture.get_size())
 	root.fades = info.height >= TALL_ENOUGH_TO_HIDE and texture.get_width() > 40 and not prop_name.begins_with("tree") and not prop_name.begins_with("swing")
 	return root
@@ -73,6 +85,31 @@ func _container(root: Node2D, type: String, faces_x: bool, size: Vector2) -> voi
 	var area := CollisionPolygon2D.new()
 	area.polygon = Iso.ground_circle(0.45)
 	BakeUtil.add(container, area, "Shape")
+
+
+## Used from the front, like furniture. The flame shines by itself, day and night.
+func _fire(root: Node2D, fire: Array, depth: float) -> void:
+	var heat := HeatSource.new()
+	heat.type = load("res://data/heat/%s.tres" % fire[0]) as HeatSourceType
+	heat.position = Iso.tile_to_screen(Vector2(0, depth * 0.5 + 0.12) / Iso.TILE_SIDE_M)
+	BakeUtil.add(root, heat, "Heat")
+	var area := CollisionPolygon2D.new()
+	area.polygon = Iso.ground_circle(0.45)
+	BakeUtil.add(heat, area, "Shape")
+	var foot: Vector3 = fire[2]
+	var flame := AnimatedSprite2D.new()
+	flame.sprite_frames = load(BakeUtil.ART + "fx/%s_frames.tres" % fire[1]) as SpriteFrames
+	flame.position = (Iso.tile_to_screen(Vector2(foot.x, foot.y) / Iso.TILE_SIDE_M) - Vector2(0, foot.z * Iso.PX_PER_M_UP) - heat.position).round()
+	flame.offset = Vector2(0, -flame.sprite_frames.get_frame_texture(&"default", 0).get_height() * 0.5)
+	var material := CanvasItemMaterial.new()
+	material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	flame.material = material
+	flame.visible = false
+	BakeUtil.add(heat, flame, "Flame")
+	var light := WorldLight.new()
+	light.texture = load(BakeUtil.ART + "fx/light_pool.png") as Texture2D
+	light.is_lit = false
+	BakeUtil.add(heat, light, "Light")
 
 
 ## Signs, canopies, balconies: no collision, sorted by the edge they hang on.
@@ -95,7 +132,7 @@ func _mounted(prop_name: String, info: Dictionary) -> Node2D:
 func _door(style: String, axis: String, props: Dictionary) -> Node2D:
 	var root := Door.new()
 	root.name = "Door"
-	root.style = style
+	root.style = "steel" if style == "steel" else "wood"
 	root.y_sort_enabled = true
 	var north := axis == "n"
 	var closed_name := "door_%s_%s_closed" % [style, axis]

@@ -1,0 +1,53 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/prototype/fx/flame_large.png" id="1_aps8d"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_htflc"]
+atlas = ExtResource("1_aps8d")
+region = Rect2(0, 0, 18, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nwdkv"]
+atlas = ExtResource("1_aps8d")
+region = Rect2(18, 0, 18, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2sibs"]
+atlas = ExtResource("1_aps8d")
+region = Rect2(36, 0, 18, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a21ju"]
+atlas = ExtResource("1_aps8d")
+region = Rect2(54, 0, 18, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5qsc5"]
+atlas = ExtResource("1_aps8d")
+region = Rect2(72, 0, 18, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bgrhw"]
+atlas = ExtResource("1_aps8d")
+region = Rect2(90, 0, 18, 26)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_htflc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nwdkv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2sibs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a21ju")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5qsc5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bgrhw")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 9.0
+}]

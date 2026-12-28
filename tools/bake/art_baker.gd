@@ -2,6 +2,7 @@ class_name ArtBaker
 extends RefCounted
 ## Sprite sheets -> SpriteFrames, atlases -> TileSets.
 
+const FLAMES := {flame_large = 18, flame_small = 14, embers = 9}
 const GROUND_TILESET := "res://world/tilesets/ground.tres"
 const WALLS_TILESET := "res://world/tilesets/walls.tres"
 ## Same tiles without physics, for storeys above ground and cut-down walls. Merely
@@ -18,7 +19,7 @@ const FLOORS := {snow = "snow", trampled = "snow", asphalt = "hard", pavers = "h
 
 
 func run() -> bool:
-	return _frames("survivor") and _frames("walker") and _held() and _ground() and _walls(true) and _walls(false)
+	return _frames("survivor") and _frames("walker") and _held() and _fire() and _ground() and _walls(true) and _walls(false)
 
 
 func _frames(character: String) -> bool:
@@ -44,6 +45,23 @@ func _frames(character: String) -> bool:
 
 
 ## Overlays for the survivor's hand: same animation names and frame counts as the body.
+## Flames and glowing hatches: every frame as wide as FLAMES says.
+func _fire() -> bool:
+	var ok := true
+	for sheet: String in FLAMES:
+		var texture := load(BakeUtil.ART + "fx/%s.png" % sheet) as Texture2D
+		var frames := SpriteFrames.new()
+		frames.set_animation_speed(&"default", 9.0)
+		var width: int = FLAMES[sheet]
+		for i in texture.get_width() / width:
+			var region := AtlasTexture.new()
+			region.atlas = texture
+			region.region = Rect2(i * width, 0, width, texture.get_height())
+			frames.add_frame(&"default", region)
+		ok = BakeUtil.save(frames, BakeUtil.ART + "fx/%s_frames.tres" % sheet) and ok
+	return ok
+
+
 func _held() -> bool:
 	var dir := BakeUtil.ART + "characters/held/"
 	var sheet := BakeUtil.read_json(dir + "sheet.json")

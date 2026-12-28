@@ -13,8 +13,10 @@ const INDOOR_LEVEL := 0.5
 @export var gap_min := 16.0
 @export var gap_max := 45.0
 
-## Tells the hour. Without one, `hour` stays as it was set.
+## Tells the hour. Without a clock, `hour` stays as it was set.
 @export var clock: GameClock
+## Tells how strong the wind is, in the same way.
+@export var weather: Weather
 
 var hour := 12.0
 ## Strength of the wind from 0 to 1.
@@ -49,6 +51,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if clock != null:
 		hour = clock.hour
+	if weather != null:
+		wind = weather.wind
 	var ears := Sounds.listener
 	is_indoors = is_instance_valid(ears) and District.building_at(ears) != null
 	for id in _loops:

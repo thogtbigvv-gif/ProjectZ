@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/items/fur_hat.tres" id="fur_hat"]
 [ext_resource type="Resource" path="res://data/items/leather_jacket.tres" id="leather_jacket"]
 [ext_resource type="Resource" path="res://data/items/flashlight.tres" id="flashlight"]
+[ext_resource type="Resource" path="res://data/items/lighter.tres" id="lighter"]
 
 [sub_resource type="Resource" id="entry_rag"]
 script = ExtResource("entry")
@@ -65,9 +66,14 @@ script = ExtResource("entry")
 item = ExtResource("flashlight")
 weight = 0.6
 
+[sub_resource type="Resource" id="entry_lighter"]
+script = ExtResource("entry")
+item = ExtResource("lighter")
+weight = 0.9
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.45
 rolls_min = 1
 rolls_max = 2
-entries = Array[ExtResource("entry")]([SubResource("entry_rag"), SubResource("entry_chocolate"), SubResource("entry_soda_can"), SubResource("entry_painkillers"), SubResource("entry_bandage"), SubResource("entry_aaruul"), SubResource("entry_kitchen_knife"), SubResource("entry_fur_hat"), SubResource("entry_leather_jacket"), SubResource("entry_flashlight")])
+entries = Array[ExtResource("entry")]([SubResource("entry_rag"), SubResource("entry_chocolate"), SubResource("entry_soda_can"), SubResource("entry_painkillers"), SubResource("entry_bandage"), SubResource("entry_aaruul"), SubResource("entry_kitchen_knife"), SubResource("entry_fur_hat"), SubResource("entry_leather_jacket"), SubResource("entry_flashlight"), SubResource("entry_lighter")])

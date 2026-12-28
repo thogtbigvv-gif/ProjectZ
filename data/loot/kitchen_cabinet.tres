@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/items/kitchen_knife.tres" id="kitchen_knife"]
 [ext_resource type="Resource" path="res://data/items/frying_pan.tres" id="frying_pan"]
 [ext_resource type="Resource" path="res://data/items/flashlight.tres" id="flashlight"]
+[ext_resource type="Resource" path="res://data/items/lighter.tres" id="lighter"]
 
 [sub_resource type="Resource" id="entry_canned_beef"]
 script = ExtResource("entry")
@@ -69,9 +70,14 @@ script = ExtResource("entry")
 item = ExtResource("flashlight")
 weight = 0.7
 
+[sub_resource type="Resource" id="entry_lighter"]
+script = ExtResource("entry")
+item = ExtResource("lighter")
+weight = 0.9
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.1
 rolls_min = 2
 rolls_max = 5
-entries = Array[ExtResource("entry")]([SubResource("entry_canned_beef"), SubResource("entry_canned_peas"), SubResource("entry_instant_noodles"), SubResource("entry_aaruul"), SubResource("entry_jam_jar"), SubResource("entry_rag"), SubResource("entry_water_bottle"), SubResource("entry_kitchen_knife"), SubResource("entry_frying_pan"), SubResource("entry_flashlight")])
+entries = Array[ExtResource("entry")]([SubResource("entry_canned_beef"), SubResource("entry_canned_peas"), SubResource("entry_instant_noodles"), SubResource("entry_aaruul"), SubResource("entry_jam_jar"), SubResource("entry_rag"), SubResource("entry_water_bottle"), SubResource("entry_kitchen_knife"), SubResource("entry_frying_pan"), SubResource("entry_flashlight"), SubResource("entry_lighter")])

@@ -9,6 +9,7 @@ extends Node2D
 ##   Fixtures    signs and canopies mounted on the facade
 ##   Upper       every storey above ground level plus the roof
 ##   Floor       the ground floor's tiles;  Doors, Windows, Furniture  what stands in it
+##   Climate     the temperature of every room
 
 enum View { OUTSIDE, INSIDE, BEHIND }
 
@@ -48,8 +49,18 @@ func _physics_process(delta: float) -> void:
 		set_view(view_for(player.global_position))
 
 
+## The temperature of its rooms, or null.
+func get_climate() -> RoomClimate:
+	return get_node_or_null(^"Climate") as RoomClimate
+
+
+## Ground area in tiles, relative to this node.
+func get_tile_rect() -> Rect2:
+	return Rect2(Vector2.ZERO, footprint)
+
+
 func contains(point: Vector2) -> bool:
-	return Rect2(Vector2.ZERO, footprint).has_point(Iso.screen_to_tile(point - global_position))
+	return get_tile_rect().has_point(Iso.screen_to_tile(point - global_position))
 
 
 ## What one walks on at `point`, or null where there is no floor.
@@ -78,8 +89,9 @@ func view_for(point: Vector2) -> View:
 	var tile := Iso.screen_to_tile(point - global_position)
 	# Moving straight down the screen adds the same amount to both tile axes, so the
 	# building hides `point` if that diagonal enters the footprint within its height.
-	var enter := maxf(-tile.x, -tile.y)
-	var leave := minf(footprint.x - tile.x, footprint.y - tile.y)
+	var area := get_tile_rect()
+	var enter := maxf(area.position.x - tile.x, area.position.y - tile.y)
+	var leave := minf(area.end.x - tile.x, area.end.y - tile.y)
 	var height_tiles := (storeys * Iso.STOREY_PX) / float(Iso.TILE_SIZE.y)
 	if enter > 0.0 and enter < leave and enter < height_tiles:
 		return View.BEHIND

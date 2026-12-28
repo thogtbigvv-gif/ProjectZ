@@ -10,6 +10,8 @@ const CHECK_SECONDS := 0.2
 
 ## 0 = in the dark, 1 = in full light.
 var light := 1.0
+## Share of its range that anybody sees through falling snow. 1 indoors.
+var clarity := 1.0
 
 var _check_left := 0.0
 
@@ -22,6 +24,12 @@ func _physics_process(delta: float) -> void:
 
 
 func update() -> void:
+	var weather := Weather.find(self)
+	clarity = weather.sight if weather != null and District.building_at(body) == null else 1.0
+	_update_light()
+
+
+func _update_light() -> void:
 	light = Daylight.brightness_at(self)
 	if light >= 1.0:
 		return

@@ -4,11 +4,17 @@ extends CanvasLayer
 ## Reads components through signals and never changes game state.
 
 const HINT_SECONDS := 9.0
+const WARMING := Color("c37c4a")
+const COOLING := Color("c0cbd3")
+## Body temperatures between which ice creeps over the picture.
+const FROST_FROM := 35.5
+const FROST_TO := 32.0
 
 ## Shown at the top. Set once by Main.
 var clock: GameClock
 
 var _touch := false
+var _body: BodyTemperatureComponent
 var _prompt_target: Interactable
 var _prompt_text := ""
 
@@ -17,6 +23,8 @@ var _prompt_text := ""
 @onready var _stamina: StatBar = $Safe/Bars/Stamina
 @onready var _satiety: StatBar = $Safe/Bars/Satiety
 @onready var _hydration: StatBar = $Safe/Bars/Hydration
+@onready var _warmth: StatBar = $Safe/Bars/Warmth
+@onready var _frost: TextureRect = $Frost
 @onready var _weapon: Control = $Safe/Weapon
 @onready var _weapon_name: Label = $Safe/Weapon/Rows/Name
 @onready var _weapon_bar: StatBar = $Safe/Weapon/Rows/Condition
@@ -49,6 +57,7 @@ func bind(player: Player) -> void:
 	player.needs.changed.connect(func(satiety: float, hydration: float) -> void:
 		_satiety.reset(satiety / NeedsComponent.MAXIMUM)
 		_hydration.reset(hydration / NeedsComponent.MAXIMUM))
+	_body = player.body_temperature
 	player.inventory.equipment_changed.connect(func(slot: ItemDefinition.Slot) -> void:
 		if slot == ItemDefinition.Slot.HAND:
 			_show_weapon(player.inventory.get_equipped(slot)))
@@ -104,8 +113,19 @@ func _on_focus_changed(target: Interactable) -> void:
 
 
 func _process(_delta: float) -> void:
-	_time.text = tr("HUD_TIME") % [clock.day, clock.get_time_text()]
+	_time.text = tr("HUD_TIME") % [clock.day, clock.get_time_text(), roundi(_body.air)] if is_instance_valid(_body) else ""
 	_update_prompt()
+	_update_warmth()
+
+
+## The bar turns blue as soon as the body loses warmth, long before it does any harm.
+func _update_warmth() -> void:
+	if not is_instance_valid(_body):
+		return
+	_warmth.fill = COOLING if _body.deficit > 0.0 else WARMING
+	_warmth.reset(_body.get_ratio())
+	_frost.modulate.a = clampf(inverse_lerp(FROST_FROM, FROST_TO, _body.value), 0.0, 1.0)
+	_frost.visible = _frost.modulate.a > 0.0
 
 
 ## A door's own text changes when it is used, so watch it while it is on show.

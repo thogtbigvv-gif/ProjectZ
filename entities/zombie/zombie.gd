@@ -124,7 +124,7 @@ func load_state(data: Dictionary) -> void:
 ## How far it could see the player now, in metres.
 func get_vision_range() -> float:
 	var target := get_target()
-	return perception.get_range(target.exposure.light if target != null else 1.0)
+	return perception.get_range(target.exposure.light, target.exposure.clarity) if target != null else perception.get_range()
 
 
 ## The living player, or null.
@@ -213,7 +213,10 @@ func _on_died() -> void:
 
 func _think(elapsed: float) -> void:
 	var target := get_target()
-	perception.think(elapsed, target, look, target.exposure.light if target != null else 1.0)
+	if target != null:
+		perception.think(elapsed, target, look, target.exposure.light, target.exposure.clarity)
+	else:
+		perception.think(elapsed, null, look)
 	voice.think(elapsed)
 	_update_separation()
 	state.think(elapsed)

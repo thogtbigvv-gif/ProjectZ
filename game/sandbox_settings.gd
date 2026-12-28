@@ -8,6 +8,7 @@ const CHOICES := {
 	zombie_toughness = {LEVEL_WEAK = 0.7, LEVEL_NORMAL = 1.0, LEVEL_TOUGH = 1.5},
 	loot_amount = {LEVEL_SCARCE = 0.5, LEVEL_NORMAL = 1.0, LEVEL_PLENTY = 1.5},
 	day_minutes = {DAY_30 = 30.0, DAY_60 = 60.0, DAY_120 = 120.0},
+	cold = {LEVEL_OFF = 0.0, LEVEL_MILD = 0.65, LEVEL_NORMAL = 1.0, LEVEL_HARSH = 1.35},
 	needs_rate = {LEVEL_OFF = 0.0, LEVEL_SLOW = 0.5, LEVEL_NORMAL = 1.0, LEVEL_FAST = 2.0},
 }
 
@@ -21,6 +22,8 @@ static var active := SandboxSettings.new()
 @export_range(0.5, 2.0) var zombie_toughness := 1.0
 ## How long a day of 24 hours lasts, in real minutes.
 @export_range(5.0, 1440.0) var day_minutes := 60.0
+## How hard the cold bites. 0 switches it off.
+@export_range(0.0, 2.0) var cold := 1.0
 ## Speed of hunger and thirst. 0 switches them off.
 @export_range(0.0, 2.0) var needs_rate := 1.0
 
@@ -39,7 +42,7 @@ func seed_for(id: String) -> int:
 
 func to_dict() -> Dictionary:
 	return {world_seed = world_seed, loot_amount = loot_amount, zombie_amount = zombie_amount, zombie_toughness = zombie_toughness,
-		day_minutes = day_minutes, needs_rate = needs_rate}
+		day_minutes = day_minutes, cold = cold, needs_rate = needs_rate}
 
 
 static func from_dict(data: Dictionary) -> SandboxSettings:
@@ -49,5 +52,6 @@ static func from_dict(data: Dictionary) -> SandboxSettings:
 	settings.zombie_amount = clampf(data.get("zombie_amount", 1.0), 0.0, 2.0)
 	settings.zombie_toughness = clampf(data.get("zombie_toughness", 1.0), 0.5, 2.0)
 	settings.day_minutes = clampf(data.get("day_minutes", 60.0), 5.0, 1440.0)
+	settings.cold = clampf(data.get("cold", 1.0), 0.0, 2.0)
 	settings.needs_rate = clampf(data.get("needs_rate", 1.0), 0.0, 2.0)
 	return settings

@@ -5,24 +5,24 @@
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_vpsth"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/car_white_x.png" id="4_oafnk"]
 
-[node name="CarWhiteX" type="StaticBody2D" unique_id=139091852]
+[node name="CarWhiteX" type="StaticBody2D" unique_id=1819700930]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_sx46l")
 cover_rect = Rect2(-63, -65, 126, 89)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=2123034160]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1601660877]
 z_index = -10
 texture = ExtResource("2_4crux")
 centered = false
 offset = Vector2(-55, -36)
 
-[node name="Visual" type="Node2D" parent="." unique_id=638298007]
+[node name="Visual" type="Node2D" parent="." unique_id=1370687040]
 y_sort_enabled = true
 script = ExtResource("3_vpsth")
 texture = ExtResource("4_oafnk")
 origin = Vector2(63, 65)
 span = Vector2(-45.820484, 45.820484)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1074937452]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1908410525]
 polygon = PackedVector2Array(-26.813492, -32.413776, 64.82755, 13.406746, 26.813492, 32.413776, -64.82755, -13.406746)

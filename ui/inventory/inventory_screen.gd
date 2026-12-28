@@ -35,6 +35,7 @@ var _selected_grid: InventoryGrid    ## Null if the selected stack is worn.
 @onready var _other_title: Label = %OtherTitle
 @onready var _weight: Label = %Weight
 @onready var _protection: Label = %Protection
+@onready var _insulation: Label = %Insulation
 @onready var _item_name: Label = %ItemName
 @onready var _item_facts: Label = %ItemFacts
 @onready var _item_text: Label = %ItemText
@@ -283,7 +284,8 @@ func _refresh() -> void:
 		slot_view.queue_redraw()
 	_weight.text = "%.1f / %d kg" % [inventory.grid.get_weight(), roundi(inventory.grid.capacity_kg)]
 	_weight.modulate = Color.WHITE if inventory.get_load_ratio() <= player.config.light_load else Color("d6a072")
-	_protection.text = "%s\n%d%%" % [tr("STAT_PROTECTION"), roundi(inventory.get_protection() * 100.0)]
+	_protection.text = "%d%%" % roundi(inventory.get_protection() * 100.0)
+	_insulation.text = "+%d°" % roundi(inventory.get_insulation())
 	_show_details()
 
 

@@ -7,7 +7,7 @@ extends Node
 @export var player_scene: PackedScene
 @export var zombie_scene: PackedScene
 ## What a new survivor has in their pockets: item ID -> number.
-@export var starting_kit: Dictionary[StringName, int] = {&"water_bottle": 1, &"boortsog": 2, &"bandage": 1, &"flashlight": 1}
+@export var starting_kit: Dictionary[StringName, int] = {&"water_bottle": 1, &"boortsog": 2, &"bandage": 1, &"flashlight": 1, &"lighter": 1}
 
 var district: District
 var player: Player
@@ -20,6 +20,7 @@ var _touch_mode := false
 
 @onready var item_drops: ItemDrops = $ItemDrops
 @onready var clock: GameClock = $Clock
+@onready var weather: Weather = $Weather
 @onready var camera: IsoCamera = $Camera
 @onready var hud: Hud = $Hud
 @onready var touch_controls: TouchControls = $TouchControls
@@ -44,6 +45,9 @@ func _ready() -> void:
 	menu.panel_toggled.connect(func(is_open: bool) -> void: hud.set_message_text_visible(not is_open))
 	($Autosave as Timer).timeout.connect(_autosave)
 	hud.clock = clock
+	weather.changed.connect(func(type: WeatherType) -> void:
+		if not type.notice_key.is_empty():
+			notices.show_toast(tr(type.notice_key)))
 	_touch_mode = _wants_touch()
 	if load_game():
 		set_paused(true)
@@ -103,13 +107,14 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	if district != null:
 		district.free()
 	SandboxSettings.active = settings
+	clock.load_state({})                 # the rooms of the district begin as cold as it is outside
+	weather.load_state({})
 	EntityId.next_number = 1
 	district = district_scene.instantiate() as District
 	district.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(district)
 	move_child(district, 0)
 	item_drops.parent = district.sorted
-	clock.load_state({})
 	_spawn_player()
 	if saved.is_empty():
 		_give_starting_kit()
