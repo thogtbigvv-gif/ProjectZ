@@ -20,8 +20,10 @@ func run(tree: SceneTree) -> bool:
 	_builder = BuildingBaker.new()
 	var ok := _builder.bake(Blueprints.apartment_block(), BUILDINGS + "apartment_block.tscn")
 	ok = _builder.bake(Blueprints.corner_shop(), BUILDINGS + "corner_shop.tscn") and ok
-	for look: String in ["a", "b"]:
-		ok = _builder.bake_ger(Blueprints.ger(look), BUILDINGS + "ger_%s.tscn" % look) and ok
+	ok = _builder.bake(Blueprints.garages(), BUILDINGS + "garages.tscn") and ok
+	var gers := Blueprints.gers()
+	for ger: String in gers:
+		ok = _builder.bake_ger(gers[ger], BUILDINGS + ger + ".tscn") and ok
 	return await _district(tree, Blueprints.test_district()) and ok
 
 
@@ -38,12 +40,14 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 	sorted.y_sort_enabled = true
 	BakeUtil.add(root, sorted, "Sorted")
 	for item: Array in plan.buildings:
-		_place(sorted, BUILDINGS + item[0] + ".tscn", Vector2(item[1], item[2]))
+		var building := _place(sorted, BUILDINGS + item[0] + ".tscn", Vector2(item[1], item[2])) as Building
+		if item.size() > 3:
+			building.entity_id = EntityId.at(item[3], Vector2(item[1], item[2]))
 	var fences := BakeUtil.add(sorted, _builder.make_wall_layer(), "Fences") as TileMapLayer
 	for run: Array in plan.fences:
 		var step := Vector2i(1, 0) if run[0] == "n" else Vector2i(0, 1)
 		for i in int(run[3]):
-			_builder.put(fences, run[0], Vector2i(run[1], run[2]) + step * i, "fence_solid")
+			_builder.put(fences, run[0], Vector2i(run[1], run[2]) + step * i, run[4] if run.size() > 4 else "fence_solid")
 	for item: Array in plan.props:
 		BuildingBaker.stock_up(_place(sorted, PROPS + item[0] + ".tscn", Vector2(item[1], item[2])) as Prop, item)
 	_plant_surroundings(sorted, size, margin)
@@ -88,6 +92,8 @@ func _paint_ground(root: Node, plan: Dictionary, area: Rect2i) -> void:
 			if material == "snow":
 				_maybe_tuft(decals, cell)
 				continue
+			if material == "drift":
+				continue                # snow all the way down
 			var mask := 0
 			var bit := 1
 			for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:

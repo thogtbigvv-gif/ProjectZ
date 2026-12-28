@@ -317,7 +317,7 @@ func test_freezing_uses_up_food() -> void:
 
 func test_every_indoor_place_belongs_to_a_room() -> void:
 	var main := await start_game()
-	check(main.district.get_node_or_null(^"Buildings") != null or get_tree().get_node_count_in_group(&"buildings") == 6, "six buildings")
+	check(main.district.get_node_or_null(^"Buildings") != null or get_tree().get_node_count_in_group(&"buildings") == 7, "seven buildings")
 	for building: Building in get_tree().get_nodes_in_group(&"buildings"):
 		var climate := building.get_climate()
 		check(climate != null, "%s has a climate" % building.entity_id)
@@ -554,7 +554,7 @@ func test_woodpiles_hold_firewood() -> void:
 		if container.type.id == &"woodpile":
 			piles += 1
 			check(container.get_grid().count_of(&"firewood") >= 6, "%d pieces" % container.get_grid().count_of(&"firewood"))
-	check(piles == 3 and main != null, "three woodpiles: %d" % piles)
+	check(piles == 6 and main != null, "six woodpiles: %d" % piles)
 
 
 # --- the ger ---------------------------------------------------------------------------------------

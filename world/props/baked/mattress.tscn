@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_fjnvr"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/mattress_shadow.png" id="2_147fx"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_n47bf"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/mattress.png" id="4_o62yh"]
+
+[node name="Mattress" type="StaticBody2D" unique_id=533680867]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_fjnvr")
+cover_rect = Rect2(-31, -19, 62, 34)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1081652055]
+z_index = -10
+texture = ExtResource("2_147fx")
+centered = false
+offset = Vector2(-30, -16)
+
+[node name="Visual" type="Node2D" parent="." unique_id=490058817]
+y_sort_enabled = true
+script = ExtResource("3_n47bf")
+texture = ExtResource("4_o62yh")
+origin = Vector2(31, 19)
+span = Vector2(-21.496029, 21.496029)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1053242623]
+polygon = PackedVector2Array(-11.766256, -15.612918, 31.225836, 5.883128, 11.766256, 15.612918, -31.225836, -5.883128)

@@ -6,11 +6,18 @@ extends IsoBody
 signal died
 ## The player opened something that holds items.
 signal container_opened(container: LootContainer)
+signal note_opened(note: Note)
+## Something the player should be told, as a translation key.
+signal noticed(key: String)
 
 enum State { MOVE, SHOVE, HURT, DEAD, ATTACK }
 
 ## Length of the swing animation at normal speed.
 const SWING_SECONDS := 0.5
+const FOOTING_SECONDS := 0.1
+const PRY_SECONDS := 3.0
+## Prying wears the tool as much as this many blows.
+const PRY_WEAR := 4.0
 
 @export var config: PlayerConfig
 
@@ -24,6 +31,7 @@ var _strike_landed := false
 var _strike_direction := Vector2.ZERO
 var _invulnerable_left := 0.0
 var _step_distance := 0.0
+var _footing_left := 0.0
 
 @onready var health: HealthComponent = $Health
 @onready var stamina: StaminaComponent = $Stamina
@@ -33,6 +41,7 @@ var _step_distance := 0.0
 @onready var inventory: InventoryComponent = $Inventory
 @onready var needs: NeedsComponent = $Needs
 @onready var item_use: ItemUseComponent = $ItemUse
+@onready var task: TaskComponent = $Task
 @onready var melee: MeleeComponent = $Melee
 @onready var body_temperature: BodyTemperatureComponent = $BodyTemperature
 @onready var exposure: ExposureComponent = $Exposure
@@ -43,11 +52,16 @@ func _ready() -> void:
 	input.shove_requested.connect(try_shove)
 	input.interact_requested.connect(try_interact)
 	health.died.connect(_on_died)
+	item_use.started.connect(func(_stack: ItemStack) -> void: task.cancel())
 
 
 func _physics_process(delta: float) -> void:
 	_state_time += delta
 	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
+	_footing_left -= delta
+	if _footing_left <= 0.0:
+		_footing_left = FOOTING_SECONDS
+		update_footing()
 	match state:
 		State.MOVE:
 			_process_move(delta, 1.0)
@@ -92,12 +106,44 @@ func try_shove(aim := Vector2.ZERO) -> bool:
 	return true
 
 
+## Works on a locked door, if there is something in hand to do it with. Quieter than blows.
+func pry(door: Door) -> bool:
+	var weapon := melee.get_weapon()
+	if weapon == null or not weapon.pries:
+		noticed.emit("NOTICE_BOARDED" if door.is_boarded else "NOTICE_LOCKED")
+		return false
+	return begin_task("TASK_PRY", PRY_SECONDS, func() -> void:
+		door.unlock()
+		door.set_open(true)
+		Sounds.play(&"pry", door.get_centre(), self)
+		melee.wear(PRY_WEAR), &"pry")
+
+
+## See TaskComponent.start().
+func begin_task(name_key: String, seconds: float, work: Callable, sound := &"", sound_gap := INF) -> bool:
+	if state != State.MOVE:
+		return false
+	item_use.cancel()
+	return task.start(name_key, seconds, work, sound, sound_gap)
+
+
+## Whatever the hands are busy with. Blows and running put an end to it.
+func stop_work() -> void:
+	item_use.cancel()
+	task.cancel()
+
+
+## 0..1 while the hands are busy, otherwise -1.
+func get_work_progress() -> float:
+	return item_use.progress if item_use.is_busy() else task.progress if task.is_busy() else -1.0
+
+
 ## Entry point for anything that hurts the player. Returns whether it connected.
 func receive_hit(amount: float, source: Node2D) -> bool:
 	if state == State.DEAD or _invulnerable_left > 0.0:
 		return false
 	_invulnerable_left = config.invulnerable_time
-	item_use.cancel()
+	stop_work()
 	health.take_damage(Damage.after_protection(amount, inventory.get_protection()), source)
 	if state != State.DEAD:
 		_enter(State.HURT)
@@ -137,12 +183,12 @@ func _process_move(delta: float, speed_factor: float) -> void:
 	var move := input.get_move()
 	is_running = input.wants_run() and not stamina.is_exhausted and move.length() > 0.5 and state == State.MOVE
 	if is_running:
-		item_use.cancel()
-	var speed := (config.run_speed if is_running else config.walk_speed) * speed_factor * get_load_factor() * body_temperature.get_speed_factor()
+		stop_work()
+	var speed := (config.run_speed if is_running else config.walk_speed) * speed_factor * get_load_factor() * body_temperature.get_speed_factor() * footing
 	_velocity = _velocity.move_toward(move.limit_length() * speed, config.acceleration * delta)
 	move_on_ground(_velocity, delta)
 	if is_running and ground_velocity.length() > 0.5:
-		stamina.spend(config.run_stamina_per_second * delta)
+		stamina.spend(config.run_stamina_per_second * delta / footing)
 	if not move.is_zero_approx():
 		_set_facing(move)
 	_emit_steps(delta)
@@ -151,7 +197,7 @@ func _process_move(delta: float, speed_factor: float) -> void:
 func _begin_strike(as_state: State, aim: Vector2, reach_m: float, cost: float) -> bool:
 	if state != State.MOVE or not stamina.can_spend(cost):
 		return false
-	item_use.cancel()
+	stop_work()
 	_strike_direction = aim if not aim.is_zero_approx() else _auto_aim(reach_m)
 	_set_facing(_strike_direction)
 	stamina.spend(cost)
@@ -224,7 +270,7 @@ func _animate() -> void:
 
 func _on_died() -> void:
 	_enter(State.DEAD)
-	item_use.cancel()
+	stop_work()
 	is_running = false
 	_velocity = Vector2.ZERO
 	collision_layer = 0

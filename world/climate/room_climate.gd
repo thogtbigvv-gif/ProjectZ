@@ -13,7 +13,7 @@ const THROUGH_WINDOW := 1.0 / 55.0
 const REFERENCE_AREA := 9.0
 const OUTSIDE := -1
 
-## In tiles, from the building's position.
+## In tiles, from the building's position. Where two overlap, the later one is meant.
 @export var rooms: Array[Rect2i] = []
 ## Real floor area of each room in tiles, where that is not the area of the rectangle.
 @export var areas := PackedFloat32Array()
@@ -61,7 +61,7 @@ func _ready() -> void:
 ## Index of the room at a global position, or OUTSIDE.
 func get_room(point: Vector2) -> int:
 	var tile := Iso.screen_to_tile(point - global_position)
-	for i in rooms.size():
+	for i in range(rooms.size() - 1, -1, -1):
 		if Rect2(rooms[i]).has_point(tile):
 			return i
 	return OUTSIDE

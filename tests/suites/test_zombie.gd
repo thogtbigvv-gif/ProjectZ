@@ -185,9 +185,9 @@ func test_can_reach_every_part_of_the_map() -> void:
 	var map := main.player.get_world_2d().navigation_map
 	var from := Iso.tile_to_screen(Vector2(20, 20.6))
 	var goals := {
-		"courtyard": Vector2(10, 13), "stairwell": Vector2(10.2, 5.5), "left flat": Vector2(5, 8.4), "left kitchen": Vector2(4.4, 6.2), "right flat": Vector2(14, 8.4),
+		"courtyard": Vector2(10, 13), "stairwell": Vector2(9.6, 8.6), "caretaker's room": Vector2(10.1, 5.4), "left bathroom": Vector2(8.6, 9.6), "right bathroom": Vector2(14.4, 7.6), "left flat": Vector2(5, 8.4), "left kitchen": Vector2(4.4, 6.2), "right flat": Vector2(14, 8.4),
 		"right bedroom": Vector2(12.6, 6.0), "right kitchen": Vector2(15.5, 6.2), "shop floor": Vector2(30.5, 14.2), "shop store": Vector2(29.6, 11.2), "shop office": Vector2(32.2, 11.4),
-		"behind the block": Vector2(9, 2), "yard one": Vector2(9, 30), "yard two": Vector2(18, 31), "yard three": Vector2(32, 32), "north-east": Vector2(37, 3)}
+		"behind the block": Vector2(9, 2), "yard one": Vector2(9, 30), "yard two": Vector2(18, 31), "yard three": Vector2(32, 32), "north-east": Vector2(38.4, 3), "garage": Vector2(31.0, 4.6), "locked garage": Vector2(35.4, 4.6)}
 	for place: String in goals:
 		var goal := Iso.tile_to_screen(goals[place])
 		var path := NavigationServer2D.map_get_path(map, from, goal, true)

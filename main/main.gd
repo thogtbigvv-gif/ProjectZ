@@ -26,6 +26,7 @@ var _touch_mode := false
 @onready var touch_controls: TouchControls = $TouchControls
 @onready var inventory_screen: InventoryScreen = $InventoryScreen
 @onready var notices: Notices = $Notices
+@onready var note_panel: NotePanel = $NotePanel
 @onready var debug: DebugOverlay = $Debug
 @onready var menu: GameMenu = $GameMenu
 
@@ -69,7 +70,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			restart()
 	elif event.is_action_pressed(&"pause"):
-		set_paused(not get_tree().paused)
+		if note_panel.visible:
+			note_panel.close()
+		else:
+			set_paused(not get_tree().paused)
 	elif get_tree().paused and tapped:
 		set_paused(false)
 
@@ -90,7 +94,9 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if menu.go_back():
 				return
-			if inventory_screen.visible and not get_tree().paused:
+			if note_panel.visible:
+				note_panel.close()
+			elif inventory_screen.visible and not get_tree().paused:
 				inventory_screen.close()
 			elif get_tree().paused or not player.is_alive():
 				_quit()
@@ -121,6 +127,8 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 		_spawn_zombies()
 	else:
 		SessionState.restore(self, saved)
+		if saved.get("game", "") != ProjectSettings.get_setting("application/config/version", ""):
+			SessionState.free_the_stuck(self)
 	Sounds.listener = player
 	camera.bounds_tiles = district.get_camera_bounds()
 	camera.target = player
@@ -132,6 +140,7 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	hud.refresh()
 	notices.bind(player)
 	inventory_screen.bind(player)
+	note_panel.bind(player)
 	touch_controls.set_armed(player.melee.get_weapon() != null)
 	($Autosave as Timer).start()
 	set_paused(false)
@@ -168,6 +177,7 @@ func restart() -> void:
 func set_paused(paused: bool) -> void:
 	if paused:
 		inventory_screen.close()
+		note_panel.close()
 	get_tree().paused = paused
 	_update_touch_controls()
 	if paused:
@@ -195,6 +205,7 @@ func set_touch_mode(enabled: bool) -> void:
 	hud.set_touch(enabled)
 	notices.set_touch(enabled)
 	inventory_screen.set_touch(enabled)
+	note_panel.set_touch(enabled)
 	menu.set_touch(enabled)
 	_update_touch_controls()
 

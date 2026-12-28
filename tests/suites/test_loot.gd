@@ -145,10 +145,11 @@ func test_the_district_is_worth_a_few_days() -> void:
 	var medicine: float = total[&"bandage"] + total[&"painkillers"] + total[&"antiseptic"] + total[&"first_aid_kit"]
 	print("        the district holds food for %.1f days, water for %.1f; medicine %.1f (first aid kits %.2f), weapons %.1f (axes %.2f), firewood %.0f" % [
 			food, water, medicine, total[&"first_aid_kit"], weapons, total.get(&"axe", 0.0), total[&"firewood"]])
-	check(food > 3.0 and food < 14.0, "food for %.1f days" % food)
-	check(water > 0.7 and water < 9.0, "water for %.1f days" % water)
+	check(food > 4.0 and food < 9.0, "food for %.1f days" % food)
+	check(water > 1.0 and water < 4.0, "water for %.1f days" % water)
 	check(water < food, "water runs out first, and then snow has to be melted")
-	check(medicine > 4.0 and medicine < 18.0 and total[&"first_aid_kit"] < 1.5, "medicine is precious: %.1f" % medicine)
+	check(medicine > 4.0 and medicine < 10.0 and total[&"first_aid_kit"] < 1.0, "medicine is precious: %.1f" % medicine)
+	check(weapons > 8.0 and weapons < 20.0 and total.get(&"axe", 0.0) < 1.0, "weapons can be found, good ones rarely: %.1f, %.2f axes" % [weapons, total.get(&"axe", 0.0)])
 	check(main.district != null and first.size() >= ItemDatabase.get_all().size() - 4, "almost everything can be found somewhere: %d kinds" % first.size())
 
 
@@ -181,6 +182,7 @@ func test_every_container_can_be_reached() -> void:
 	await remove_zombies(main)
 	var map := main.player.get_world_2d().navigation_map
 	for door: Door in main.district.find_children("*", "Door", true, false):
+		door.unlock()
 		door.set_open(true)
 	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
 		var stand := NavigationServer2D.map_get_closest_point(map, container.global_position)

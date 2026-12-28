@@ -37,6 +37,8 @@ If you change a frame count, edit `sheet.json` beside the PNGs and re-bake.
 - `tiles/walls.png`: the layout is in `tiles.json`.
 - `props/*.png`: `props.json` holds each anchor and footprint; `*_shadow.png` is drawn on the ground below.
 
+- `tools/art/prop_kit.py` holds the shared parts; the props themselves are in `props.py`, `props_homes.py` and `props_street.py`.
+  `["id", x, y]` in `tools/bake/blueprints.gd` places one, `CONTAINERS` in `tools/bake/prop_baker.gd` makes it searchable.
 - `props/ger_*.png`: a ger consists of the closed tent (`ger_a`, `ger_b`), the far wall from inside, the near wall cut low, and the floor.
 - `fx/flame_*.png`, `embers.png`: frames side by side; the widths are in `FLAMES` in `tools/bake/art_baker.gd`.
 - `fx/snow_*.png`: tiles whose edges match. `fx/frost.png` covers the screen when the survivor freezes.

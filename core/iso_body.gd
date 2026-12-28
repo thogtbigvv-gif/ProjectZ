@@ -13,6 +13,16 @@ const SAFE_MARGIN := 0.01
 
 ## What the body really did last frame, after collisions. Metres per second.
 var ground_velocity := Vector2.ZERO
+## Share of its speed that the ground allows, e.g. less in deep snow. See update_footing().
+var footing := 1.0
+## The building it is in, or null. As old as `footing`.
+var building: Building
+
+
+## Looks at what is underfoot. Not done every frame: whoever owns the body decides when.
+func update_footing() -> void:
+	building = District.building_at(self)
+	footing = District.floor_at(self, building).speed_factor
 
 
 func move_on_ground(wanted: Vector2, delta: float) -> void:

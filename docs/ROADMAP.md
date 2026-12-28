@@ -44,6 +44,17 @@ Everything under "done" is covered by the automated tests unless noted.
 - **The four gers can be entered,** with stove, beds and chest.
 - **Saving:** format 2 with time, weather, rooms, fires, windows and body temperature. Games from version 0.2.0 still load.
 
+## Phase 4: in progress
+
+After the [plan](PHASE_4_PLAN.md). Done so far:
+
+- **Loot by place, rarity and scarcity.** Every kind of container has its own table; places can have been looted before. Water from snow.
+- **A denser district on the same 40x40 tiles:** bathrooms, a caretaker's room, two garages, two more gers, sheds, a kiosk, a bus stop,
+  searchable vehicles and bins, shortcuts through fences, deep snow, notes.
+- **Locked and boarded-up doors:** a crowbar opens them quietly, blows loudly, a hand from the side with the bolt.
+
+Still to come: zombies that differ and search, combat, fatigue, sleeping and waiting, wood from furniture.
+
 ## Known gaps
 
 - **Not tested on a real phone or a real Windows PC.** See the testing section of the [log](DEVLOG.md).
@@ -62,7 +73,7 @@ Everything under "done" is covered by the automated tests unless noted.
 - Zombies cannot open doors, only break them.
 - There is one save slot. After death the last save can be loaded, so death is not final.
 - No firearms, crafting, NPCs, electricity or graphics settings.
-- Upper storeys cannot be entered. Vehicles cannot be used or searched.
+- Upper storeys cannot be entered. Vehicles can be searched, not driven.
 - Only the walker exists. There is one player look.
 - Phones have no pause button on screen, only the system Back action.
 - The whole map is loaded at once. That is fine for 40x40 tiles, not for a city.

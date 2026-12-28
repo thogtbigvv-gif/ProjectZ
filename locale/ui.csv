@@ -110,3 +110,34 @@ NOTICE_CHILLED,You are getting cold,Чи даарч эхэллээ
 NOTICE_COLD,You are shivering with cold,Чи дааран чичирч байна
 NOTICE_FREEZING,You are freezing. Find warmth!,Чи хөлдөж байна. Дулаан газар хай!
 NOTICE_DYING,You are freezing to death,Чи хөлдөж үхэх нь
+CONTAINER_DESK,Desk,Бичгийн ширээ
+CONTAINER_NIGHTSTAND,Nightstand,Орны шүүгээ
+CONTAINER_BATHROOM_CABINET,Bathroom cabinet,Угаалтуурын шүүгээ
+CONTAINER_CISTERN,Toilet cistern,Суултуурын сав
+CONTAINER_WASHING_MACHINE,Washing machine,Угаалгын машин
+CONTAINER_WORKBENCH,Workbench,Ажлын ширээ
+CONTAINER_DISH_SHELF,Dish shelf,Аяга тавгийн шүүгээ
+CONTAINER_COUNTER,Shop counter,Кассын лангуу
+CONTAINER_CAR,Car,Машин
+CONTAINER_VAN,Van,Фургон
+CONTAINER_KIOSK,Kiosk,ТҮЦ
+CONTAINER_SHED,Shed,Амбаар
+CONTAINER_OUTHOUSE,Outhouse,Жорлон
+CONTAINER_DOGHOUSE,Doghouse,Нохойн үүр
+CONTAINER_WATER_CART,Water cart,Усны тэрэг
+CONTAINER_COAL_BIN,Coal bin,Нүүрсний сав
+CONTAINER_DUMPSTER,Dumpster,Хогийн контейнер
+CONTAINER_TRASH,Rubbish,Хог
+ACTION_READ,Read,Унших
+ACTION_PUT_DOWN,Put down,Тавих
+ACTION_LOCKED_DOOR,Locked door,Түгжээтэй хаалга
+NOTICE_LOCKED,"Locked. A crowbar would open it, or a lot of noise.","Түгжээтэй. Лоомоор онгойлгоно, эсвэл цохиж эвдэнэ."
+NOTICE_BOARDED,"Nailed up. A crowbar would open it, or a lot of noise.","Хадаасаар хадсан. Лоомоор хуулна, эсвэл цохиж эвдэнэ."
+TASK_PRY,Prying it open,Лоомдож байна
+NOTE_FAMILY,"Saraa, we could not wait any longer. Father got the car started and we are driving to grandmother in the countryside. What we could not carry is in the sideboard and in the kitchen. Do not open to anybody who only knocks and does not speak. Mother","Сараа, бид цаашид хүлээж чадсангүй. Аав нь машинаа асаасан, бид хөдөө эмээгийнд чинь явлаа. Авч явж чадаагүй юм тавиур, гал тогоонд байгаа. Зүгээр тогшоод дуугардаггүй хүнд хаалга бүү онгойлго. Ээж нь"
+NOTE_CARETAKER,"To all residents of block 14. The heating will not come back. I have put the last wood and the tools in the room behind the stairs and nailed it up, because of the thefts. Whoever needs something brings a crowbar and asks me first. Caretaker Dorj","14-р байрны оршин суугчдад. Халаалт дахиж ирэхгүй. Хулгайгаас болоод сүүлийн түлээ, багажаа шатны ард өрөөнд хийж хаалгыг нь хадсан. Хэрэгтэй хүн лоом авчраад, эхлээд надаас асуугаарай. Жижүүр Дорж"
+NOTE_SHOP,"Day 5. Sold the last bread. Day 6. They broke in at night and took what was on the shelves. The medicine and the stock are in the back, and both doors are locked. If you come through the yard, be quiet. Noise brings them.","5 дахь өдөр. Сүүлийн талхаа зарлаа. 6 дахь өдөр. Шөнө дайрч орж ирээд лангуун дээрхийг авч явсан. Эм, бараа хойд өрөөнд, хоёр хаалга нь түгжээтэй. Хашаагаар орвол чимээгүй бай. Чимээ тэднийг дууддаг."
+NOTE_GER,"The stove draws well if you open the lid a little. Melt the snow over it before you drink it, or it makes you ill. Close the door behind you and the warmth stays for hours. We will be back in spring.","Зуухны таглааг бага зэрэг онгойлговол сайн татна. Цасыг уухаасаа өмнө гал дээр хайлуул, эс бөгөөс өвдөнө. Хаалгаа хаавал дулаан нь хэдэн цаг барина. Бид хавар эргэж ирнэ."
+NOTE_GARAGE,"The battery is dead, like everything else. I slept here three nights with the fire going. The neighbour has jam, coal and tins next door, but the lock held. A steel door takes a crowbar, or half the night and the whole street.","Аккумулятор суусан, бусад бүхэн шиг. Гал түлээд энд гурван шөнө хонолоо. Хажуугийн гаражид чанамал, нүүрс, лааз бий, гэхдээ цоож нь даасан. Төмөр хаалгыг лоомоор онгойлгоно, эсвэл хагас шөнөжин цохиж бүх гудамжийг сэрээнэ."
+NOTE_BUS,"They said the bus comes at six. It is nine now. In the storm they cannot see you, but you cannot see them. If you have to walk at night, put the flashlight out when one turns its head. Do not wait here for long.","Автобус зургаан цагт ирнэ гэсэн. Одоо есөн цаг болж байна. Шуурганд тэд чамайг харахгүй, гэвч чи ч тэднийг харахгүй. Шөнө явах болбол нэг нь толгойгоо эргүүлмэгц гэрлээ унтраа. Энд удаан бүү хүлээ."
+NOTE_NAILED,"Bat was bitten. He told us to nail the door and go. There is wood and food for the whole winter in here, and he will not need any of it. If you read this, you have met him. Forgive us.","Батыг хазчихсан. Тэр өөрөө хаалгыг хадаад яв гэсэн. Энд бүтэн өвлийн түлээ, хоол бий, түүнд хэрэг болохгүй. Үүнийг уншиж байгаа бол чи түүнтэй уулзсан байх. Биднийг уучлаарай."

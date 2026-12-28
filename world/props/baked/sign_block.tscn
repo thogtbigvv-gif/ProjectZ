@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_mgt6d"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/sign_block.png" id="2_7jocm"]
 
-[node name="SignBlock" type="Node2D" unique_id=1043416904]
+[node name="SignBlock" type="Node2D" unique_id=742873518]
 y_sort_enabled = true
 script = ExtResource("1_mgt6d")
 base_offset = Vector2(-30, -105)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1969502025]
+[node name="Visual" type="Sprite2D" parent="." unique_id=2096580753]
 position = Vector2(0, 9)
 texture = ExtResource("2_7jocm")
 centered = false

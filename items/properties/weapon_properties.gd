@@ -20,6 +20,8 @@ extends ItemProperties
 @export var hit_sound: StringName = &"hit_blunt"
 ## Damage per blow against doors.
 @export var door_damage := 8.0
+## Opens locked and boarded doors without breaking them.
+@export var pries := false
 ## Which overlay is drawn in the survivor's hand: assets/prototype/characters/held/<look>.
 @export var look: StringName = &"club"
 

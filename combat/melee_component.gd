@@ -46,7 +46,7 @@ func strike(direction: Vector2) -> void:
 		var push := Iso.direction(_body.global_position, zombie.global_position) * weapon.knockback_speed
 		Burst.spawn(zombie.get_parent(), zombie.global_position, Iso.to_screen(push).normalized(), BLOOD, 14 if is_critical else 8)
 		zombie.receive_hit(amount, push, weapon.stagger_time, _body)
-		_wear(stack)
+		wear()
 		if stack.durability <= 0.0:
 			break
 	struck.emit(mini(targets.size(), weapon.max_targets), any_critical)
@@ -58,7 +58,16 @@ func strike(direction: Vector2) -> void:
 			thing.call(&"receive_hit", weapon.door_damage * Damage.condition_factor(stack.get_condition()) * Damage.energy_factor(energy), _body)
 			if thing is Door:
 				Burst.spawn(_body.get_parent(), _body.global_position + Iso.to_screen(direction * 0.5), -Iso.to_screen(direction).normalized(), SPLINTERS, 6)
-			_wear(stack)
+			wear()
+
+
+## Uses up the weapon in hand by as much as `blows` would. It may break.
+func wear(blows := 1.0) -> void:
+	var stack := inventory.get_equipped(ItemDefinition.Slot.HAND)
+	if stack == null:
+		return
+	stack.durability = maxf(stack.durability - blows, 0.0)
+	inventory.notify_equipment(ItemDefinition.Slot.HAND)
 	if stack.durability <= 0.0:
 		inventory.destroy_equipped(ItemDefinition.Slot.HAND)
 		Sounds.play(&"weapon_break", _body.global_position, _body)
@@ -104,8 +113,3 @@ func _breakable_in_front(direction: Vector2, reach_m: float) -> Node2D:
 	if hit.collider is WindowPane:
 		return hit.collider
 	return (hit.collider as Node).get_parent() as Door
-
-
-func _wear(stack: ItemStack) -> void:
-	stack.durability = maxf(stack.durability - 1.0, 0.0)
-	inventory.notify_equipment(ItemDefinition.Slot.HAND)

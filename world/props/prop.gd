@@ -14,6 +14,8 @@ const FADED_ALPHA := 0.38
 ## can only change the root of the scenes it is made of.
 @export var loot: LootTable
 @export_range(0, 2) var stock := 1.0
+## For things one can read: the translation key of the text. See Note.
+@export var text_key := ""
 
 var _check_left := 0.0
 var _faded := false
@@ -25,6 +27,9 @@ func _ready() -> void:
 	if container != null:
 		container.loot = loot
 		container.stock = stock
+	var note := get_node_or_null(^"Note") as Note
+	if note != null:
+		note.text_key = text_key
 
 
 func _physics_process(delta: float) -> void:

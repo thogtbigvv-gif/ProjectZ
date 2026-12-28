@@ -24,10 +24,19 @@ func get_floor(point: Vector2) -> FloorType:
 	return FloorType.find(&"soft" if distance > RUG_FROM and distance < RUG_TO else &"wood")
 
 
+func hides_inside() -> bool:
+	return view == View.OUTSIDE
+
+
 func set_view(new_view: View) -> void:
 	super(new_view)
 	# From outside the tent covers what stands in it and a door that swings inwards. Sorting
 	# by position cannot know that, so they are not drawn.
 	$Furniture.visible = view != View.OUTSIDE
+	# The dead and dropped things do not move. Zombies look after themselves.
+	for group: StringName in [&"corpses", &"ground_piles"]:
+		for thing: Node2D in get_tree().get_nodes_in_group(group):
+			if contains(thing.global_position):
+				thing.visible = view != View.OUTSIDE
 	for door in $Doors.get_children():
 		(door.get_node(^"Open") as CanvasItem).modulate.a = 0.0 if view == View.OUTSIDE else 1.0

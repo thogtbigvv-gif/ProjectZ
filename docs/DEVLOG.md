@@ -16,6 +16,31 @@ After the [plan](PHASE_4_PLAN.md). One stage at a time, each tested before the n
 - **Old saves:** containers that were opened stay as they are. Those nobody has opened yet follow the new tables.
 - An old test failed once in a while: the cold had already raised hunger before it took its first value. It now sets that value itself.
 
+### Stage 2: a denser district
+
+The map is as large as before (40x40 tiles). What was added has to be useful:
+
+| Place | What it is for |
+| --- | --- |
+| Bathrooms, desks, bedside tables, washing machine | small, different finds: medicine, clothes, rags |
+| Caretaker's room | boarded up; the planks have to come down first, loudly |
+| Shop stockroom and back door | locked, with the best food behind them. A crowbar opens them quietly, an axe loudly, a hand from inside |
+| Garages | a workshop with tools; next to it a locked unit with a winter's supplies |
+| Kiosk, bus stop, vehicles, bins, dumpsters | quick searches on the open street. A car may start its horn |
+| Two more gers, sheds, water carts, coal bins, doghouses | every yard keeps something else. One ger is nailed shut, for a reason |
+| Gaps in three fences | shortcuts through the ger district |
+| Deep snow | slower and more tiring than the cleared paths, for zombies as well |
+| Seven notes | tell what happened, and hint at what is left |
+
+- **Locks and boards belong to doors,** not to a new kind of object. Bolts have a side, so a break-in through the window opens the way out.
+- **Everything persistent stayed where it was,** so old saves keep what was opened, broken and burned. New things have new IDs (91 → 152).
+- Whoever stood where a car now stands is moved aside when an old save is loaded.
+- The test that walks to every container found nine that could not be reached or were in the way of a window. That is why the
+  bathrooms have no washstand; the shop got it.
+- Seen from outside, people inside a closed ger were drawn on top of it. That was there since Phase 3, but only a nailed-up ger with
+  somebody in it made it show.
+- The art of the props moved into three files with a common kit. `props.py` had become too long.
+
 ## 2026-12-28 · Phase 3: living world
 
 Version 0.3.0. Written after the [plan](PHASE_3_PLAN.md), one feature at a time, each with its tests before the next: sound,

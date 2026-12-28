@@ -63,6 +63,12 @@ func contains(point: Vector2) -> bool:
 	return get_tile_rect().has_point(Iso.screen_to_tile(point - global_position))
 
 
+## True if somebody inside cannot be seen from where the player is, and sorting by position
+## would draw them anyway.
+func hides_inside() -> bool:
+	return false
+
+
 ## What one walks on at `point`, or null where there is no floor.
 func get_floor(point: Vector2) -> FloorType:
 	return District.read_floor(get_node_or_null(^"Floor") as TileMapLayer, Vector2i(Iso.screen_to_tile(point - global_position).floor()))

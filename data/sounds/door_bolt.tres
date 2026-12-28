@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SoundEvent" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_event.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/door_bolt_1.wav" id="s1"]
+
+[resource]
+script = ExtResource("1")
+id = &"door_bolt"
+streams = Array[AudioStream]([ExtResource("s1")])
+volume_db = -9.0
+range_m = 12.0
+noise_m = 1.5

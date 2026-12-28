@@ -24,9 +24,8 @@ static func building_at(who: Node2D) -> Building:
 
 
 ## What is under somebody's feet. Snow where there is no map, as in small tests.
-static func floor_at(who: Node2D) -> FloorType:
+static func floor_at(who: Node2D, building := building_at(who)) -> FloorType:
 	var found: FloorType = null
-	var building := building_at(who)
 	var district := who.get_tree().get_first_node_in_group(&"district") as District
 	if building != null:
 		found = building.get_floor(who.global_position)

@@ -73,6 +73,25 @@ static func restore(main: Main, data: Dictionary) -> void:
 			main.spawn_zombie(point.position, point.config, point.entity_id)
 
 
+## The district may have been furnished since the save was written. Nobody shall wake up
+## inside a cupboard: whoever is further than this from walkable ground is moved there.
+static func free_the_stuck(main: Main) -> void:
+	const TOLERANCE_M := 0.3
+	var district := main.district
+	var map := district.get_world_2d().navigation_map
+	while not PathFollower.is_map_ready(map):
+		await main.get_tree().physics_frame
+		if not is_instance_valid(district) or main.district != district:
+			return
+	var bodies: Array[Node2D] = [main.player]
+	bodies.append_array(main.get_tree().get_nodes_in_group(&"zombies").filter(func(zombie: Node) -> bool: return zombie is Zombie))
+	for body in bodies:
+		var free := NavigationServer2D.map_get_closest_point(map, body.global_position)
+		if Iso.distance(body.global_position, free) > TOLERANCE_M:
+			body.global_position = free
+			body.reset_physics_interpolation()
+
+
 static func _collect(main: Main, group: StringName) -> Dictionary:
 	var result := {}
 	for node in main.get_tree().get_nodes_in_group(group):

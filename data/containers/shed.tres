@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="LootContainerType" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_container_type.gd" id="1"]
+[ext_resource type="Resource" path="res://data/loot/shed.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"shed"
+name_key = "CONTAINER_SHED"
+open_sound = &"container_wood"
+columns = 8
+rows = 5
+capacity_kg = 200.0
+loot = ExtResource("2")

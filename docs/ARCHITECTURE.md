@@ -69,6 +69,13 @@ Each `LootContainerType` points to a `LootTable`; tables are data files.
 - **How often** is a matter of the item: `ItemDefinition.rarity` scales its weight in every table (`LootTable.RARITY`).
 - **How much is left** is `stock`: 1 is untouched, 0.5 means that others were here first.
 
+**Doors** can be locked or boarded up (`["steel", "n", 5, 0, "locked", 1]` in a blueprint; the last number is the side with the bolt).
+From there a hand is enough. From the other side it takes a tool with `WeaponProperties.pries`, or blows that everybody hears.
+Work that takes a moment runs through `TaskComponent`: it shows progress and ends when the player moves, fights or is hurt.
+
+**Vehicles** may have a working battery (`CarAlarm`), decided by the seed like their loot. **Notes** (`Note`, `NotePanel`) are texts
+that tell what happened somewhere and where something might be left; they save nothing.
+
 `UsableProperties` is the common base of everything that is done with an item and takes a moment: eating, repairing, and turning
 one thing into another (`TransformProperties`, such as snow into water at a fire).
 
@@ -154,6 +161,8 @@ What keeps large groups cheap:
 - Long objects such as cars and beds are cut into vertical slices that sort separately (`DepthSlicedSprite2D`).
 - A building has three views. *Outside* shows everything. *Inside* hides the upper storeys and
   the near walls. *Behind* makes it see-through. Hidden walls still block.
+- A closed ger is a single picture, so sorting cannot hide what is inside. `Building.hides_inside()` tells it to furniture, corpses and zombies.
+- Rooms may be cut out of other rooms: the last one in the blueprint wins. New rooms go to the end of the list, because saves know them by number.
 - Upper storeys and wall stubs use `walls_visual.tres`, the same tiles without physics. Turning
   collision off on a layer is not enough: the navigation baker still reads its polygons.
 
@@ -184,6 +193,7 @@ save_state() / load_state()   each entity describes itself
   real saves of every version that all later ones must load. Version 2 added windows, world, rooms and fires.
 - A save is written to a temporary file and then renamed; the previous one stays as a backup. Damaged files and files from a newer version
   are moved aside, never overwritten.
+- After loading a save from another version, whoever stands inside new furniture is moved to the nearest free spot (`SessionState.free_the_stuck`).
 - `Main` rebuilds the session in place instead of reloading the scene, so new game, loading and restarting are one code path.
 
 ## Scaling

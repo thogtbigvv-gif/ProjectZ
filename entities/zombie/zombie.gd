@@ -218,6 +218,8 @@ func _think(elapsed: float) -> void:
 	else:
 		perception.think(elapsed, null, look)
 	voice.think(elapsed)
+	update_footing()
+	visible = building == null or not building.hides_inside()
 	_update_separation()
 	state.think(elapsed)
 	var far := target == null or Iso.distance(global_position, target.global_position) > config.far_distance
@@ -226,9 +228,10 @@ func _think(elapsed: float) -> void:
 
 func _follow_path(delta: float) -> void:
 	var direction := path.advance(ground_velocity.length(), delta)
-	var wanted := direction * wanted_speed
+	var speed := wanted_speed * footing
+	var wanted := direction * speed
 	if not wanted.is_zero_approx():
-		wanted = (wanted + _separation).limit_length(wanted_speed)
+		wanted = (wanted + _separation).limit_length(speed)
 	_velocity = _velocity.move_toward(wanted, config.acceleration * delta)
 	move_on_ground(_velocity, delta)
 	if not direction.is_zero_approx():

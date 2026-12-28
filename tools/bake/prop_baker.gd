@@ -12,6 +12,11 @@ const CONTAINERS := {
 	fridge = "refrigerator", kitchen_cabinet_x = "kitchen_cabinet", wardrobe_x = "wardrobe", wardrobe_y = "wardrobe",
 	crates = "storage_box", shelf_x = "shop_shelf", shelf_y = "shop_shelf", medical_cabinet_x = "medical_cabinet",
 	cabinet_x = "chest", cabinet_y = "chest", woodpile = "woodpile",
+	desk_x = "desk", desk_y = "desk", nightstand = "nightstand", washstand = "bathroom_cabinet", toilet_x = "cistern", toilet_y = "cistern",
+	washer = "washing_machine", workbench = "workbench", ger_shelf_x = "dish_shelf", ger_shelf_y = "dish_shelf", counter_x = "counter", counter_y = "counter",
+	car_blue_x = "car", car_blue_y = "car", car_white_x = "car", car_white_y = "car", car_red_y = "car", car_wreck_x = "car", van_x = "van", van_y = "van",
+	kiosk = "kiosk", shed = "shed", outhouse = "outhouse", doghouse = "doghouse", water_cart = "water_cart", coal_bin = "coal_bin",
+	dumpster = "dumpster", trash_bin = "trash", trash_heap = "trash",
 }
 ## Things one can make a fire in: [type, flame, where its foot is (x, y and height in metres)].
 const FIRES := {
@@ -20,6 +25,8 @@ const FIRES := {
 	fireplace = ["fireplace", "flame_small", Vector3(0.0, 0.26, 0.20)],
 	fire_barrel = ["fire_barrel", "flame_large", Vector3(0.0, 0.0, 0.72)],
 }
+## Vehicles whose battery may have survived the frost, see CarAlarm.
+const ALARMS := ["car_blue_x", "car_blue_y", "car_white_x", "car_white_y", "car_red_y", "van_x", "van_y"]
 ## Parts of buildings, see BuildingBaker.bake_ger().
 const PARTS := ["ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
 
@@ -34,6 +41,12 @@ func run() -> bool:
 		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info)
 		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
 		root.free()
+	for axis: String in ["n", "w"]:
+		var boards := _sliced(_texture("door_%s_boards" % axis), BakeUtil.vec(props["door_%s_boards" % axis].origin),
+				0.5 if axis == "n" else -0.5, Vector2(0, 32) if axis == "n" else Vector2(-32, 0), 1.0)
+		boards.name = "Boards"
+		ok = BakeUtil.save_scene(boards, DIR + "door_boards_%s.tscn" % axis) and ok
+		boards.free()
 	for style: String in ["wood", "steel", "ger"]:
 		for axis: String in ["n", "w"]:
 			var door := _door(style, axis, props)
@@ -62,17 +75,43 @@ func _solid(prop_name: String, info: Dictionary) -> Node2D:
 	else:
 		visual = _sprite(texture, origin)
 	BakeUtil.add(root, visual, "Visual")
-	var shape := CollisionPolygon2D.new()
-	shape.polygon = Iso.ground_circle(info.circle) if info.has("circle") else Iso.ground_box(BakeUtil.vec(info.size))
-	BakeUtil.add(root, shape, "Shape")
+	for outline in _outlines(info):
+		var shape := CollisionPolygon2D.new()
+		shape.polygon = outline
+		BakeUtil.add(root, shape, "Shape")
+	var size := Vector2.ONE * float(info.circle) * 2.0 if info.has("circle") else BakeUtil.vec(info.size)
 	if CONTAINERS.has(prop_name):
-		_container(root, CONTAINERS[prop_name], prop_name.ends_with("_y"), BakeUtil.vec(info.size))
+		_container(root, CONTAINERS[prop_name], prop_name.ends_with("_y"), size)
+	if prop_name in ALARMS:
+		BakeUtil.add(root, CarAlarm.new(), "Alarm")
+	if prop_name == "note":
+		_note(root)
 	if FIRES.has(prop_name):
-		var depth: float = info.circle * 2.0 if info.has("circle") else info.size[1]
-		_fire(root, FIRES[prop_name], depth)
+		_fire(root, FIRES[prop_name], size.y)
 	root.cover_rect = Rect2(-origin, texture.get_size())
 	root.fades = info.height >= TALL_ENOUGH_TO_HIDE and texture.get_width() > 40 and not prop_name.begins_with("tree") and not prop_name.begins_with("swing")
 	return root
+
+
+## What one bumps into: the footprint, or the list of [x, y, width, depth] in metres that
+## things one can walk into come with.
+func _outlines(info: Dictionary) -> Array[PackedVector2Array]:
+	if info.has("circle"):
+		return [Iso.ground_circle(info.circle)]
+	if not info.has("solids"):
+		return [Iso.ground_box(BakeUtil.vec(info.size))]
+	var result: Array[PackedVector2Array] = []
+	for part: Array in info.solids:
+		result.append(Transform2D(0.0, Iso.tile_to_screen(Vector2(part[0], part[1]) / Iso.TILE_SIDE_M)) * Iso.ground_box(Vector2(part[2], part[3])))
+	return result
+
+
+func _note(root: Node2D) -> void:
+	var note := Note.new()
+	BakeUtil.add(root, note, "Note")
+	var area := CollisionPolygon2D.new()
+	area.polygon = Iso.ground_circle(0.4)
+	BakeUtil.add(note, area, "Shape")
 
 
 ## The handle sits just in front of the furniture, never inside the wall behind it.
@@ -133,6 +172,8 @@ func _door(style: String, axis: String, props: Dictionary) -> Node2D:
 	var root := Door.new()
 	root.name = "Door"
 	root.style = "steel" if style == "steel" else "wood"
+	root.axis = axis
+	root.boards = load(DIR + "door_boards_%s.tscn" % axis) as PackedScene
 	root.y_sort_enabled = true
 	var north := axis == "n"
 	var closed_name := "door_%s_%s_closed" % [style, axis]

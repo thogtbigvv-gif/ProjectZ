@@ -11,43 +11,13 @@ from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
 
 import noise
-import palette as pal
+import props_homes
+import props_street
+from prop_kit import I, _axis_part, _front, mat, n3, rusty, text_mask, wall_prop
 from render import TILE, Part, box, cone, cut, cylinder, despeckle, ellipsoid, limb, moved, render, tile_part, union, yaw_basis
-from tiles import DOOR_H, DOOR_W, THICK, WALL_H, _wall_basis
-
-I = pal.INDEX
-FONT = Path(__file__).resolve().parents[2] / "assets/fonts/Tiny5.ttf"
-
-
-def n3(q, freq, seed):
-    return noise.value(q[:, 0] + 0.37 * q[:, 2] + 9, q[:, 1] - 0.61 * q[:, 2] + 9, freq, 64, seed)
-
-
-def mat(name, wear=0.8, seed=1, snow_top=0.0, bias=0.0):
-    def f(q, n):
-        r = np.full(len(q), I[name])
-        b = (n3(q, 5, seed) - 0.5) * 2 * wear + bias
-        if snow_top:
-            s = (n[:, 2] > 0.55) & (n3(q, 4, seed + 5) < snow_top)
-            r[s], b[s] = I["snow"], 0.1
-        return r, b
-    return f
-
-
-def rusty(name, seed, amount=0.62):
-    def f(q, n):
-        r = np.full(len(q), I[name])
-        k = n3(q, 5, seed) * 0.65 + n3(q, 13, seed + 1) * 0.35
-        rust = k > amount
-        b = (k - 0.5) * 0.8
-        r[rust], b[rust] = I["rust"], 0.0
-        s = (n[:, 2] > 0.8) & (n3(q, 3, seed + 5) < 0.62)
-        r[s], b[s] = I["snow"], 0.1
-        return r, b
-    return f
+from tiles import DOOR_H, DOOR_W, THICK, WALL_H
 
 
 # --- gers -----------------------------------------------------------------------------
@@ -164,22 +134,6 @@ def ger_floor():
 
 
 # --- vehicles ---------------------------------------------------------------------------
-def _axis_part(axis, sdf, m, show_front=False):
-    """Model built along local x; turned a quarter for axis y.
-
-    Vehicles turn nose towards +y. With `show_front` the model's +y side ends up
-    facing +x instead, so the front of a shelf or chest stays visible.
-    """
-    if axis == "x":
-        return tile_part(sdf, m)
-    rot = np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1.0]])
-    if show_front:
-        rot = rot.T
-    q = tile_part(sdf, m)
-    q.basis = rot @ q.basis
-    return q
-
-
 def hatchback(axis, paint, seed=1, wreck=False):
     lng, wid = 4.05, 1.68
     lower = union(moved(box((lng, wid, 0.52), 0.13), (0, 0, 0.55)), moved(box((lng - 0.9, wid, 0.2), 0.08), (-0.1, 0, 0.80)), k=0.06)
@@ -433,10 +387,6 @@ def road_block():
     return dict(parts=[tile_part(prof, m)], size=(1.9, 0.62), slice="x", height=0.85, sight=False)
 
 
-def _front(axis, sdf, m):
-    return _axis_part(axis, sdf, m, show_front=True)
-
-
 # --- interiors ---------------------------------------------------------------------------------------
 def shelf(axis):
     lng, dep, h = 1.36, 0.46, 1.70
@@ -680,12 +630,6 @@ def fire_barrel():
 
 
 # --- wall-mounted: origin is the tile's top vertex ("n") or left vertex ("w") ----------------------------------
-def wall_prop(items, axis, lift=0.0, **meta):
-    basis, origin = _wall_basis(axis)
-    parts = [Part(f, m, origin + np.array([0, 0, lift]), basis) for f, m in items]
-    return dict(parts=parts, wall=axis, no_shadow=True, **meta)
-
-
 def door_leaf(axis, style, state):
     """`state`: closed, damaged, open or broken (rubble on the floor)."""
     s0 = (TILE - DOOR_W) / 2 + 0.07
@@ -744,6 +688,12 @@ def door_leaf(axis, style, state):
     return wall_prop([(shape, m)], axis, slice_wall=True)
 
 
+def door_boards(axis):
+    """Planks that somebody nailed across a door from the outside. Low enough for a ger."""
+    nailed = [limb((0.10, 0.03, z - lean), (TILE - 0.10, 0.03, z + lean), 0.075) for z, lean in ((0.38, 0.09), (0.84, -0.07), (1.26, 0.10))]
+    return wall_prop([(lambda q: np.maximum(union(*nailed)(q), np.abs(q[:, 1] - 0.02) - 0.03), mat("pack", 0.9, 8, bias=0.6))], axis)
+
+
 def balcony(axis, enclosed):
     w, d = TILE - 0.06, 0.85
     base = moved(box((w, d, 0.14)), (TILE / 2, d / 2, 0.40))
@@ -767,16 +717,6 @@ def balcony(axis, enclosed):
         laundry = union(moved(box((0.36, 0.02, 0.46)), (0.45, d - 0.12, 1.50)), moved(box((0.28, 0.02, 0.36)), (0.92, d - 0.12, 1.55)))
         items += [(laundry, mat("deel", 0.7, 3, bias=0.4)), (moved(box((w, 0.015, 0.015)), (TILE / 2, d - 0.12, 1.74)), "dark")]
     return wall_prop(items, axis)
-
-
-def text_mask(text, size):
-    font = ImageFont.truetype(str(FONT), size)
-    x0, y0, x1, y1 = font.getbbox(text)
-    im = Image.new("L", (x1 - x0, y1 - y0), 0)
-    d = ImageDraw.Draw(im)
-    d.fontmode = "1"
-    d.text((-x0, -y0), text, font=font, fill=255)
-    return np.array(im) > 127
 
 
 def sign(axis, text, tiles, ground, ink, size=16, height=0.72, z=2.18):
@@ -825,11 +765,14 @@ CATALOGUE = {
     "canopy_n": lambda: entrance_canopy("n"),
 }
 for _a in ("n", "w"):
+    CATALOGUE[f"door_{_a}_boards"] = lambda a=_a: door_boards(a)
     for _e in (0, 1):
         CATALOGUE[f"balcony_{'glazed' if _e else 'open'}_{_a}"] = lambda a=_a, e=_e: balcony(a, bool(e))
     for _s in ("wood", "steel", "ger"):
         for _o in ("closed", "open", "damaged", "broken"):
             CATALOGUE[f"door_{_s}_{_a}_{_o}"] = lambda a=_a, s=_s, o=_o: door_leaf(a, s, o)
+CATALOGUE.update(props_homes.CATALOGUE)
+CATALOGUE.update(props_street.CATALOGUE)
 
 
 def make(args):
@@ -840,7 +783,7 @@ def make(args):
     res = render(spec["parts"], w, h, ox, oy, reach=reach, steps=110, shadows=not spec.get("no_shadow"), outline=0.8,
                  clip_ground=not spec.get("wall"), ambient=0.42, diffuse=0.50)
     img = despeckle(res.image())
-    meta = {k: spec[k] for k in ("size", "circle", "slice", "height", "sight", "fade", "wall", "slice_wall", "tiles") if k in spec}
+    meta = {k: spec[k] for k in ("size", "circle", "slice", "height", "sight", "fade", "wall", "slice_wall", "tiles", "solids") if k in spec}
     for suffix, im in (("", img), ("_shadow", res.shadow_image())):
         bb = im.getbbox()
         if bb is None:

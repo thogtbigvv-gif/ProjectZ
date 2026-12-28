@@ -41,6 +41,16 @@ const SHOTS := {
 	snowstorm = {tile = Vector2(20.0, 20.5), weather = "snowstorm"},
 	storm_night = {tile = Vector2(13.4, 18.3), hour = 22.0, weather = "snowstorm", stage = "fires"},
 	freezing = {tile = Vector2(20.0, 20.5), weather = "snowstorm", stage = "freezing"},
+	bus_stop = {tile = Vector2(16.4, 17.8)},
+	garage = {tile = Vector2(31.5, 5.0)},
+	garage_front = {tile = Vector2(32.6, 7.6)},
+	bathroom = {tile = Vector2(8.6, 9.6)},
+	caretaker = {tile = Vector2(9.6, 7.2)},
+	ger_c_inside = {tile = Vector2(35.0, 31.0)},
+	ger_d = {tile = Vector2(36.4, 35.4)},
+	gap = {tile = Vector2(12.2, 32.6)},
+	kiosk = {tile = Vector2(30.6, 18.9)},
+	note = {tile = Vector2(5.4, 9.0), stage = "note"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
@@ -157,6 +167,11 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.needs.set_values(30.0, 65.0)
 			main.player.item_use.start(main.player.inventory.grid.stacks[0], main.player.inventory.grid)
 			await _frames(30)
+		"note":
+			for note: Note in main.district.find_children("*", "Note", true, false):
+				if note.text_key == "NOTE_FAMILY":
+					note.interact(main.player)
+			await _frames(3)
 		"paused":
 			main.inventory_screen.close()
 			main.set_paused(true)
