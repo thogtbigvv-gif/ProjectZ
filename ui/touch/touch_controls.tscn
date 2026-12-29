@@ -67,6 +67,7 @@ script = ExtResource("3")
 action = &"attack"
 icon = ExtResource("17")
 normal = ExtResource("8")
+caption = "CONTROL_ATTACK"
 pressed = ExtResource("9")
 
 [node name="Interact" type="Control" parent="Safe"]
@@ -85,6 +86,7 @@ script = ExtResource("3")
 action = &"interact"
 icon = ExtResource("12")
 normal = ExtResource("6")
+caption = "CONTROL_USE"
 pressed = ExtResource("7")
 
 [node name="Run" type="Control" parent="Safe"]
@@ -103,6 +105,7 @@ script = ExtResource("3")
 action = &"run"
 icon = ExtResource("10")
 normal = ExtResource("6")
+caption = "CONTROL_RUN"
 pressed = ExtResource("7")
 is_toggle = true
 
@@ -122,6 +125,7 @@ script = ExtResource("3")
 action = &"shove"
 icon = ExtResource("11")
 normal = ExtResource("6")
+caption = "CONTROL_SHOVE"
 pressed = ExtResource("7")
 
 [node name="Crouch" type="Control" parent="Safe"]
@@ -140,6 +144,7 @@ script = ExtResource("3")
 action = &"crouch"
 icon = ExtResource("15")
 normal = ExtResource("6")
+caption = "CONTROL_CROUCH"
 pressed = ExtResource("7")
 
 [node name="Dodge" type="Control" parent="Safe"]
@@ -158,6 +163,7 @@ script = ExtResource("3")
 action = &"dodge"
 icon = ExtResource("16")
 normal = ExtResource("6")
+caption = "CONTROL_DODGE"
 pressed = ExtResource("7")
 
 [node name="Inventory" type="Control" parent="Safe"]
@@ -172,6 +178,7 @@ script = ExtResource("3")
 action = &"inventory"
 icon = ExtResource("13")
 normal = ExtResource("6")
+caption = "CAPTION_BAG"
 pressed = ExtResource("7")
 
 [node name="Pause" type="Control" parent="Safe"]
@@ -187,4 +194,5 @@ script = ExtResource("3")
 action = &"pause"
 icon = ExtResource("14")
 normal = ExtResource("6")
+caption = "CONTROL_PAUSE"
 pressed = ExtResource("7")

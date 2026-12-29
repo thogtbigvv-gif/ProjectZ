@@ -41,13 +41,15 @@ const MOST_TOUCH := 232.0
 
 var _entries: Array[Entry] = []
 var _rows: Array[ListRow] = []
-var _headings: Array[Label] = []
+var _headings: Array[Section] = []
 var _chosen := ""
 
-@onready var _title: Label = %Title
 @onready var _list: VBoxContainer = %List
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _side: VBoxContainer = %Side
+@onready var _shown: Control = %Chosen
+@onready var _frame: Control = %Frame
+@onready var _picture: TextureRect = %Picture
 @onready var _name: Label = %Name
 @onready var _lines: ConditionReport = %Lines
 @onready var _action: Button = %Action
@@ -132,7 +134,7 @@ func _get_entries() -> Array[Entry]:
 func _refresh() -> void:
 	if not is_instance_valid(_thing):
 		return
-	_title.text = _get_title()
+	_head.title = _get_title()
 	_entries = _get_entries()
 	while _rows.size() < _entries.size():
 		_add_row()
@@ -149,13 +151,15 @@ func _refresh() -> void:
 
 func _show_side() -> void:
 	var entry := _find(_chosen)
-	_name.visible = entry != null
+	_shown.visible = entry != null
 	_action.visible = entry != null and not entry.action.is_empty()
 	if entry == null:
 		_chosen = ""
 		_lines.show_lines(_get_summary())
 		return
 	_name.text = entry.text
+	_picture.texture = entry.icon
+	_frame.visible = entry.icon != null
 	_lines.show_lines(entry.lines)
 	_action.text = entry.refusal if entry.is_dim and not entry.refusal.is_empty() else entry.action
 	_action.disabled = entry.is_dim
@@ -169,8 +173,7 @@ func _find(id: String) -> Entry:
 
 
 func _add_row() -> void:
-	var heading := Label.new()
-	heading.theme_type_variation = &"Dim"
+	var heading := Section.new()
 	_list.add_child(heading)
 	_headings.append(heading)
 	var row := ListRow.new()
@@ -248,7 +251,6 @@ func _make_entry(work: Work, stores: Stores, verb_key: String) -> Entry:
 		entry.lines.append(Condition.Line.new(work.problem, Condition.Level.WARN, &"missing"))
 	entry.section = tr("LIST_MISSING" if entry.is_dim else "LIST_POSSIBLE")
 	entry.note = missing if not missing.is_empty() else work.problem
-	entry.note_level = Condition.Level.WARN
 	entry.refusal = tr("LIST_MISSING") if not missing.is_empty() else work.problem
 	return entry
 

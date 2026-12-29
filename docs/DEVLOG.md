@@ -1,5 +1,56 @@
 # Development log
 
+## 2026-12-29 · One way to look at things
+
+Version 0.7.1. Only the interface: how it looks, reads and answers. The [audit](UI_0_7_1.md) lists twenty weak points and what became of each.
+
+![Left 0.7.0, right 0.7.1](screenshots/interface.png)
+
+### Decisions
+
+- **The language of 0.5.0 stays.** Quiet when all is well, colours that mean something and never speak alone. What was missing was a head and a hand: where am I, how do I get out, what is the button I came for.
+- **One main button on a screen,** and it is the only bright surface. If two things are equally likely, neither is.
+- **One pattern as decoration,** the *alkhan khee*, in one row under every title. It costs eight by five pixels.
+- **A question before loading, none before anything else.** It is the only button in the game that throws away what cannot be had again. Starting a new game always showed its warning.
+- **The words at the phone's buttons count only the time one sees them,** like the keys on a PC. After that there is a page for them.
+- **Comparing is done by the things themselves.** A weapon knows what matters about weapons, so a new kind of item only has to say it once.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Panels looked half transparent in the pictures | They were taken while the panel faded in | The camera waits until it is there |
+| The first letters at the phone's buttons were in the wrong font | What is drawn by hand outside of a themed panel gets the font of the engine | The font is named |
+| A few objects were left over after the tests | Buttons made with their panel, but added only when it is shown | Made when they are added |
+| Everything in the menu that was put together from words kept its old language | Only plain texts are translated by the engine | The menu is given a way to make its text, not the text |
+| The question before loading pushed the title off a phone | One line more than there is height | It takes the place of the line with the time |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| Look | `ui/theme.tres`, `ui/ui_style.gd`, `tools/art/ui.py`, `assets/prototype/ui/` (ornament, panel, 2 new and 3 redrawn button icons, 6 marks) | Contrast, main button, panel, tooltips |
+| Parts | `ui/panel_head.gd`, `section.gd`, `ornament.gd`, `list_panel.tscn`, `hud/day_line.gd`, `menu/choice_button.gd` (new) | The same everywhere |
+| Panels | `ui/world_panel.gd`, `list_panel.gd`, stove, bench, sister, bed, talk, card, notes | Head, picture, size of what is read |
+| HUD | `ui/hud/`, `ui/notices/notices.gd` | Day line, resting bars, messages, keys |
+| Bag | `ui/inventory/`, `items/properties/` | Load, names, comparison |
+| Menu | `ui/menu/`, `ui/controls_list.gd`, `ui/input_names.gd`, `game/device_settings.gd`, `game/condition.gd`, `main/main.gd` | Title, card, settings, question |
+| Phone | `ui/touch/` | Words at the buttons |
+| Tests | `test_design.gd` (new); `test_save.gd`, `test_sound.gd`, `run_tests.gd`, `run.sh`, `capture.gd` | See below |
+
+### Testing
+
+All 32 suites pass on Godot 4.8, 80,153 checks. Godot 4.7.2 and the exports: still to be run.
+
+**The new suite `design`** checks the promises: contrast of every text colour over snow and on panels; one title, one cross and at most one main button on every panel, with a mouse and under a finger; every page of the menu and every button text in both languages on four windows and
+eight phones and tablets; the language changes at once, leaves no English word behind and is remembered; nonsense in the settings file does no harm; the question before loading; comparison, tooltips, load, day line, resting bars and words at the buttons.
+
+**Tests that were changed:** loading from the pause menu takes two presses now, and the panel for the sound is the settings panel.
+
+**Performance.** 0.7.0 and 0.7.1 were measured in turns, five times each, with 200 zombies: 2.9 to 3.7 and 2.9 to 3.3 ms per frame when they are calm, 3.0 to 4.2 and 3.1 to 4.4 ms when all are alerted. That is the same.
+
+**What was not tested.** Nothing has run on a real phone or a real Windows PC. Touch was tested with simulated fingers at phone sizes. The new Mongolian lines need a native speaker.
+
 ## 2026-12-29 · What is where, and who comes after
 
 Version 0.7.0. Two systems, nothing else: scavenging, and the number of zombies. The [plan](PHASE_7_PLAN.md) holds what was there, what was measured in 0.6.6 and what came of it.

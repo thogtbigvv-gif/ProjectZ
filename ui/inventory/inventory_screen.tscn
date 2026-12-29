@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://ui/condition_report.gd" id="6"]
 [ext_resource type="Script" path="res://ui/mark.gd" id="mark"]
 [ext_resource type="Script" path="res://ui/inventory/item_details.gd" id="details"]
+[ext_resource type="Script" path="res://ui/ornament.gd" id="ornament"]
 
 [node name="InventoryScreen" type="CanvasLayer"]
 layer = 12
@@ -59,6 +60,7 @@ mouse_filter = 2
 [node name="Title" type="Label" parent="Safe/Panels/Own/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"Story"
 text = "INVENTORY_TITLE"
 
 [node name="Gauges" parent="Safe/Panels/Own/Box/Header" instance=ExtResource("gauges")]
@@ -67,24 +69,6 @@ layout_mode = 2
 size_flags_horizontal = 6
 theme_override_constants/separation = 6
 shows_health = true
-
-[node name="LoadBox" type="VBoxContainer" parent="Safe/Panels/Own/Box/Header"]
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_constants/separation = 1
-
-[node name="Weight" type="Label" parent="Safe/Panels/Own/Box/Header/LoadBox"]
-unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 2
-
-[node name="Load" type="Control" parent="Safe/Panels/Own/Box/Header/LoadBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 4)
-layout_mode = 2
-mouse_filter = 2
-script = ExtResource("4")
 
 [node name="Sort" type="Button" parent="Safe/Panels/Own/Box/Header"]
 unique_name_in_owner = true
@@ -118,6 +102,11 @@ mouse_filter = 2
 script = ExtResource("mark")
 icon = &"close"
 color = Color(0.886, 0.878, 0.839, 1)
+
+[node name="Ornament" type="Control" parent="Safe/Panels/Own/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("ornament")
 
 [node name="Middle" type="HBoxContainer" parent="Safe/Panels/Own/Box"]
 layout_mode = 2
@@ -195,12 +184,44 @@ script = ExtResource("3")
 slot = 2
 label_key = "SLOT_BACK"
 
-[node name="OwnGrid" type="Control" parent="Safe/Panels/Own/Box/Middle"]
+[node name="Bag" type="VBoxContainer" parent="Safe/Panels/Own/Box/Middle"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="OwnGrid" type="Control" parent="Safe/Panels/Own/Box/Middle/Bag"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 script = ExtResource("2")
+
+[node name="LoadBox" type="BoxContainer" parent="Safe/Panels/Own/Box/Middle/Bag"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Weight" type="Label" parent="Safe/Panels/Own/Box/Middle/Bag/LoadBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Load" type="Control" parent="Safe/Panels/Own/Box/Middle/Bag/LoadBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Heavy" type="Label" parent="Safe/Panels/Own/Box/Middle/Bag/LoadBox"]
+unique_name_in_owner = true
+visible = false
+modulate = Color(0.851, 0.663, 0.31, 1)
+layout_mode = 2
+text = "STATE_LOADED"
 
 [node name="Details" type="HBoxContainer" parent="Safe/Panels/Own/Box"]
 unique_name_in_owner = true
@@ -238,6 +259,7 @@ script = ExtResource("mark")
 [node name="ItemName" type="Label" parent="Safe/Panels/Own/Box/Details/Text/NameRow"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"Story"
 size_flags_horizontal = 3
 clip_text = true
 
@@ -250,7 +272,27 @@ autowrap_mode = 3
 [node name="ItemFacts" type="Label" parent="Safe/Panels/Own/Box/Details/Text"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Dim"
+autowrap_mode = 3
+
+[node name="ComparedRow" type="HBoxContainer" parent="Safe/Panels/Own/Box/Details/Text"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ComparedMark" type="Control" parent="Safe/Panels/Own/Box/Details/Text/ComparedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+script = ExtResource("mark")
+
+[node name="Compared" type="Label" parent="Safe/Panels/Own/Box/Details/Text/ComparedRow"]
+unique_name_in_owner = true
+modulate = Color(0.616, 0.627, 0.639, 1)
+layout_mode = 2
+size_flags_horizontal = 3
 autowrap_mode = 3
 
 [node name="ItemText" type="Label" parent="Safe/Panels/Own/Box/Details/Text"]
@@ -335,6 +377,7 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"Story"
 vertical_alignment = 1
 
 [node name="OtherSort" type="Button" parent="Safe/Panels/Other/Box/OtherHeader"]
@@ -353,6 +396,11 @@ mouse_filter = 2
 script = ExtResource("mark")
 icon = &"sort"
 color = Color(0.886, 0.878, 0.839, 1)
+
+[node name="OtherOrnament" type="Control" parent="Safe/Panels/Other/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("ornament")
 
 [node name="OtherGrid" type="Control" parent="Safe/Panels/Other/Box"]
 unique_name_in_owner = true

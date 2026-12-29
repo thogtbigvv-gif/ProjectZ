@@ -169,7 +169,23 @@ After a [plan](PHASE_7_PLAN.md) with measurements of 0.6.6. No new items, enemie
 - **Nobody appears** near the survivor, on the screen, in his line of sight, or at the house. That goes for those who were sent to the house, too: they walk now.
 - Bodies are covered by the snow after a few days, out of sight.
 
+## 0.7.1, the interface: done
+
+Only how the game looks, reads and answers. [What was found and what was decided](UI_0_7_1.md). No rule, item, zombie or story line was changed, and saves are the same.
+
+- **Every panel is built alike:** title and ornament on top, a cross in the corner, one bright button for what one came for.
+- **Readable on snow,** in the daylight, in red as well.
+- **HUD:** the day as a line with light, dark and now; bars that fade while all is well; messages with an edge in their colour; no keys behind open panels.
+- **Bag:** what a thing is, without a click; whether it is better than what one has; the load below the bag, with a word when it is too much.
+- **Menus:** a title of its own, the report on a card, rules with arrows, a question before a save is loaded.
+- **Settings:** language, full screen, sound.
+- **Phone:** new icons, words at the buttons for the first seconds, and a page that explains them.
+
 ## Known gaps
+
+- The letters have one size on a PC and another on a phone. Neither can be chosen.
+- Keys cannot be changed, and there is no support for a controller.
+- The works on the house have no pictures.
 
 - Clothes and bags look the same new or worn, empty or full. Snow and dirt do not stick to anybody.
 - Shivering and hunger have no posture. Nomin and the zombies have no layers: what they wear is painted on.
@@ -209,7 +225,7 @@ After a [plan](PHASE_7_PLAN.md) with measurements of 0.6.6. No new items, enemie
 - Whoever comes from the edge of the map appears there. It is out of sight, but nobody walks in from beyond it.
 - Zombies cannot open doors, only break them.
 - There is one save slot. After death the last save can be loaded, so death is not final.
-- No firearms, electricity or graphics settings. Crafting means cooking, repairs and the house; weapons and clothes cannot be made or mended.
+- No firearms, electricity or graphics settings except full screen. Crafting means cooking, repairs and the house; weapons and clothes cannot be made or mended.
 - Upper storeys cannot be entered. Vehicles can be searched, not driven.
 - Only the walker exists. There is one player look.
 - The whole map is loaded at once. That is fine for 40x40 tiles, not for a city.
@@ -220,7 +236,6 @@ After a [plan](PHASE_7_PLAN.md) with measurements of 0.6.6. No new items, enemie
 1. **Play it on two or three real Android phones and a Windows PC,** with sound. Tune volumes, button sizes, fight timing, the weight of walking (`PlayerConfig`), the speed of the cold
    and the frame rate, above all in a snowstorm. Watch somebody who has never seen the game: do they find Nomin, the stove and the bench without help, and do they care?
 2. **Have the Mongolian read by a native speaker,** now that there is a story in it: how a brother and a sister really talk.
-3. **Newcomers from the edge of the map,** a few every couple of days, so that a cleared district does not stay safe forever. Visitors to the house depend on them.
-4. **Chapter 5, "Beyond the Village":** a second map with map streaming, and a reason to be away for a night. The question it asks is already there: who stays with her?
-5. **Gloves, boots and wet clothes,** made and mended from felt and rags.
-6. Later: more to do together with Nomin as she grows braver, firearms, more zombie types.
+3. **Chapter 5, "Beyond the Village":** a second map with map streaming, and a reason to be away for a night. The question it asks is already there: who stays with her?
+4. **Gloves, boots and wet clothes,** made and mended from felt and rags.
+5. Later: more to do together with Nomin as she grows braver, firearms, more zombie types.

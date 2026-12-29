@@ -97,19 +97,19 @@ static func get_report(player: Player) -> Array[Line]:
 	var lines: Array[Line] = []
 	var troubles := _get_troubles(player)
 	for key in troubles:
-		lines.append(Line.new("%s: %s" % [_tr("STATE_" + key), _tr("EFFECT_" + key)], troubles[key]))
+		lines.append(Line.new("%s: %s" % [_tr("STATE_" + key), _tr("EFFECT_" + key)], troubles[key], ICONS[key]))
 	lines = _worst_first(lines)
 	if lines.is_empty():
-		lines.append(Line.new(_tr("REPORT_WELL")))
+		lines.append(Line.new(_tr("REPORT_WELL"), Level.FINE, &"check"))
 	return lines + _get_situation(player)
 
 
 ## The same in as few lines as possible: all troubles by name in the first.
 static func get_summary(player: Player) -> Array[Line]:
 	var alerts := get_alerts(player)
-	var first := Line.new(_tr("REPORT_WELL"))
+	var first := Line.new(_tr("REPORT_WELL"), Level.FINE, &"check")
 	if not alerts.is_empty():
-		first = Line.new(", ".join(PackedStringArray(alerts.map(func(line: Line) -> String: return line.text))), alerts[0].level)
+		first = Line.new(", ".join(PackedStringArray(alerts.map(func(line: Line) -> String: return line.text))), alerts[0].level, alerts[0].icon)
 	return [first] as Array[Line] + _get_situation(player)
 
 
@@ -132,8 +132,8 @@ static func get_warmth_line(player: Player) -> Line:
 	var body := player.body_temperature
 	var here := _tr("REPORT_AIR") % roundi(body.air)
 	if body.deficit <= 0.0:
-		return Line.new("%s %s" % [here, _tr("REPORT_WARM_ENOUGH")])
-	return Line.new("%s %s" % [here, _tr(get_cause_of_cold(player)) % maxi(ceili(body.deficit), 1)], Level.COLD)
+		return Line.new("%s %s" % [here, _tr("REPORT_WARM_ENOUGH")], Level.FINE, &"warmth")
+	return Line.new("%s %s" % [here, _tr(get_cause_of_cold(player)) % maxi(ceili(body.deficit), 1)], Level.COLD, &"warmth")
 
 
 ## What the survivor is losing warmth to, as a translation key.
@@ -158,7 +158,7 @@ static func get_supplies_line(player: Player) -> Line:
 	if is_home:
 		hours.x = Facts.get_food_days(Stores.around(player)) * 24.0
 	var level := Level.WARN if minf(hours.x, hours.y) < (24.0 if is_home else 12.0) else Level.FINE
-	return Line.new(_tr("REPORT_SUPPLIES_HOME" if is_home else "REPORT_SUPPLIES") % [get_duration_text(hours.x), get_duration_text(hours.y)], level)
+	return Line.new(_tr("REPORT_SUPPLIES_HOME" if is_home else "REPORT_SUPPLIES") % [get_duration_text(hours.x), get_duration_text(hours.y)], level, &"food")
 
 
 ## Hours that the food (x) and the drink (y) in `stores`, or in the bag, will last him alone, as
@@ -192,7 +192,7 @@ static func get_daylight_line(player: Player) -> Line:
 		return null
 	var hours := daylight.get_hours_left()
 	var is_late := daylight.is_day() and hours < Daylight.SOON_DARK_HOURS
-	return Line.new(_tr("REPORT_DARK_IN" if daylight.is_day() else "REPORT_LIGHT_IN") % get_time_text(hours), Level.WARN if is_late else Level.FINE)
+	return Line.new(_tr("REPORT_DARK_IN" if daylight.is_day() else "REPORT_LIGHT_IN") % get_time_text(hours), Level.WARN if is_late else Level.FINE, &"sun" if daylight.is_day() else &"moon")
 
 
 ## The fire that warms this place, or null.

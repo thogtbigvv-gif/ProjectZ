@@ -12,6 +12,7 @@ from render import render
 
 LIGHT = (226, 224, 214, 255)
 DARK = (14, 17, 24)
+INK = (13, 14, 20)                  # UiStyle.INK
 
 
 def disc(d, ring, fill_a, ring_a, pressed=False):
@@ -31,13 +32,14 @@ def icon(draw_fn, size=24):
 
 
 def _run(d):
-    d.ellipse((13, 1, 17, 5), fill=LIGHT)
-    d.line((13, 8, 10, 14), fill=LIGHT, width=4)
-    d.line((13, 8, 17, 11, 20, 9), fill=LIGHT, width=2)
-    d.line((12, 7, 7, 8, 5, 12), fill=LIGHT, width=2)
-    d.line((10, 14, 15, 17, 14, 22), fill=LIGHT, width=2)
-    d.line((14, 22, 17, 22), fill=LIGHT, width=2)
-    d.line((10, 14, 8, 18, 2, 19), fill=LIGHT, width=2)
+    """A boot in a hurry. The three ways to move have to be told apart by their outline alone."""
+    d.polygon([(9, 3), (15, 3), (15, 11), (21, 14), (22, 17), (22, 18), (7, 18), (7, 12), (9, 9)], fill=LIGHT)
+    d.rectangle((7, 20, 22, 21), fill=LIGHT)
+    for x in (12, 15):
+        d.line((x, 11, x + 2, 9), fill=(*DARK, 255))
+    d.line((9, 6, 15, 6), fill=(*DARK, 255))
+    for y, x, length in ((7, 2, 4), (12, 1, 4), (17, 0, 5)):
+        d.line((x, y, x + length - 1, y), fill=LIGHT)
 
 
 def _shove(d):
@@ -60,22 +62,22 @@ def _punch(d):
 
 
 def _crouch(d):
-    d.ellipse((14, 4, 18, 8), fill=LIGHT)
-    d.line((14, 10, 6, 14), fill=LIGHT, width=4)
-    d.line((14, 10, 17, 14, 20, 14), fill=LIGHT, width=2)
-    d.line((6, 15, 13, 16, 10, 21), fill=LIGHT, width=3)
-    d.line((10, 22, 14, 22), fill=LIGHT, width=2)
-    d.line((6, 15, 6, 20, 3, 22), fill=LIGHT, width=2)
+    """Seen from the front, close to the ground."""
+    d.polygon([(8, 1), (15, 1), (15, 2), (12, 5), (11, 5), (8, 2)], fill=LIGHT)
+    d.ellipse((9, 7, 14, 12), fill=LIGHT)
+    d.polygon([(7, 14), (16, 14), (18, 18), (5, 18)], fill=LIGHT)
+    d.line((5, 16, 2, 20), fill=LIGHT, width=3)
+    d.line((18, 16, 21, 20), fill=LIGHT, width=3)
+    d.rectangle((3, 20, 9, 21), fill=LIGHT)
+    d.rectangle((14, 20, 20, 21), fill=LIGHT)
+    d.line((12, 15, 12, 18), fill=(*DARK, 255))
 
 
 def _dodge(d):
-    d.ellipse((16, 2, 20, 6), fill=LIGHT)
-    d.line((16, 8, 11, 14), fill=LIGHT, width=4)
-    d.line((16, 9, 21, 12), fill=LIGHT, width=2)
-    d.line((12, 14, 18, 16, 20, 21), fill=LIGHT, width=2)
-    d.line((11, 14, 8, 21, 5, 21), fill=LIGHT, width=2)
-    for y, x in ((5, 9), (9, 6), (13, 4)):
-        d.line((x - 4, y, x, y), fill=LIGHT, width=1)
+    """A way around something."""
+    d.ellipse((8, 13, 15, 20), fill=LIGHT)
+    d.arc((2, 4, 19, 24), 178, 338, fill=LIGHT, width=3)
+    d.polygon([(14, 11), (23, 9), (20, 17)], fill=LIGHT)
 
 
 def _attack(d):
@@ -103,6 +105,21 @@ def _bag(d):
     d.line((4, 11, 19, 11), fill=(*DARK, 255))
     d.rectangle((7, 14, 16, 19), outline=(*DARK, 255))
     d.rectangle((11, 10, 12, 13), fill=(*DARK, 255))
+
+
+def _stick(d):
+    """The thumb on its way to the right, for the page that explains the buttons."""
+    d.ellipse((1, 3, 18, 20), outline=LIGHT)
+    d.ellipse((9, 7, 18, 16), fill=LIGHT)
+    d.polygon([(20, 8), (23, 11), (23, 12), (20, 15)], fill=LIGHT)
+
+
+def _zoom(d):
+    """Two fingers that move apart."""
+    for sign, x, y in ((-1, 9, 14), (1, 14, 9)):
+        d.line((x, y, x + sign * 5, y - sign * 5), fill=LIGHT, width=2)
+        tip = (x + sign * 7, y - sign * 7)
+        d.polygon([tip, (tip[0] - sign * 6, tip[1]), (tip[0], tip[1] + sign * 6)], fill=LIGHT)
 
 
 def _pause(d):
@@ -133,6 +150,12 @@ STATS = {
     "check": ".......,......#,.....##,#...##.,##.##..,.###...,..#....",
     "missing": ".......,##...##,.##.##.,..###..,..###..,.##.##.,##...##",
     "sort": "#######,.......,#####..,.......,###....,.......,#......",
+    "back": "...#...,..##...,.######,#######,.######,..##...,...#...",
+    "mind": ".#####.,#######,#######,.#####.,..#....,.......,.#.....",
+    "sun": "...#...,.#...#.,..###..,#.###.#,..###..,.#...#.,...#...",
+    "moon": "..###..,.##....,##.....,##.....,##.....,.##....,..###..",
+    "better": "...#...,..###..,.#####.,#######,.......,.......,.......",
+    "worse": ".......,.......,.......,#######,.#####.,..###..,...#...",
     "close": "#.....#,##...##,.##.##.,..###..,.##.##.,##...##,#.....#",
 }
 
@@ -143,6 +166,28 @@ def stat(name):
         for x, c in enumerate(row):
             if c == "#":
                 im.putpixel((x, y), (255, 255, 255, 255))
+    return im
+
+
+def ornament():
+    """One figure of the alkhan khee, the hammer pattern: a single line that never ends. White, tinted by `Ornament`."""
+    rows = "######..,#....#..,#.##.#..,#.#..#..,#.######".split(",")
+    a = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
+    a[..., :3] = 255
+    a[..., 3] = [[255 if c == "#" else 0 for c in row] for row in rows]
+    return Image.fromarray(a, "RGBA")
+
+
+def panel(size=24, corner=5):
+    """What everything stands on: a hairline, brighter at the corners, and a dark edge that lifts it off the snow."""
+    im = Image.new("RGBA", (size, size), (*INK, 246))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, size - 1, size - 1), outline=(*INK, 200))
+    d.rectangle((1, 1, size - 2, size - 2), outline=(*pal._rgb("#363842"), 255))
+    for x, dx in ((1, 1), (size - 2, -1)):
+        for y, dy in ((1, 1), (size - 2, -1)):
+            d.line((x, y, x + dx * (corner - 1), y), fill=(*pal._rgb("#8d8f92"), 255))
+            d.line((x, y, x, y + dy * (corner - 1)), fill=(*pal._rgb("#8d8f92"), 255))
     return im
 
 
@@ -303,10 +348,12 @@ def build_all(ui: Path, icon_dir: Path, fx: Path):
     for name, d in (("button", 48), ("button_large", 62)):
         disc(d, 2, 120, 150).save(ui / f"{name}.png")
         disc(d, 3, 170, 255, True).save(ui / f"{name}_pressed.png")
-    for name, fn in (("run", _run), ("attack", _attack), ("shove", _shove), ("punch", _punch), ("crouch", _crouch), ("dodge", _dodge), ("interact", _hand), ("bag", _bag), ("pause", _pause)):
+    for name, fn in (("run", _run), ("attack", _attack), ("shove", _shove), ("punch", _punch), ("crouch", _crouch), ("dodge", _dodge), ("interact", _hand), ("bag", _bag), ("pause", _pause), ("stick", _stick), ("zoom", _zoom)):
         icon(fn).save(ui / f"icon_{name}.png")
     for name in STATS:
         stat(name).save(ui / f"stat_{name}.png")
+    ornament().save(ui / "ornament.png")
+    panel().save(ui / "panel.png")
     blob_shadow().save(fx / "blob_shadow.png")
     flames(18, 26).save(fx / "flame_large.png")
     flames(14, 12, seed=8).save(fx / "flame_small.png")

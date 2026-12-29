@@ -74,6 +74,14 @@ MENU_QUIT,Save and quit,Хадгалаад гарах
 MENU_QUIT_DEAD,Quit,Гарах
 MENU_BACK,Back,Буцах
 MENU_SOUND,Sound,Дуу
+MENU_SETTINGS,Settings,Тохиргоо
+MENU_LOAD_SURE,Sure? Press again,Үнэхээр үү?
+MENU_LOAD_LOSES,Everything after %s will be lost.,%s-с хойшхи бүхэн алга болно.
+SETTING_LANGUAGE,Language,Хэл
+SETTING_FULL_SCREEN,Full screen,Бүтэн дэлгэц
+LANGUAGE_AUTO,As on this device,Төхөөрөмжийнхөөр
+LANGUAGE_EN,English,English
+LANGUAGE_MN,Монгол,Монгол
 MENU_CONDITION,Your condition,Биеийн байдал
 MENU_NOTES,Notes you have read: %d,Уншсан захиас: %d
 MENU_CONTROLS,Controls,Удирдлага
@@ -95,6 +103,7 @@ LEVEL_TOUGH,Tough,Хатуу
 LEVEL_SCARCE,Scarce,Ховор
 LEVEL_PLENTY,Plenty,Элбэг
 LEVEL_OFF,Off,Унтраасан
+LEVEL_ON,On,Асаасан
 LEVEL_SLOW,Slow,Удаан
 LEVEL_FAST,Fast,Хурдан
 LEVEL_CUSTOM,Custom,Өөр
@@ -157,7 +166,6 @@ REST_SLEEP,"Sleep %d h, until %s","%d ц унтах, %s хүртэл"
 REST_SLEEP_NOT,Sleep,Унтах
 REST_WAIT_HOUR,"Wait an hour, until %s","Нэг цаг хүлээх, %s хүртэл"
 REST_WAIT_MORNING,"Wait until morning, %s","Өглөө болтол хүлээх, %s"
-REST_NOT_NOW,Not now,Одоо биш
 REST_WAKE_KEYS,Press any key to get up,Босохын тулд дурын товч дар
 REST_WAKE_TOUCH,Tap to get up,Босохын тулд дэлгэцэнд хүр
 REST_STATE_RESTED,You are well rested.,Чи сайн амарсан байна.
@@ -208,6 +216,17 @@ CONTROL_DODGE,dodge,бултах
 CONTROL_USE,use,ашиглах
 CONTROL_INVENTORY,inventory,үүргэвч
 CONTROL_PAUSE,pause,зогсоох
+CAPTION_BAG,bag,цүнх
+TOUCH_MOVE,Drag at the left: walk,Зүүн талд чирвэл явна
+TOUCH_RUN,Run. Again: walk,Гүйх. Дахин дарвал явна
+TOUCH_CROUCH,Crouch. Again: stand up,Бөхийх. Дахин дарвал босно
+TOUCH_ATTACK,Strike,Цохих
+TOUCH_SHOVE,Push them away,Түлхэх
+TOUCH_DODGE,Step aside,Бултах
+TOUCH_USE,Use what is in front of you,Урдах зүйлийг ашиглах
+TOUCH_INVENTORY,Bag and clothes,Үүргэвч ба хувцас
+TOUCH_PAUSE,"Pause, save","Зогсоох, хадгалах"
+TOUCH_ZOOM,Two fingers: nearer or farther,Хоёр хуруугаар ойртуулна
 BUTTON_LEFT,Left click,Зүүн товч
 BUTTON_RIGHT,Right click,Баруун товч
 STATE_HUNTED,Hunted,Хөөж байна
@@ -281,3 +300,4 @@ VIEW_OUT_SNOW,Nothing but snow.,Цаснаас өөр юу ч алга.
 VIEW_IN_NOBODY,Nobody in sight in there.,Дотор хэн ч харагдахгүй байна.
 VIEW_IN_ONE,One of them is in there.,Дотор нэг нь байна.
 VIEW_IN_SOME,Several of them are in there.,Дотор хэд хэд нь байна.
+ITEM_COMPARED,Compared with %s: %s,Харьцуулбал (%s): %s

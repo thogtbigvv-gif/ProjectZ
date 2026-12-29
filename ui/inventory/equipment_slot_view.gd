@@ -36,6 +36,10 @@ func _gui_input(event: InputEvent) -> void:
 		slot_activated.emit(slot)
 
 
+func _get_tooltip(_at: Vector2) -> String:
+	return ItemPainter.describe(get_worn()) if get_worn() != null and not is_selected and not UiStyle.is_touch else ""
+
+
 func _get_drag_data(at: Vector2) -> Variant:
 	var stack := get_worn()
 	if stack == null:

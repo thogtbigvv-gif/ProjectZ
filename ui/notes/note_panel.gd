@@ -4,6 +4,8 @@ extends CanvasLayer
 ## being hit, the button, the interact key or "back" puts it down again.
 
 const CLOSE_DISTANCE_M := 2.2
+const WIDTH_PC := 320.0
+const WIDTH_TOUCH := 340.0
 
 var _player: Player
 var _note: Note
@@ -30,7 +32,7 @@ func bind(player: Player) -> void:
 
 
 func set_touch(enabled: bool) -> void:
-	_text.custom_minimum_size.x = 340.0 if enabled else 240.0
+	_text.custom_minimum_size.x = WIDTH_TOUCH if enabled else WIDTH_PC
 
 
 ## The same note a second time closes it.
@@ -42,6 +44,7 @@ func show_note(note: Note) -> void:
 	_text.text = tr(note.text_key)
 	show()
 	ScreenArea.shrink(_panel)
+	UiStyle.rise(self, _safe)
 
 
 func close() -> void:

@@ -31,6 +31,12 @@ static func draw_stack(canvas: Control, stack: ItemStack, at: Vector2, tint := C
 		draw_condition(canvas, stack, Rect2(at + Vector2(3, size.y - 4), Vector2(size.x - 6, 2)))
 
 
+## In two lines what it is, for a mouse that rests on it.
+static func describe(stack: ItemStack) -> String:
+	var name := TranslationServer.translate(stack.item.name_key) + ("  x%d" % stack.count if stack.count > 1 else "")
+	return "%s\n%s" % [name, ItemDetails.get_facts(stack, true)]
+
+
 static func draw_condition(canvas: Control, stack: ItemStack, rect: Rect2) -> void:
 	var level := Condition.of_item(stack)
 	canvas.draw_rect(rect, SHADOW)

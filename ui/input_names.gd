@@ -9,6 +9,11 @@ const CONTROLS: Array[Array] = [
 	["CONTROL_ATTACK", [&"attack"]], ["CONTROL_SHOVE", [&"shove"]], ["CONTROL_DODGE", [&"dodge"]],
 	["CONTROL_USE", [&"interact"]], ["CONTROL_INVENTORY", [&"inventory"]], ["CONTROL_PAUSE", [&"pause"]],
 ]
+## The same for a phone: the text, and the picture on the button.
+const TOUCH_CONTROLS: Array[Array] = [
+	["TOUCH_MOVE", "stick"], ["TOUCH_ATTACK", "attack"], ["TOUCH_USE", "interact"], ["TOUCH_SHOVE", "shove"], ["TOUCH_RUN", "run"],
+	["TOUCH_DODGE", "dodge"], ["TOUCH_CROUCH", "crouch"], ["TOUCH_INVENTORY", "bag"], ["TOUCH_PAUSE", "pause"], ["TOUCH_ZOOM", "zoom"],
+]
 const BUTTONS: Dictionary[MouseButton, String] = {MOUSE_BUTTON_LEFT: "BUTTON_LEFT", MOUSE_BUTTON_RIGHT: "BUTTON_RIGHT"}
 
 

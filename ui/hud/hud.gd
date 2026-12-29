@@ -32,6 +32,7 @@ var sister: Sister
 var covers: Array[Callable] = []
 
 var _player: Player
+var _shows_keys := false
 var _hit := 0.0
 var _alert_left := 0.0
 
@@ -51,6 +52,8 @@ var _alert_left := 0.0
 @onready var _air: Label = %Air
 @onready var _light: Label = %Light
 @onready var _mind: Label = %Mind
+@onready var _mind_row: Control = %MindRow
+@onready var _day: DayLine = %Day
 @onready var _prompt: InteractionPrompt = %Prompt
 @onready var _hint: Control = %Hint
 
@@ -82,7 +85,8 @@ func bind(player: Player) -> void:
 
 func set_touch(enabled: bool) -> void:
 	_prompt.set_touch(enabled)
-	_hint.visible = not enabled
+	_shows_keys = not enabled
+	_hint.visible = _shows_keys
 	if not enabled:
 		var tween := create_tween()
 		tween.tween_interval(HINT_SECONDS)
@@ -106,6 +110,7 @@ func set_covered(is_covered: bool) -> void:
 ## While the hands are busy with something else, nothing in the world is offered.
 func hold_prompt(is_held_back: bool) -> void:
 	_prompt.is_held_back = is_held_back
+	_hint.visible = _shows_keys and not is_held_back      # what one cannot use now is only in the way
 	_prompt.refresh()
 
 
@@ -128,15 +133,15 @@ func refresh() -> void:
 		_prompt.is_fighting = Shelter.get_threat(_player, FIGHT_M) == Shelter.Threat.HUNTED
 		_show_alerts()
 		_show_mind()
-	for block: Control in [_weapon, _alerts, _now, _light, _mind]:        # transparent, so that the rest stays in its place
+	for block: Control in [_needs, _weapon, _alerts, _now, _day, _light, _mind_row]:        # transparent, so that the rest stays in its place
 		block.modulate.a = 0.0 if _is_covered(block) else 1.0
 
 
 ## The last thing that came to his mind, as long as nothing else is more important.
 func _show_mind() -> void:
 	var open := story.get_open_objectives() if story != null else [] as Array[StoryBook.Objective]
-	_mind.visible = not open.is_empty() and not _prompt.is_fighting
-	if _mind.visible:
+	_mind_row.visible = not open.is_empty() and not _prompt.is_fighting
+	if _mind_row.visible:
 		_mind.text = tr(open[-1].text)
 
 
@@ -145,11 +150,14 @@ func _show_time() -> void:
 	_air.text = tr("HUD_AIR") % roundi(_player.body_temperature.air)
 	_air.modulate = UiStyle.COLD if _player.body_temperature.deficit > 0.0 else UiStyle.DIM
 	var daylight := get_tree().get_first_node_in_group(&"daylight") as Daylight
+	_day.visible = daylight != null
+	if _day.visible:
+		_day.show_time(clock.hour, daylight.dawn, daylight.dusk)
 	_light.visible = daylight != null and (not daylight.is_day() or daylight.get_hours_left() < LIGHT_HOURS)
 	if _light.visible:
 		var line := Condition.get_daylight_line(_player)
 		_light.text = line.text
-		_light.modulate = UiStyle.color_of(line.level) if line.level != Condition.Level.FINE else Color.WHITE
+		_light.modulate = UiStyle.color_of(line.level) if line.level != Condition.Level.FINE else UiStyle.DIM
 
 
 func _show_levels() -> void:

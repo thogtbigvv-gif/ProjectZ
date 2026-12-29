@@ -465,8 +465,8 @@ func test_volume_buttons() -> void:
 		main.set_touch_mode(touch_mode)
 		main.set_paused(true)
 		var menu := main.menu
-		(menu.get_node(^"%Sound") as Button).pressed.emit()
-		var panel := menu.get_node(^"%SoundPanel") as SoundPanel
+		(menu.get_node(^"%Settings") as Button).pressed.emit()
+		var panel := menu.get_node(^"%SettingsPanel") as SettingsPanel
 		await get_tree().process_frame
 		await get_tree().process_frame
 		check(panel.visible and menu.is_in_panel() and not (menu.get_node(^"%Buttons") as Control).is_visible_in_tree(), "the panel replaces the buttons")

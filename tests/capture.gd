@@ -62,6 +62,11 @@ const SHOTS := {
 	unpack = {tile = Vector2(50.2, 31.0), stage = "unpack"},
 	unpack_kit = {tile = Vector2(50.2, 31.0), stage = "unpack_kit"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
+	compare = {tile = Vector2(20.0, 20.0), stage = "compare"},
+	hover = {tile = Vector2(20.0, 20.0), stage = "hover"},
+	settings = {tile = Vector2(20.0, 20.0), stage = "volumes"},
+	help = {tile = Vector2(20.0, 20.0), stage = "help"},
+	load_sure = {tile = Vector2(20.0, 20.0), stage = "load_sure"},
 	summary = {tile = Vector2(20.0, 20.0), hour = 15.2, stage = "summary"},
 	title = {tile = Vector2(20.0, 20.0), stage = "title"},
 	paused = {tile = Vector2(20.0, 20.0), stage = "paused"},
@@ -141,6 +146,7 @@ func _ready() -> void:
 		var info: Dictionary = SHOTS[shot]
 		main.card.close()
 		main.speech.clear()
+		main._close_panels()
 		main.player.interaction.drop()
 		main.set_paused(false)
 		main.clock.minutes = info.get("hour", 11.0) * 60.0
@@ -158,6 +164,8 @@ func _ready() -> void:
 		for _i in 32:
 			await get_tree().physics_frame
 		await _stage(main, info.get("stage", ""))
+		if main.menu.visible or main._is_reading() or main.card.visible:
+			await _frames(16)                    # panels fade in
 		RenderingServer.render_loop_enabled = true
 		for _i in 5:
 			await RenderingServer.frame_post_draw
@@ -346,7 +354,16 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(4)
 		"volumes":
 			main.set_paused(true)
-			(main.menu.get_node(^"%Sound") as Button).pressed.emit()
+			(main.menu.get_node(^"%Settings") as Button).pressed.emit()
+			await _frames(3)
+		"help":
+			main.set_paused(true)
+			(main.menu.get_node(^"Safe/Page/State/Card/Rows/Read/Buttons") as Button).pressed.emit()
+			await _frames(3)
+		"load_sure":
+			main.save_game()
+			main.set_paused(true)
+			(main.menu.get_node(^"%Load") as Button).pressed.emit()
 			await _frames(3)
 		"flashlight":
 			_arm(main.player, &"flashlight")
@@ -390,6 +407,21 @@ func _stage(main: Main, stage: String) -> void:
 			if stage == "tracks_fading":
 				main.clock.advance(50.0)
 				await _make_tracks(main.player)
+		"compare", "hover":
+			_fill_bag(main.player.inventory)
+			var locker := InventoryGrid.new(6, 5, 60.0)
+			for id: StringName in [&"axe", &"leather_jacket", &"canned_beef"]:
+				locker.add(ItemDatabase.make(id))
+			main.inventory_screen.open(locker, "CONTAINER_STORAGE_BOX")
+			main.inventory_screen.call(&"_select", locker.stacks[0 if stage == "compare" else 2], locker)
+			await _frames(20)
+			if stage == "hover":
+				var view := main.inventory_screen.get_node(^"%OtherGrid") as ItemGridView
+				var motion := InputEventMouseMotion.new()
+				motion.position = get_viewport().get_screen_transform() * (view.get_global_transform_with_canvas() * view.get_cell_centre(locker.stacks[1].cell))
+				Input.parse_input_event(motion)
+				RenderingServer.render_loop_enabled = true
+				await _frames(50)
 		"summary":                              # nothing selected, an empty box, everything a bit low
 			_fill_bag(main.player.inventory)
 			main.player.needs.set_values(30.0, 8.0)

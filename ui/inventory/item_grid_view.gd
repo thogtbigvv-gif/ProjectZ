@@ -94,6 +94,12 @@ func _gui_input(event: InputEvent) -> void:
 		stack_activated.emit(stack)
 
 
+## What a thing is, without a click. A finger has to touch it anyway.
+func _get_tooltip(at: Vector2) -> String:
+	var stack := grid.stack_at(Vector2i(at / ItemPainter.CELL)) if grid != null and not UiStyle.is_touch else null
+	return ItemPainter.describe(stack) if stack != null and stack != selected else ""
+
+
 func _get_drag_data(at: Vector2) -> Variant:
 	var stack := grid.stack_at(Vector2i(at / ItemPainter.CELL)) if grid != null else null
 	if stack == null:

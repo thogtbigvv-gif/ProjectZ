@@ -415,9 +415,17 @@ Player components ──> Condition (reads, puts into levels and words) ──> 
 - **`UiStyle` (`ui/ui_style.gd`) and `ui/theme.tres` hold every colour and size of the interface.** Panels use theme variations (`Strip`, `ListButton`, `SmallButton`, `Heading`, `Dim`
   ...) instead of their own overrides. `UiStyle.set_touch` switches all text and button sizes at once. What is painted into the world, such as the
   swing arc, has colours of its own.
+- **Every panel is made of the same parts:** `PanelHead` (title, way back, cross, ornament) on top, `Section` as a heading with a hairline, and at most one `MainButton` (`SmallMain` in the bag): what
+  one came for. `ui/list_panel.tscn` is the scene of the stove, the bench and the sister; each of them only adds a script. `UiStyle.rise` lets a panel fade in.
 - **Colours mean something:** bone grey is fine, amber soon a problem, red a problem, pale blue cold. A colour never appears without a word or a number.
 - `NeedGauges` is the block of bars in the HUD and in the bag. `StatBar` also shows what was just lost or gained, what is out of reach
   (tiredness limits stamina) and what an item would bring.
+- `StatBar.can_rest`: a bar that is full fades after a few seconds and is back as soon as anything changes. `DayLine` is the day from midnight to midnight, fed by the clock and by `Daylight.dawn` and `dusk`.
+- `ChoiceButton` is one out of a few values (rules of a new game, language, window), with pips for how many there are.
+- **What belongs to the device is in `DeviceSettings`,** in a file of its own: volumes, language, window. Texts put together with `tr()` have to be written again when the language changes; `GameMenu._write` does it for the menu, the HUD writes itself
+  every frame, and panels write themselves when they open.
+- Things in the bag are compared by their properties: `ItemProperties.compare(now)` returns what would change, the first line being the one that counts.
+- `ControlsList` shows the keys from the input map, or the buttons of the phone with their pictures (`InputNames.TOUCH_CONTROLS`).
 - `Mark` is one of the small icons, tinted. `Condition.ICONS` and `UiStyle.CATEGORIES` say which one belongs to a trouble or to a kind of item, so that a word, a gauge and an item share it.
 - `Condition.Line` is a statement with a level, and may have an icon and a number at the right. `ReportLine` draws one, `ConditionReport` several.
 - `ListPanel` shows `Entry`s as `ListRow`s, in sections. For a `Work` it makes them itself (`_make_entry`): possible or not, and why not. `ItemDetails` is the same for the item chosen in the bag.

@@ -3,15 +3,20 @@ extends CanvasLayer
 ## On-screen controls for phones and tablets, plus pinch to zoom.
 
 const PINCH_STEP := 1.22
+## So long the buttons say what they do when the game has begun, like the strip of keys on a PC.
+const CAPTION_SECONDS := 14.0
+const CAPTION_FADE := 1.0
 const ICON_ATTACK := preload("res://assets/prototype/ui/icon_attack.png")
 const ICON_PUNCH := preload("res://assets/prototype/ui/icon_punch.png")
 
 var _fingers: Dictionary[int, Vector2] = {}
 var _pinch_reference := 0.0
 var _player: Player
+var _caption_left := CAPTION_SECONDS
 
 @onready var _safe: Control = $Safe
 @onready var _attack: TouchActionButton = $Safe/Attack
+@onready var _buttons: Array = _safe.find_children("*", "TouchActionButton", false, false)
 @onready var _run: TouchActionButton = $Safe/Run
 @onready var _crouch: TouchActionButton = $Safe/Crouch
 @onready var _interact: TouchActionButton = $Safe/Interact
@@ -30,7 +35,11 @@ func bind(player: Player) -> void:
 
 ## The hand is lit while pressing it would put an end to something, and pale as long as there
 ## is nothing to use.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if visible and _caption_left > -CAPTION_FADE:
+		_caption_left -= delta
+		for button: TouchActionButton in _buttons:
+			button.caption_alpha = clampf(1.0 + _caption_left / CAPTION_FADE, 0.0, 1.0)
 	if not visible or not is_instance_valid(_player):
 		return
 	var can_stop := _player.interaction.can_stop()

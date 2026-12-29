@@ -12,6 +12,16 @@ extends ItemProperties
 @export var look: StringName
 
 
+func compare(now: ItemProperties) -> PackedStringArray:
+	var worn := now as WearableProperties
+	var lines := PackedStringArray()
+	for change: Array in [["STAT_PROTECTION", (protection - worn.protection) * 100.0, "%"], ["STAT_INSULATION", insulation - worn.insulation, "°"],
+			["STAT_CAPACITY", extra_capacity_kg - worn.extra_capacity_kg, " kg"]]:
+		if roundi(change[1]) != 0:
+			lines.append("%s %s%s" % [TranslationServer.translate(change[0]), signed(change[1]), change[2]])
+	return lines
+
+
 func describe() -> PackedStringArray:
 	var lines := PackedStringArray()
 	if protection > 0.0:

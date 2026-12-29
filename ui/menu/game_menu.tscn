@@ -2,10 +2,31 @@
 
 [ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/menu/game_menu.gd" id="1"]
-[ext_resource type="Script" path="res://ui/menu/sound_panel.gd" id="2"]
+[ext_resource type="Script" path="res://ui/menu/settings_panel.gd" id="2"]
 [ext_resource type="Script" path="res://ui/condition_report.gd" id="3"]
 [ext_resource type="Script" path="res://ui/controls_list.gd" id="4"]
 [ext_resource type="Script" path="res://ui/notes/note_reader.gd" id="5"]
+[ext_resource type="Script" path="res://ui/ornament.gd" id="ornament"]
+[ext_resource type="Script" path="res://ui/section.gd" id="section"]
+[ext_resource type="Script" path="res://ui/panel_head.gd" id="head"]
+
+[sub_resource type="Gradient" id="fade"]
+colors = PackedColorArray(0.051, 0.055, 0.078, 0.9, 0.051, 0.055, 0.078, 0)
+
+[sub_resource type="GradientTexture2D" id="fade_texture"]
+gradient = SubResource("fade")
+width = 32
+height = 4
+
+[sub_resource type="Gradient" id="dawn"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.05, 0.06, 0.12, 0.55, 0.3, 0.2, 0.22, 0.12, 0.85, 0.5, 0.25, 0.3)
+
+[sub_resource type="GradientTexture2D" id="dawn_texture"]
+gradient = SubResource("dawn")
+width = 4
+height = 128
+fill_to = Vector2(0, 1)
 
 [node name="GameMenu" type="CanvasLayer"]
 layer = 16
@@ -17,6 +38,15 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.051, 0.055, 0.078, 0.72)
+
+[node name="Dawn" type="TextureRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("dawn_texture")
+expand_mode = 1
 
 [node name="Side" type="ColorRect" parent="."]
 offset_right = 200.0
@@ -33,6 +63,17 @@ anchor_bottom = 1.0
 offset_left = -1.0
 mouse_filter = 2
 color = Color(0.227, 0.235, 0.275, 1)
+
+[node name="Fade" type="TextureRect" parent="Side"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 90.0
+mouse_filter = 2
+texture = SubResource("fade_texture")
+expand_mode = 1
 
 [node name="Safe" type="Control" parent="."]
 theme = ExtResource("theme")
@@ -71,6 +112,11 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Title"
 theme_override_constants/line_spacing = -8
+
+[node name="Ornament" type="Control" parent="Safe/Page/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("ornament")
 
 [node name="Subtitle" type="Label" parent="Safe/Page/Margin/Column"]
 unique_name_in_owner = true
@@ -112,11 +158,11 @@ theme_type_variation = &"ListButton"
 text = "MENU_NEW_GAME"
 alignment = 0
 
-[node name="Sound" type="Button" parent="Safe/Page/Margin/Column/Buttons"]
+[node name="Settings" type="Button" parent="Safe/Page/Margin/Column/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ListButton"
-text = "MENU_SOUND"
+text = "MENU_SETTINGS"
 alignment = 0
 
 [node name="Quit" type="Button" parent="Safe/Page/Margin/Column/Buttons"]
@@ -147,74 +193,80 @@ mouse_filter = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_right = 12
 
-[node name="Rows" type="VBoxContainer" parent="Safe/Page/State"]
+[node name="Card" type="PanelContainer" parent="Safe/Page/State"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Safe/Page/State/Card"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Safe/Page/State/Rows"]
+[node name="Title" type="HBoxContainer" parent="Safe/Page/State/Card/Rows"]
 layout_mode = 2
+script = ExtResource("section")
 text = "MENU_CONDITION"
 
-[node name="Report" type="VBoxContainer" parent="Safe/Page/State/Rows"]
+[node name="Report" type="VBoxContainer" parent="Safe/Page/State/Card/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 script = ExtResource("3")
 
-[node name="Mind" type="VBoxContainer" parent="Safe/Page/State/Rows"]
+[node name="Mind" type="VBoxContainer" parent="Safe/Page/State/Card/Rows"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Title" type="Label" parent="Safe/Page/State/Rows/Mind"]
+[node name="Title" type="HBoxContainer" parent="Safe/Page/State/Card/Rows/Mind"]
 layout_mode = 2
+script = ExtResource("section")
 text = "MENU_MIND"
 
-[node name="Thoughts" type="VBoxContainer" parent="Safe/Page/State/Rows/Mind"]
+[node name="Thoughts" type="VBoxContainer" parent="Safe/Page/State/Card/Rows/Mind"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 script = ExtResource("3")
 
-[node name="Read" type="HBoxContainer" parent="Safe/Page/State/Rows"]
+[node name="Read" type="HBoxContainer" parent="Safe/Page/State/Card/Rows"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Story" type="Button" parent="Safe/Page/State/Rows/Read"]
+[node name="Story" type="Button" parent="Safe/Page/State/Card/Rows/Read"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"ListButton"
 text = "MENU_STORY"
 
-[node name="Notes" type="Button" parent="Safe/Page/State/Rows/Read"]
+[node name="Notes" type="Button" parent="Safe/Page/State/Card/Rows/Read"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_type_variation = &"ListButton"
 
-[node name="Controls" type="VBoxContainer" parent="Safe/Page/State/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 8
-
-[node name="Line" type="ColorRect" parent="Safe/Page/State/Rows/Controls"]
-custom_minimum_size = Vector2(0, 1)
-layout_mode = 2
-mouse_filter = 2
-color = Color(0.227, 0.235, 0.275, 1)
-
-[node name="Title" type="Label" parent="Safe/Page/State/Rows/Controls"]
+[node name="Buttons" type="Button" parent="Safe/Page/State/Card/Rows/Read"]
+visible = false
 layout_mode = 2
 text = "MENU_CONTROLS"
 
-[node name="List" type="GridContainer" parent="Safe/Page/State/Rows/Controls"]
+[node name="Controls" type="VBoxContainer" parent="Safe/Page/State/Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="HBoxContainer" parent="Safe/Page/State/Card/Rows/Controls"]
+layout_mode = 2
+script = ExtResource("section")
+text = "MENU_CONTROLS"
+
+[node name="List" type="GridContainer" parent="Safe/Page/State/Card/Rows/Controls"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 20
@@ -240,10 +292,9 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Safe/Rules/Box"]
+[node name="Head" type="VBoxContainer" parent="Safe/Rules/Box"]
 layout_mode = 2
-theme_type_variation = &"Heading"
-text = "MENU_NEW_GAME"
+script = ExtResource("head")
 
 [node name="Choices" type="GridContainer" parent="Safe/Rules/Box"]
 unique_name_in_owner = true
@@ -260,24 +311,15 @@ layout_mode = 2
 text = "MENU_REPLACES_SAVE"
 autowrap_mode = 2
 
-[node name="Row" type="HBoxContainer" parent="Safe/Rules/Box"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 8
-
-[node name="Start" type="Button" parent="Safe/Rules/Box/Row"]
+[node name="Start" type="Button" parent="Safe/Rules/Box"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 0)
+custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
+size_flags_horizontal = 8
+theme_type_variation = &"MainButton"
 text = "MENU_START"
 
-[node name="Back" type="Button" parent="Safe/Rules/Box/Row"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 0)
-layout_mode = 2
-text = "MENU_BACK"
-
-[node name="SoundPanel" type="PanelContainer" parent="Safe"]
+[node name="SettingsPanel" type="PanelContainer" parent="Safe"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -290,28 +332,64 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2")
 
-[node name="Box" type="VBoxContainer" parent="Safe/SoundPanel"]
+[node name="Box" type="VBoxContainer" parent="Safe/SettingsPanel"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Safe/SoundPanel/Box"]
+[node name="Head" type="VBoxContainer" parent="Safe/SettingsPanel/Box"]
 layout_mode = 2
-theme_type_variation = &"Heading"
+script = ExtResource("head")
+
+[node name="Choices" type="GridContainer" parent="Safe/SettingsPanel/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="Section" type="HBoxContainer" parent="Safe/SettingsPanel/Box"]
+layout_mode = 2
+script = ExtResource("section")
 text = "MENU_SOUND"
 
-[node name="Volumes" type="GridContainer" parent="Safe/SoundPanel/Box"]
+[node name="Volumes" type="GridContainer" parent="Safe/SettingsPanel/Box"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 4
 columns = 4
 
-[node name="Done" type="Button" parent="Safe/SoundPanel/Box"]
-custom_minimum_size = Vector2(120, 0)
+[node name="Help" type="PanelContainer" parent="Safe"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="Safe/Help"]
 layout_mode = 2
-size_flags_horizontal = 0
-text = "MENU_BACK"
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Head" type="VBoxContainer" parent="Safe/Help/Box"]
+layout_mode = 2
+script = ExtResource("head")
+
+[node name="List" type="GridContainer" parent="Safe/Help/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 10
+columns = 2
+script = ExtResource("4")
+shows_touch = true
 
 [node name="Reader" type="PanelContainer" parent="Safe"]
 unique_name_in_owner = true
@@ -361,3 +439,14 @@ text = ">"
 layout_mode = 2
 size_flags_horizontal = 10
 text = "ACTION_PUT_DOWN"
+
+[node name="Version" type="Label" parent="Safe"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
