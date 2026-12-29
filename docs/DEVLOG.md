@@ -1,5 +1,67 @@
 # Development log
 
+## 2026-12-29 · The abandoned floors
+
+Version 0.7.2. Two systems: the five-storey block can be explored from the bottom to the top, and things happen in the settlement by themselves. The [plan](PHASE_7_2_PLAN.md) holds what was there and what was decided.
+
+![Floors](screenshots/floors.png)
+
+![Events](screenshots/events.png)
+
+### Decisions
+
+- **A floor is somewhere else, not higher up.** The world is flat, and everything in it relies on that. A floor 72 pixels above the yard would share its walls and paths with the yard. So each one is a building of its own, 200 tiles away, and the stairs move the player there. No zombie, door or container had to learn what a floor is.
+- **One floor at a time.** The floor he leaves is written down with the functions of the saved game and freed. That costs a quarter of a second behind a dark curtain, and nothing afterwards.
+- **What one sees from up there is the real settlement,** through a second viewport on the same world. A painted backdrop would have been cheaper and would have lied: he can see those who wait for him.
+- **Rooms are dark until there is an open way to them.** Cut-away walls would show from the corridor who is behind which door.
+- **Five floors, five stories.** They are told by what lies about, by seven notes and by what is missing. Those who left had a bag each and four minutes; those who stayed shared a stove, then a fever.
+- **Events do something, or they are not in the game.** The shots that used to be background sound are gone. When there is a shot now, the zombies go there, and somebody has fired it.
+- **Nobody comes out of nothing.** If a trail ends at a zombie, it is one that was there already. If a door stands open, somebody was there. If nothing fits, nothing happens.
+- **No power outage.** There is no power. A lamp that comes on is stranger.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Who hunted the player stayed downstairs now and then | He had just lost sight of him and was searching when the stairs were taken | Whoever searches with a fresh lead close by comes as well |
+| The new mailboxes stood in a doorway and belonged to no place with loot | The plan was right, the wall one walks along was not in it | Moved, and the entrance hall is a place of its own now |
+| A radio that was talking when he went downstairs threw errors in every frame | The floor is freed, the speech bubble was not | A bubble goes with whoever talks |
+| Bags at the end of trails piled up, 32 in 20 days | Nothing counted what had not been found | Three wait at most, and they wait as long as it takes |
+| Nomin answered the radio while it was talking, one text over the other | Everybody had a bubble of their own | An answer waits until the other one has finished |
+| On a phone the radio could be heard but not read | Its bubble would have covered the clock, so it was not shown at all | It moves below the clock |
+| Somebody else's bag was "searched" before he had touched it | Everything on the ground used to be his own | What lies on the ground has no such mark any more |
+| Nomin hid from the radio | It was as loud as a zombie at the door | It is loud enough for those outside the window, not for her |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| Floors | `world/storeys/` (new), `world/buildings/veil.gd` (new), `world/buildings/baked/apartment_floor_2..5.tscn` (new) | The floors, the way between them, the view, the dark |
+| Plans and art | `tools/bake/block_floors.gd`, `tools/art/props_block.py` (new), `blueprints.gd`, bakers, `tiles.py` | What is where, what it looks like |
+| Events | `world/events/`, `data/events/` (new), `world/lights/street_lamp.gd` (new) | When, which, what |
+| What they use | `world/footprints/footprints.gd`, `narrative/facts.gd`, `narrative/story.gd`, `main/story_teller.gd`, `ui/story/speech.gd`, `loot/loose_pile.gd` | Trails, new facts, the radio talks |
+| Data | `data/loot/`, `data/containers/`, `data/places/`, `data/weather/squall.tres`, `data/sounds/`, `data/story/lines.json`, `locale/` | Flats, bags, sounds, 63 lines for events, all in both languages |
+| Saving | `save/session_state.gd` | Floors, events and lamps as optional entries |
+| Tests | `test_floors.gd`, `test_events.gd` (new); `test_story.gd`, `test_sound.gd`, `test_winter.gd`, `test_items.gd`, `test_performance.gd`, `capture.gd` | See below |
+
+### Testing
+
+All 34 suites pass on Godot 4.8 (84,490 checks) and on Godot 4.7.2 (84,487 checks).
+
+**The new suite `floors`** goes up and down, clears the stairs, opens, unlocks and breaks doors, leaves and comes back, is followed, makes noise, freezes, climbs down the sheets, saves on every floor, loads all older versions, and does it with a finger.
+
+**The new suite `events`** checks that all data can be understood; that every event fits its moment, is not repeated at once and stays as rare as it should be over 60 days; that nothing interrupts him; and for every single one that what it does is really there afterwards. Twenty days in which everything happens must not leave the world full of things.
+
+**Tests that were changed:** the far sounds are compared with the data instead of a number, because the shots are no longer among them; and the squall is the first weather that never comes by itself.
+
+**Performance.** 0.7.1 and 0.7.2 were measured in turns, five times each, with 200 zombies: 2.5 to 3.1 ms per frame in both when they are calm, 3.1 to 3.8 and 3.4 to 4.1 ms when all are alerted. A blast that all of them hear costs 3.2 to 3.7 ms per frame, the worst single frame 6.3 ms.
+The street needs as many draw calls as before (courtyard 329 and 332), a floor with the settlement below it 270 to 470. The ground floor of the block had 283 to 336. That is more, and has not been measured on a phone.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 15) were exported. The game data of both was started on Linux, saved, closed and started again. A game saved by 0.7.1 went on in 0.7.2 with the same bag, place and story, a block whose stairs are still blocked, and some hours of peace before the first event.
+Both packages hold all 19 events, the four floors and the new sounds. The line about two leaked objects at closing is still there sometimes, as in 0.7.1.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. Touch was tested with simulated fingers at phone sizes. The new Mongolian lines need a native speaker.
+
 ## 2026-12-29 · One way to look at things
 
 Version 0.7.1. Only the interface: how it looks, reads and answers. The [audit](UI_0_7_1.md) lists twenty weak points and what became of each.

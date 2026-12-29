@@ -201,7 +201,7 @@ For a store release, create your own keystore and keep it out of the repository,
 ## Tests
 
 ```sh
-tests/run.sh                 # everything, two to three minutes
+tests/run.sh                 # everything, three to four minutes on four cores
 tests/run.sh zombie save     # some suites
 godot --path . tests/capture.tscn -- --out=/tmp/shots --only=shop,shove
 godot --path . --fixed-fps 60 --resolution 640x360 tests/film.tscn -- --out=/tmp/films --only=walk,axe
