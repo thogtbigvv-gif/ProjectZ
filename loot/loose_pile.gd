@@ -8,10 +8,11 @@ func get_action() -> String:
 	return tr("ACTION_PICK_UP") if _get_single() != null else super()
 
 
+## Nobody has to have searched what lies about for everybody to see.
 func get_subject() -> String:
 	var stack := _get_single()
 	if stack == null:
-		return super()
+		return tr(type.name_key)
 	return tr(stack.item.name_key) + ("  x%d" % stack.count if stack.count > 1 else "")
 
 

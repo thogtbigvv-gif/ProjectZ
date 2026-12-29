@@ -461,6 +461,47 @@ func test_voices_on_the_fifth_floor() -> void:
 	check(not main.speech.get_text_of(player).is_empty(), "down here he can talk again")
 
 
+## Two radios, both languages, a window and two phones: what they say never disappears behind the clock.
+func test_every_word_of_the_radio_can_be_read() -> void:
+	await _start(WIDE_OPEN, true)
+	main.story.is_paused = true                    # no chapter begins now
+	var before := get_window().size
+	var language := TranslationServer.get_locale()
+	var storeys := main.district.storeys
+	main.clock.minutes = 24.0 * 60.0 * 3 + 19.0 * 60.0          # the clock is tallest in the evening
+	for at: int in [0, 4]:
+		_home() if at == 0 else storeys.go_to(player, at)
+		await seconds(0.2)
+		var radio: Node2D = null
+		for one: Node2D in get_tree().get_nodes_in_group(&"radios"):
+			if storeys.level_at(one.global_position) == at:
+				radio = one
+		player.global_position = PathFollower.nearest_walkable(player, radio.global_position + Iso.tile_to_screen(Vector2(0.4, 1.3)))
+		player.reset_physics_interpolation()
+		for info: Array in [[Vector2i(1280, 720), false], [Vector2i(1600, 720), true], [Vector2i(2400, 1080), true]]:
+			get_window().size = info[0]
+			main.set_touch_mode(info[1])
+			main.camera.snap_to_target()
+			for locale: String in ["en", "mn"]:
+				TranslationServer.set_locale(locale)
+				await seconds(0.1)
+				for key: String in ["RADIO_VOICE_1", "RADIO_VOICE_2", "RADIO_VOICE_3", "RADIO_VOICE_4"] if at == 0 else ["RADIO_HAM_1", "RADIO_HAM_2", "RADIO_HAM_3"]:
+					main.speech.clear()
+					main.story.remarked.emit(&"radio", key)
+					await get_tree().process_frame
+					await get_tree().process_frame
+					var bubble := main.speech._bubbles.get(radio) as Control
+					var about := "%s, %s, %s" % [key, info[0], locale]
+					check(bubble != null and bubble.is_visible_in_tree(), "%s: it is there" % about)
+					if bubble != null:
+						var place := bubble.get_global_rect()
+						check(get_viewport().get_visible_rect().encloses(place), "%s: all of it" % about)
+						check(main.speech.keep_free.all(func(other: Control) -> bool: return not other.is_visible_in_tree() or not other.get_global_rect().intersects(place)), "%s: not over the clock" % about)
+	TranslationServer.set_locale(language)
+	get_window().size = before
+	main.set_touch_mode(false)
+
+
 ## What the radio says can be found, once.
 func test_a_hint_on_the_radio_is_true() -> void:
 	await _start(WIDE_OPEN, true)
@@ -486,6 +527,7 @@ func test_a_hint_on_the_radio_is_true() -> void:
 		await seconds(0.2)
 		player.interactor.refresh()
 		check(player.interactor.focus == pile.container, "%s: and he can take it" % clue[1])
+		check(not pile.container.get_subject().contains(tr("CONTAINER_SEARCHED")), "%s: nobody claims that he has searched it: %s" % [clue[1], pile.container.get_subject()])
 		_home()
 
 

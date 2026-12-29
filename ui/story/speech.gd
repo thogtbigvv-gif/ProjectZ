@@ -10,12 +10,14 @@ const SECONDS_PER_LETTER := 0.055
 const ABOVE_M := 1.45
 const ABOVE_GROWN_UP_M := 1.95
 const MOST_WAITING := 2
+## How far what is said may be moved down for the HUD, in points of the interface.
+const MOST_ASIDE := 110.0
 ## Beyond this nobody hears a child talk.
 const HEARD_M := 14.0
 
 ## Something else that hangs in the world. What is said is written above it.
 var prompt: Control
-## Never above these: parts of the HUD.
+## Never over these: parts of the HUD. Below them if there is room.
 var keep_free: Array[Control] = []
 
 var _bubbles: Dictionary[Node2D, PanelContainer] = {}
@@ -126,10 +128,28 @@ func _place(who: Node2D) -> void:
 		var other := prompt.get_global_rect()
 		if other.grow(2.0).intersects(Rect2(corner + _safe.global_position, size)):
 			corner.y = other.position.y - _safe.global_position.y - size.y - 2.0
-	bubble.position = corner.clamp(Vector2.ZERO, (_safe.size - size).max(Vector2.ZERO)).round()
-	var place := Rect2(bubble.position + _safe.global_position, size)
-	if keep_free.any(func(other: Control) -> bool: return other.is_visible_in_tree() and other.get_global_rect().intersects(place)):
-		bubble.hide()
+	var place := _keep_inside(Rect2(corner + _safe.global_position, size))
+	var in_the_way := _get_in_the_way(place, keep_free)
+	if in_the_way != null:
+		place.position.y = in_the_way.get_global_rect().end.y + 2.0
+		if prompt != null and prompt.is_visible_in_tree() and prompt.get_global_rect().grow(2.0).intersects(place):
+			place.position.y = prompt.get_global_rect().end.y + 2.0
+		place = _keep_inside(place)
+		if place.position.y - corner.y - _safe.global_position.y > MOST_ASIDE or _get_in_the_way(place, keep_free) != null:
+			bubble.hide()                               # one would not know any more who has said it
+	bubble.position = place.position - _safe.global_position
+
+
+func _keep_inside(place: Rect2) -> Rect2:
+	var most := (_safe.size - place.size).max(Vector2.ZERO)
+	return Rect2((place.position - _safe.global_position).clamp(Vector2.ZERO, most).round() + _safe.global_position, place.size)
+
+
+func _get_in_the_way(place: Rect2, all: Array[Control]) -> Control:
+	for other in all:
+		if other.is_visible_in_tree() and other.get_global_rect().intersects(place):
+			return other
+	return null
 
 
 func _fit() -> void:
