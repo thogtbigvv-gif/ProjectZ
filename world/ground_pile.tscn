@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://world/ground_pile.gd" id="1"]
 [ext_resource type="Script" path="res://loot/loose_pile.gd" id="2"]
 [ext_resource type="Resource" path="res://data/containers/ground.tres" id="3"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/item_pile.png" id="4"]
+[ext_resource type="Texture2D" path="res://world/props/baked/item_pile.tres" id="4"]
 
 [sub_resource type="CircleShape2D" id="reach"]
 radius = 10.0

@@ -1,41 +1,48 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_fur7i"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/dumpster_shadow.png" id="2_hrxlh"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_y7bmn"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/dumpster.png" id="4_vn5xa"]
-[ext_resource type="Script" path="res://loot/loot_container.gd" id="5_ovltq"]
-[ext_resource type="Resource" path="res://data/containers/dumpster.tres" id="6_qoysb"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_j6wc7"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_fur7i"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_hrxlh"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_y7bmn"]
+[ext_resource type="Resource" path="res://data/containers/dumpster.tres" id="5_vn5xa"]
 
-[node name="Dumpster" type="StaticBody2D" unique_id=1340914498]
+[sub_resource type="AtlasTexture" id="AtlasTexture_ovltq"]
+atlas = ExtResource("2_fur7i")
+region = Rect2(315, 919, 80, 40)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qoysb"]
+atlas = ExtResource("2_fur7i")
+region = Rect2(261, 693, 66, 63)
+
+[node name="Dumpster" type="StaticBody2D" unique_id=1248354599]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_fur7i")
+script = ExtResource("1_j6wc7")
 cover_rect = Rect2(-30, -46, 66, 63)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=921656617]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1787380699]
 z_index = -10
-texture = ExtResource("2_hrxlh")
+texture = SubResource("AtlasTexture_ovltq")
 centered = false
 offset = Vector2(-25, -22)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1117089376]
+[node name="Visual" type="Node2D" parent="." unique_id=268210126]
 y_sort_enabled = true
-script = ExtResource("3_y7bmn")
-texture = ExtResource("4_vn5xa")
+script = ExtResource("3_hrxlh")
+texture = SubResource("AtlasTexture_qoysb")
 origin = Vector2(30, 46)
 span = Vector2(-18.10192, 18.10192)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1093738193]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1609460680]
 polygon = PackedVector2Array(-6.788226, -14.707821, 29.415642, 3.394113, 6.788226, 14.707821, -29.415642, -3.394113)
 
-[node name="Container" type="Area2D" parent="." unique_id=927763750]
+[node name="Container" type="Area2D" parent="." unique_id=307140830]
 position = Vector2(-14.028999, 7.0144997)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("5_ovltq")
-type = ExtResource("6_qoysb")
+script = ExtResource("4_y7bmn")
+type = ExtResource("5_vn5xa")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1149994847]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1514923342]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

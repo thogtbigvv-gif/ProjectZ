@@ -1,57 +1,67 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_4gaev"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/ger_shelf_x_shadow.png" id="2_hsbv3"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_6ecpw"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/ger_shelf_x.png" id="4_c5fgt"]
-[ext_resource type="Script" path="res://loot/loot_container.gd" id="5_2kyoj"]
-[ext_resource type="Resource" path="res://data/containers/dish_shelf.tres" id="6_igl41"]
-[ext_resource type="Script" path="res://world/props/breakable.gd" id="7_krh41"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/debris_wood.png" id="8_xynho"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_w5g74"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_x0rn3"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_4gaev"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_hsbv3"]
+[ext_resource type="Resource" path="res://data/containers/dish_shelf.tres" id="5_6ecpw"]
+[ext_resource type="Script" path="res://world/props/breakable.gd" id="6_c5fgt"]
 
-[node name="GerShelfX" type="StaticBody2D" unique_id=188573246]
+[sub_resource type="AtlasTexture" id="AtlasTexture_2kyoj"]
+atlas = ExtResource("2_x0rn3")
+region = Rect2(705, 1060, 51, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_igl41"]
+atlas = ExtResource("2_x0rn3")
+region = Rect2(980, 870, 28, 44)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_krh41"]
+atlas = ExtResource("2_x0rn3")
+region = Rect2(42, 1084, 30, 20)
+
+[node name="GerShelfX" type="StaticBody2D" unique_id=1970491265]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_4gaev")
+script = ExtResource("1_w5g74")
 cover_rect = Rect2(-14, -37, 28, 44)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=800621222]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1750660487]
 z_index = -10
-texture = ExtResource("2_hsbv3")
+texture = SubResource("AtlasTexture_2kyoj")
 centered = false
 offset = Vector2(-13, -14)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1113875398]
+[node name="Visual" type="Node2D" parent="." unique_id=1056035836]
 y_sort_enabled = true
-script = ExtResource("3_6ecpw")
-texture = ExtResource("4_c5fgt")
+script = ExtResource("3_4gaev")
+texture = SubResource("AtlasTexture_igl41")
 origin = Vector2(14, 37)
 span = Vector2(-9.729782, 9.729782)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=110129144]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=61298176]
 polygon = PackedVector2Array(-5.6568546, -6.9013624, 13.802725, 2.8284273, 5.6568546, 6.9013624, -13.802725, -2.8284273)
 
-[node name="Container" type="Area2D" parent="." unique_id=1577372533]
+[node name="Container" type="Area2D" parent="." unique_id=266122778]
 position = Vector2(-6.7882257, 3.3941128)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("5_2kyoj")
-type = ExtResource("6_igl41")
+script = ExtResource("4_hsbv3")
+type = ExtResource("5_6ecpw")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=933557097]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=2040568675]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
 
-[node name="Breakable" type="Node" parent="." unique_id=907951571]
-script = ExtResource("7_krh41")
+[node name="Breakable" type="Node" parent="." unique_id=1405460807]
+script = ExtResource("6_c5fgt")
 toughness = 50.0
 yields = Dictionary[StringName, int]({
 &"firewood": 1
 })
 
-[node name="Debris" type="Sprite2D" parent="." unique_id=752386048]
+[node name="Debris" type="Sprite2D" parent="." unique_id=59151822]
 visible = false
 z_index = -8
-texture = ExtResource("8_xynho")
+texture = SubResource("AtlasTexture_krh41")
 centered = false
 offset = Vector2(-12, -13)

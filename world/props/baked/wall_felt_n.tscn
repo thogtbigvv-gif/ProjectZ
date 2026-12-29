@@ -1,15 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_qxpw5"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/wall_felt_n.png" id="2_r0xo2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_r0xo2"]
 
-[node name="WallFeltN" type="Node2D" unique_id=1913044603]
+[sub_resource type="AtlasTexture" id="AtlasTexture_lt2hf"]
+atlas = ExtResource("2_r0xo2")
+region = Rect2(455, 693, 33, 62)
+
+[node name="WallFeltN" type="Node2D" unique_id=1056925062]
 y_sort_enabled = true
 script = ExtResource("1_qxpw5")
 base_offset = Vector2(-1, -71)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=117232466]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1804296194]
 position = Vector2(0, 9)
-texture = ExtResource("2_r0xo2")
+texture = SubResource("AtlasTexture_lt2hf")
 centered = false
 offset = Vector2(-1, -71)

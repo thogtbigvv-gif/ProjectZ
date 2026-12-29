@@ -1,43 +1,50 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_k7kbp"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/kiosk_shadow.png" id="2_icaks"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_y70t6"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/kiosk.png" id="4_6qoqq"]
-[ext_resource type="Script" path="res://loot/loot_container.gd" id="5_rljp8"]
-[ext_resource type="Resource" path="res://data/containers/kiosk.tres" id="6_3r06p"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_x27vk"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_k7kbp"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_icaks"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_y70t6"]
+[ext_resource type="Resource" path="res://data/containers/kiosk.tres" id="5_6qoqq"]
 
-[node name="Kiosk" type="StaticBody2D" unique_id=1317873116]
+[sub_resource type="AtlasTexture" id="AtlasTexture_rljp8"]
+atlas = ExtResource("2_k7kbp")
+region = Rect2(557, 759, 131, 54)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3r06p"]
+atlas = ExtResource("2_k7kbp")
+region = Rect2(652, 243, 85, 102)
+
+[node name="Kiosk" type="StaticBody2D" unique_id=381990003]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
-script = ExtResource("1_k7kbp")
+script = ExtResource("1_x27vk")
 fades = true
 cover_rect = Rect2(-42, -84, 85, 102)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1971099542]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=422003805]
 z_index = -10
-texture = ExtResource("2_icaks")
+texture = SubResource("AtlasTexture_rljp8")
 centered = false
 offset = Vector2(-38, -35)
 
-[node name="Visual" type="Node2D" parent="." unique_id=648440875]
+[node name="Visual" type="Node2D" parent="." unique_id=336405339]
 y_sort_enabled = true
-script = ExtResource("3_y70t6")
-texture = ExtResource("4_6qoqq")
+script = ExtResource("3_icaks")
+texture = SubResource("AtlasTexture_3r06p")
 origin = Vector2(42, 84)
 span = Vector2(-22.6274, 22.6274)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1504941540]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1428204981]
 polygon = PackedVector2Array(-5.6568527, -19.79899, 39.59798, 2.8284264, 5.6568527, 19.79899, -39.59798, -2.8284264)
 
-[node name="Container" type="Area2D" parent="." unique_id=1409658520]
+[node name="Container" type="Area2D" parent="." unique_id=888617230]
 position = Vector2(-19.685854, 9.842927)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("5_rljp8")
-type = ExtResource("6_3r06p")
+script = ExtResource("4_y70t6")
+type = ExtResource("5_6qoqq")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=87430793]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1442254133]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

@@ -1,26 +1,33 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_po36u"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/bus_stop_roof_shadow.png" id="2_dar5u"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_26iko"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/bus_stop_roof.png" id="4_ueqtt"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_ou6da"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_po36u"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_dar5u"]
 
-[node name="BusStopRoof" type="StaticBody2D" unique_id=228300615]
+[sub_resource type="AtlasTexture" id="AtlasTexture_26iko"]
+atlas = ExtResource("2_po36u")
+region = Rect2(328, 693, 126, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ueqtt"]
+atlas = ExtResource("2_po36u")
+region = Rect2(569, 625, 123, 66)
+
+[node name="BusStopRoof" type="StaticBody2D" unique_id=1271108347]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_po36u")
+script = ExtResource("1_ou6da")
 fades = true
 cover_rect = Rect2(-44, -106, 123, 66)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1976859089]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=757542994]
 z_index = -10
-texture = ExtResource("2_dar5u")
+texture = SubResource("AtlasTexture_26iko")
 centered = false
 offset = Vector2(7, -54)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1369643920]
+[node name="Visual" type="Node2D" parent="." unique_id=669308505]
 y_sort_enabled = true
-script = ExtResource("3_26iko")
-texture = ExtResource("4_ueqtt")
+script = ExtResource("3_dar5u")
+texture = SubResource("AtlasTexture_ueqtt")
 origin = Vector2(44, 106)
 span = Vector2(-38.46658, 38.46658)

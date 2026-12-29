@@ -1,84 +1,100 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/door.gd" id="1_28pdp"]
-[ext_resource type="PackedScene" path="res://world/props/baked/door_boards_w.tscn" id="2_hs10c"]
-[ext_resource type="PackedScene" path="res://world/props/baked/door_braces_w.tscn" id="3_pdul2"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="4_11euw"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_ger_w_closed.png" id="5_ov63q"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_ger_w_open.png" id="6_aalqu"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_ger_w_half.png" id="7_rwc2f"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_ger_w_damaged.png" id="8_q082n"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_ger_w_broken.png" id="9_g5lcv"]
-[ext_resource type="Script" path="res://components/health_component.gd" id="10_vpamv"]
-[ext_resource type="Script" path="res://world/props/door_handle.gd" id="11_xqo52"]
+[ext_resource type="Script" path="res://world/props/door.gd" id="1_k7eai"]
+[ext_resource type="PackedScene" path="res://world/props/baked/door_boards_w.tscn" id="2_l6w31"]
+[ext_resource type="PackedScene" path="res://world/props/baked/door_braces_w.tscn" id="3_s6pby"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="4_3a0iq"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="5_28pdp"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="6_hs10c"]
+[ext_resource type="Script" path="res://world/props/door_handle.gd" id="7_pdul2"]
 
-[node name="Door" type="Node2D" unique_id=957823117]
+[sub_resource type="AtlasTexture" id="AtlasTexture_11euw"]
+atlas = ExtResource("5_28pdp")
+region = Rect2(963, 759, 23, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ov63q"]
+atlas = ExtResource("5_28pdp")
+region = Rect2(130, 818, 22, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aalqu"]
+atlas = ExtResource("5_28pdp")
+region = Rect2(424, 759, 2, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rwc2f"]
+atlas = ExtResource("5_28pdp")
+region = Rect2(987, 759, 23, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q082n"]
+atlas = ExtResource("5_28pdp")
+region = Rect2(159, 1084, 35, 19)
+
+[node name="Door" type="Node2D" unique_id=1325754122]
 y_sort_enabled = true
-script = ExtResource("1_28pdp")
+script = ExtResource("1_k7eai")
 axis = "w"
-boards = ExtResource("2_hs10c")
-braces = ExtResource("3_pdul2")
+boards = ExtResource("2_l6w31")
+braces = ExtResource("3_s6pby")
 
-[node name="Closed" type="Node2D" parent="." unique_id=1931922188]
+[node name="Closed" type="Node2D" parent="." unique_id=1148227231]
 y_sort_enabled = true
-script = ExtResource("4_11euw")
-texture = ExtResource("5_ov63q")
+script = ExtResource("4_3a0iq")
+texture = SubResource("AtlasTexture_11euw")
 origin = Vector2(29, 38)
 slope = -0.5
 span = Vector2(-32, 0)
 
-[node name="Open" type="Node2D" parent="." unique_id=1649423245]
+[node name="Open" type="Node2D" parent="." unique_id=2131853591]
 visible = false
 y_sort_enabled = true
-script = ExtResource("4_11euw")
-texture = ExtResource("6_aalqu")
+script = ExtResource("4_3a0iq")
+texture = SubResource("AtlasTexture_ov63q")
 origin = Vector2(49, 38)
 span = Vector2(-47.2, -26.4)
 base_y = 26.4
 
-[node name="Half" type="Node2D" parent="." unique_id=857596827]
+[node name="Half" type="Node2D" parent="." unique_id=2063878783]
 visible = false
 y_sort_enabled = true
-script = ExtResource("4_11euw")
-texture = ExtResource("7_rwc2f")
+script = ExtResource("4_3a0iq")
+texture = SubResource("AtlasTexture_aalqu")
 origin = Vector2(29, 42)
 slope = 0.0
 span = Vector2(-29, -24)
 base_y = 8.0
 
-[node name="Damaged" type="Node2D" parent="." unique_id=989798265]
+[node name="Damaged" type="Node2D" parent="." unique_id=668855766]
 visible = false
 y_sort_enabled = true
-script = ExtResource("4_11euw")
-texture = ExtResource("8_q082n")
+script = ExtResource("4_3a0iq")
+texture = SubResource("AtlasTexture_rwc2f")
 origin = Vector2(29, 38)
 slope = -0.5
 span = Vector2(-32, 0)
 
-[node name="Broken" type="Sprite2D" parent="." unique_id=790894474]
+[node name="Broken" type="Sprite2D" parent="." unique_id=1111464984]
 visible = false
 z_index = -8
-texture = ExtResource("9_g5lcv")
+texture = SubResource("AtlasTexture_q082n")
 centered = false
 offset = Vector2(-37, -7)
 
-[node name="Health" type="Node" parent="." unique_id=1524205983]
-script = ExtResource("10_vpamv")
+[node name="Health" type="Node" parent="." unique_id=491296567]
+script = ExtResource("6_hs10c")
 maximum = 90.0
 
-[node name="Leaf" type="StaticBody2D" parent="." unique_id=1023219596]
+[node name="Leaf" type="StaticBody2D" parent="." unique_id=704843364]
 collision_layer = 48
 collision_mask = 0
 
-[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=1034256578]
+[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=353859412]
 polygon = PackedVector2Array(-27.84, 13.92, -4.16, 2.08, -7.3599997, 0.4799999, -31.04, 12.32)
 
-[node name="Interactable" type="Area2D" parent="." unique_id=2104040426]
+[node name="Interactable" type="Area2D" parent="." unique_id=1640088729]
 position = Vector2(-16, 8)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("11_xqo52")
+script = ExtResource("7_pdul2")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=1975145723]
+[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=10140065]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

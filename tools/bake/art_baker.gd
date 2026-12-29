@@ -163,7 +163,9 @@ func _walls(physics: bool) -> bool:
 		tiles.add_physics_layer(1)
 		tiles.set_physics_layer_collision_layer(1, CollisionLayers.SIGHT)
 		tiles.set_physics_layer_collision_mask(1, 0)
-	var source := _atlas("tiles/walls.png", cell)
+	var source := _atlas("world.png", cell)
+	source.margins = Vector2i(int(meta.at[0]), int(meta.at[1]))
+	source.use_texture_padding = false       # that would be a texture of its own; the tiles have air around them
 	tiles.add_source(source)
 	# Where the art's reference row sits relative to each half's own grid cell.
 	var base := int(meta.base)

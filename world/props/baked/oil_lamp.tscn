@@ -1,25 +1,29 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/props/prop.gd" id="1_gqcg0"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/oil_lamp.png" id="2_tqr4u"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_tqr4u"]
 [ext_resource type="Texture2D" path="res://assets/prototype/fx/light_pool.png" id="3_rfv3h"]
 [ext_resource type="Script" path="res://home/home_lamp.gd" id="4_otfpc"]
 
-[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_agbkg"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_agbkg"]
+atlas = ExtResource("2_tqr4u")
+region = Rect2(227, 1105, 4, 8)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_rrn1y"]
 light_mode = 1
 
-[node name="OilLamp" type="StaticBody2D" unique_id=314137076]
+[node name="OilLamp" type="StaticBody2D" unique_id=1602698357]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_gqcg0")
 cover_rect = Rect2(-2, -28, 4, 8)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1657409378]
-texture = ExtResource("2_tqr4u")
+[node name="Visual" type="Sprite2D" parent="." unique_id=700996317]
+texture = SubResource("AtlasTexture_agbkg")
 centered = false
 offset = Vector2(-2, -28)
 
-[node name="Lamp" type="PointLight2D" parent="." unique_id=697019763]
+[node name="Lamp" type="PointLight2D" parent="." unique_id=627765940]
 color = Color(1, 0.8352941, 0.6039216, 1)
 texture = ExtResource("3_rfv3h")
 texture_scale = 1.4
@@ -29,9 +33,9 @@ radius_m = 5.6
 strength = 0.72
 flicker = 0.05
 
-[node name="Flame" type="Polygon2D" parent="Lamp" unique_id=225102849]
+[node name="Flame" type="Polygon2D" parent="Lamp" unique_id=225041411]
 visible = false
-material = SubResource("CanvasItemMaterial_agbkg")
+material = SubResource("CanvasItemMaterial_rrn1y")
 position = Vector2(0, -25)
 color = Color(1, 0.9137255, 0.6901961, 1)
 polygon = PackedVector2Array(-1, -2, 1, -2, 1, 2, -1, 2)

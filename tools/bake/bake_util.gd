@@ -3,10 +3,31 @@ extends RefCounted
 ## Helpers shared by the bake scripts.
 
 const ART := "res://assets/prototype/"
+## Walls and props, see tools/art/sheet.py.
+const SHEET := ART + "world.png"
 
 
 static func read_json(path: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(path)) as Dictionary
+
+
+static var _props := {}
+
+
+## Everything there is to know about the pictures of the props, by name. See tools/art/props.py.
+static func get_props() -> Dictionary:
+	if _props.is_empty():
+		_props = read_json(ART + "props/props.json")
+	return _props
+
+
+## One picture of the sheet they are all on. `suffix` is "_shadow" for what it casts.
+static func prop_texture(prop_name: String, suffix := "") -> AtlasTexture:
+	var place: Array = get_props()[prop_name]["place" + suffix]
+	var texture := AtlasTexture.new()
+	texture.atlas = load(SHEET) as Texture2D
+	texture.region = Rect2(place[0], place[1], place[2], place[3])
+	return texture
 
 
 static func save(resource: Resource, path: String) -> bool:

@@ -1,38 +1,45 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_e5w2t"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/tin_line_x_shadow.png" id="2_7ekgv"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_3apb5"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/tin_line_x.png" id="4_rls4b"]
-[ext_resource type="Script" path="res://home/trap.gd" id="5_1or2b"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_hnv4x"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_e5w2t"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_7ekgv"]
+[ext_resource type="Script" path="res://home/trap.gd" id="4_3apb5"]
 
-[node name="TinLineX" type="StaticBody2D" unique_id=44314563]
+[sub_resource type="AtlasTexture" id="AtlasTexture_rls4b"]
+atlas = ExtResource("2_e5w2t")
+region = Rect2(717, 964, 71, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1or2b"]
+atlas = ExtResource("2_e5w2t")
+region = Rect2(540, 870, 56, 46)
+
+[node name="TinLineX" type="StaticBody2D" unique_id=50594003]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_e5w2t")
+script = ExtResource("1_hnv4x")
 cover_rect = Rect2(-28, -32, 56, 46)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1772852385]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1475120915]
 z_index = -10
-texture = ExtResource("2_7ekgv")
+texture = SubResource("AtlasTexture_rls4b")
 centered = false
 offset = Vector2(-28, -18)
 
-[node name="Visual" type="Node2D" parent="." unique_id=152416942]
+[node name="Visual" type="Node2D" parent="." unique_id=1852510949]
 y_sort_enabled = true
-script = ExtResource("3_3apb5")
-texture = ExtResource("4_rls4b")
+script = ExtResource("3_7ekgv")
+texture = SubResource("AtlasTexture_1or2b")
 origin = Vector2(28, 32)
 span = Vector2(-27.15288, 27.15288)
 
-[node name="Trap" type="Area2D" parent="." unique_id=1430172015]
+[node name="Trap" type="Area2D" parent="." unique_id=225157921]
 collision_layer = 0
 collision_mask = 132
 monitorable = false
-script = ExtResource("5_1or2b")
+script = ExtResource("4_3apb5")
 kind = &"tins"
 damage = 0.0
 impact = 0.0
 
-[node name="Shape" type="CollisionPolygon2D" parent="Trap" unique_id=1671220351]
+[node name="Shape" type="CollisionPolygon2D" parent="Trap" unique_id=1702629566]
 polygon = PackedVector2Array(-22.627419, -15.839193, 31.678387, 11.313709, 22.627419, 15.839193, -31.678387, -11.313709)

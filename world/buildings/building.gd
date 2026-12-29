@@ -24,7 +24,7 @@ const FADE_SECONDS := 0.22
 const BEHIND_BACK_WALL_ALPHA := 0.35
 const CLOSED_ALPHA := 0.45
 ## See tools/art/tiles.py.
-const WALLS_PER_BLOCK := 39
+const WALLS_PER_BLOCK := 14
 
 ## Stable ID, written by the bakers. See EntityId.
 @export var entity_id: StringName
@@ -123,7 +123,7 @@ static func put_wall(layer: TileMapLayer, axis: String, cell: Vector2i, row: int
 		west.set_cell(sub, 0, wall_tile(3, row))
 
 
-## Where half a wall is in the atlas, which is folded so that it is not too high for any phone.
+## Where half a wall is in the atlas, which is folded to fit beside the props.
 static func wall_tile(column: int, row: int) -> Vector2i:
 	@warning_ignore("integer_division")
 	return Vector2i(column + 4 * (row / WALLS_PER_BLOCK), row % WALLS_PER_BLOCK)

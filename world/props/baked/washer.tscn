@@ -1,38 +1,45 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_07tgl"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/washer_shadow.png" id="2_oew3s"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/washer.png" id="3_f7gnh"]
-[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_ghstl"]
-[ext_resource type="Resource" path="res://data/containers/washing_machine.tres" id="5_grxla"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_fnfkb"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_07tgl"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="3_oew3s"]
+[ext_resource type="Resource" path="res://data/containers/washing_machine.tres" id="4_f7gnh"]
 
-[node name="Washer" type="StaticBody2D" unique_id=1985309677]
+[sub_resource type="AtlasTexture" id="AtlasTexture_ghstl"]
+atlas = ExtResource("2_07tgl")
+region = Rect2(449, 1084, 43, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_grxla"]
+atlas = ExtResource("2_07tgl")
+region = Rect2(0, 964, 26, 35)
+
+[node name="Washer" type="StaticBody2D" unique_id=1154676244]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_07tgl")
+script = ExtResource("1_fnfkb")
 cover_rect = Rect2(-13, -29, 26, 35)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=2056554543]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1165897835]
 z_index = -10
-texture = ExtResource("2_oew3s")
+texture = SubResource("AtlasTexture_ghstl")
 centered = false
 offset = Vector2(-12, -11)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1434302137]
-texture = ExtResource("3_f7gnh")
+[node name="Visual" type="Sprite2D" parent="." unique_id=865840585]
+texture = SubResource("AtlasTexture_grxla")
 centered = false
 offset = Vector2(-13, -29)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=2016986522]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=155706649]
 polygon = PackedVector2Array(-0.45254898, -6.561951, 13.123902, 0.22627449, 0.45254898, 6.561951, -13.123902, -0.22627449)
 
-[node name="Container" type="Area2D" parent="." unique_id=275906459]
+[node name="Container" type="Area2D" parent="." unique_id=1022110520]
 position = Vector2(-9.050967, 4.5254836)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("4_ghstl")
-type = ExtResource("5_grxla")
+script = ExtResource("3_oew3s")
+type = ExtResource("4_f7gnh")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=453960735]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1628337466]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

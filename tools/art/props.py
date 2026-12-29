@@ -1,4 +1,5 @@
-"""World props. Each prop writes <name>.png, <name>_shadow.png and a props.json entry.
+"""World props. Each prop writes pictures/<name>.png, <name>_shadow.png and a props.json entry.
+sheet.py puts the pictures together.
 
 Tile-aligned axes: local x follows tile +x (screen down-right), local y follows
 tile +y (screen down-left). `size` is the solid footprint in metres on those axes.
@@ -19,6 +20,7 @@ import props_homes
 import props_street
 from prop_kit import I, _axis_part, _front, mat, n3, rusty, text_mask, wall_prop
 from render import TILE, Part, box, cone, cut, cylinder, despeckle, ellipsoid, limb, moved, render, tile_part, union, yaw_basis
+from sheet import PICTURES
 from tiles import DOOR_H, DOOR_W, FENCE_H, THICK, WALL_H
 
 
@@ -803,13 +805,13 @@ def make(args):
         bb = im.getbbox()
         if bb is None:
             continue
-        im.crop(bb).save(Path(out) / f"{name}{suffix}.png", optimize=True)
+        im.crop(bb).save(Path(out) / PICTURES / f"{name}{suffix}.png", optimize=True)
         meta["origin" + suffix] = [ox - bb[0], oy - bb[1]]
     return name, meta
 
 
 def build_all(out: Path, only=None, pool=None):
-    out.mkdir(parents=True, exist_ok=True)
+    (out / PICTURES).mkdir(parents=True, exist_ok=True)
     path = out / "props.json"
     metas = json.loads(path.read_text()) if path.exists() and only else {}
     names = [n for n in CATALOGUE if not only or any(n.startswith(o) for o in only)]

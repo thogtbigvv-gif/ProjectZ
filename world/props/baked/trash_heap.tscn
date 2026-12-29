@@ -1,38 +1,45 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_h1bjd"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/trash_heap_shadow.png" id="2_wr5dn"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/trash_heap.png" id="3_eapu2"]
-[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_dk5fh"]
-[ext_resource type="Resource" path="res://data/containers/trash.tres" id="5_oof2w"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_jowo0"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_h1bjd"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="3_wr5dn"]
+[ext_resource type="Resource" path="res://data/containers/trash.tres" id="4_eapu2"]
 
-[node name="TrashHeap" type="StaticBody2D" unique_id=297700417]
+[sub_resource type="AtlasTexture" id="AtlasTexture_dk5fh"]
+atlas = ExtResource("2_h1bjd")
+region = Rect2(0, 1032, 47, 27)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oof2w"]
+atlas = ExtResource("2_h1bjd")
+region = Rect2(248, 870, 45, 47)
+
+[node name="TrashHeap" type="StaticBody2D" unique_id=1214349830]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_h1bjd")
+script = ExtResource("1_jowo0")
 cover_rect = Rect2(-19, -39, 45, 47)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1883108459]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=716753026]
 z_index = -10
-texture = ExtResource("2_wr5dn")
+texture = SubResource("AtlasTexture_dk5fh")
 centered = false
 offset = Vector2(-16, -18)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=2037369461]
-texture = ExtResource("3_eapu2")
+[node name="Visual" type="Sprite2D" parent="." unique_id=672069654]
+texture = SubResource("AtlasTexture_oof2w")
 centered = false
 offset = Vector2(-19, -39)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1706513563]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1515897776]
 polygon = PackedVector2Array(-6.788226, -13.010765, 26.02153, 3.394113, 6.788226, 13.010765, -26.02153, -3.394113)
 
-[node name="Container" type="Area2D" parent="." unique_id=396424037]
+[node name="Container" type="Area2D" parent="." unique_id=1442071107]
 position = Vector2(-12.331943, 6.1659713)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("4_dk5fh")
-type = ExtResource("5_oof2w")
+script = ExtResource("3_wr5dn")
+type = ExtResource("4_eapu2")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=64266098]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1869956263]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

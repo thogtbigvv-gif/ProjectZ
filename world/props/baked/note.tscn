@@ -1,34 +1,41 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_jqrbv"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/note_shadow.png" id="2_4l207"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/note.png" id="3_t7hrm"]
-[ext_resource type="Script" path="res://world/notes/note.gd" id="4_fwlky"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_y6ot4"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_jqrbv"]
+[ext_resource type="Script" path="res://world/notes/note.gd" id="3_4l207"]
 
-[node name="Note" type="StaticBody2D" unique_id=84334291]
+[sub_resource type="AtlasTexture" id="AtlasTexture_t7hrm"]
+atlas = ExtResource("2_jqrbv")
+region = Rect2(210, 1105, 16, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fwlky"]
+atlas = ExtResource("2_jqrbv")
+region = Rect2(193, 1105, 16, 8)
+
+[node name="Note" type="StaticBody2D" unique_id=1045743466]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_jqrbv")
+script = ExtResource("1_y6ot4")
 cover_rect = Rect2(-8, -4, 16, 8)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1272771875]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=2084010376]
 z_index = -10
-texture = ExtResource("2_4l207")
+texture = SubResource("AtlasTexture_t7hrm")
 centered = false
 offset = Vector2(-8, -4)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1574462404]
-texture = ExtResource("3_t7hrm")
+[node name="Visual" type="Sprite2D" parent="." unique_id=105226065]
+texture = SubResource("AtlasTexture_fwlky")
 centered = false
 offset = Vector2(-8, -4)
 
-[node name="Note" type="Area2D" parent="." unique_id=1620501507]
+[node name="Note" type="Area2D" parent="." unique_id=1824548309]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("4_fwlky")
+script = ExtResource("3_4l207")
 prompt_key = "ACTION_READ"
 gesture = &"look"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Note" unique_id=1160183339]
+[node name="Shape" type="CollisionPolygon2D" parent="Note" unique_id=776201774]
 polygon = PackedVector2Array(12.8, 0, 11.085125, 3.2, 6.3999996, 5.542563, -5.595058e-07, 6.4, -6.400001, 5.5425625, -11.085125, 3.2000005, -12.8, -5.595058e-07, -11.085125, -3.1999998, -6.399999, -5.542563, 1.5263848e-07, -6.4, 6.399999, -5.542563, 11.085124, -3.2000012)

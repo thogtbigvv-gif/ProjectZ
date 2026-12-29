@@ -1,12 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="1_nwo18"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_w_boards.png" id="2_42ebm"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_42ebm"]
 
-[node name="Boards" type="Node2D" unique_id=1943737446]
+[sub_resource type="AtlasTexture" id="AtlasTexture_bkjkc"]
+atlas = ExtResource("2_42ebm")
+region = Rect2(286, 818, 33, 49)
+
+[node name="Boards" type="Node2D" unique_id=1980509846]
 y_sort_enabled = true
 script = ExtResource("1_nwo18")
-texture = ExtResource("2_42ebm")
+texture = SubResource("AtlasTexture_bkjkc")
 origin = Vector2(32, 39)
 slope = -0.5
 span = Vector2(-32, 0)

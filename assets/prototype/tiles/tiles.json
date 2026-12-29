@@ -42,7 +42,11 @@
       "w_left",
       "w_right"
     ],
-    "per_block": 39,
+    "per_block": 14,
+    "at": [
+      1024,
+      0
+    ],
     "rows": {
       "panel_solid": {
         "row": 0,

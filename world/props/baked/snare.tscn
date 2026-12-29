@@ -1,40 +1,47 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_jngs2"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/snare_shadow.png" id="2_nd7jt"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/snare.png" id="3_xihpn"]
-[ext_resource type="Texture2D" path="res://assets/prototype/items/raw_hare.png" id="4_7s3mh"]
-[ext_resource type="Script" path="res://home/snare.gd" id="5_0ux4h"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_rrji4"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_jngs2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/raw_hare.png" id="3_nd7jt"]
+[ext_resource type="Script" path="res://home/snare.gd" id="4_xihpn"]
 
-[node name="Snare" type="StaticBody2D" unique_id=35694176]
+[sub_resource type="AtlasTexture" id="AtlasTexture_7s3mh"]
+atlas = ExtResource("2_jngs2")
+region = Rect2(148, 1105, 22, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ux4h"]
+atlas = ExtResource("2_jngs2")
+region = Rect2(902, 1060, 17, 21)
+
+[node name="Snare" type="StaticBody2D" unique_id=877550070]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_jngs2")
+script = ExtResource("1_rrji4")
 cover_rect = Rect2(-8, -18, 17, 21)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=603389021]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=234011854]
 z_index = -10
-texture = ExtResource("2_nd7jt")
+texture = SubResource("AtlasTexture_7s3mh")
 centered = false
 offset = Vector2(-8, -6)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1301446721]
-texture = ExtResource("3_xihpn")
+[node name="Visual" type="Sprite2D" parent="." unique_id=925526638]
+texture = SubResource("AtlasTexture_0ux4h")
 centered = false
 offset = Vector2(-8, -18)
 
-[node name="Catch" type="Sprite2D" parent="." unique_id=1478097687]
+[node name="Catch" type="Sprite2D" parent="." unique_id=1586478272]
 visible = false
-texture = ExtResource("4_7s3mh")
+texture = ExtResource("3_nd7jt")
 centered = false
 offset = Vector2(-16, -14)
 
-[node name="Snare" type="Area2D" parent="." unique_id=562261405]
+[node name="Snare" type="Area2D" parent="." unique_id=1073195641]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("5_0ux4h")
+script = ExtResource("4_xihpn")
 gesture = &"take"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Snare" unique_id=95962156]
+[node name="Shape" type="CollisionPolygon2D" parent="Snare" unique_id=1497069306]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

@@ -1,28 +1,35 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_ri8e8"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/swing_set_shadow.png" id="2_e4a37"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_whymh"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/swing_set.png" id="4_vou10"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_d73tu"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_ri8e8"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_e4a37"]
 
-[node name="SwingSet" type="StaticBody2D" unique_id=723207140]
+[sub_resource type="AtlasTexture" id="AtlasTexture_whymh"]
+atlas = ExtResource("2_ri8e8")
+region = Rect2(427, 759, 129, 54)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vou10"]
+atlas = ExtResource("2_ri8e8")
+region = Rect2(738, 243, 96, 100)
+
+[node name="SwingSet" type="StaticBody2D" unique_id=1994382215]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_ri8e8")
+script = ExtResource("1_d73tu")
 cover_rect = Rect2(-48, -76, 96, 100)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1487237395]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=639657474]
 z_index = -10
-texture = ExtResource("2_e4a37")
+texture = SubResource("AtlasTexture_whymh")
 centered = false
 offset = Vector2(-48, -30)
 
-[node name="Visual" type="Node2D" parent="." unique_id=452304306]
+[node name="Visual" type="Node2D" parent="." unique_id=917504017]
 y_sort_enabled = true
-script = ExtResource("3_whymh")
-texture = ExtResource("4_vou10")
+script = ExtResource("3_e4a37")
+texture = SubResource("AtlasTexture_vou10")
 origin = Vector2(48, 76)
 span = Vector2(-31.678358, 31.678358)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=252636927]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1224971274]
 polygon = PackedVector2Array(-21.496044, -20.93036, 41.86072, 10.748022, 21.496044, 20.93036, -41.86072, -10.748022)

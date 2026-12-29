@@ -1,43 +1,53 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_4yelx"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/pine_a_shadow.png" id="2_tp166"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/pine_a.png" id="3_gsy7x"]
-[ext_resource type="Script" path="res://world/props/breakable.gd" id="4_njhvs"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/debris_wood.png" id="5_3n8os"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_4lr8k"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_ej6vm"]
+[ext_resource type="Script" path="res://world/props/breakable.gd" id="3_4yelx"]
 
-[node name="PineA" type="StaticBody2D" unique_id=1872823762]
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp166"]
+atlas = ExtResource("2_ej6vm")
+region = Rect2(153, 818, 132, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gsy7x"]
+atlas = ExtResource("2_ej6vm")
+region = Rect2(487, 0, 90, 141)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_njhvs"]
+atlas = ExtResource("2_ej6vm")
+region = Rect2(42, 1084, 30, 20)
+
+[node name="PineA" type="StaticBody2D" unique_id=2072177274]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_4yelx")
+script = ExtResource("1_4lr8k")
 fades = true
 cover_rect = Rect2(-43, -126, 90, 141)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=623712789]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=999236540]
 z_index = -10
-texture = ExtResource("2_tp166")
+texture = SubResource("AtlasTexture_tp166")
 centered = false
 offset = Vector2(-37, -28)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=131230839]
-texture = ExtResource("3_gsy7x")
+[node name="Visual" type="Sprite2D" parent="." unique_id=725595526]
+texture = SubResource("AtlasTexture_gsy7x")
 centered = false
 offset = Vector2(-43, -126)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=90931883]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=350974708]
 polygon = PackedVector2Array(8.32, 0, 7.205331, 2.08, 4.1599994, 3.6026657, -3.6367874e-07, 4.16, -4.1600003, 3.6026654, -7.205331, 2.0800002, -8.32, -3.6367874e-07, -7.205331, -2.0799997, -4.159999, -3.6026657, 9.9215e-08, -4.16, 4.159999, -3.6026657, 7.2053304, -2.0800006)
 
-[node name="Breakable" type="Node" parent="." unique_id=1382928556]
-script = ExtResource("4_njhvs")
+[node name="Breakable" type="Node" parent="." unique_id=1308160300]
+script = ExtResource("3_4yelx")
 toughness = 340.0
 yields = Dictionary[StringName, int]({
 &"firewood": 7
 })
 needs_axe = true
 
-[node name="Debris" type="Sprite2D" parent="." unique_id=1621210957]
+[node name="Debris" type="Sprite2D" parent="." unique_id=1424265069]
 visible = false
 z_index = -8
-texture = ExtResource("5_3n8os")
+texture = SubResource("AtlasTexture_njhvs")
 centered = false
 offset = Vector2(-12, -13)

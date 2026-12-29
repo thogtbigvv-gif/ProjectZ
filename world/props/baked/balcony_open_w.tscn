@@ -1,15 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_qbypr"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/balcony_open_w.png" id="2_5jnhn"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_5jnhn"]
 
-[node name="BalconyOpenW" type="Node2D" unique_id=378137480]
+[sub_resource type="AtlasTexture" id="AtlasTexture_2r35h"]
+atlas = ExtResource("2_5jnhn")
+region = Rect2(369, 759, 51, 56)
+
+[node name="BalconyOpenW" type="Node2D" unique_id=780726976]
 y_sort_enabled = true
 script = ExtResource("1_qbypr")
 base_offset = Vector2(-32, -49)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=30011224]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1816450850]
 position = Vector2(0, 9)
-texture = ExtResource("2_5jnhn")
+texture = SubResource("AtlasTexture_2r35h")
 centered = false
 offset = Vector2(-32, -49)

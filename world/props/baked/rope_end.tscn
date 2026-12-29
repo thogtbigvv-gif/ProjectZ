@@ -1,39 +1,46 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_du5i4"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/rope_end_shadow.png" id="2_hyqlf"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/rope_end.png" id="3_f2n4s"]
-[ext_resource type="Script" path="res://world/storeys/rope_down.gd" id="4_pdmi6"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_1le56"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_du5i4"]
+[ext_resource type="Script" path="res://world/storeys/rope_down.gd" id="3_hyqlf"]
 
-[node name="RopeEnd" type="StaticBody2D" unique_id=1595135777]
+[sub_resource type="AtlasTexture" id="AtlasTexture_f2n4s"]
+atlas = ExtResource("2_du5i4")
+region = Rect2(552, 1084, 39, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pdmi6"]
+atlas = ExtResource("2_du5i4")
+region = Rect2(483, 1000, 27, 30)
+
+[node name="RopeEnd" type="StaticBody2D" unique_id=989713393]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_du5i4")
+script = ExtResource("1_1le56")
 cover_rect = Rect2(-12, -27, 27, 30)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=469657855]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=297947556]
 z_index = -10
-texture = ExtResource("2_hyqlf")
+texture = SubResource("AtlasTexture_f2n4s")
 centered = false
 offset = Vector2(-9, -10)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=21835367]
-texture = ExtResource("3_f2n4s")
+[node name="Visual" type="Sprite2D" parent="." unique_id=836097896]
+texture = SubResource("AtlasTexture_pdmi6")
 centered = false
 offset = Vector2(-12, -27)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=41742032]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1409816955]
 polygon = PackedVector2Array(-10.182338, -7.353911, 14.707822, 5.091169, 10.182338, 7.353911, -14.707822, -5.091169)
 
-[node name="Rope" type="Area2D" parent="." unique_id=1871546961]
+[node name="Rope" type="Area2D" parent="." unique_id=1742656403]
 position = Vector2(7.9195957, -3.9597979)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("4_pdmi6")
+script = ExtResource("3_hyqlf")
 prompt_key = "ACTION_CLIMB_DOWN"
 gesture = &"work"
 arm_m = 0.95
 
-[node name="Shape" type="CollisionPolygon2D" parent="Rope" unique_id=853704069]
+[node name="Shape" type="CollisionPolygon2D" parent="Rope" unique_id=165838325]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
