@@ -281,6 +281,7 @@ func _make_room() -> void:
 	var is_busy := card.visible or inventory_screen.visible or note_panel.visible or player.sleep.is_active() or _get_panels().any(func(panel: WorldPanel) -> bool: return panel.is_open())
 	touch_controls.visible = _touch_mode and _is_playing() and not get_tree().paused and not is_busy
 	hud.visible = not menu.visible and not card.visible
+	speech.visible = hud.visible
 	hud.set_covered(inventory_screen.visible)
 	hud.hold_prompt(is_busy or not _is_playing())
 
@@ -361,6 +362,8 @@ func _close_panels() -> bool:
 
 func _on_panel_toggled(is_open: bool, panel: WorldPanel) -> void:
 	if is_open:
+		inventory_screen.close()
+		note_panel.close()
 		notices.clear()
 		for other in _get_panels():
 			if other != panel:

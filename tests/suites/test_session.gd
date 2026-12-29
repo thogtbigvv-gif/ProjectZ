@@ -100,13 +100,15 @@ func test_pause_freezes_the_world() -> void:
 	var main := await start_game()
 	await tap_key(KEY_ESCAPE)
 	check(get_tree().paused and main.menu.visible and not main.hud.visible, "Esc pauses")
+	main.speech.say(main.player, "…")
+	check(not main.speech.visible, "nobody talks across the menu")
 	var before := main.player.global_position
 	key(KEY_D, true)
 	await seconds(0.5)
 	check(main.player.global_position == before, "player moved while paused")
 	key(KEY_D, false)
 	await tap_key(KEY_ESCAPE)
-	check(not get_tree().paused and not main.menu.visible and main.hud.visible, "Esc resumes")
+	check(not get_tree().paused and not main.menu.visible and main.hud.visible and main.speech.visible, "Esc resumes")
 
 
 func test_health_bar_and_death_message() -> void:

@@ -310,7 +310,7 @@ func test_she_turns_to_him() -> void:
 	var main := await start_story()
 	var sister := main.sister
 	sister.needs.is_paused = true
-	sister.mind.begin(&"wander", 60.0)
+	sister.mind.call(&"_begin_at", &"wander", 60.0, ActivitySpot.find_all(sister.home.building, &"rug")[0])      # in the middle of the room
 	await _until_doing(sister, &"wander")
 	for side: Vector2 in [Vector2(1.0, 0.2), Vector2(-1.0, -0.3), Vector2(0.3, 1.0)]:
 		main.player.global_position = sister.global_position + Iso.to_screen(side)

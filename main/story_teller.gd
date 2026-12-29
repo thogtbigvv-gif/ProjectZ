@@ -60,13 +60,16 @@ func follow(sister: Sister, home: Home) -> void:
 		if _new_objective == null:
 			_say_objective.call_deferred()
 		_new_objective = objective)
+	_connect(_main.story.objective_done, func(objective: StoryBook.Objective) -> void:
+		_main.notices.show_toast(_main.tr("NOTICE_OFF_HIS_MIND") % _main.tr(objective.text)))
 	_connect(_main.home_watch.visited, _on_visited)
 	_connect(_main.talk_panel.finished, _on_talk_finished)
 
 
 ## Of several at once only the last, which is also the one on the HUD. The menu has them all.
 func _say_objective() -> void:
-	_main.notices.show_toast(_main.tr("NOTICE_ON_HIS_MIND") % _main.tr(_new_objective.text))
+	if not _main.menu.visible:
+		_main.notices.show_toast(_main.tr("NOTICE_ON_HIS_MIND") % _main.tr(_new_objective.text))
 	_new_objective = null
 
 

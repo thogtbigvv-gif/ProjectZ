@@ -405,6 +405,7 @@ ENDING_2,He had promised it to her. He stays sitting beside her until it gets li
 ENDING_LIVED,Nomin is gone.,Номин алга боллоо.
 MENU_MIND,On your mind,Бодож яваа зүйл
 MENU_STORY,Story so far,Өнөөг хүртэл
+NOTICE_OFF_HIS_MIND,Off your mind: %s,Санаа амарлаа: %s
 NOTICE_ON_HIS_MIND,On your mind: %s,Бодол: %s
 ACTION_LOOK_UNDER_SEAT,Look under the driver's seat,Жолоочийн суудал доогуур харах
 NOTICE_NEW_BATTERY,New batteries: the radio works for a while,Шинэ батарей: радио хэсэг ажиллана

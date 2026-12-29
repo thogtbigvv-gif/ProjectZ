@@ -10,6 +10,7 @@ signal remarked(who: StringName, text_key: String)
 signal told(line: DialogueLine, title: String)
 signal chapter_began(chapter: StoryBook.Chapter)
 signal objective_added(objective: StoryBook.Objective)
+## Only for what was on his mind before; what was done already is nothing new.
 signal objective_done(objective: StoryBook.Objective)
 signal noticed(text_key: String, level: Condition.Level)
 signal note_found(text_key: String)
@@ -228,7 +229,8 @@ func look(minutes: float) -> void:
 	for objective in StoryBook.get_objectives():
 		if objective.chapter > chapter or objectives.get(objective.id, false):
 			continue
-		var is_open := objectives.has(objective.id)
+		var was_on_his_mind := objectives.has(objective.id)
+		var is_open := was_on_his_mind
 		# What belongs to an earlier chapter and never came up does not come up any more. 0 = any.
 		if not is_open and objective.chapter in [0, chapter] and Conditions.are_met(objective.when, facts):
 			objectives[objective.id] = false
@@ -238,7 +240,8 @@ func look(minutes: float) -> void:
 		if is_open and Conditions.are_met(objective.done, facts):
 			objectives[objective.id] = true
 			run(objective.does)
-			objective_done.emit(objective)
+			if was_on_his_mind:
+				objective_done.emit(objective)
 	counts[&"done"] = count_done(chapter)
 	for event in StoryBook.get_events():
 		if _is_due(event, minutes, facts):
