@@ -6,33 +6,33 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_oj58l"]
 atlas = ExtResource("2_3xvm6")
-region = Rect2(592, 1084, 49, 16)
+region = Rect2(803, 1254, 49, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3ao8f"]
 atlas = ExtResource("2_3xvm6")
-region = Rect2(802, 759, 18, 52)
+region = Rect2(464, 934, 18, 52)
 
-[node name="CoatRack" type="StaticBody2D" unique_id=1391685376]
+[node name="CoatRack" type="StaticBody2D" unique_id=1640488620]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_34u75")
 cover_rect = Rect2(-10, -48, 18, 52)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=969874805]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=428755145]
 z_index = -10
 texture = SubResource("AtlasTexture_oj58l")
 centered = false
 offset = Vector2(-8, -12)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1563865]
+[node name="Visual" type="Sprite2D" parent="." unique_id=2122179440]
 texture = SubResource("AtlasTexture_3ao8f")
 centered = false
 offset = Vector2(-10, -48)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1826562705]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1864518006]
 polygon = PackedVector2Array(-1.1313705, -5.091169, 10.182338, 0.5656853, 1.1313705, 5.091169, -10.182338, -0.5656853)
 
-[node name="Memento" type="Area2D" parent="." unique_id=1588952404]
+[node name="Memento" type="Area2D" parent="." unique_id=2051375127]
 position = Vector2(-6.7882257, 3.3941128)
 collision_layer = 8
 collision_mask = 0
@@ -43,5 +43,5 @@ name_key = "MEMENTO_COATS"
 prompt_key = "ACTION_LOOK_AT"
 gesture = &"look"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=1141802705]
+[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=1661753611]
 polygon = PackedVector2Array(12.8, 0, 11.085125, 3.2, 6.3999996, 5.542563, -5.595058e-07, 6.4, -6.400001, 5.5425625, -11.085125, 3.2000005, -12.8, -5.595058e-07, -11.085125, -3.1999998, -6.399999, -5.542563, 1.5263848e-07, -6.4, 6.399999, -5.542563, 11.085124, -3.2000012)

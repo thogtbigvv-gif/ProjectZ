@@ -5,14 +5,14 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_03aow"]
 atlas = ExtResource("2_0djgr")
-region = Rect2(0, 625, 94, 67)
+region = Rect2(408, 729, 94, 67)
 
-[node name="SignBread" type="Node2D" unique_id=1485970206]
+[node name="SignBread" type="Node2D" unique_id=1416682751]
 y_sort_enabled = true
 script = ExtResource("1_ik5t8")
 base_offset = Vector2(-30, -120)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1520726455]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1140961618]
 position = Vector2(0, 9)
 texture = SubResource("AtlasTexture_03aow")
 centered = false

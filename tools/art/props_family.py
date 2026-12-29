@@ -6,7 +6,7 @@ from __future__ import annotations
 import numpy as np
 
 import noise
-from prop_kit import I, _front, mat, n3, solid, wall_prop
+from prop_kit import I, _front, mat, n3, solid, wall_prop, with_open
 from render import TILE, box, cut, cylinder, ellipsoid, limb, moved, tile_part, union
 from tiles import THICK, WALL_H
 
@@ -333,7 +333,7 @@ def oil_lamp():
 
 
 # --- what one can add -----------------------------------------------------------------------
-def big_chest():
+def big_chest(is_open=False):
     lng, dep, h = 1.30, 0.62, 0.74
     body = moved(box((lng, dep, h), 0.02), (0, 0, h / 2))
 
@@ -345,7 +345,12 @@ def big_chest():
         lock = (n[:, 1] > 0.5) & (np.abs(q[:, 0]) < 0.06) & (np.abs(q[:, 2] - 0.50) < 0.07)
         r[lock], b[lock] = I["sash"], 0.8
         return r, b
-    return solid([tile_part(body, m)], (lng, dep), 0.75, "x")
+    if not is_open:
+        return solid([tile_part(body, m)], (lng, dep), 0.75, "x")
+    body = cut(moved(box((lng, dep, 0.58)), (0, 0, 0.29)), moved(box((lng - 0.10, dep - 0.10, 0.60)), (0, 0, 0.40)))
+    lid = lambda q: box((lng, 0.14, dep), 0.02)(np.stack([q[:, 0], (q[:, 1] + 0.42) * 0.97 + (q[:, 2] - 0.88) * 0.24, -(q[:, 1] + 0.42) * 0.24 + (q[:, 2] - 0.88) * 0.97], -1))
+    linen = union(moved(box((0.50, 0.40, 0.16), 0.03), (-0.28, 0, 0.44)), moved(box((0.44, 0.38, 0.12), 0.03), (0.30, 0.02, 0.42)))
+    return solid([tile_part(body, m), tile_part(lid, mat("wood", 0.8, 6, bias=0.5)), tile_part(linen, mat("felt", 0.7, 7, bias=0.2))], (lng, dep), 0.75, "x")
 
 
 def _bed_cover(axis, size, at, z, lng):
@@ -452,7 +457,7 @@ CATALOGUE = {
     "house_roof": house_roof, "home_stove": home_stove, "child_bed": child_bed, "bookshelf_x": lambda: bookshelf("x"), "bookshelf_y": lambda: bookshelf("y"),
     "family_photos_w": lambda: family_photos("w"), "play_corner": play_corner, "radio_table_x": lambda: radio_table("x"), "radio_table_y": lambda: radio_table("y"), "telephone": telephone,
     "coat_rack": coat_rack, "wood_box": wood_box, "pantry_shelf": pantry_shelf, "chair_x": lambda: chair("x"), "chair_y": lambda: chair("y"), "toolbox": toolbox, "letter": letter, "oil_lamp": oil_lamp,
-    "big_chest": big_chest, "wall_felt_n": lambda: wall_felt("n"), "wall_felt_w": lambda: wall_felt("w"), "nail_board": nail_board, "tin_line_x": lambda: tin_line("x"), "tin_line_y": lambda: tin_line("y"),
+    **with_open("big_chest", big_chest), "wall_felt_n": lambda: wall_felt("n"), "wall_felt_w": lambda: wall_felt("w"), "nail_board": nail_board, "tin_line_x": lambda: tin_line("x"), "tin_line_y": lambda: tin_line("y"),
     "bed_cover_x": lambda: _bed_cover("x", (2.0, 0.95), 0.32, 0.50, 1.05), "bed_cover_y": lambda: _bed_cover("y", (2.0, 0.95), 0.32, 0.50, 1.05),
     "child_bed_cover": lambda: _bed_cover("x", (1.62, 0.82), 0.44, 0.44, 0.60), "stove_box": stove_box,
     "snare": snare, "basket": basket, "door_n_braces": lambda: door_braces("n"), "door_w_braces": lambda: door_braces("w"),

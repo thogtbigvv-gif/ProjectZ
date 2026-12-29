@@ -10,6 +10,10 @@ const FADED_ALPHA := 0.38
 @export var fades := false
 ## Sprite area relative to this node, used to tell whether it covers the player.
 @export var cover_rect := Rect2()
+## What it looks like with its doors, its drawers or its lid open, and the pixel of that picture that sits
+## on this node. Null for things that cannot be opened.
+@export var open_picture: Texture2D
+@export var open_origin := Vector2.ZERO
 ## For things that hold something: see LootContainer. They are set here because a scene
 ## can only change the root of the scenes it is made of.
 @export var loot: LootTable
@@ -17,8 +21,12 @@ const FADED_ALPHA := 0.38
 ## For things one can read: the translation key of the text. See Note.
 @export var text_key := ""
 
+var is_open := false
+
 var _check_left := 0.0
 var _faded := false
+var _closed_picture: Texture2D
+var _closed_origin := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -30,6 +38,26 @@ func _ready() -> void:
 	var note := get_node_or_null(^"Note") as Note
 	if note != null:
 		note.text_key = text_key
+
+
+## Changes the picture and nothing else: whatever else is done to it goes for both of them.
+func set_open(wanted: bool) -> void:
+	if open_picture == null or wanted == is_open:
+		return
+	is_open = wanted
+	var sliced := $Visual as DepthSlicedSprite2D
+	var plain := $Visual as Sprite2D
+	if _closed_picture == null:
+		_closed_picture = sliced.texture if sliced != null else plain.texture
+		_closed_origin = sliced.origin if sliced != null else -plain.offset
+	var picture := open_picture if wanted else _closed_picture
+	var origin := open_origin if wanted else _closed_origin
+	if sliced != null:
+		sliced.texture = picture
+		sliced.origin = origin
+	else:
+		plain.texture = picture
+		plain.offset = -origin
 
 
 ## The point of its outline that is nearest to `from`, all in global coordinates.

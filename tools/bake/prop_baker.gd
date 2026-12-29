@@ -76,7 +76,7 @@ func run() -> bool:
 	_debris_origin = BakeUtil.vec(props.debris_wood.origin)
 	for prop_name: String in props:
 		var info: Dictionary = props[prop_name]
-		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood"] or prop_name in PARTS:
+		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood"] or prop_name in PARTS or props.has(prop_name.trim_suffix("_open")) and prop_name.ends_with("_open"):
 			continue
 		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info, BakeUtil.vec(props.stairs_up.origin))
 		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
@@ -128,6 +128,9 @@ func _solid(prop_name: String, info: Dictionary, props_origin := Vector2.ZERO) -
 	else:
 		visual = _sprite(texture, origin)
 	BakeUtil.add(root, visual, "Visual")
+	if BakeUtil.get_props().has(prop_name + "_open"):
+		root.open_picture = BakeUtil.prop_texture(prop_name + "_open")
+		root.open_origin = BakeUtil.vec(BakeUtil.get_props()[prop_name + "_open"].origin)
 	for outline in _outlines(info):
 		var shape := CollisionPolygon2D.new()
 		shape.polygon = outline

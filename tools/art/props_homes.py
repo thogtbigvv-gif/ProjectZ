@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 
 import noise
-from prop_kit import I, _front, mat, n3, rusty, solid
+from prop_kit import I, _front, drawer, drawn, hollow, inside, leaf, mat, n3, rusty, solid, with_open
 from render import box, cut, cylinder, ellipsoid, limb, moved, tile_part, union
 
 
@@ -20,7 +20,7 @@ def _lines(q, n, *tests):
     return (n[:, 1] > 0.5) & hit
 
 
-def desk(axis):
+def desk(axis, is_open=False):
     """School desk with drawers on the right, a lamp and a child's drawing."""
     lng, dep = 1.10, 0.52
     top = moved(box((lng, dep, 0.05), 0.01), (0, 0, 0.74))
@@ -41,11 +41,15 @@ def desk(axis):
         house = (np.abs(q[:, 0] + 0.16) < 0.05) & (np.abs(q[:, 1] - 0.07) < 0.04)
         r[house], b[house] = I["red"], 0.6
         return r, b
-    return solid([_front(axis, top, mat("wood", 0.6, 4, bias=0.9)), _front(axis, legs, mat("wood", 0.5, 5, bias=-0.3)), _front(axis, case, drawers),
+    out = []
+    if is_open:                         # three drawers, each as far as somebody in a hurry pulled it
+        d = dep - 0.06
+        out = [_front(axis, drawer(d, 0.11, 0.51, z, z + 0.20, by), drawn(drawers, d, by)) for z, by in ((0.50, 0.26), (0.275, 0.10), (0.05, 0.18))]
+    return solid(out + [_front(axis, top, mat("wood", 0.6, 4, bias=0.9)), _front(axis, legs, mat("wood", 0.5, 5, bias=-0.3)), _front(axis, case, drawers),
                   _front(axis, lamp, mat("green", 0.3, 4, bias=0.9)), _front(axis, sheets, drawing)], (lng, dep), 0.8, axis)
 
 
-def nightstand():
+def nightstand(is_open=False):
     def m(q, n):
         r, b = np.full(len(q), I["wood"]), (n3(q, 6, 7) - 0.5) * 0.9 + 0.2
         b[_lines(q, n, np.abs(q[:, 2] - 0.30) < 0.014, np.abs(np.abs(q[:, 0]) - 0.19) < 0.012)] -= 1.7
@@ -53,10 +57,15 @@ def nightstand():
         r[knob], b[knob] = I["sash"], 0.8
         return r, b
     clock = union(moved(cylinder(0.055, 0.05, 0.01), (-0.08, -0.04, 0.55)), moved(cylinder(0.03, 0.10), (0.10, 0.0, 0.55)))
-    return solid([tile_part(moved(box((0.44, 0.38, 0.50), 0.01), (0, 0, 0.25)), m), tile_part(clock, mat("red", 0.4, 3, bias=0.6))], (0.46, 0.40), 0.55)
+    body, out = moved(box((0.44, 0.38, 0.50), 0.01), (0, 0, 0.25)), []
+    if is_open:
+        holes = [(-0.18, 0.18, 0.05, 0.28)]
+        out = [tile_part(drawer(0.38, -0.19, 0.19, 0.31, 0.47, 0.20), drawn(m, 0.38, 0.20)), tile_part(leaf("x", 0.38, -0.20, 0.38, 0.04, 0.29), mat("wood", 0.6, 8, bias=0.4))]
+        body, m = hollow(body, 0.38, holes), inside(m, 0.38, holes)
+    return solid(out + [tile_part(body, m), tile_part(clock, mat("red", 0.4, 3, bias=0.6))], (0.46, 0.40), 0.55)
 
 
-def washstand():
+def washstand(is_open=False):
     """Basin with a mirror cabinet above it."""
     base = moved(box((0.50, 0.40, 0.78), 0.02), (0, 0, 0.39))
     bowl = cut(moved(box((0.58, 0.46, 0.12), 0.05), (0, 0.01, 0.82)), moved(ellipsoid((0.20, 0.15, 0.10)), (0, 0.03, 0.90)))
@@ -76,21 +85,35 @@ def washstand():
         r, b = np.full(len(q), I["white"]), (n3(q, 5, 3) - 0.5) * 0.9 - 0.3
         b[_lines(q, n, np.abs(q[:, 0]) < 0.012)] -= 1.6
         return r, b
-    return solid([tile_part(base, doors), tile_part(bowl, mat("white", 0.4, 4, bias=0.7)), tile_part(tap, mat("metal", 0.2, 5, bias=1.2)),
+    out = []
+    if is_open:                         # the mirror is a door
+        case = cut(case, moved(box((0.48, 0.15, 0.44)), (0, -0.11, 1.42)))
+        glass = moved(leaf("x", 0.0, -0.27, 0.54, 1.16, 1.68, 0.03), (0, -0.065, 0))
+        jars = union(moved(box((0.48, 0.10, 0.02)), (0, -0.14, 1.42)), *[moved(cylinder(0.03, 0.10, 0.01), (x, -0.13, z)) for x, z in ((-0.14, 1.27), (0.02, 1.27), (0.12, 1.49))])
+        out = [tile_part(glass, mat("white", 0.4, 7, bias=0.0)), tile_part(jars, mat("rust", 0.5, 8, bias=0.4)), tile_part(leaf("x", 0.40, -0.24, 0.24, 0.05, 0.74), mat("white", 0.4, 9, bias=-0.2))]
+        under = [(-0.22, 0.0, 0.07, 0.73)]
+        base, doors = hollow(base, 0.40, under), inside(doors, 0.40, under, "dark", -0.6)
+
+        def mirror(q, n):
+            return np.full(len(q), I["white"]), np.where((n[:, 1] > 0.5) & (np.abs(q[:, 0]) < 0.235) & (np.abs(q[:, 2] - 1.42) < 0.215), -1.5, 0.2)
+    return solid(out + [tile_part(base, doors), tile_part(bowl, mat("white", 0.4, 4, bias=0.7)), tile_part(tap, mat("metal", 0.2, 5, bias=1.2)),
                   tile_part(back, mat("white", 0.5, 6, bias=-0.6)), tile_part(case, mirror)], (0.58, 0.46), 1.68)
 
 
-def toilet(axis):
+def toilet(axis, is_open=False):
     foot = moved(box((0.24, 0.34, 0.34), 0.08), (0, 0.04, 0.17))
     bowl = moved(ellipsoid((0.21, 0.27, 0.13)), (0, 0.10, 0.36))
     seat = cut(moved(cylinder(0.22, 0.035, 0.01), (0, 0.11, 0.45)), moved(cylinder(0.13, 0.2), (0, 0.12, 0.45)))
     tank = moved(box((0.42, 0.18, 0.36), 0.03), (0, -0.20, 0.66))
     lid = moved(box((0.45, 0.21, 0.04), 0.01), (0.05, -0.19, 0.86))
+    if is_open:                         # the lid of the cistern has been put on the seat
+        tank = cut(tank, moved(box((0.36, 0.12, 0.30)), (0, -0.20, 0.76)))
+        lid = moved(box((0.45, 0.21, 0.04), 0.01), (0.02, 0.10, 0.49))
     return solid([_front(axis, union(foot, bowl, k=0.05), mat("white", 0.6, 3, bias=0.4)), _front(axis, seat, mat("wood", 0.4, 4, bias=0.6)),
                   _front(axis, tank, mat("white", 0.5, 5, bias=0.3)), _front(axis, lid, mat("white", 0.4, 6, bias=0.9))], (0.46, 0.66), 0.88) | ({} if axis == "x" else {"size": (0.66, 0.46)})
 
 
-def washer():
+def washer(is_open=False):
     """Top of the line in 1985."""
     def m(q, n):
         r, b = np.full(len(q), I["white"]), (n3(q, 4, 9) - 0.5) * 1.0 - 0.1
@@ -107,7 +130,25 @@ def washer():
         r[knob], b[knob] = I["dark"], 0.6
         return r, b
     heap = union(moved(ellipsoid((0.18, 0.15, 0.09)), (-0.06, 0, 0.88)), moved(ellipsoid((0.13, 0.12, 0.07)), (0.12, 0.05, 0.87)))
-    return solid([tile_part(moved(box((0.58, 0.54, 0.84), 0.02), (0, 0, 0.42)), m), tile_part(heap, mat("deel", 0.9, 5, bias=0.8))], (0.60, 0.56), 0.85)
+    body, out = moved(box((0.58, 0.54, 0.84), 0.02), (0, 0, 0.42)), []
+    if is_open:
+        def port(q, y, r, t):           # a disc in the front
+            return cylinder(r, t)(np.stack([q[:, 0], q[:, 2] - 0.42, q[:, 1] - y], -1))
+        body = cut(body, lambda q: port(q, 0.17, 0.155, 0.5))
+        case = m
+
+        def m(q, n):
+            r, b = case(q, n)
+            drum = (np.hypot(q[:, 0], q[:, 2] - 0.42) < 0.17) & (q[:, 1] < 0.255)
+            r[drum], b[drum] = I["metal"], -2.0
+            return r, b
+        a = np.radians(104)
+
+        def ring(q):                    # hangs on the left
+            x, y = q[:, 0] + 0.20, q[:, 1] - 0.29
+            return cylinder(0.19, 0.05, 0.01)(np.stack([x * np.cos(a) + y * np.sin(a) - 0.19, q[:, 2] - 0.42, -x * np.sin(a) + y * np.cos(a)], -1))
+        out = [tile_part(ring, mat("metal", 0.4, 4, bias=0.4))]
+    return solid(out + [tile_part(body, m), tile_part(heap, mat("deel", 0.9, 5, bias=0.8))], (0.60, 0.56), 0.85)
 
 
 def stair_block():
@@ -211,7 +252,8 @@ def debris_wood():
 
 
 CATALOGUE = {
-    "desk_x": lambda: desk("x"), "desk_y": lambda: desk("y"), "nightstand": nightstand, "washstand": washstand, "toilet_x": lambda: toilet("x"), "toilet_y": lambda: toilet("y"), "washer": washer,
+    **with_open("desk_x", lambda o: desk("x", o)), **with_open("desk_y", lambda o: desk("y", o)), **with_open("nightstand", nightstand), **with_open("washstand", washstand),
+    **with_open("toilet_x", lambda o: toilet("x", o)), **with_open("toilet_y", lambda o: toilet("y", o)), **with_open("washer", washer),
     "stair_block": stair_block, "workbench": workbench, "mattress": mattress, "armchair_x": lambda: armchair("x"), "armchair_y": lambda: armchair("y"),
     "ger_shelf_x": lambda: ger_shelf("x"), "ger_shelf_y": lambda: ger_shelf("y"), "note": note, "debris_wood": debris_wood,
 }

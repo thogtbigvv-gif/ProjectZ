@@ -5,28 +5,28 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_pf3sp"]
 atlas = ExtResource("2_baj44")
-region = Rect2(523, 693, 130, 61)
+region = Rect2(0, 872, 130, 61)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fyyyv"]
 atlas = ExtResource("2_baj44")
 region = Rect2(91, 243, 84, 116)
 
-[node name="TreeA" type="StaticBody2D" unique_id=677722125]
+[node name="TreeA" type="StaticBody2D" unique_id=640704768]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_2tsvb")
 cover_rect = Rect2(-21, -114, 84, 116)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1397323292]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1416545841]
 z_index = -10
 texture = SubResource("AtlasTexture_pf3sp")
 centered = false
 offset = Vector2(-4, -49)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=2126558924]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1565054088]
 texture = SubResource("AtlasTexture_fyyyv")
 centered = false
 offset = Vector2(-21, -114)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1894146246]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=31598248]
 polygon = PackedVector2Array(6.4, 0, 5.5425625, 1.6, 3.1999998, 2.7712815, -2.797529e-07, 3.2, -3.2000005, 2.7712812, -5.5425625, 1.6000003, -6.4, -2.797529e-07, -5.5425625, -1.5999999, -3.1999996, -2.7712815, 7.631924e-08, -3.2, 3.1999996, -2.7712815, 5.542562, -1.6000006)

@@ -8,25 +8,25 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ik0nu"]
 atlas = ExtResource("2_u4ynm")
-region = Rect2(845, 870, 97, 44)
+region = Rect2(697, 1041, 97, 44)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d2ssq"]
 atlas = ExtResource("2_u4ynm")
-region = Rect2(252, 625, 78, 66)
+region = Rect2(660, 729, 78, 66)
 
-[node name="CounterY" type="StaticBody2D" unique_id=1189235594]
+[node name="CounterY" type="StaticBody2D" unique_id=69835368]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_jhjo4")
 cover_rect = Rect2(-39, -48, 78, 66)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1924770093]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=971672314]
 z_index = -10
 texture = SubResource("AtlasTexture_ik0nu")
 centered = false
 offset = Vector2(-36, -26)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1251063457]
+[node name="Visual" type="Node2D" parent="." unique_id=1094833649]
 y_sort_enabled = true
 script = ExtResource("3_asrk3")
 texture = SubResource("AtlasTexture_d2ssq")
@@ -34,10 +34,10 @@ origin = Vector2(39, 48)
 slope = -0.5
 span = Vector2(-30.54699, 30.54699)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1369791331]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=346001896]
 polygon = PackedVector2Array(23.532515, -18.780758, 37.561516, -11.766257, -23.532515, 18.780758, -37.561516, 11.766257)
 
-[node name="Container" type="Area2D" parent="." unique_id=676791679]
+[node name="Container" type="Area2D" parent="." unique_id=816066886]
 position = Vector2(9.72979, 4.864895)
 collision_layer = 8
 collision_mask = 0
@@ -45,5 +45,5 @@ monitoring = false
 script = ExtResource("4_6n0bq")
 type = ExtResource("5_up441")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1752369225]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=815832244]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

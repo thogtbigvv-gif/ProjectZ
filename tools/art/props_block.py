@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from prop_kit import I, _front, lettering, mat, n3, rusty, solid, wall_prop
+from prop_kit import I, _front, hollow, inside, leaf, lettering, mat, n3, rusty, solid, wall_prop, with_open
 from render import TILE, box, cylinder, ellipsoid, limb, moved, tile_part, union
 
 FLIGHT = (1.24, 2.62)
@@ -47,13 +47,13 @@ def stairs_down():
     return solid([tile_part(floor, hole, casts_shadow=False), tile_part(rail, mat("green", 0.5, 4, bias=0.2), outline=False)], FLIGHT, 0.95) | {"slice": "y"}
 
 
-def mailboxes(axis):
+def mailboxes(axis, is_open=False):
     """Ten sheet metal letter boxes on a painted board. Four have been forced open, one still has a paper in it."""
     lng, z0, z1 = 0.98, 0.72, 1.56
     board = moved(box((lng + 0.10, 0.05, 1.66)), (0, -0.09, 0.83))
     case = moved(box((lng, 0.20, z1 - z0), 0.005), (0, 0.02, (z0 + z1) / 2))
     columns, rows = 2, 5
-    forced = {(0, 1), (1, 3), (1, 0), (0, 4)}
+    forced = {(c, r) for c in range(columns) for r in range(rows)} if is_open else {(0, 1), (1, 3), (1, 0), (0, 4)}
     paper = moved(box((0.22, 0.10, 0.03)), (0.20, 0.14, 1.03))
     flaps = union(*[moved(box((0.03, 0.15, 0.12)), ((c - 0.5) * lng / 2 - 0.20, 0.19, z0 + (z1 - z0) * (r + 0.5) / rows)) for c, r in forced])
 
@@ -107,7 +107,7 @@ def suitcase():
                  (0.80, 0.56), 0.6)
 
 
-def tv_stand():
+def tv_stand(is_open=False):
     """A television that was carried up five floors by four men, on a stand with a drawer."""
     stand = moved(box((0.92, 0.44, 0.50), 0.01), (0, 0, 0.27))
     case = moved(box((0.74, 0.42, 0.54), 0.02), (0, 0, 0.80))
@@ -129,7 +129,13 @@ def tv_stand():
         r, b = np.full(len(q), I["wood"]), (n3(q, 5, 7) - 0.5) * 0.8 - 0.2
         b[(n[:, 1] > 0.5) & ((np.abs(q[:, 2] - 0.30) < 0.012) | (np.abs(np.abs(q[:, 0]) - 0.42) < 0.012))] -= 1.6
         return r, b
-    return solid([tile_part(stand, drawer), tile_part(case, screen), tile_part(doily, mat("white", 0.5, 5, bias=0.8)), tile_part(vase, mat("ornament", 0.4, 6, bias=1.0))], (0.94, 0.46), 1.2, "x")
+    out, front = [], drawer
+    if is_open:
+        holes = [(-0.39, 0.39, 0.06, 0.28)]
+        out = [tile_part(union(leaf("x", 0.44, -0.42, 0.41, 0.04, 0.29), leaf("x", 0.44, 0.42, -0.41, 0.04, 0.29)), mat("wood", 0.6, 9, bias=0.4)),
+               tile_part(union(moved(box((0.26, 0.24, 0.05)), (-0.18, 0.02, 0.09)), moved(box((0.22, 0.22, 0.05)), (-0.16, 0.02, 0.14))), mat("red", 0.6, 8, bias=-0.5))]
+        stand, front = hollow(stand, 0.44, holes), inside(drawer, 0.44, holes)
+    return solid(out + [tile_part(stand, front), tile_part(case, screen), tile_part(doily, mat("white", 0.5, 5, bias=0.8)), tile_part(vase, mat("ornament", 0.4, 6, bias=1.0))], (0.94, 0.46), 1.2, "x")
 
 
 def ham_desk():
@@ -333,7 +339,7 @@ def sled():
 
 
 CATALOGUE = {
-    "stairs_up": stairs_up, "stairs_down": stairs_down, "mailboxes_y": lambda: mailboxes("y"), "meter_box_n": meter_box, "suitcase": suitcase, "tv_stand": tv_stand, "ham_desk": ham_desk,
+    "stairs_up": stairs_up, "stairs_down": stairs_down, **with_open("mailboxes_y", lambda o: mailboxes("y", o)), "meter_box_n": meter_box, "suitcase": suitcase, **with_open("tv_stand", tv_stand), "ham_desk": ham_desk,
     "rope_end": rope_end, "sheet_rope_n": lambda: sheet_rope("n"),
     "wall_carpet_n": lambda: wall_carpet("n"), "wall_carpet_w": lambda: wall_carpet("w", "blue", "straw"), "photo_wall_n": lambda: photo_wall("n"), "photo_wall_w": lambda: photo_wall("w"),
     "calendar_n": lambda: calendar("n"), "calendar_w": lambda: calendar("w"), "roof_ladder_n": roof_ladder, "window_sign_n": lambda: window_sign("n"),

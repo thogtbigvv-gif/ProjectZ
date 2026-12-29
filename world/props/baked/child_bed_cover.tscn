@@ -6,15 +6,15 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hu2c1"]
 atlas = ExtResource("3_y4k68")
-region = Rect2(495, 1060, 32, 22)
+region = Rect2(696, 1229, 32, 22)
 
-[node name="ChildBedCover" type="StaticBody2D" unique_id=381467513]
+[node name="ChildBedCover" type="StaticBody2D" unique_id=832942342]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_4ss0t")
 cover_rect = Rect2(-6, -18, 32, 22)
 
-[node name="Visual" type="Node2D" parent="." unique_id=873469007]
+[node name="Visual" type="Node2D" parent="." unique_id=500740874]
 y_sort_enabled = true
 script = ExtResource("2_oxu0p")
 texture = SubResource("AtlasTexture_hu2c1")

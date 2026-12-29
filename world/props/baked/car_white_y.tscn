@@ -9,36 +9,42 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ddcs3"]
 atlas = ExtResource("2_sfedo")
-region = Rect2(867, 625, 139, 65)
+region = Rect2(127, 555, 126, 89)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_u6ojj"]
 atlas = ExtResource("2_sfedo")
-region = Rect2(127, 453, 126, 89)
+region = Rect2(298, 805, 139, 65)
 
-[node name="CarWhiteY" type="StaticBody2D" unique_id=936113182]
+[sub_resource type="AtlasTexture" id="AtlasTexture_d83cb"]
+atlas = ExtResource("2_sfedo")
+region = Rect2(0, 555, 126, 89)
+
+[node name="CarWhiteY" type="StaticBody2D" unique_id=2043579360]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_6ii76")
 cover_rect = Rect2(-63, -65, 126, 89)
+open_picture = SubResource("AtlasTexture_ddcs3")
+open_origin = Vector2(63, 65)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=328226092]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1587036707]
 z_index = -10
-texture = SubResource("AtlasTexture_ddcs3")
+texture = SubResource("AtlasTexture_u6ojj")
 centered = false
 offset = Vector2(-55, -36)
 
-[node name="Visual" type="Node2D" parent="." unique_id=2024883586]
+[node name="Visual" type="Node2D" parent="." unique_id=1884030652]
 y_sort_enabled = true
 script = ExtResource("3_cqydy")
-texture = SubResource("AtlasTexture_u6ojj")
+texture = SubResource("AtlasTexture_d83cb")
 origin = Vector2(63, 65)
 slope = -0.5
 span = Vector2(-45.820484, 45.820484)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1016441278]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1527076333]
 polygon = PackedVector2Array(26.813492, -32.413776, 64.82755, -13.406746, -26.813492, 32.413776, -64.82755, 13.406746)
 
-[node name="Container" type="Area2D" parent="." unique_id=2054161558]
+[node name="Container" type="Area2D" parent="." unique_id=1758182201]
 position = Vector2(21.72232, 10.86116)
 collision_layer = 8
 collision_mask = 0
@@ -46,8 +52,8 @@ monitoring = false
 script = ExtResource("4_fn2i3")
 type = ExtResource("5_bo8ud")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1068968472]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=310883031]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
 
-[node name="Alarm" type="Node2D" parent="." unique_id=1847508249]
+[node name="Alarm" type="Node2D" parent="." unique_id=951347655]
 script = ExtResource("6_tevwe")

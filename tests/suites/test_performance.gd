@@ -7,6 +7,29 @@ const BUDGET_MS := 6.0
 const WORST_MS := 16.0
 
 
+## What shares a texture is drawn in one go. A prop with a picture of its own costs a draw call wherever
+## it stands, and two more for those before and behind it.
+func test_the_world_is_on_one_sheet() -> void:
+	var sheet := load(BakeUtil.SHEET) as Texture2D
+	check(sheet.get_width() <= 2048 and sheet.get_height() <= 2048, "one that every phone can show: %s" % sheet.get_size())
+	for tiles: String in ["walls", "walls_visual"]:
+		var source := (load("res://world/tilesets/%s.tres" % tiles) as TileSet).get_source(0) as TileSetAtlasSource
+		check(source.texture == sheet and not source.use_texture_padding, "%s: no copy of its own" % tiles)
+	var main := await start_game()
+	var strays := {}
+	var count := 0
+	for prop: Node in main.district.find_children("*", "Prop", true, false) + main.district.find_children("*", "MountedProp", true, false) + main.district.find_children("*", "Door", true, false):
+		for part in prop.find_children("*", "Sprite2D", true, false) + prop.find_children("*", "DepthSlicedSprite2D", true, false):
+			var picture := (part.get("texture") as Texture2D)
+			count += 1
+			if not picture is AtlasTexture or (picture as AtlasTexture).atlas != sheet:
+				strays[picture.resource_path] = true
+	check(count > 500, "%d pictures" % count)
+	for allowed: String in ["fx/light_pool.png", "items/raw_hare.png"]:       # a glow, and a hare in the snare
+		strays.erase(BakeUtil.ART + allowed)
+	check(strays.is_empty(), "all on the sheet but %s" % [strays.keys()])
+
+
 func test_two_hundred_zombies() -> void:
 	var main := await start_game()
 	var config := load("res://entities/zombie/walker.tres") as ZombieConfig

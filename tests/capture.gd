@@ -31,6 +31,12 @@ const SHOTS := {
 	floor_5_sign = {level = 4, tile = Vector2(12.3, 5.3)},
 	floor_5_night = {level = 4, tile = Vector2(2.2, 1.4), hour = 22.0, stage = "flashlight"},
 	floor_4_storm = {level = 3, tile = Vector2(8.6, 4.8), weather = "snowstorm"},
+	# Furniture and vehicles that somebody has been through
+	searched_flat = {tile = Vector2(4.6, 5.6), stage = "searched"},
+	searched_yard = {tile = Vector2(10.0, 12.6), stage = "searched"},
+	searched_street = {tile = Vector2(20.0, 20.5), stage = "searched"},
+	searched_floor = {level = 1, tile = Vector2(9.6, 1.9), stage = "searched"},
+	searched_clinic = {tile = Vector2(40.4, 15.4), stage = "searched"},
 	# What happens by itself
 	event_lamp = {tile = Vector2(24.8, 20.6), hour = 21.0, stage = "event_lamp"},
 	event_lamp_above = {level = 2, tile = Vector2(4.6, 0.8), hour = 21.0, stage = "event_lamp"},
@@ -459,6 +465,11 @@ func _stage(main: Main, stage: String) -> void:
 		"freezing":
 			main.player.body_temperature.set_value(32.4)
 			await _frames(30)
+		"searched":
+			for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
+				if not container.is_opened() and Iso.distance(container.global_position, at) < 14.0:
+					container.load_state({items = []})
+			await _frames(4)
 		"unpack", "unpack_kit":
 			main.player.inventory.load_dict({})
 			_fill_bag(main.player.inventory)

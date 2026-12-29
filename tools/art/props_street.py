@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 import noise
-from prop_kit import I, lettering, mat, n3, rusty, solid
+from prop_kit import I, hollow, inside, leaf, lettering, mat, n3, rusty, solid, with_open
 from render import box, cone, cut, cylinder, ellipsoid, limb, moved, tile_part, union
 
 
@@ -94,7 +94,7 @@ def trash_heap():
     return solid([tile_part(union(*bags), mat("dark", 0.9, 3, snow_top=0.35, bias=0.9)), tile_part(boxes, mat("pack", 0.8, 4, snow_top=0.4, bias=0.3)), tile_part(chair, mat("wood", 0.6, 5, bias=0.4))], (1.45, 0.85), 0.7)
 
 
-def shed():
+def shed(is_open=False):
     """Амбаар: every yard has one, for wood, coal, tools and meat."""
     lng, dep, h = 2.10, 1.60, 2.00
 
@@ -116,7 +116,13 @@ def shed():
     walls = lambda q: np.maximum(moved(box((lng, dep, h + 0.4)), (0, 0, h / 2 + 0.2))(q), (q[:, 2] - h + q[:, 1] * 0.17) * 0.98)
     roof = lambda q: box((lng + 0.30, dep + 0.34, 0.08))(np.stack([q[:, 0], q[:, 1], q[:, 2] - h - 0.04 + q[:, 1] * 0.17], -1)) * 0.9
     lean = union(limb((-0.80, 0.98, 0.02), (-0.72, 0.84, 1.35), 0.028), moved(box((0.26, 0.05, 0.30), 0.01), (-0.81, 0.98, 0.17)))
-    return solid([tile_part(walls, planks), tile_part(roof, mat("rust", 0.9, 5, snow_top=0.78)), tile_part(lean, mat("metal", 0.6, 6, bias=0.6))], (lng, dep), 2.1, "x", sight=True)
+    door, m = [], planks
+    if is_open:
+        holes = [(-0.09, 0.79, 0.04, 1.70)]
+        door = [tile_part(leaf("x", dep, -0.10, 0.90, 0.04, 1.70, 0.05), mat("greywood", 0.9, 8, bias=0.6)),
+                tile_part(union(moved(box((0.42, 0.42, 0.36), 0.01), (0.46, 0.10, 0.18)), moved(cylinder(0.14, 0.42, 0.02), (0.08, 0.18, 0.21))), mat("wood", 0.8, 9, bias=-0.8))]
+        walls, m = hollow(walls, dep, holes), inside(planks, dep, holes, "greywood", -2.4)
+    return solid(door + [tile_part(walls, m), tile_part(roof, mat("rust", 0.9, 5, snow_top=0.78)), tile_part(lean, mat("metal", 0.6, 6, bias=0.6))], (lng, dep), 2.1, "x", sight=True)
 
 
 def doghouse():
@@ -169,4 +175,4 @@ def coal_bin():
     return solid([tile_part(case, m), tile_part(union(lumps, spilt), mat("dark", 1.4, 5, snow_top=0.16, bias=0.6)), tile_part(spade, mat("pack", 0.5, 6, bias=0.5))], (lng, dep), 0.8)
 
 
-CATALOGUE = {"bus_stop": bus_stop, "bus_stop_roof": bus_stop_roof, "kiosk": kiosk, "trash_bin": trash_bin, "trash_heap": trash_heap, "shed": shed, "doghouse": doghouse, "water_cart": water_cart, "coal_bin": coal_bin}
+CATALOGUE = {"bus_stop": bus_stop, "bus_stop_roof": bus_stop_roof, "kiosk": kiosk, "trash_bin": trash_bin, "trash_heap": trash_heap, **with_open("shed", shed), "doghouse": doghouse, "water_cart": water_cart, "coal_bin": coal_bin}

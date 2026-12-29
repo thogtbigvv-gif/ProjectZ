@@ -231,13 +231,17 @@ func test_searching_takes_a_moment_and_can_be_stopped() -> void:
 	var main := await _start()
 	var player := main.player
 	var fridge := await _at_the_fridge(main)
+	var prop := fridge.get_parent() as Prop
+	check(not prop.is_open, "nobody has been at it")
 	await use(player)
 	check(player.task.is_busy() and player.animation._posture == &"search", "at it")
+	check(prop.is_open, "with its door open")
 	await seconds(0.3)
 	key(KEY_S, true)
 	key(KEY_D, true)
 	await seconds(0.3)
 	check(not player.task.is_busy() and not fridge.is_opened(), "walks off: nothing seen, nothing decided")
+	check(not prop.is_open, "and it falls shut")
 	key(KEY_S, false)
 	key(KEY_D, false)
 	for stop: StringName in [&"try_interact", &"try_attack", &"try_dodge", &"receive_hit"]:
@@ -266,10 +270,48 @@ func test_searching_takes_a_moment_and_can_be_stopped() -> void:
 	main.inventory_screen.close()
 	await seconds(0.3)
 	check(not player.interaction.is_active(), "and lets go when it is closed")
+	check(prop.is_open, "a stranger's fridge stays open: here somebody has been")
 	var before := main.clock.minutes
 	await use(player)
 	check(opened.size() == 2 and not player.task.is_busy() and main.clock.minutes - before < 1.0, "what one knows is open at once")
 	check(JSON.stringify(fridge.get_grid().to_array()) == found, "with the same things in it")
+
+
+func test_furniture_shows_that_it_was_searched() -> void:
+	var main := await _start()
+	var kinds := {}
+	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
+		var prop := container.get_parent() as Prop
+		if prop == null or prop.open_picture == null:
+			continue
+		var kind := prop.scene_file_path.get_file().get_basename()
+		if kinds.has(kind) or container.is_familiar:
+			continue
+		kinds[kind] = true
+		var sliced := prop.get_node(^"Visual") as DepthSlicedSprite2D
+		var before := [sliced.texture, sliced.origin] if sliced != null else [prop.get_node(^"Visual").texture, prop.get_node(^"Visual").offset]
+		check(not prop.is_open, "%s: shut at first" % kind)
+		var state := {items = []}
+		container.load_state(state)
+		var after := [sliced.texture, sliced.origin] if sliced != null else [prop.get_node(^"Visual").texture, prop.get_node(^"Visual").offset]
+		check(prop.is_open and after[0] != before[0], "%s: open in a game in which it has been searched" % kind)
+		prop.set_open(false)
+		after = [sliced.texture, sliced.origin] if sliced != null else [prop.get_node(^"Visual").texture, prop.get_node(^"Visual").offset]
+		check(after == before, "%s: and shut it is what it was" % kind)
+	check(kinds.size() >= 14, "%d kinds of furniture, vehicles and sheds open" % kinds.size())
+	var home := Home.find(main)
+	var chests := 0
+	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
+		var prop := container.get_parent() as Prop
+		if not container.is_familiar or prop == null or prop.open_picture == null or not home.is_inside(prop.global_position):
+			continue
+		chests += 1
+		container.get_grid()
+		container.begin(main.player)
+		check(prop.is_open, "at home as well")
+		container.let_go(main.player)
+		check(not prop.is_open, "but there one shuts it again")
+	check(chests > 0, "%d of the family's" % chests)
 
 
 func test_one_thing_or_a_heap() -> void:
