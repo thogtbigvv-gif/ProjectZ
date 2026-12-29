@@ -58,6 +58,9 @@ All 35 suites pass on Godot 4.8 (84,567 checks) and on Godot 4.7.2 (84,564 check
 
 The worst single frame was 11 ms before and 13 ms now. Draw calls: courtyard 332 before, 77 now; at home 301 and 184; the upper floors 260 to 449 and 94 to 104. What that means for a phone has not been measured on one.
 
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 16) were exported. The game data of both was started on Linux, saved, closed and started again. A game saved by 0.7.2 went on in 0.7.3 with the
+same bag, place and story. Neither build has run on a real Windows PC or a real phone.
+
 ## 2026-12-29 · The abandoned floors
 
 Version 0.7.2. Two systems: the five-storey block can be explored from the bottom to the top, and things happen in the settlement by themselves. The [plan](PHASE_7_2_PLAN.md) holds what was there and what was decided.
