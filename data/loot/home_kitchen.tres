@@ -19,19 +19,19 @@ weight = 6.0
 script = ExtResource("entry")
 item = ExtResource("instant_noodles")
 weight = 4.0
-count_max = 2
+count_max = 3
 
 [sub_resource type="Resource" id="entry_boortsog"]
 script = ExtResource("entry")
 item = ExtResource("boortsog")
 weight = 4.0
-count_min = 3
-count_max = 5
+count_min = 4
+count_max = 6
 
 [sub_resource type="Resource" id="entry_kitchen_knife"]
 script = ExtResource("entry")
 item = ExtResource("kitchen_knife")
-weight = 3.0
+weight = 2.0
 
 [sub_resource type="Resource" id="entry_milk_tea"]
 script = ExtResource("entry")
@@ -46,7 +46,7 @@ weight = 3.0
 [sub_resource type="Resource" id="entry_frying_pan"]
 script = ExtResource("entry")
 item = ExtResource("frying_pan")
-weight = 1.0
+weight = 0.6
 
 [resource]
 script = ExtResource("table")

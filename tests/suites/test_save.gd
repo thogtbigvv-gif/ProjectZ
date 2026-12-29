@@ -6,8 +6,8 @@ const FIXTURE_2 := "res://tests/data/save_v2.json"
 const FIXTURE_3 := "res://tests/data/save_v3.json"
 const IDS := "res://tests/data/entity_ids.txt"
 ## In a new world with normal rules, and with the most.
-const ZOMBIES := 11
-const ZOMBIES_MANY := 19
+const ZOMBIES := 12
+const ZOMBIES_MANY := 21
 const WALKER := "res://entities/zombie/walker.tres"
 
 
@@ -217,7 +217,7 @@ func test_every_persistent_thing_has_its_known_id() -> void:
 		check(not id.is_empty() and not furniture.has(id), "%s has an ID of its own: '%s'" % [node.get_path(), id])
 		furniture[id] = true
 	found.merge(furniture)
-	check(main.district.get_spawn_points().size() == get_tree().get_node_count_in_group(&"zombies"), "every spawn point is used at most")
+	check(main.district.get_spawn_points().filter(func(point: SpawnPoint) -> bool: return point.is_start).size() == get_tree().get_node_count_in_group(&"zombies"), "every spawn point is used at most")
 	var known := FileAccess.get_file_as_string(IDS).split("\n", false)
 	for id in known:
 		check(found.has(id), "'%s' is gone. Players would lose what they did to it. If that is intended, update entity_ids.txt" % id)
@@ -329,6 +329,7 @@ func test_the_world_can_grow_between_versions() -> void:
 	var main := await start_game()
 	var data := _through_json(SessionState.capture(main))
 	data.zombies.erase("walker@14.50,20.60")                 # a spawn point the save does not know
+	data.world.population.points.erase("walker@14.50,20.60")
 	data.doors.clear()
 	data.containers["old_cupboard@1.00,1.00"] = {items = []}      # furniture that no longer exists
 	data.player.inventory.items.append({id = "bandage", count = 1.0, x = 0.0, y = 0.0})        # overlapping

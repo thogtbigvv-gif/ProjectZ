@@ -46,6 +46,7 @@ var _is_over := false
 @onready var card: StoryCard = $StoryCard
 @onready var story: Story = $Story
 @onready var home_watch: HomeWatch = $HomeWatch
+@onready var population: Population = $Population
 @onready var debug: DebugOverlay = $Debug
 @onready var menu: GameMenu = $GameMenu
 
@@ -54,6 +55,7 @@ func _ready() -> void:
 	DeviceSettings.load_file()
 	get_window().size_changed.connect(func() -> void: ScreenArea.use_whole_pixels(get_window()))
 	ScreenArea.use_whole_pixels(get_window())
+	population.spawn = spawn_zombie
 	inventory_screen.drop_requested.connect(drop_item)
 	inventory_screen.notice.connect(notices.show_toast)
 	inventory_screen.visibility_toggled.connect(func(is_open: bool) -> void:
@@ -162,6 +164,7 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	SandboxSettings.active = settings
 	clock.load_state({})                 # the rooms of the district begin as cold as it is outside
 	weather.load_state({})
+	population.load_state({})
 	EntityId.next_number = 1
 	district = district_scene.instantiate() as District
 	district.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -471,7 +474,7 @@ func _put_down(stack: ItemStack) -> void:
 
 func _spawn_zombies() -> void:
 	for point in district.get_spawn_points():
-		if point.is_wanted():
+		if point.is_wanted() and population.count() < SandboxSettings.active.zombie_maximum:
 			spawn_zombie(point.position, point.config, point.entity_id)
 
 
@@ -481,6 +484,7 @@ func spawn_zombie(at: Vector2, config: ZombieConfig, id := &"") -> Zombie:
 	zombie.entity_id = id if not id.is_empty() else EntityId.create("zombie")
 	zombie.position = at
 	district.sorted.add_child(zombie)
+	zombie.died.connect(population.remember)
 	return zombie
 
 

@@ -17,27 +17,27 @@ count_max = 2
 [sub_resource type="Resource" id="entry_bandage"]
 script = ExtResource("entry")
 item = ExtResource("bandage")
-weight = 3.0
+weight = 2.5
 count_max = 2
 
 [sub_resource type="Resource" id="entry_painkillers"]
 script = ExtResource("entry")
 item = ExtResource("painkillers")
-weight = 3.0
+weight = 2.5
 
 [sub_resource type="Resource" id="entry_antiseptic"]
 script = ExtResource("entry")
 item = ExtResource("antiseptic")
-weight = 4.0
+weight = 3.0
 
 [sub_resource type="Resource" id="entry_first_aid_kit"]
 script = ExtResource("entry")
 item = ExtResource("first_aid_kit")
-weight = 3.0
+weight = 2.0
 
 [resource]
 script = ExtResource("table")
 empty_chance = 0.2
 rolls_min = 1
-rolls_max = 3
+rolls_max = 2
 entries = Array[ExtResource("entry")]([SubResource("entry_rag"), SubResource("entry_bandage"), SubResource("entry_painkillers"), SubResource("entry_antiseptic"), SubResource("entry_first_aid_kit")])

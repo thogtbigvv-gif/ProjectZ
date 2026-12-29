@@ -19,6 +19,8 @@ static var active := SandboxSettings.new()
 @export var world_seed := 1990
 @export_range(0.25, 2.0) var loot_amount := 1.0
 @export_range(0.0, 2.0) var zombie_amount := 1.0
+## Never more of them at once, however many days have passed. Not on the new-game screen.
+@export_range(0, 200) var zombie_maximum := 32
 @export_range(0.5, 2.0) var zombie_toughness := 1.0
 ## How long a day of 24 hours lasts, in real minutes.
 @export_range(5.0, 1440.0) var day_minutes := 60.0
@@ -41,7 +43,7 @@ func seed_for(id: String) -> int:
 
 
 func to_dict() -> Dictionary:
-	return {world_seed = world_seed, loot_amount = loot_amount, zombie_amount = zombie_amount, zombie_toughness = zombie_toughness,
+	return {world_seed = world_seed, loot_amount = loot_amount, zombie_amount = zombie_amount, zombie_maximum = zombie_maximum, zombie_toughness = zombie_toughness,
 		day_minutes = day_minutes, cold = cold, needs_rate = needs_rate}
 
 
@@ -50,6 +52,7 @@ static func from_dict(data: Dictionary) -> SandboxSettings:
 	settings.world_seed = int(data.get("world_seed", settings.world_seed))
 	settings.loot_amount = clampf(data.get("loot_amount", 1.0), 0.25, 2.0)
 	settings.zombie_amount = clampf(data.get("zombie_amount", 1.0), 0.0, 2.0)
+	settings.zombie_maximum = clampi(int(data.get("zombie_maximum", settings.zombie_maximum)), 0, 200)
 	settings.zombie_toughness = clampf(data.get("zombie_toughness", 1.0), 0.5, 2.0)
 	settings.day_minutes = clampf(data.get("day_minutes", 60.0), 5.0, 1440.0)
 	settings.cold = clampf(data.get("cold", 1.0), 0.0, 2.0)

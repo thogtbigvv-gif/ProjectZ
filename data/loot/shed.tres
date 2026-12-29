@@ -32,12 +32,12 @@ count_max = 3
 [sub_resource type="Resource" id="entry_axe"]
 script = ExtResource("entry")
 item = ExtResource("axe")
-weight = 2.5
+weight = 1.8
 
 [sub_resource type="Resource" id="entry_hammer"]
 script = ExtResource("entry")
 item = ExtResource("hammer")
-weight = 2.0
+weight = 1.5
 
 [sub_resource type="Resource" id="entry_frozen_buuz"]
 script = ExtResource("entry")
@@ -54,7 +54,7 @@ count_max = 2
 [sub_resource type="Resource" id="entry_crowbar"]
 script = ExtResource("entry")
 item = ExtResource("crowbar")
-weight = 1.5
+weight = 1.2
 
 [sub_resource type="Resource" id="entry_winter_deel"]
 script = ExtResource("entry")
@@ -74,19 +74,19 @@ weight = 1.0
 [sub_resource type="Resource" id="entry_nails"]
 script = ExtResource("entry")
 item = ExtResource("nails")
-weight = 3.0
+weight = 2.5
 count_max = 3
 
 [sub_resource type="Resource" id="entry_sheet_metal"]
 script = ExtResource("entry")
 item = ExtResource("sheet_metal")
-weight = 3.0
+weight = 2.0
 count_max = 2
 
 [sub_resource type="Resource" id="entry_felt"]
 script = ExtResource("entry")
 item = ExtResource("felt")
-weight = 4.0
+weight = 3.0
 count_max = 2
 
 [sub_resource type="Resource" id="entry_wire"]

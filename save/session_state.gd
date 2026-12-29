@@ -16,7 +16,7 @@ static func capture(main: Main) -> Dictionary:
 		corpses = _collect(main, &"corpses"),
 		piles = _collect(main, &"ground_piles"),
 		doors = _collect(main, &"doors"),
-		world = {clock = main.clock.save_state(), weather = main.weather.save_state()},
+		world = {clock = main.clock.save_state(), weather = main.weather.save_state(), population = main.population.save_state()},
 		rooms = _collect(main, &"room_climates"),
 		fires = {},
 		windows = {},
@@ -51,6 +51,7 @@ static func restore(main: Main, data: Dictionary) -> void:
 	EntityId.next_number = int(data.get("next_id", 1))
 	main.clock.load_state(data.world.get("clock", {}))
 	main.weather.load_state(data.world.get("weather", {}))
+	main.population.load_state(data.world.get("population", {}))
 	# What was built brings containers, traps and stronger doors with it, so it comes first.
 	main.story.load_state(data.get("story", {}))
 	var home := Home.find(main)
@@ -66,11 +67,14 @@ static func restore(main: Main, data: Dictionary) -> void:
 		var corpse := Corpse.create(_config(data.corpses[id]), 0, StringName(id))
 		main.district.sorted.add_child(corpse)
 		corpse.load_state(data.corpses[id])
+		if not data.world.has("population"):     # from before anybody kept count: as if they had just fallen
+			main.population.remember(corpse)
 	# Containers include those of piles and corpses, so these must exist by now.
 	for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
 		var id := EntityId.of(container)
 		if data.containers.has(id):
 			container.load_state(data.containers[id])
+	LootPlace.decide_all(main.get_tree())
 	for furniture: Breakable in main.get_tree().get_nodes_in_group(&"furniture"):
 		furniture.load_state(data.furniture.get(EntityId.of(furniture), {}))
 	for pile: GroundPile in main.get_tree().get_nodes_in_group(&"ground_piles"):
@@ -95,9 +99,11 @@ static func restore(main: Main, data: Dictionary) -> void:
 	for id: String in data.zombies:
 		var state: Dictionary = data.zombies[id]
 		main.spawn_zombie(SaveFile.unpack_point(state.get("position")), _config(state), StringName(id)).load_state(state)
-	# A spawn point that is neither alive nor dead in the save is new in this version.
+	# A spawn point that is neither known nor alive nor dead in the save is new in this version.
+	# Nobody shall wake up beside one: those that would be too close come later, like all others.
 	for point in main.district.get_spawn_points():
-		if point.is_wanted() and not data.zombies.has(String(point.entity_id)) and not data.corpses.has(Corpse.id_for(point.entity_id)):
+		if point.is_wanted() and main.population.count() < SandboxSettings.active.zombie_maximum and not main.population.knows(point) and not data.zombies.has(String(point.entity_id)) and not data.corpses.has(Corpse.id_for(point.entity_id)) \
+				and Iso.distance(point.position, main.player.position) > main.population.config.keep_away_m:
 			main.spawn_zombie(point.position, point.config, point.entity_id)
 
 

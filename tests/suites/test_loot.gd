@@ -24,6 +24,18 @@ func _tally(id: String, worlds := 400, amount := 1.0) -> Dictionary:
 	return result
 
 
+## What somebody finds who opens `container` in the world of the active settings.
+func _look_into(container: LootContainer) -> Array[ItemStack]:
+	container._grid = null
+	return container.get_grid().stacks
+
+
+func _get_containers() -> Array[LootContainer]:
+	var result: Array[LootContainer] = []
+	result.assign(get_tree().get_nodes_in_group(&"containers"))
+	return result
+
+
 # --- tables -----------------------------------------------------------------------------------
 
 func test_every_table_is_sound() -> void:
@@ -115,19 +127,17 @@ func test_a_place_can_have_its_own_loot() -> void:
 ## Water and food for how many days? Averages over many worlds.
 func test_the_district_is_worth_a_few_days() -> void:
 	var main := await start_game()
-	var containers := get_tree().get_nodes_in_group(&"containers")
+	var containers := _get_containers()
 	const WORLDS := 60
 	var total := {}
 	var weapons := 0.0
 	var first := {}
 	for world in WORLDS:
 		SandboxSettings.active.world_seed = world
-		for container: LootContainer in containers:
-			var rng := RandomNumberGenerator.new()
-			rng.seed = SandboxSettings.active.seed_for(EntityId.of(container))
-			for stack in container.get_loot().roll(rng, container.stock):
+		for container in containers:
+			for stack in _look_into(container):
 				total[stack.item.id] = total.get(stack.item.id, 0.0) + float(stack.count) / WORLDS
-				weapons += float(stack.item.category == ItemDefinition.Category.WEAPON) / WORLDS
+				weapons += float(stack.item.category == ItemDefinition.Category.WEAPON and stack.item.id != &"wooden_plank") / WORLDS   # those are for building
 				first[stack.item.id] = true
 	var food := 0.0
 	var water := 0.0
@@ -152,14 +162,14 @@ func test_the_district_is_worth_a_few_days() -> void:
 	cooked /= 185.0
 	water /= 200.0
 	var medicine: float = total[&"bandage"] + total[&"painkillers"] + total[&"antiseptic"] + total[&"first_aid_kit"]
-	print("        the district holds food for %.1f days, cooked %.1f, water for %.1f; medicine %.1f (first aid kits %.2f), weapons %.1f (axes %.2f), firewood %.0f" % [
-			food, food + cooked, water, medicine, total[&"first_aid_kit"], weapons, total.get(&"axe", 0.0), total[&"firewood"]])
+	print("        the district holds food for %.1f days, cooked %.1f, water for %.1f; medicine %.1f (first aid kits %.2f), weapons %.1f (axes %.2f), planks %.0f, firewood %.0f" % [
+			food, food + cooked, water, medicine, total[&"first_aid_kit"], weapons, total.get(&"axe", 0.0), total[&"wooden_plank"], total[&"firewood"]])
 	check(food > 6.0 and food < 11.0, "food for %.1f days for two" % food)
 	check(food + cooked > 10.0 and food + cooked < 18.0, "%.1f if one cooks" % (food + cooked))
 	check(water > 1.0 and water < 4.0, "water for %.1f days" % water)
 	check(water < food, "water runs out first, and then snow has to be melted")
 	check(medicine > 4.0 and medicine < 10.0 and total[&"first_aid_kit"] < 1.0, "medicine is precious: %.1f" % medicine)
-	check(weapons > 8.0 and weapons < 20.0 and total.get(&"axe", 0.0) < 1.0, "weapons can be found, good ones rarely: %.1f, %.2f axes" % [weapons, total.get(&"axe", 0.0)])
+	check(weapons > 6.0 and weapons < 12.0 and total.get(&"axe", 0.0) < 1.0, "weapons can be found, good ones rarely: %.1f, %.2f axes" % [weapons, total.get(&"axe", 0.0)])
 	check(main.district != null and first.size() >= ItemDatabase.get_all().size() - 4, "almost everything can be found somewhere: %d kinds" % first.size())
 
 
@@ -359,18 +369,14 @@ func test_no_signs_over_a_fight() -> void:
 
 ## Luck decides what one finds first, never whether the house can be made to hold.
 func test_every_world_has_what_the_house_needs() -> void:
-	var tables: Array[LootTable] = []
-	var main := await start_game()
-	for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
-		tables.append(container.get_loot())
+	await start_game()
 	const WORLDS := 60
 	var all := 0
 	for world in WORLDS:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 100 + world
+		SandboxSettings.active.world_seed = 100 + world
 		var there: Dictionary[StringName, int] = {}
-		for table in tables:
-			for stack in table.roll(rng):
+		for container in _get_containers():
+			for stack in _look_into(container):
 				there[stack.item.id] = there.get(stack.item.id, 0) + stack.count
 		check(there.get(&"felt", 0) >= 4 and there.get(&"sheet_metal", 0) >= 2, "world %d: %s felt, %s metal" % [world, there.get(&"felt", 0), there.get(&"sheet_metal", 0)])
 		all += int(there.get(&"felt", 0) >= 6 and there.get(&"sheet_metal", 0) >= 4)

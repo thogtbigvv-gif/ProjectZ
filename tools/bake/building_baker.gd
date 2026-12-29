@@ -65,6 +65,7 @@ func bake(plan: Dictionary, path: String) -> bool:
 	for item: Array in plan.get("fixtures", []):
 		_place(fixtures, item[0], Iso.tile_to_screen(Vector2(item[1], item[2])))
 	_furnish(root, plan)
+	add_places(root, plan)
 	_add_upgrades(root, plan)
 	_add_spots(root, plan)
 	var doors := _group(root, "Doors")
@@ -130,6 +131,7 @@ func bake_ger(plan: Dictionary, path: String) -> bool:
 		shape.polygon = points
 		BakeUtil.add(walls, shape, "Wall")
 	_furnish(root, plan)
+	add_places(root, plan)
 	var at := (RADIUS + 0.12) / Iso.TILE_SIDE_M
 	var door := _place(_group(root, "Doors"), "door_ger_" + plan.door, Iso.tile_to_screen(Vector2(-0.5, at) if plan.door == "n" else Vector2(at, -0.5))) as Door
 	door.entity_id = &"door"
@@ -380,6 +382,15 @@ func _furnish(root: Node, plan: Dictionary) -> void:
 		var prop := _place(furniture, item[0], Iso.tile_to_screen(Vector2(item[1], item[2]))) as Prop
 		prop.entity_id = EntityId.at(item[0], Vector2(item[1], item[2]))
 		stock_up(prop, item)
+
+
+static func add_places(root: Node, plan: Dictionary) -> void:
+	for item: Array in plan.get("places", []):
+		var place := LootPlace.new()
+		place.id = StringName(item[0])
+		place.kind = load("res://data/places/%s.tres" % item[1]) as LootPlaceKind
+		place.areas.assign(item[2])
+		BakeUtil.add(root, place, "Place" + (item[0] as String).to_pascal_case())
 
 
 ## `how` is "locked" or "boarded"; for `bolt_side` see Door.

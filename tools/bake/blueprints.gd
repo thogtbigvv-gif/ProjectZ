@@ -15,6 +15,8 @@ extends RefCounted
 ##             For a "note" the 4th is the translation key of its text
 ##   doors     [style, axis, x, y, "locked" | "boarded", side it can be unbolted from];
 ##             the last two are optional, see Door
+##   places    [name, kind, areas]: which containers share a fate, see LootPlace. The kind is
+##             the name of a file in data/places/, no areas mean all the rest
 ##
 ## Things that remember something - containers, doors, windows, fires, zombies - are known
 ## to saved games by what they are and where they stand. Do not move those.
@@ -50,6 +52,7 @@ static func apartment_block() -> Dictionary:
 		doors = [["steel", "n", 6, 6], ["wood", "w", 6, 4], ["wood", "w", 8, 4], ["wood", "n", 1, 3], ["wood", "n", 9, 3],
 			["wood", "n", 5, 5], ["wood", "n", 11, 4], ["wood", "n", 6, 2, "boarded"]],
 		fixtures = [["canopy_n", 6, 6], ["sign_block", 14, 3]],
+		places = [["west", "house", [Rect2i(0, 0, 6, 6)]], ["east", "house", [Rect2i(8, 0, 6, 6)]], ["caretaker", "cache", [Rect2i(6, 0, 2, 2)]]],
 		furniture = [
 			# West: a family that left in a hurry. The door stood open, so others have been here.
 			["bed_y", 5.45, 1.05], ["cabinet_x", 3.75, 0.3, "sideboard", 0.8], ["fridge", 0.35, 0.35, "", 0.8], ["kitchen_cabinet_x", 1.4, 0.32, "", 0.8], ["wardrobe_y", 3.27, 1.75], ["table", 1.6, 1.75], ["stove", 2.55, 0.4],
@@ -82,10 +85,11 @@ static func corner_shop() -> Dictionary:
 		# Both ways into the stock are locked; from inside a hand is enough.
 		doors = [["steel", "n", 3, 5], ["wood", "n", 2, 2, "locked", -1], ["steel", "n", 5, 0, "locked", 1]],
 		fixtures = [["sign_shop", 1, 5], ["sign_bread", 7, 3]],
+		places = [["sales", "shop", [Rect2i(0, 2, 7, 3)]], ["back", "cache", [Rect2i(0, 0, 7, 2)]]],
 		furniture = [
 			# The sales floor was plundered in the first days, the rooms behind it less so.
 			["shelf_x", 0.9, 2.3, "", 0.6], ["shelf_x", 4.6, 2.3, "shop_drinks", 0.6], ["shelf_x", 5.7, 2.3, "shop_household", 0.7], ["shelf_y", 0.45, 3.6, "", 0.5], ["shelf_y", 2.0, 3.75, "shop_drinks", 0.5],
-			["counter_y", 5.4, 4.02], ["crates", 0.6, 0.6, "shop_stock"], ["crates", 3.2, 0.7, "shop_stock"], ["shelf_x", 2.0, 0.3, "shop_household"], ["washstand", 6.6, 0.24], ["medical_cabinet_x", 4.42, 0.26, "medical_shop"], ["fireplace", 3.58, 2.33],
+			["counter_y", 5.4, 4.02], ["crates", 0.6, 0.6, "shop_stock"], ["crates", 3.2, 0.7, "shop_stock"], ["shelf_x", 2.0, 0.3, "shop_household"], ["washstand", 6.6, 0.24, "", 0.6], ["medical_cabinet_x", 4.42, 0.26, "medical_shop", 0.6], ["fireplace", 3.58, 2.33],
 			["note", 4.75, 3.35, "NOTE_SHOP"], ["mattress", 5.86, 1.55],
 		],
 	}
@@ -103,9 +107,49 @@ static func garages() -> Dictionary:
 		front_n = ["gate", "gate", "door", "solid", "gate", "gate", "door", "solid"],
 		front_w = ["solid", "solid", "solid", "solid"],
 		doors = [["steel", "n", 2, 4], ["steel", "n", 6, 4, "locked", -1]],
+		places = [["workshop", "workshop", [Rect2i(0, 0, 4, 4)]], ["store", "cache", [Rect2i(4, 0, 4, 4)]]],
 		furniture = [
 			["car_red_y", 0.76, 1.95], ["workbench", 2.75, 0.3], ["fire_barrel", 3.6, 1.35], ["mattress", 3.22, 2.45], ["note", 2.2, 1.6, "NOTE_GARAGE"],
 			["shelf_x", 4.75, 0.3, "garage_shelf"], ["shelf_x", 5.85, 0.3, "garage_shelf"], ["woodpile", 7.05, 0.42], ["coal_bin", 7.4, 2.1], ["crates", 4.7, 1.9],
+		],
+	}
+
+
+## The settlement's clinic: a waiting room, and behind a locked door what everybody would want.
+static func clinic() -> Dictionary:
+	return {
+		size = Vector2i(4, 3), storeys = 1, skin = "home", holds_warmth_for = 90.0,
+		rooms = [
+			{rect = Rect2i(0, 0, 2, 3), skin = "store", floor = "lino"},
+			{rect = Rect2i(2, 0, 2, 3), skin = "store", floor = "lino"},
+		],
+		openings = {"n 0 0": "window", "w 2 1": "door"},
+		front_n = ["window", "door", "solid", "window"],
+		front_w = ["solid", "solid", "solid"],
+		doors = [["wood", "n", 1, 3], ["wood", "w", 2, 1, "locked", 1]],
+		fixtures = [["sign_clinic", 0, 3]],
+		places = [["clinic", "clinic", []]],
+		furniture = [
+			["desk_x", 0.6, 0.27, "clinic_desk"], ["washstand", 1.62, 0.24, "", 0.6], ["chair_y", 0.24, 1.4], ["chair_y", 0.24, 1.9], ["chair_y", 0.24, 2.4],
+			["medical_cabinet_x", 2.42, 0.26, "clinic_cabinet"], ["medical_cabinet_x", 3.2, 0.26, "clinic_cabinet"], ["crates", 3.55, 1.5, "clinic_stock"], ["bed_x", 3.2, 2.62],
+		],
+	}
+
+
+## At the end of the driveway: what the shop and the builders ordered before winter.
+static func warehouse() -> Dictionary:
+	return {
+		size = Vector2i(5, 4), storeys = 1, skin = "garage", holds_warmth_for = 60.0,
+		rooms = [{rect = Rect2i(0, 0, 5, 4), skin = "garage", floor = "screed"}],
+		openings = {"w 0 2": "window"},
+		front_n = ["gate", "gate", "door", "solid", "solid"],
+		front_w = ["solid", "window", "solid", "solid"],
+		doors = [["steel", "n", 2, 4, "locked", -1]],
+		fixtures = [["sign_warehouse", 0, 4]],
+		places = [["hall", "warehouse", []]],
+		furniture = [
+			["shelf_x", 0.75, 0.3, "warehouse_shelf"], ["shelf_x", 1.85, 0.3, "warehouse_shelf"], ["shelf_x", 2.95, 0.3, "warehouse_goods"], ["crates", 4.4, 0.45, "warehouse_goods"],
+			["crates", 4.45, 1.75, "warehouse_materials"], ["crates", 4.45, 2.55, "warehouse_materials"], ["woodpile", 0.85, 1.9, "warehouse_timber"], ["barrel", 4.65, 3.6], ["barrel", 0.3, 3.0],
 		],
 	}
 
@@ -164,16 +208,16 @@ static func family_house() -> Dictionary:
 static func gers() -> Dictionary:
 	return {
 		# Left in good order: they meant to come back.
-		ger_a = {look = "a", door = "n", furniture = [["ger_stove", 0, 0], ["bed_y", -1.13, 0.1], ["bed_y", 1.13, 0.1], ["cabinet_x", 0, -1.42],
+		ger_a = {look = "a", door = "n", places = [["ger", "house", []]], furniture = [["ger_stove", 0, 0], ["bed_y", -1.13, 0.1], ["bed_y", 1.13, 0.1], ["cabinet_x", 0, -1.42],
 			["ger_shelf_x", -0.86, -1.1], ["nightstand", 0.86, -1.1], ["note", 0.45, 0.95, "NOTE_GER"]]},
 		# A driver's home, half packed.
-		ger_b = {look = "b", door = "w", furniture = [["ger_stove", 0, 0], ["bed_x", -0.1, -1.08], ["bed_x", -0.1, 1.08], ["cabinet_y", -1.42, 0],
+		ger_b = {look = "b", door = "w", places = [["ger", "house", []]], furniture = [["ger_stove", 0, 0], ["bed_x", -0.1, -1.08], ["bed_x", -0.1, 1.08], ["cabinet_y", -1.42, 0],
 			["ger_shelf_y", -1.1, -0.86, "", 0.6], ["crates", 1.02, -0.72, "moving_box"]]},
 		# Ransacked. Somebody slept on the floor since.
-		ger_c = {look = "a", door = "n", furniture = [["ger_stove", 0, 0], ["bed_y", -1.13, 0.1], ["cabinet_x", 0, -1.42, "", 0.4],
+		ger_c = {look = "a", door = "n", places = [["ger", "house", []]], furniture = [["ger_stove", 0, 0], ["bed_y", -1.13, 0.1], ["cabinet_x", 0, -1.42, "", 0.4],
 			["ger_shelf_x", 0.86, -1.1, "", 0.3], ["mattress", 0.95, 0.55]]},
 		# Nailed up from the outside. They had everything they needed for the winter but time.
-		ger_d = {look = "b", door = "w", lock = "boarded", furniture = [["ger_stove", 0, 0], ["woodpile", 0.1, -1.12], ["bed_x", -0.1, 1.08], ["cabinet_y", -1.42, 0, "", 1.4],
+		ger_d = {look = "b", door = "w", lock = "boarded", places = [["ger", "cache", []]], furniture = [["ger_stove", 0, 0], ["woodpile", 0.1, -1.12], ["bed_x", -0.1, 1.08], ["cabinet_y", -1.42, 0, "", 1.4],
 			["ger_shelf_y", -1.1, -0.86, "", 1.4], ["ger_shelf_y", -1.1, 0.86, "", 1.4], ["note", 0.85, 0.15, "NOTE_NAILED"]]},
 		# Somebody is at home, and does not open.
 		ger_e = {look = "a", door = "n", lock = "sealed", furniture = []},
@@ -212,7 +256,9 @@ static func test_district() -> Dictionary:
 		],
 		## [scene, x, y, name in saved games if it is not that of the scene]
 		buildings = [["apartment_block", 3, 4], ["corner_shop", 27, 10], ["ger_a", 5.6, 32.4], ["ger_b", 14.6, 33.0], ["ger_c", 35.4, 30.0, "ger_a"], ["ger_d", 33.8, 35.4, "ger_b"],
-			["garages", 29, 2], ["family_house", 43, 27], ["ger_e", 49.4, 12.2]],
+			["garages", 29, 2], ["family_house", 43, 27], ["ger_e", 49.4, 12.2], ["clinic", 38.9, 13.5], ["warehouse", 18, 1]],
+		## Like those of a building, for all that stands outdoors. In their own yard the family knows what there is.
+		places = [["yard", "own", [Rect2i(42, 26, 12, 12)]], ["street", "street", []]],
 		## [axis, x, y, length, tile]: n runs along +x, w runs along +y. Later ones replace
 		## earlier ones, which is how a gap gets into a fence.
 		fences = [
@@ -275,7 +321,7 @@ static func test_district() -> Dictionary:
 			["road_block", 1.0, 20.0], ["road_block", 1.2, 22.0], ["road_block", 54.8, 20.2], ["road_block", 54.6, 21.9], ["road_block", 24.0, 38.8], ["road_block", 26.0, 38.6],
 		],
 		## Tyre tracks: [axis, x, y, length]
-		tracks = [["x", -20, 19, 34], ["x", 8, 22, 13], ["x", 29, 22, 31], ["y", 23, 26, 34], ["y", 21, 9, 10], ["y", 52, 23, 3], ["x", 34, 22, 20]],
+		tracks = [["x", -20, 19, 34], ["x", 8, 22, 13], ["x", 29, 22, 31], ["y", 23, 26, 34], ["y", 21, 9, 10], ["y", 52, 23, 3], ["x", 34, 22, 20], ["y", 20, 5, 4], ["y", 21, 5, 4]],
 		decals = [
 			["steps_y", 9, 11], ["steps_y", 9, 13], ["steps_x", 13, 12], ["blood_drag", 8, 10], ["blood", 7, 10], ["blood", 17, 20], ["blood_drag", 18, 20],
 			["litter", 14, 15], ["litter", 29, 15], ["litter", 33, 16], ["litter", 10, 18], ["rubble", 36, 21], ["manhole", 12, 20], ["manhole", 24, 26], ["blood", 32, 13],
@@ -285,11 +331,22 @@ static func test_district() -> Dictionary:
 			["steps_y", 52, 27], ["steps_y", 52, 29], ["steps_y", 51, 30], ["steps_x", 40, 35], ["steps_x", 43, 35], ["steps_y", 48, 14], ["litter", 50, 22],
 		],
 		player = Vector2(4.35 + 43.0, 4.4 + 27.0),
-		# Needed zombie_amount -> places. Each level adds to the ones before it.
+		# Needed zombie_amount -> places. Each level adds to the ones before it. Do not move them.
 		zombies = {
 			0.25: [Vector2(14.5, 20.6), Vector2(33.5, 7.8), Vector2(8.2, 34.6), Vector2(24.6, 33.0), Vector2(31.8, 32.6)],
 			# The last of these is behind a nailed door.
-			1.0: [Vector2(36.5, 21.0), Vector2(23.5, 4.5), Vector2(15.6, 30.5), Vector2(3.0, 22.5), Vector2(34.45, 35.75), Vector2(47.0, 4.4)],
-			1.5: [Vector2(25.0, 28.0), Vector2(37.0, 14.5), Vector2(36.8, 36.8), Vector2(15.5, 37.2), Vector2(28.0, 21.5), Vector2(24.0, 11.0), Vector2(37.5, 2.5), Vector2(41.0, 23.0)],
+			1.0: [Vector2(36.5, 21.0), Vector2(23.5, 4.5), Vector2(15.6, 30.5), Vector2(3.0, 22.5), Vector2(34.45, 35.75), Vector2(47.0, 4.4), Vector2(39.9, 15.4)],
+			1.5: [Vector2(25.0, 28.0), Vector2(37.0, 14.5), Vector2(36.8, 36.8), Vector2(15.5, 37.2), Vector2(28.0, 21.5), Vector2(24.0, 11.0), Vector2(37.5, 2.5), Vector2(41.0, 23.0), Vector2(20.4, 3.4)],
 		},
+		# Where others may turn up later, besides the places above. See Population.
+		arrivals = [
+			# The ends of the roads, and out of the forest
+			Vector2(0.8, 18.2), Vector2(0.9, 23.6), Vector2(55.3, 18.2), Vector2(55.3, 21.4), Vector2(22.6, 39.3), Vector2(27.6, 39.3),
+			Vector2(41.0, 0.9), Vector2(49.0, 0.9), Vector2(55.2, 7.6), Vector2(20.0, 0.5), Vector2(1.2, 1.4), Vector2(0.8, 12.8), Vector2(36.4, 39.2),
+			# Streets and yards
+			Vector2(9.0, 22.6), Vector2(12.0, 18.4), Vector2(10.0, 14.2), Vector2(18.4, 16.4), Vector2(21.6, 7.0), Vector2(27.6, 8.4), Vector2(33.0, 8.6), Vector2(29.0, 20.4),
+			Vector2(36.6, 16.6), Vector2(41.4, 10.4), Vector2(25.0, 31.4), Vector2(4.4, 30.0), Vector2(16.8, 35.4), Vector2(35.9, 27.9), Vector2(48.6, 7.4),
+			# Houses, if a door stands open: the stairs, both flats, the shop, the workshop, the gers
+			Vector2(10.0, 8.6), Vector2(5.6, 8.4), Vector2(13.6, 8.6), Vector2(30.6, 13.8), Vector2(31.2, 4.2), Vector2(6.0, 33.4), Vector2(15.4, 33.2),
+		],
 	}

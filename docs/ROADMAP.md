@@ -157,6 +157,18 @@ After an [audit](CHARACTER_DETAILS.md). Nothing about the rules has changed; wha
 - **Exhausted, badly hurt or tired** he stands differently, and he limps when he is slower for it.
 - **The figure** has hair, ears, eyes, cuffs and soles. His breath comes out of his mouth in every posture.
 
+## 0.7.0, scavenging and zombies that come back: done
+
+After a [plan](PHASE_7_PLAN.md) with measurements of 0.6.6. No new items, enemies, screens or sounds. The save format is the same.
+
+- **What is where:** food, clothes and household things in flats and gers, food and drinks in the shop, medicine in the new **clinic**, planks, felt and metal in the new **warehouse**.
+- **Every world is another one:** a flat can be untouched, searched or plundered, and one cannot tell from outside. What is behind a lock or boards is always worth it.
+- **Rare things feel rare:** others took the best first, what is left is in good condition, and no place holds the same lasting thing over and over.
+- **Zombies come back,** one at a time and over days, along the roads and out of the forest, a few more than before by the week, never above a maximum.
+- **What was cleared stays quiet** for more than a day and recovers slowly. A cleared house with its doors shut stays empty.
+- **Nobody appears** near the survivor, on the screen, in his line of sight, or at the house. That goes for those who were sent to the house, too: they walk now.
+- Bodies are covered by the snow after a few days, out of sight.
+
 ## Known gaps
 
 - Clothes and bags look the same new or worn, empty or full. Snow and dirt do not stick to anybody.
@@ -192,8 +204,9 @@ After an [audit](CHARACTER_DETAILS.md). Nothing about the rules has changed; wha
 - Nobody can climb through a broken window. Only the windows and doors of the family house can be repaired or boarded up.
 - Cold does nothing to zombies. A fire attracts them only at the family house.
 - Quitting in the middle of a sound, such as a burning stove, writes a "resources still in use" line to the log. It has no effect.
-- Zombies and loot do not come back. Zombies drift through the district, but a cleared one stays empty, and then every night is safe.
-- Worn clothes and bags are not drawn on the survivor. Weapons and the flashlight are.
+- Loot does not come back, on purpose. A settlement that has been searched to the last drawer holds no more food.
+- Newcomers among the zombies are one or the other of what exists: there is only the walker, and there are no hordes.
+- Whoever comes from the edge of the map appears there. It is out of sight, but nobody walks in from beyond it.
 - Zombies cannot open doors, only break them.
 - There is one save slot. After death the last save can be loaded, so death is not final.
 - No firearms, electricity or graphics settings. Crafting means cooking, repairs and the house; weapons and clothes cannot be made or mended.

@@ -5,10 +5,10 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.6.6, "The Beginning".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.7.0, "The Beginning".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
-So you go out: through flats, a shop, gers and garages, some of them looted before you, past zombies that hear you, search for you and
-call each other. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
+So you go out: through flats, a shop, a clinic, a warehouse, gers and garages, some of them looted before you, past zombies that hear you,
+search for you and call each other. What you clear stays quiet for a while, not for ever. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
 ordinary house into one that holds. The winter kills without a fire, and it does not only kill you.
 
 There is a story in it, told by the house, the radio and Nomin herself, up to the fourth chapter. Nothing is locked behind it: it stays a
@@ -25,6 +25,10 @@ sandbox. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
 | ![Stove](docs/screenshots/stove.png) | ![Work](docs/screenshots/work.png) |
 
 ![Courtyard](docs/screenshots/courtyard.png)
+
+| Medicine is in the clinic | Planks, felt and metal are in the warehouse |
+| --- | --- |
+| ![Clinic](docs/screenshots/clinic.png) | ![Warehouse](docs/screenshots/warehouse.png) |
 
 | Inside a flat | Inventory and a container |
 | --- | --- |
@@ -169,7 +173,7 @@ For a store release, create your own keystore and keep it out of the repository,
 ## Tests
 
 ```sh
-tests/run.sh                 # everything, one to two minutes
+tests/run.sh                 # everything, two to three minutes
 tests/run.sh zombie save     # some suites
 godot --path . tests/capture.tscn -- --out=/tmp/shots --only=shop,shove
 godot --path . --fixed-fps 60 --resolution 640x360 tests/film.tscn -- --out=/tmp/films --only=walk,axe
@@ -187,15 +191,15 @@ pictures of the survivor in motion.
 | `audio/` | Sound events, the `Sounds` autoload, ambience |
 | `components/` | Health, stamina, hunger and thirst, body temperature, held light, item use, animation, and what makes a thing usable (`Interactable`) |
 | `items/`, `inventory/` | What an item is, and the grids and equipment that hold them |
-| `data/` | Items, containers, loot tables, sounds, floors, weather, stoves, recipes and upgrades as `.tres` files; the story as JSON |
-| `loot/` | Containers and how they are filled |
+| `data/` | Items, containers, loot tables, kinds of places, the zombie population, sounds, floors, weather, stoves, recipes and upgrades as `.tres` files; the story as JSON |
+| `loot/` | Containers, the places they belong to, and how they are filled |
 | `combat/` | Damage formulas and melee blows |
 | `save/`, `game/` | The save file, the session snapshot, sandbox settings, stable IDs |
 | `entities/` | Player, sister, zombie and corpse; `*.tres` files hold their numbers |
 | `home/` | The family house: stores, stove, work, upgrades, traps, visitors |
 | `narrative/` | Facts, conditions, dialogue, chapters and events; what is said and when is in `data/story/` |
 | `camera/` | Follow camera with zoom and bounds |
-| `world/` | Tilesets, props, buildings, the test district; `climate/` time, weather and rooms, `lights/`, `heat/` stoves and fires, `footprints/` |
+| `world/` | Tilesets, props, buildings, the test district, who comes after those who fell (`Population`); `climate/` time, weather and rooms, `lights/`, `heat/` stoves and fires, `footprints/` |
 | `ui/` | HUD, inventory, menu, panels for sister, stove and work, conversations, touch controls, debug overlay, theme |
 | `locale/` | Texts: `ui.csv`, `items.csv` and `story.csv` |
 | `assets/prototype/` | Generated temporary art and sounds |

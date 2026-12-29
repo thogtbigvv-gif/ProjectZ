@@ -11,6 +11,7 @@ item = ExtResource("firewood")
 weight = 9.0
 count_min = 3
 count_max = 4
+may_repeat = true
 
 [sub_resource type="Resource" id="entry_wooden_plank"]
 script = ExtResource("entry")

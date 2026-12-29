@@ -12,7 +12,7 @@
 [sub_resource type="Resource" id="entry_felt"]
 script = ExtResource("entry")
 item = ExtResource("felt")
-weight = 4.0
+weight = 3.0
 
 [sub_resource type="Resource" id="entry_winter_deel"]
 script = ExtResource("entry")
@@ -33,7 +33,7 @@ count_max = 3
 [sub_resource type="Resource" id="entry_bandage"]
 script = ExtResource("entry")
 item = ExtResource("bandage")
-weight = 3.0
+weight = 2.0
 
 [sub_resource type="Resource" id="entry_wooden_plank"]
 script = ExtResource("entry")

@@ -1,8 +1,8 @@
 class_name LootContainer
 extends Interactable
 ## Something with items in it: furniture, a corpse, a pile on the ground. The contents
-## are decided when it is opened for the first time, from the world seed and its ID,
-## so an untouched container costs nothing and need not be saved.
+## are decided when it is opened for the first time, from the world seed, its ID and the
+## place it stands in, so an untouched container costs nothing and need not be saved.
 
 enum Room { UNKNOWN, FREE, WALL }
 
@@ -142,8 +142,16 @@ func load_state(state: Dictionary) -> void:
 
 
 func _fill() -> void:
+	for stack in _find_contents():
+		_grid.add(stack)                # what does not fit was never there
+
+
+## What stands in a flat or a street is decided together, see LootPlace.
+func _find_contents() -> Array[ItemStack]:
+	var place := LootPlace.of(self)
+	if place != null:
+		return place.get_contents(self)
 	var settings := SandboxSettings.active
 	var rng := RandomNumberGenerator.new()
 	rng.seed = settings.seed_for(EntityId.of(self))
-	for stack in get_loot().roll(rng, settings.loot_amount * stock):
-		_grid.add(stack)                # what does not fit was never there
+	return get_loot().roll(rng, settings.loot_amount * stock)

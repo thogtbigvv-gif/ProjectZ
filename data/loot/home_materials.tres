@@ -13,18 +13,19 @@ script = ExtResource("entry")
 item = ExtResource("wooden_plank")
 weight = 8.0
 count_max = 2
+may_repeat = true
 
 [sub_resource type="Resource" id="entry_nails"]
 script = ExtResource("entry")
 item = ExtResource("nails")
 weight = 5.0
-count_min = 2
-count_max = 3
+count_min = 3
+count_max = 4
 
 [sub_resource type="Resource" id="entry_felt"]
 script = ExtResource("entry")
 item = ExtResource("felt")
-weight = 4.0
+weight = 3.0
 count_max = 2
 
 [sub_resource type="Resource" id="entry_empty_bottle"]

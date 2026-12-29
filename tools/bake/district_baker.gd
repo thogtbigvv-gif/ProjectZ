@@ -21,6 +21,8 @@ func run(tree: SceneTree) -> bool:
 	var ok := _builder.bake(Blueprints.apartment_block(), BUILDINGS + "apartment_block.tscn")
 	ok = _builder.bake(Blueprints.corner_shop(), BUILDINGS + "corner_shop.tscn") and ok
 	ok = _builder.bake(Blueprints.garages(), BUILDINGS + "garages.tscn") and ok
+	ok = _builder.bake(Blueprints.clinic(), BUILDINGS + "clinic.tscn") and ok
+	ok = _builder.bake(Blueprints.warehouse(), BUILDINGS + "warehouse.tscn") and ok
 	ok = _builder.bake(Blueprints.family_house(), BUILDINGS + "family_house.tscn") and ok
 	var gers := Blueprints.gers()
 	for ger: String in gers:
@@ -59,6 +61,7 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 		BuildingBaker.add_upgrade_part(sorted, item)
 	for item: Array in plan.props:
 		BuildingBaker.stock_up(_place(sorted, PROPS + item[0] + ".tscn", Vector2(item[1], item[2])) as Prop, item)
+	BuildingBaker.add_places(root, plan)
 	_plant_surroundings(sorted, size, margin)
 	_boundary(root, size)
 	var start := Marker2D.new()
@@ -73,6 +76,13 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 			point.config = load(WALKER) as ZombieConfig
 			point.from_amount = amount
 			BakeUtil.add(points, point, "Walker")
+	for at: Vector2 in plan.arrivals:
+		var point := SpawnPoint.new()
+		point.position = Iso.tile_to_screen(at)
+		point.entity_id = EntityId.at("arrival", at)
+		point.config = load(WALKER) as ZombieConfig
+		point.is_start = false
+		BakeUtil.add(points, point, "Arrival")
 	tree.root.add_child(root)
 	await tree.physics_frame
 	nav.navigation_polygon = _bake_navigation(root, size)

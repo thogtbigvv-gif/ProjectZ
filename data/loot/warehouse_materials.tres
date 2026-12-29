@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/sheet_metal.tres" id="sheet_metal"]
+[ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
+[ext_resource type="Resource" path="res://data/items/nails.tres" id="nails"]
+[ext_resource type="Resource" path="res://data/items/wooden_plank.tres" id="wooden_plank"]
+[ext_resource type="Resource" path="res://data/items/wire.tres" id="wire"]
+[ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="duct_tape"]
+
+[sub_resource type="Resource" id="entry_sheet_metal"]
+script = ExtResource("entry")
+item = ExtResource("sheet_metal")
+weight = 3.5
+count_max = 2
+
+[sub_resource type="Resource" id="entry_felt"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+weight = 3.5
+count_max = 2
+
+[sub_resource type="Resource" id="entry_nails"]
+script = ExtResource("entry")
+item = ExtResource("nails")
+weight = 2.0
+count_min = 2
+count_max = 4
+
+[sub_resource type="Resource" id="entry_wooden_plank"]
+script = ExtResource("entry")
+item = ExtResource("wooden_plank")
+weight = 2.5
+
+[sub_resource type="Resource" id="entry_wire"]
+script = ExtResource("entry")
+item = ExtResource("wire")
+weight = 2.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_duct_tape"]
+script = ExtResource("entry")
+item = ExtResource("duct_tape")
+weight = 0.8
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.05
+rolls_min = 2
+rolls_max = 3
+entries = Array[ExtResource("entry")]([SubResource("entry_sheet_metal"), SubResource("entry_felt"), SubResource("entry_nails"), SubResource("entry_wooden_plank"), SubResource("entry_wire"), SubResource("entry_duct_tape")])

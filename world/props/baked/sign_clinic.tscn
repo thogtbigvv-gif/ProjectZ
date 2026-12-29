@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_p0eef"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/sign_clinic.png" id="2_5pe4g"]
+
+[node name="SignClinic" type="Node2D" unique_id=1796537666]
+y_sort_enabled = true
+script = ExtResource("1_p0eef")
+base_offset = Vector2(0, -136)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=825468481]
+position = Vector2(0, 57)
+texture = ExtResource("2_5pe4g")
+centered = false
+offset = Vector2(0, -136)

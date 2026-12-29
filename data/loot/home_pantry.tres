@@ -13,7 +13,7 @@
 script = ExtResource("entry")
 item = ExtResource("canned_peas")
 weight = 3.0
-count_max = 2
+count_max = 3
 
 [sub_resource type="Resource" id="entry_borts"]
 script = ExtResource("entry")
@@ -37,8 +37,8 @@ weight = 3.0
 script = ExtResource("entry")
 item = ExtResource("aaruul")
 weight = 3.0
-count_min = 2
-count_max = 4
+count_min = 3
+count_max = 5
 
 [sub_resource type="Resource" id="entry_canned_beef"]
 script = ExtResource("entry")

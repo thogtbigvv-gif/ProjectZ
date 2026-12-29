@@ -112,7 +112,7 @@ data/items/axe.tres (ItemDefinition: id, name, weight, size, stack, durability, 
 
 ## Loot
 
-A `LootContainer` is filled when it is opened for the first time, from the world seed and its own ID.
+A `LootContainer` is filled when it is opened for the first time, from the world seed, its own ID and the place it stands in.
 An untouched container costs no memory and need not be saved, and it holds the same things after loading.
 Each `LootContainerType` points to a `LootTable`; tables are data files.
 
@@ -121,6 +121,16 @@ Each `LootContainerType` points to a `LootTable`; tables are data files.
 - **How often** is a matter of the item: `ItemDefinition.rarity` scales its weight in every table (`LootTable.RARITY`).
 - **How much is left** is `stock`: 1 is untouched, 0.5 means that others were here first.
 - **What cannot be left to chance** is `certain`: added whatever the dice and the stock say. Felt and sheet metal are, in four tables, because the story asks for them. Chance goes first, so the rest of a world stays as it was.
+
+**Places.** Containers that belong together are one `LootPlace`: a flat, a sales floor, the rooms behind it, the clinic, the street (`places` in a blueprint). It decides
+what is in all of them at once, in an order that is another one in every world.
+
+- `LootPlaceKind` (`data/places/`) says how likely the place is untouched, searched or plundered. Whatever takes a tool to get into is of the kind `cache`, which is never plundered.
+- `LootOdds` changes the weights of a table while a place is being filled: rare things are likelier in an untouched place and nearly gone from a plundered one,
+  every further one of the same item is less likely, and lasting and rare things have a limit.
+- A table gives no line twice to one container, except those marked `may_repeat`, such as firewood.
+- Nothing about it is saved. When a game is loaded, `LootPlace.decide_all()` runs before broken furniture is taken away, or its neighbours would hold something else.
+- Corpses, things on the ground and the family's own cupboards belong to no place.
 
 **Doors** can be locked or boarded up (`["steel", "n", 5, 0, "locked", 1]` in a blueprint; the last number is the side with the bolt).
 From there a hand is enough. From the other side it takes a tool with `WeaponProperties.pries`, or blows that everybody hears.
@@ -131,6 +141,20 @@ that tell what happened somewhere and where something might be left; they save n
 
 `UsableProperties` is the common base of everything that is done with an item and takes a moment: eating, repairing, and turning
 one thing into another (`TransformProperties`, such as snow into water at a fire). Its `posture` says what the body does meanwhile.
+
+## Population
+
+`Population` (`world/population.gd`, a child of `Main`) replaces zombies that fell. It looks around every 15 game minutes, on `GameClock.ticked`, and costs nothing in between. Its numbers are in
+`data/population/settlement.tres` (`PopulationConfig`); the maximum is a rule of the game, `SandboxSettings.zombie_maximum`.
+
+- **How many:** as many as at the start and a few more every day, up to one and a half times as many, never above the maximum.
+- **When:** at most one per look. The more are missing, the likelier, with a pause in between, and never while somebody hunts the player.
+- **Where:** at a `SpawnPoint`. Those with `is_start` off are only for later. `get_chance()` is 0 at the house and its yard, in houses that are lived in, in closed buildings
+  (`RoomClimate.get_connected_rooms()` finds no way out), near the player, on the screen and in the line of sight. Otherwise it is lower where many are, and where somebody fell lately (`get_openness()`).
+- Those who come at the edge of the map get a `home` inside the settlement, so the usual roaming brings them in.
+- It decides, `Main.spawn_zombie()` creates. `Zombie.pass_time()` and `Shelter.lead_to()` ask it where nobody may turn up.
+- **Saved** in `world.population`: where somebody fell and when, and the spawn points of that version. A point the save does not know is new in the settlement, and its zombie stands there after loading,
+  unless that would be close to the player. A `Corpse` saves when it fell; the snow covers it after `lie_hours`, unless somebody left something in it.
 
 ## Sound
 
@@ -245,7 +269,7 @@ SisterCare: what he can do for her     SisterReport: how she is, in words
 - `HomeUpgrade` files say what an upgrade costs. `UpgradePart` nodes in the house show it, `Home.apply()` does what it does.
 - **The stove stands in a wall:** `HeatSourceType.wall_share` is what the rooms behind it get. Only the family's stove has it.
 - `HomeWatch` sends visitors: as in `SleepComponent`, one of the zombies that really are nearby comes and searches. How likely that is depends on smoke,
-  light, the hour, the weather and `Home.get_exposure()`. Nothing is spawned.
+  light, the hour, the weather and `Home.get_exposure()`. Nothing is spawned. If the player could see it turn up, it walks all the way from where it is.
 - `Trap` (nail boards, a line with bottles) and `Snare` are things in the yard with a state of their own. A trap has no owner: who steps into it learns nothing (`Zombie.receive_hit()` with `source` null), and
   `Zombie.recover()` sends it back to what it was doing.
 
@@ -435,6 +459,8 @@ Re-baking **overwrites** the baked scenes. Before editing one by hand, move it o
 | A sandbox setting | A property in `SandboxSettings`, also in `to_dict` and `from_dict`, and a row in `CHOICES` |
 | Something that is saved | An `entity_id`, `save_state()` and `load_state()`, and a group for `SessionState` |
 | A zombie type | New `ZombieConfig` `.tres`, then set it on a `SpawnPoint` |
+| A building with loot | `places` in its blueprint, with a kind from `data/places/`, and tables for its furniture |
+| A place where zombies may turn up | A point in `arrivals` of the district's blueprint. A test checks that it is free, reachable and away from the house |
 | Something usable | Add an `Interactable` child, choose its `gesture` and `arm_m`, connect `interacted`. If it takes a while, override `get_work_seconds()` |
 | Something breakable | Add a `HealthComponent` |
 | A sound | New `SoundEvent` `.tres` in `data/sounds/`, then `Sounds.play(id, position, self)`. Zombies hear it if `noise_m` is above 0 |

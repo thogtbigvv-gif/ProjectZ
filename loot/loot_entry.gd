@@ -11,3 +11,5 @@ extends Resource
 ## Only used for items that wear out.
 @export_range(0, 1) var condition_min := 0.4
 @export_range(0, 1) var condition_max := 1.0
+## A container holds this only once, in one or more pieces. A woodpile is nothing but wood.
+@export var may_repeat := false

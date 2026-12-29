@@ -757,6 +757,22 @@
    96
   ]
  },
+ "sign_clinic": {
+  "wall": "n",
+  "tiles": 4,
+  "origin": [
+   0,
+   79
+  ]
+ },
+ "sign_warehouse": {
+  "wall": "n",
+  "tiles": 4,
+  "origin": [
+   0,
+   79
+  ]
+ },
  "canopy_n": {
   "wall": "n",
   "origin": [

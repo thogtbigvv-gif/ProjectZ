@@ -14,7 +14,7 @@
 [sub_resource type="Resource" id="entry_painkillers"]
 script = ExtResource("entry")
 item = ExtResource("painkillers")
-weight = 3.0
+weight = 1.6
 
 [sub_resource type="Resource" id="entry_flashlight"]
 script = ExtResource("entry")
@@ -39,7 +39,7 @@ weight = 2.0
 [sub_resource type="Resource" id="entry_bandage"]
 script = ExtResource("entry")
 item = ExtResource("bandage")
-weight = 1.0
+weight = 0.4
 
 [sub_resource type="Resource" id="entry_battery"]
 script = ExtResource("entry")

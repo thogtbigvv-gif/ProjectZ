@@ -26,6 +26,8 @@
 [ext_resource type="PackedScene" path="res://entities/sister/sister.tscn" id="23"]
 [ext_resource type="Script" path="res://narrative/story.gd" id="24"]
 [ext_resource type="Script" path="res://home/home_watch.gd" id="25"]
+[ext_resource type="Script" path="res://world/population.gd" id="population"]
+[ext_resource type="Resource" path="res://data/population/settlement.tres" id="settlement"]
 [ext_resource type="PackedScene" path="res://ui/sister/sister_panel.tscn" id="26"]
 [ext_resource type="PackedScene" path="res://ui/home/stove_panel.tscn" id="27"]
 [ext_resource type="PackedScene" path="res://ui/home/work_panel.tscn" id="28"]
@@ -74,6 +76,11 @@ script = ExtResource("24")
 [node name="HomeWatch" type="Node" parent="."]
 process_mode = 1
 script = ExtResource("25")
+
+[node name="Population" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("population")
+config = ExtResource("settlement")
 
 [node name="Camera" type="Camera2D" parent="."]
 process_mode = 1

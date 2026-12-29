@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LootPlaceKind" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_place_kind.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"street"
+untouched = 0.8
+plundered = 1.4
+is_shared = false
+spread = 0.4
+repeat = 0.85
+most_lasting = 2
