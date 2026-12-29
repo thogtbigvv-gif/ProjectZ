@@ -25,6 +25,8 @@ var likes: StringName
 var can_be_asked := false
 ## Topic of what she says when she begins, or empty.
 var says: StringName
+## Nothing keeps her eyes busy: she turns to her brother when he is near.
+var faces_him := false
 
 static var _all: Dictionary[StringName, SisterActivity] = {}
 
@@ -44,6 +46,7 @@ static func get_all() -> Dictionary[StringName, SisterActivity]:
 			activity.likes = StringName(data.get("likes", ""))
 			activity.can_be_asked = data.get("ask", false)
 			activity.says = StringName(data.get("says", ""))
+			activity.faces_him = data.get("faces_him", false)
 			_all[activity.id] = activity
 	return _all
 

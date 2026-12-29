@@ -111,6 +111,8 @@ HER_LEFT_2,I'll shut the door behind you.,Хойноос чинь хаалгаа
 HER_LEFT_3,But it's dark …,Гэтэл харанхуй байна шүү дээ …
 HER_LEFT_4,Not in this wind!,Ийм салхинд уу!
 HER_DO_NAP,Only for a little while …,Ганцхан жоохон …
+HER_DO_WRAP_UP_1,It's warmer under the blankets.,Хөнжил дотор илүү дулаахан.
+HER_DO_WRAP_UP_2,Will you light the stove again?,Зуухаа дахиад асаах уу?
 HER_DO_WARM_1,Here it's best.,Энд хамгийн сайхан.
 HER_DO_WARM_2,The fire is telling something.,Гал юм ярьж байна.
 HER_DO_READ_1,I can read this word. And this one.,Энэ үгийг уншиж чадна. Үүнийг ч бас.
@@ -453,6 +455,7 @@ ASK_HELP,… help in the kitchen,… гал тогоонд туслаарай
 DOING_SLEEP,She is asleep.,Тэр унтаж байна.
 DOING_NAP,She is taking a nap.,Тэр түр зуур унтаж байна.
 DOING_EAT,She is eating.,Тэр хооллож байна.
+DOING_WRAP_UP,She has crept under her blankets because of the cold.,Тэр даараад хөнжилдөө орчихсон байна.
 DOING_WARM_UP,She is warming herself at the stove.,Тэр зууханд дулаацаж байна.
 DOING_READ,She is reading.,Тэр ном уншиж байна.
 DOING_DRAW,She is drawing.,Тэр зураг зурж байна.

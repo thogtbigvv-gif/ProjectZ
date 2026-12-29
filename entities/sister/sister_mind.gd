@@ -1,7 +1,7 @@
 class_name SisterMind
 extends Node
 ## Decides what she does next. First what cannot wait - hiding, sleeping, eating, getting
-## warm - and otherwise what she feels like: every activity has a weight that depends on the
+## warm, or under the blankets if there is no fire - and otherwise what she feels like: every activity has a weight that depends on the
 ## time of day, her mood and her toys, less of what she did lately, and a good deal of chance.
 
 signal began(activity: SisterActivity)
@@ -53,6 +53,8 @@ func _physics_process(delta: float) -> void:
 	if _think_left <= 0.0:
 		_think_left = THINK_SECONDS
 		think()
+		if phase == Phase.DO and activity.faces_him:
+			_sister.turn_to_brother()
 	if phase == Phase.GO and _sister.has_arrived():
 		_arrive()
 
@@ -77,8 +79,8 @@ func get_urgent() -> StringName:
 		return &"sleep"
 	if needs.satiety < HUNGRY_ENOUGH and _find_meal() != null:
 		return &"eat"
-	if needs.warmth < COLD_ENOUGH and _sister.home.get_stove().is_burning:
-		return &"warm_up"
+	if needs.warmth < COLD_ENOUGH:
+		return &"warm_up" if _sister.home.get_stove().is_burning else &"wrap_up"
 	return &""
 
 
@@ -152,7 +154,7 @@ func release() -> void:
 	if phase != Phase.HELD:
 		return
 	phase = Phase.IDLE
-	_think_left = rng.randf_range(0.8, 2.0)
+	_think_left = rng.randf_range(0.8, 2.0) if get_urgent() != &"hide" else 0.0
 	if not _broken_off.is_empty() and _broken_minutes > 2.0 and get_urgent() in [&"", _broken_off]:
 		_begin_at(_broken_off, _broken_minutes, _broken_spot)
 	_broken_off = &""
@@ -252,7 +254,7 @@ func _find_meal() -> ItemDefinition:
 
 ## Eating is as good as a meal; a nap is as good as sleep.
 func _is_as_good(urgent: StringName) -> bool:
-	return activity != null and ((urgent == &"sleep" and activity.pose == &"sleep") or (urgent != &"hide" and activity.id == &"eat"))
+	return activity != null and ((urgent in [&"sleep", &"wrap_up"] and activity.pose == &"sleep") or (urgent != &"hide" and activity.id == &"eat"))
 
 
 func _get_spots(it: SisterActivity) -> Array[ActivitySpot]:

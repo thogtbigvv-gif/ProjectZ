@@ -272,13 +272,12 @@ func try_bash() -> bool:
 	return true
 
 
-## Falls, staggers, or is not impressed.
 ## On its feet again: after whoever did it, to where it was going, or nowhere.
 func recover() -> void:
 	change_state(&"idle" if not perception.has_lead else &"chase" if perception.is_sure or perception.sees_target else &"search")
 
 
-## `by_somebody` is false for nails in the snow: those tell nothing about who put them there.
+## Falls, staggers, or is not impressed. `by_somebody` is false for nails in the snow: those tell nothing about who put them there.
 func _lose_balance(impact: float, velocity_m: Vector2, stagger_time: float, by_somebody: bool) -> void:
 	var target := get_target()
 	if target != null and by_somebody:

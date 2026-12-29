@@ -369,6 +369,12 @@ func _on_panel_toggled(is_open: bool, panel: WorldPanel) -> void:
 	_make_room()
 
 
+## Something is more urgent than talking to her.
+func break_off_talk() -> void:
+	for panel: WorldPanel in [sister_panel, talk_panel]:
+		panel.close()
+
+
 ## Nobody is talking to her any more: she goes on with her day.
 func _let_her_go() -> void:
 	if is_instance_valid(sister) and not sister_panel.is_open() and not talk_panel.is_open() and not player.task.is_busy():

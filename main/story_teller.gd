@@ -116,6 +116,8 @@ func _on_remarked(who: StringName, text_key: String) -> void:
 
 
 func _on_startled(reason: StringName) -> void:
+	if _sister.mind.get_urgent() == &"hide":     # nobody finishes a sentence now
+		_main.break_off_talk()
 	_remark(reason)
 	if reason in LOUD:
 		_main.player.sleep.wake("WOKE_SISTER")
