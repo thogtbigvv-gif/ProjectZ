@@ -83,6 +83,8 @@ func get_cooking(player: Player) -> Array[Work]:
 		work.costs = recipe.costs
 		work.seconds = recipe.seconds
 		work.sound = &"cook"
+		work.posture = &"search"
+		work.done_key = "NOTICE_COOKED"
 		work.problem = "" if is_burning else tr("STOVE_NEEDS_FIRE")
 		work.finish = _finish_cooking.bind(recipe, player)
 		result.append(work)
@@ -103,4 +105,34 @@ func _finish_cooking(recipe: Recipe, player: Player) -> void:
 	for stack in made:
 		if not stores.put(stack):
 			player.item_use.left_over.emit(stack)
-	player.cooked.emit(recipe)
+
+
+## What only has to be put on the stove: snow, and what is frozen. The same as from the bag.
+func get_heating(player: Player) -> Array[Work]:
+	var result: Array[Work] = []
+	for stack in Stores.around(player).find_all(func(item: ItemDefinition) -> bool: return _get_change(item) != null, func(item: ItemDefinition) -> float: return -item.weight_kg):
+		var change := _get_change(stack.item)
+		var made := ItemDatabase.get_item(change.becomes)
+		var work := Work.new()
+		work.id = "heat_" + stack.item.id
+		work.title = tr(made.name_key)
+		work.text = change.describe()[0]
+		work.icon = made.icon
+		work.costs = {stack.item.id: 1}
+		work.seconds = change.use_seconds
+		work.sound = change.use_sound
+		work.posture = change.posture
+		work.done_key = "NOTICE_COOKED"
+		work.problem = "" if is_burning else tr("STOVE_NEEDS_FIRE")
+		work.finish = func() -> void:
+			draw_heat(change.fuel_minutes)
+			var warm := ItemDatabase.make(change.becomes)
+			if not Stores.around(player).put(warm):
+				player.item_use.left_over.emit(warm)
+		result.append(work)
+	return result
+
+
+static func _get_change(item: ItemDefinition) -> TransformProperties:
+	var change := item.find(TransformProperties) as TransformProperties
+	return change if change != null and change.place == TransformProperties.Place.FIRE else null

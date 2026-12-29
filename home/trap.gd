@@ -5,7 +5,7 @@ extends Area2D
 
 signal sprung(trap: Trap, zombie: Zombie)
 
-## The same one does not set it off twice within this time.
+## The same one does not set it off twice within this time. In the world's time: it stands still with it.
 const AGAIN_SECONDS := 3.0
 
 ## "nails" or "tins"
@@ -17,7 +17,8 @@ const AGAIN_SECONDS := 3.0
 
 var uses_left := 0
 
-var _last: Dictionary[int, int] = {}
+var _seconds := 0.0
+var _last: Dictionary[int, float] = {}
 
 
 func _init() -> void:
@@ -30,6 +31,10 @@ func _ready() -> void:
 	add_to_group(&"traps")
 	uses_left = uses
 	body_entered.connect(_on_body_entered)
+
+
+func _physics_process(delta: float) -> void:
+	_seconds += delta
 
 
 func is_worn_out() -> bool:
@@ -54,10 +59,9 @@ func _on_body_entered(body: Node2D) -> void:
 	var zombie := body as Zombie
 	if zombie == null or is_worn_out() or zombie.is_down():
 		return
-	var now := Time.get_ticks_msec()
-	if now - _last.get(zombie.get_instance_id(), -INF) < AGAIN_SECONDS * 1000.0:
+	if _seconds - _last.get(zombie.get_instance_id(), -INF) < AGAIN_SECONDS:
 		return
-	_last[zombie.get_instance_id()] = now
+	_last[zombie.get_instance_id()] = _seconds
 	if uses > 0:
 		uses_left -= 1
 		_apply()

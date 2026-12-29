@@ -86,6 +86,8 @@ const SHOTS := {
 	home_stove = {tile = Vector2(46.9, 31.2), stage = "home_stove"},
 	stove_cook = {tile = Vector2(46.9, 31.2), stage = "stove_cook"},
 	work = {tile = Vector2(50.2, 31.0), stage = "work"},
+	house = {tile = Vector2(50.2, 31.0), stage = "house"},
+	working = {tile = Vector2(50.2, 31.0), stage = "working"},
 	built = {tile = Vector2(52.6, 32.6), stage = "built"},
 	improved = {tile = Vector2(46.6, 31.6), stage = "built"},
 	card = {tile = Vector2(46.6, 31.6), stage = "card"},
@@ -209,11 +211,17 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.stove_opened.emit(main.sister.home.get_stove())
 			if stage == "stove_cook":
 				main.stove_panel.press("cook_soup_borts")
-		"work":
+		"work", "house", "working":
 			for id: StringName in [&"wooden_plank", &"nails", &"felt", &"sheet_metal"]:
 				main.player.inventory.grid.add(ItemDatabase.make(id))
 			main.player.toolbox_opened.emit(main.sister.home.building.find_children("*", "Toolbox", true, false)[0])
-			main.work_panel.press("build_door")
+			if stage != "house":
+				main.work_panel.press("build_door" if stage == "work" else "build_insulation")
+			if stage == "working":
+				for _i in 3:
+					main.player.inventory.grid.add(ItemDatabase.make(&"felt"))
+				main.work_panel._refresh()
+				main.work_panel._act()
 		"built":
 			for upgrade in Home.get_upgrades():
 				for _level in upgrade.levels:

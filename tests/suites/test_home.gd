@@ -150,6 +150,7 @@ func test_every_recipe() -> void:
 		main.player.inventory.grid.restore([])
 		for grid in main.sister.home.get_stores().grids:
 			grid.restore([])
+		main.stove_panel.close()                 # it came back after the last dish
 		stove.interact(main.player)
 		_do(main.stove_panel, "cook_" + recipe.id)
 		check(not main.player.task.is_busy(), "%s out of nothing" % recipe.id)
@@ -224,6 +225,7 @@ func test_everything_can_be_built() -> void:
 			for id in upgrade.costs:
 				check(Stores.around(main.player).count(id) == 0, "%s: %s is used up" % [upgrade.id, id])
 			main.player.health.current = 100.0
+	main.work_panel.close()
 	toolbox.interact(main.player)
 	_do(main.work_panel, "build_door")
 	check(not main.player.task.is_busy(), "once is enough")
@@ -458,6 +460,119 @@ func test_nobody_haunts_an_empty_street() -> void:
 
 
 # --- words and screens ------------------------------------------------------------------------------
+
+func _fill_stores(main: Main, what: Dictionary) -> void:
+	for id: StringName in what:
+		for _i in what[id]:
+			check(Stores.around(main.player).put(ItemDatabase.make(id)), "room for %s" % id)
+
+
+## Three broken windows: one walk to the bench, three times the same button.
+func test_work_goes_on_until_it_is_done() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	var toolbox := home.building.find_children("*", "Toolbox", true, false)[0] as Toolbox
+	_stand_at(main, toolbox)
+	_fill_stores(main, {&"wooden_plank": 3, &"nails": 3})
+	for i in 3:
+		home.get_windows()[i].receive_hit(100.0, main.player)
+	toolbox.interact(main.player)
+	check(main.work_panel.get_state_text().contains(tr("WORK_WINDOWS") % [home.get_windows().size(), 0, 3]), "how the house holds: " + main.work_panel.get_state_text())
+	for left: int in [2, 1, 0]:
+		_do(main.work_panel, "window")
+		check(not main.work_panel.is_open() and main.player.task.is_busy(), "he works")
+		await seconds(4.3)
+		check(home.get_windows().filter(func(window: WindowPane) -> bool: return window.is_broken).size() == left, "%d to go" % left)
+		check(main.work_panel.is_open(), "and is back at the bench")
+		check(main.notices.get_toast() == tr("NOTICE_WORK_DONE") % tr("WORK_BOARD_WINDOW"), "he is told: " + main.notices.get_toast())
+	check(not main.work_panel.get_entry_ids().has("window"), "nothing left of it")
+	_fill_stores(main, {&"wooden_plank": 1, &"nails": 1})
+	home.get_front_door().receive_hit(20.0, main.player)
+	main.work_panel._refresh()
+	_do(main.work_panel, main.work_panel.get_entry_ids()[0])
+	await seconds(1.0)
+	main.player.receive_hit(1.0, null)
+	await seconds(6.0)
+	check(not main.work_panel.is_open(), "whoever is interrupted is not dragged back")
+
+
+func test_the_stove_says_whether_it_lasts() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	_stand_at(main, stove)
+	main.clock.minutes = 20.0 * 60.0
+	stove.fuel_minutes = 5.0 * 60.0
+	stove.interact(main.player)
+	check(main.stove_panel.get_state_text().contains(tr("STOVE_NOT_UNTIL_MORNING") % 5), "seven hours, five logs of ninety minutes: " + main.stove_panel.get_state_text())
+	stove.fuel_minutes = 12.1 * 60.0
+	main.stove_panel._refresh()
+	check(main.stove_panel.get_state_text().contains(tr("STOVE_UNTIL_MORNING")), "now it does")
+	main.clock.minutes = 36.0 * 60.0
+	main.stove_panel._refresh()
+	check(not main.stove_panel.get_state_text().contains(tr("STOVE_UNTIL_MORNING")), "at noon nobody asks")
+	stove.type = load(Home.BETTER_STOVE)
+	check(stove.type.capacity_minutes > (load("res://data/heat/home_stove.tres") as HeatSourceType).capacity_minutes, "the better one has the room it promises")
+
+
+func test_snow_and_frozen_food_on_the_stove() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	_stand_at(main, stove)
+	stove.add_fuel(200.0)
+	main.player.inventory.load_dict({})
+	for grid in main.sister.home.get_stores().grids:
+		grid.restore([])
+	stove.interact(main.player)
+	check(not main.stove_panel.get_entry_ids().any(func(id: String) -> bool: return id.begins_with("heat_")), "nothing to melt")
+	_fill_stores(main, {&"snow_bottle": 2, &"frozen_buuz": 1})
+	main.stove_panel._refresh()
+	for pair: Array in [["heat_snow_bottle", &"water_bottle"], ["heat_snow_bottle", &"water_bottle"], ["heat_frozen_buuz", &"buuz"]]:
+		var before := Stores.around(main.player).count(pair[1])
+		var fuel := stove.fuel_minutes
+		_do(main.stove_panel, pair[0])
+		await wait_for(func() -> bool: return not main.player.task.is_busy(), 15.0)
+		await seconds(0.1)
+		check(Stores.around(main.player).count(pair[1]) == before + 1, "%s: done" % pair[0])
+		check(stove.fuel_minutes < fuel - 5.0, "it takes fire")
+	check(Stores.around(main.player).count(&"snow_bottle") == 0, "all melted")
+
+
+## Nails in the snow say nothing about who put them there, and stand still with the world.
+func test_nails_give_nobody_away() -> void:
+	var main := await start_story()
+	_build(main.sister.home, &"nails")
+	await seconds(0.1)
+	var trap := get_tree().get_first_node_in_group(&"traps") as Trap
+	put(main.player, Vector2(6.6, 11.0))
+	var zombie := main.spawn_zombie(trap.global_position, load(WALKER))
+	await seconds(0.3)
+	check(zombie.health.current < zombie.health.maximum, "it stepped on them")
+	check(not zombie.perception.is_sure and not zombie.perception.has_lead, "and knows nothing of him")
+	await wait_for(func() -> bool: return zombie.state_id not in [&"down", &"stagger"], 8.0)
+	check(zombie.state_id in [&"idle", &"roam"], "it goes on as before: %s" % zombie.state_id)
+	zombie.receive_hit(1.0, Vector2.ZERO, 0.2, main.player)
+	check(zombie.perception.is_sure and zombie.state_id not in [&"idle", &"roam"], "a blow is something else")
+
+
+func test_a_door_that_gives_way() -> void:
+	var main := await start_story()
+	var door := main.sister.home.get_front_door()
+	door.set_open(false)
+	check(door._interactable.get_subject().is_empty(), "nothing to say about a whole door")
+	var zombie := main.spawn_zombie(Iso.tile_to_screen(Vector2(30.0, 20.5)), load(WALKER))
+	main.notices.clear()
+	door.receive_hit(door.health.maximum * 0.5, zombie)
+	check(door._interactable.get_subject() == tr("DOOR_BATTERED") and main.notices.get_toast().is_empty(), "battered")
+	door.receive_hit(door.health.maximum * 0.3, zombie)
+	check(main.notices.get_toast() == tr("NOTICE_DOOR_FAILING") % tr("DOOR_FRONT"), "a warning in time: " + main.notices.get_toast())
+	door.receive_hit(1000.0, zombie)
+	check(main.notices.get_toast() == tr("NOTICE_DOOR_BROKEN") % tr("DOOR_FRONT"), "and when it is too late")
+	door.repair()
+	main.notices.clear()
+	put(main.player, Vector2(20.0, 20.5))
+	door.receive_hit(1000.0, zombie)
+	check(main.notices.get_toast().is_empty(), "far away nobody hears it")
+
 
 func test_the_fire_is_missed() -> void:
 	var main := await start_story()

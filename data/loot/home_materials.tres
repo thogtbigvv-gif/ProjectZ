@@ -25,6 +25,7 @@ count_max = 3
 script = ExtResource("entry")
 item = ExtResource("felt")
 weight = 4.0
+count_max = 2
 
 [sub_resource type="Resource" id="entry_empty_bottle"]
 script = ExtResource("entry")
@@ -37,9 +38,16 @@ item = ExtResource("rag")
 weight = 3.0
 count_max = 3
 
+[sub_resource type="Resource" id="certain_felt"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+count_min = 2
+count_max = 2
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.0
 rolls_min = 4
 rolls_max = 5
 entries = Array[ExtResource("entry")]([SubResource("entry_wooden_plank"), SubResource("entry_nails"), SubResource("entry_felt"), SubResource("entry_empty_bottle"), SubResource("entry_rag")])
+certain = Array[ExtResource("entry")]([SubResource("certain_felt")])

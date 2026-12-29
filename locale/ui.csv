@@ -261,6 +261,8 @@ ACTION_LOOK_INSIDE,Look inside,Дотогш харах
 ACTION_STOP,Stop,Болих
 TASK_SEARCH,Searching,Үзэж байна
 DOOR_BLOCKED,blocked,саадтай
+DOOR_BATTERED,battered,гэмтсэн
+DOOR_GIVES_WAY,about to break,эвдрэх дөхсөн
 NOTICE_DOORWAY,Something is in the doorway,Хаалганы завсар саад байна
 NOTICE_OUT_OF_REACH,No way to reach it from here,Эндээс хүрэх аргагүй байна
 NOTICE_NO_LIGHTER,You need a lighter for that,Үүнд асаагуур хэрэгтэй

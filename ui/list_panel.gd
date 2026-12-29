@@ -70,6 +70,22 @@ func choose(id: String) -> void:
 	_refresh()
 
 
+## Starts `work` and steps aside. Afterwards one is back, with the same thing chosen if there
+## is more of it to do: four windows are not four walks to the bench.
+func _begin(work: Work, verb_key: String) -> void:
+	var thing := _thing
+	if not work.begin(_player, verb_key):
+		return
+	close()
+	_player.task.ended.connect(func(is_completed: bool) -> void:
+		if not is_completed or not is_instance_valid(thing) or is_open() or Condition.get_threat(_player) == Shelter.Threat.HUNTED:
+			return
+		_open_at(thing)
+		var again := _find(work.id)
+		if again != null and not again.is_dim:
+			choose(work.id), CONNECT_ONE_SHOT)
+
+
 ## As if somebody had pressed the entry.
 func press(id: String) -> void:
 	var entry := _find(id)
@@ -79,6 +95,11 @@ func press(id: String) -> void:
 
 func get_entry_ids() -> Array:
 	return _entries.map(func(entry: Entry) -> String: return entry.id)
+
+
+## What stands beside the list. For the tests.
+func get_state_text() -> String:
+	return "\n".join(PackedStringArray(_get_summary().map(func(line: Condition.Line) -> String: return line.text)))
 
 
 func _get_title() -> String:

@@ -249,6 +249,7 @@ func get_work() -> Array[Work]:
 		var work := Work.new()
 		var level := get_level(upgrade.id)
 		work.id = "build_" + upgrade.id
+		work.short_title = tr(upgrade.name_key)
 		work.title = tr(upgrade.name_key) + ("  %d/%d" % [level, upgrade.levels] if upgrade.levels > 1 else "")
 		work.text = tr(upgrade.text_key)
 		work.costs = upgrade.costs
@@ -264,6 +265,7 @@ func _repair_door(door: Door) -> Work:
 	var work := Work.new()
 	work.id = "repair_" + door.get_parent().name + door.name + str(door.position)
 	work.title = tr("WORK_REPAIR") % tr(get_door_name(door))
+	work.short_title = tr(get_door_name(door))
 	work.text = tr("WORK_REPAIR_BROKEN" if door.is_broken else "WORK_REPAIR_DAMAGED")
 	work.costs = {&"wooden_plank": 2 if door.is_broken else 1, &"nails": 1}
 	work.seconds = 5.0
@@ -278,6 +280,7 @@ func _repair_window(window: WindowPane, number: int) -> Work:
 	var work := Work.new()
 	work.id = "window"
 	work.title = tr("WORK_BOARD_WINDOW") + ("  %d" % number if number > 1 else "")
+	work.short_title = tr("WORK_BOARD_WINDOW")
 	work.text = tr("WORK_BOARD_WINDOW_TEXT")
 	work.costs = {&"wooden_plank": 1, &"nails": 1}
 	work.seconds = 4.0
@@ -292,6 +295,7 @@ func _mend_trap(trap: Trap) -> Work:
 	var work := Work.new()
 	work.id = "trap"
 	work.title = tr("WORK_REPAIR") % tr("UPGRADE_NAILS")
+	work.short_title = tr("UPGRADE_NAILS")
 	work.text = tr("WORK_REPAIR_TRAP")
 	work.costs = {&"nails": 1}
 	work.seconds = 4.0

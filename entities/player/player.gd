@@ -14,7 +14,8 @@ signal rest_requested(spot: RestSpot)
 signal stove_opened(stove: HomeStove)
 signal toolbox_opened(toolbox: Toolbox)
 signal sister_addressed(sister: Sister)
-signal cooked(recipe: Recipe)
+## Something was built, mended or cooked.
+signal worked(work: Work)
 ## Something the player should be told, as a translation key.
 signal noticed(key: String)
 ## Something he says to himself, already translated.

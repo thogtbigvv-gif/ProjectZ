@@ -49,7 +49,10 @@ func get_refusal() -> String:
 
 
 func get_subject() -> String:
-	return tr("DOOR_BLOCKED") if _door.is_open and _is_in_the_way() else ""
+	if _door.is_open:
+		return tr("DOOR_BLOCKED") if _is_in_the_way() else ""
+	var share := _door.health.current / _door.health.maximum
+	return tr("DOOR_GIVES_WAY") if share < Door.FAILING_BELOW else tr("DOOR_BATTERED") if share < Door.DAMAGED_BELOW else ""
 
 
 ## The leaf swings inwards, away from somebody at the front.

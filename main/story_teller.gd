@@ -44,6 +44,11 @@ func follow(sister: Sister, home: Home) -> void:
 	home.get_stove().burned_low.connect(_on_fire.bind(true))
 	home.get_stove().went_out.connect(_on_fire.bind(false))
 	_connect(_main.clock.ticked, _on_ticked)
+	for door in home.get_outer_doors():
+		door.failing.connect(func(by: Node2D) -> void:
+			if by is Zombie:
+				_warn_of("NOTICE_DOOR_FAILING", door, Condition.Level.WARN))
+		door.broken.connect(_warn_of.bind("NOTICE_DOOR_BROKEN", door, Condition.Level.DANGER))
 	for trap: Trap in _main.get_tree().get_nodes_in_group(&"traps"):
 		_watch_trap(trap)
 	_main.get_tree().node_added.connect(_on_node_added)
@@ -84,6 +89,12 @@ func _on_fire(is_only_low: bool) -> void:
 			_remark(&"fire_low")
 	else:
 		_main.notices.show_toast(_main.tr("NOTICE_FIRE_OUT"), Condition.Level.WARN)
+
+
+## About a door of theirs. He has to be there to hear it.
+func _warn_of(key: String, door: Door, level: Condition.Level) -> void:
+	if _home.is_in_yard(_main.player.global_position) or _home.is_inside(_main.player.global_position):
+		_main.notices.show_toast(_main.tr(key) % _main.tr(_home.get_door_name(door)), level)
 
 
 ## To things that outlive the session, without leaving anything behind.

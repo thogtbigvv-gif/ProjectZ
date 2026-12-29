@@ -89,7 +89,12 @@ weight = 3.0
 [sub_resource type="Resource" id="entry_sheet_metal"]
 script = ExtResource("entry")
 item = ExtResource("sheet_metal")
-weight = 3.0
+weight = 4.0
+count_max = 2
+
+[sub_resource type="Resource" id="certain_sheet_metal"]
+script = ExtResource("entry")
+item = ExtResource("sheet_metal")
 
 [resource]
 script = ExtResource("table")
@@ -97,3 +102,4 @@ empty_chance = 0.15
 rolls_min = 1
 rolls_max = 3
 entries = Array[ExtResource("entry")]([SubResource("entry_jam_jar"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_coal"), SubResource("entry_duct_tape"), SubResource("entry_hard_hat"), SubResource("entry_rag"), SubResource("entry_steel_pipe"), SubResource("entry_water_bottle"), SubResource("entry_empty_bottle"), SubResource("entry_rucksack"), SubResource("entry_nails"), SubResource("entry_wire"), SubResource("entry_sheet_metal")])
+certain = Array[ExtResource("entry")]([SubResource("certain_sheet_metal")])

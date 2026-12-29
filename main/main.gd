@@ -303,8 +303,8 @@ func _spawn_player() -> void:
 	player.container_opened.connect(inventory_screen.open_container)
 	player.spoke.connect(func(text: String) -> void: speech.say(player, text))
 	player.note_opened.connect(func(_note: Note) -> void: _close_panels())
-	player.cooked.connect(func(recipe: Recipe) -> void:
-		notices.show_toast(tr("NOTICE_COOKED") % tr(ItemDatabase.get_item(recipe.makes).name_key)))
+	player.worked.connect(func(work: Work) -> void:
+		notices.show_toast.call_deferred(tr(work.done_key) % work.get_short_title()))      # after the panel is back
 	district.sorted.add_child(player)
 	player.interaction.is_reading = _is_reading
 	player.task.ended.connect(func(_is_completed: bool) -> void: _let_her_go.call_deferred())

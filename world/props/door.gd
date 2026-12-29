@@ -8,11 +8,14 @@ extends Node2D
 
 signal toggled(is_open: bool)
 signal broken
+## A few more blows and it is broken. `by` is whose blow it was.
+signal failing(by: Node2D)
 ## Somebody knocked on a door that stays shut.
 signal knocked(by: Node2D)
 
 ## Below this share of its health a closed door looks battered.
 const DAMAGED_BELOW := 0.6
+const FAILING_BELOW := 0.3
 ## From the threshold to the lintel, on the screen.
 const HEIGHT := 56.0
 ## It is seen half open for this long. Nothing depends on that: whether one gets through is
@@ -130,8 +133,12 @@ func get_centre() -> Vector2:
 func receive_hit(amount: float, source: Node2D) -> void:
 	if is_open or is_broken:
 		return
+	var limit := health.maximum * FAILING_BELOW
+	var has_held := health.current >= limit
 	if not is_sealed:
 		health.take_damage(amount * 0.5 if is_boarded else amount, source)
+	if has_held and health.current < limit and not is_broken:
+		failing.emit(source)
 	_apply()
 	Sounds.play(StringName("door_%s_%s" % ["break" if is_broken else "hit", style]), get_centre(), source)
 	if not is_broken:

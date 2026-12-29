@@ -80,12 +80,14 @@ count_max = 3
 [sub_resource type="Resource" id="entry_sheet_metal"]
 script = ExtResource("entry")
 item = ExtResource("sheet_metal")
-weight = 2.0
+weight = 3.0
+count_max = 2
 
 [sub_resource type="Resource" id="entry_felt"]
 script = ExtResource("entry")
 item = ExtResource("felt")
-weight = 2.0
+weight = 4.0
+count_max = 2
 
 [sub_resource type="Resource" id="entry_wire"]
 script = ExtResource("entry")

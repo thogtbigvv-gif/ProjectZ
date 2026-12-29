@@ -30,8 +30,23 @@ func _get_summary() -> Array[Condition.Line]:
 		var degrees := home.get_temperature()
 		lines.append(Condition.Line.new("%s %s" % [tr("STOVE_ROOM") % roundi(degrees), tr("STOVE_ROOM_WARM" if degrees >= WARM else "STOVE_ROOM_COOL" if degrees >= COLD else "STOVE_ROOM_COLD")],
 				Condition.Level.FINE if degrees >= WARM else Condition.Level.COLD))
-	lines.append(Condition.Line.new(tr("STOVE_WOOD_LEFT") % Stores.around(_player).count(&"firewood")))
+	var night := _get_night_line(stove)
+	if night != null:
+		lines.insert(1, night)
+	var stores := Stores.around(_player)
+	lines.append(Condition.Line.new(tr("STOVE_WOOD_LEFT") % [stores.count(&"firewood"), Condition.get_duration_text(stove.get_fuel_hours(stores))]))
 	return lines
+
+
+## In the evening: whether they can sleep until morning, and what is missing. Null by day.
+func _get_night_line(stove: HomeStove) -> Condition.Line:
+	if not _player.sleep.is_night() or stove.fuel_minutes <= 0.0:
+		return null
+	var missing := (_player.sleep.get_minutes_until_morning() - stove.get_minutes_left()) * stove.type.burn_rate
+	if missing <= 0.0:
+		return Condition.Line.new(tr("STOVE_UNTIL_MORNING"))
+	var log_minutes := (ItemDatabase.get_item(&"firewood").find(FuelProperties) as FuelProperties).minutes
+	return Condition.Line.new(tr("STOVE_NOT_UNTIL_MORNING") % ceili(missing / log_minutes), Condition.Level.WARN)
 
 
 func _get_entries() -> Array[Entry]:
@@ -45,17 +60,16 @@ func _get_entries() -> Array[Entry]:
 				_player.noticed.emit("HEAT_NO_LIGHTER")))
 	for stack in HomeStove.get_fuels(stores):
 		var item := stack.item
-		var entry := Entry.new("fuel_" + item.id, "%s  %d" % [tr("ACTION_ADD_FUEL") % tr(item.name_key), stores.count(item.id)], func() -> void:
+		var hours := (item.find(FuelProperties) as FuelProperties).minutes / stove.type.burn_rate / 60.0
+		var entry := Entry.new("fuel_" + item.id, "%s (%d)  +%s" % [tr("ACTION_ADD_FUEL") % tr(item.name_key), stores.count(item.id), Condition.get_time_text(hours)], func() -> void:
 			if not stove.feed(item, Stores.around(_player), _player):
 				Sounds.play_interface(&"ui_refuse")
 				_player.noticed.emit("STOVE_FULL"))
 		entry.is_dim = not stove.has_room()
 		if item.id == &"firewood" or item.find(WeaponProperties) == null:      # nobody burns planks by mistake
 			result.append(entry)
-	for work in stove.get_cooking(_player):
-		var entry := Entry.new(work.id, work.title, func() -> void:
-			if work.begin(_player, "TASK_COOK"):
-				close())
+	for work in stove.get_heating(_player) + stove.get_cooking(_player):
+		var entry := Entry.new(work.id, work.title, _begin.bind(work, "TASK_COOK"))
 		entry.icon = work.icon
 		entry.is_dim = not work.is_possible(stores)
 		entry.action = tr("ACTION_COOK")

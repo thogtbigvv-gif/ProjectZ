@@ -186,7 +186,7 @@ func face(direction: Vector2) -> void:
 
 ## Called by the player's shove. `velocity_m` is a ground velocity, `impact` what it costs in balance.
 func receive_shove(velocity_m: Vector2, impact := 40.0) -> void:
-	_lose_balance(impact, velocity_m, config.stagger_time)
+	_lose_balance(impact, velocity_m, config.stagger_time, true)
 
 
 ## A blow. `velocity_m` is the ground velocity it is knocked back with.
@@ -198,7 +198,7 @@ func receive_hit(amount: float, velocity_m: Vector2, stagger_time: float, source
 		return
 	voice.say(config.hurt_sound)
 	flash(FLASH, 0.14)
-	_lose_balance(impact, velocity_m, stagger_time)
+	_lose_balance(impact, velocity_m, stagger_time, source != null)
 
 
 func flash(colour: Color, seconds: float) -> void:
@@ -273,9 +273,15 @@ func try_bash() -> bool:
 
 
 ## Falls, staggers, or is not impressed.
-func _lose_balance(impact: float, velocity_m: Vector2, stagger_time: float) -> void:
+## On its feet again: after whoever did it, to where it was going, or nowhere.
+func recover() -> void:
+	change_state(&"idle" if not perception.has_lead else &"chase" if perception.is_sure or perception.sees_target else &"search")
+
+
+## `by_somebody` is false for nails in the snow: those tell nothing about who put them there.
+func _lose_balance(impact: float, velocity_m: Vector2, stagger_time: float, by_somebody: bool) -> void:
 	var target := get_target()
-	if target != null:
+	if target != null and by_somebody:
 		perception.alert(target.get_reachable_point())
 	if is_down():
 		return

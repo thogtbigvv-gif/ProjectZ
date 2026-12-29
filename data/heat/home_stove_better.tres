@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"home_stove"
 name_key = "HEAT_HOME_STOVE"
-capacity_minutes = 600.0
+capacity_minutes = 720.0
 burn_rate = 0.7
 room_warmth = 0.44
 wall_share = 0.35
