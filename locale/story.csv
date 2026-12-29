@@ -355,6 +355,8 @@ NOTICE_COOKED,Ready: %s,Бэлэн боллоо: %s
 NOTICE_WORK_DONE,Done: %s,Болсон: %s
 NOTICE_DOOR_FAILING,%s: it will not hold much longer!,%s: удаан тэсэхгүй нь!
 NOTICE_DOOR_BROKEN,%s: broken down!,%s: эвдэрлээ!
+NOTICE_BOARDS_FAILING,The boards on a window will not hold much longer!,Цонхны банз удаан тэсэхгүй нь!
+NOTICE_IN_THE_WINDOW,Somebody is climbing in through a window!,Хэн нэгэн цонхоор авирч орж байна!
 WORK_TITLE,The house,Байшин
 WORK_THERE_IS,At hand:,Байгаа нь:
 WORK_DONE,Done,Хийгдсэн
@@ -379,11 +381,11 @@ WORK_REPAIR,Mend: %s,Засах: %s
 WORK_REPAIR_BROKEN,It hangs in splinters. Anybody can walk in.,Хэлтэрсэн байна. Хэн ч орж ирж чадна.
 WORK_REPAIR_DAMAGED,It has taken blows. New boards make it as good as before.,Цохилт авсан. Шинэ банз тавивал хуучин шигээ болно.
 WORK_BOARD_WINDOW,Board up a window,Цонх банзаар хаах
-WORK_BOARD_WINDOW_TEXT,"Boards over broken glass: no draught, no arm that reaches in, and no light that shows outside.","Хагархай цонхыг банздана: салхи орохгүй, гар шургахгүй, гэрэл гадагш харагдахгүй."
+WORK_BOARD_WINDOW_TEXT,"Boards over broken glass: no draught, nobody who climbs in just like that, and no light that shows outside.","Хагархай цонхыг банздана: салхи орохгүй, хэн ч зүгээр авирч орохгүй, гэрэл гадагш харагдахгүй."
 UPGRADE_DOOR,Reinforced door,Бэхэлсэн хаалга
 UPGRADE_DOOR_TEXT,Sheet metal and a crossbar. The front door takes more than twice as many blows.,"Төмөр хавтан, хөндлөн түгжээ. Гадна хаалга хоёр дахин их цохилт даана."
 UPGRADE_WINDOWS,Shutters,Цонхны хаалт
-UPGRADE_WINDOWS_TEXT,"Boards in front of all windows. Nothing gets in, and at night no light gives you away.","Бүх цонхны өмнө банз. Юу ч орохгүй, шөнө гэрэл та нарыг илчлэхгүй."
+UPGRADE_WINDOWS_TEXT,"Boards in front of all windows. One of them alone will not get through, and at night no light gives you away.","Бүх цонхны өмнө банз. Ганцаараа бол нэвтэрч чадахгүй, шөнө гэрэл та нарыг илчлэхгүй."
 UPGRADE_INSULATION,Felt on the walls,Ханын эсгий
 UPGRADE_INSULATION_TEXT,"As in a ger. The house keeps its warmth longer, and the wood lasts longer.","Гэрийнх шиг. Байшин дулаанаа удаан хадгалж, түлээ удаан хүрнэ."
 UPGRADE_STOVE,Better stove,Сайжруулсан зуух

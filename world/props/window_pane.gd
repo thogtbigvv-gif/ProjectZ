@@ -6,10 +6,20 @@ extends StaticBody2D
 ## Only blows meet this body (layer BREAKABLE). Walking into the wall is up to the tiles.
 
 signal broken
+## The boards will not hold much longer.
+signal failing(by: Node2D)
+## Somebody climbs in.
+signal entered(who: Zombie)
 
 const GLINT := Color("8199a3")
+const STAND_M := 0.62
+const STAND_LEEWAY_M := 0.4
 ## What the planks across a boarded window can take, on the scale of doors.
 const BOARDS_HEALTH := 90.0
+## They are nailed to the frame all around: less than half of a blow gets through. One of them out there
+## loses patience before they do, two do not.
+const THROUGH_BOARDS := 0.4
+const FAILING_BELOW := 0.35
 
 ## Stable ID, written by the bakers. See EntityId.
 @export var entity_id: StringName
@@ -28,6 +38,9 @@ const BOARDS_HEALTH := 90.0
 var is_broken := false
 ## Planks instead of glass. Lets no light out and no wind in, as long as they hold.
 var is_boarded := false
+
+## Whoever lies across the sill just now.
+var climber: Zombie
 
 var _boards_left := BOARDS_HEALTH
 
@@ -53,7 +66,10 @@ func receive_hit(amount: float, source: Node2D) -> void:
 	if is_broken:
 		return
 	if is_boarded:
-		_boards_left -= amount
+		var before := _boards_left
+		_boards_left -= amount * THROUGH_BOARDS
+		if _boards_left > 0.0 and _boards_left < BOARDS_HEALTH * FAILING_BELOW and before >= BOARDS_HEALTH * FAILING_BELOW:
+			failing.emit(source)
 		Sounds.play(&"door_hit_wood" if _boards_left > 0.0 else &"door_break_wood", get_centre(), source)
 		if _boards_left <= 0.0:
 			_break()
@@ -62,6 +78,11 @@ func receive_hit(amount: float, source: Node2D) -> void:
 	var towards := Iso.to_screen(Iso.direction(source.global_position, get_centre())).normalized() if source != null else Vector2.UP
 	Burst.spawn(get_parent(), position + _middle(), towards, GLINT, 22)
 	Sounds.play(&"glass_break", get_centre(), source)
+
+
+## A blow the glass still stands.
+func rattle(source: Node2D) -> void:
+	Sounds.play(&"window_hit", get_centre(), source)
 
 
 func can_be_boarded() -> bool:
@@ -79,6 +100,19 @@ func board_up() -> void:
 
 func get_centre() -> Vector2:
 	return global_position + _middle()
+
+
+## Unit ground direction from the glass to the side `from` is on.
+func get_side(from: Vector2) -> Vector2:
+	var normal := (Vector2(-1.0, 1.0) if axis == "n" else Vector2(1.0, 1.0)).normalized()       # towards the front of the tile
+	return normal if Iso.to_ground(from - get_centre()).dot(normal) >= 0.0 else -normal
+
+
+## Where one stands on one side or the other. INF where there is no room, as behind a cupboard.
+func get_stand(side: Vector2) -> Vector2:
+	var wanted := get_centre() + Iso.to_screen(side * STAND_M)
+	var point := PathFollower.nearest_walkable(self, wanted)
+	return point if Iso.distance(point, wanted) < STAND_LEEWAY_M and get_side(point).is_equal_approx(side) else Vector2.INF
 
 
 func save_state() -> Dictionary:

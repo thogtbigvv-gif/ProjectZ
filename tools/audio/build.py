@@ -120,6 +120,13 @@ def glass_break(rng):
     return mix(1.35, (0, 1.2, burst), (0, 0.5, ring(rng, 0.12, [(310, 0.09, 1), (720, 0.06, 0.7)])), (0.02, 0.7, dust), *shards)
 
 
+def window_hit(rng):
+    """A flat hand on the pane: the frame thuds, the glass shivers, and holds."""
+    size = rng.uniform(0.94, 1.08)
+    shiver = grains(rng, 0.35, 210 * hit(0.35, 0.004, 0.3), 1500, 6500, (0.0008, 0.003))
+    return mix(0.6, (0, 1.0, _wood_thud(rng, 0.75 * size)), (0, 0.55, ring(rng, 0.3, [(265 * size, 0.16, 1), (610 * size, 0.10, 0.6), (1480 * size, 0.07, 0.35)])), (0.01, 0.45, shiver))
+
+
 # --- fighting -----------------------------------------------------------------------------------------
 def swing(rng):
     out = np.zeros(span(0.24))
@@ -562,7 +569,7 @@ SOUNDS = {
     "step_snow": (step_snow, 5), "step_hard": (step_hard, 4), "step_wood": (step_wood, 4), "step_soft": (step_soft, 3),
     "door_wood_open": (door_wood_open, 2), "door_wood_close": (door_wood_close, 2), "door_steel_open": (door_steel_open, 1), "door_steel_close": (door_steel_close, 1),
     "door_hit_wood": (door_hit_wood, 3), "door_hit_steel": (door_hit_steel, 3), "door_break_wood": (door_break_wood, 1), "door_break_steel": (door_break_steel, 1),
-    "glass_break": (glass_break, 3), "door_locked": (door_locked, 1), "door_bolt": (door_bolt, 1), "body_fall": (body_fall, 2), "pry": (pry, 2), "paper": (paper, 2), "door_knock": (door_knock, 2), "build": (build, 2), "cook": (cook, 2),
+    "glass_break": (glass_break, 3), "window_hit": (window_hit, 3), "door_locked": (door_locked, 1), "door_bolt": (door_bolt, 1), "body_fall": (body_fall, 2), "pry": (pry, 2), "paper": (paper, 2), "door_knock": (door_knock, 2), "build": (build, 2), "cook": (cook, 2),
     "trap_nails": (trap_nails, 2), "trap_tins": (trap_tins, 2), "radio_noise": (radio_noise, 2), "radio_voice": (radio_voice, 4), "steps_above": (steps_above, 2), "car_alarm": (car_alarm, 1),
     "swing": (swing, 3), "hit_blunt": (hit_blunt, 3), "punch": (punch, 3), "hit_blade": (hit_blade, 3), "shove": (shove, 2), "weapon_break": (weapon_break, 1),
     "zombie_groan": (zombie_groan, 5), "zombie_growl": (zombie_growl, 3), "zombie_attack": (zombie_attack, 3), "zombie_hurt": (zombie_hurt, 3), "zombie_death": (zombie_death, 2),

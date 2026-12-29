@@ -102,9 +102,7 @@ func get_pictures() -> Array[CanvasItem]:
 
 ## Unit ground direction from the glass to the side `from` is on.
 func _get_side(from: Vector2) -> Vector2:
-	var normal := Vector2(-1.0, 1.0) if _pane.axis == "n" else Vector2(1.0, 1.0)       # towards the front of the tile
-	normal = normal.normalized()
-	return normal if Iso.to_ground(from - global_position).dot(normal) >= 0.0 else -normal
+	return _pane.get_side(from)
 
 
 func _lean(offset_m: Vector2) -> void:

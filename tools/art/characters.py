@@ -325,6 +325,17 @@ def zb_stagger(u):
                 elbows=(0.5, 0.6), spread=(0.55 * w + 0.1, 0.65 * w + 0.1), head_pitch=-0.25 * w, head_roll=0.2)
 
 
+def zb_climb(u):
+    """Over a window sill: hands on it, a knee up, lies across, goes down on its hands, gets up. The game lifts it."""
+    k = [dict(lean=0.30, hips=(0.25, -0.20), knees=(0.30, 0.15), shoulders=(1.75, 1.60), elbows=(0.45, 0.60), head_pitch=-0.20),
+         dict(lean=0.62, hips=(1.55, -0.30), knees=(1.75, 0.35), shoulders=(1.35, 1.20), elbows=(0.70, 0.85), head_pitch=-0.35),
+         dict(lean=1.15, hips=(0.55, -0.75), knees=(1.10, 0.50), shoulders=(1.60, 1.25), elbows=(0.35, 0.60), head_pitch=-0.45, roll=0.10),
+         dict(lean=1.50, hips=(0.20, -0.55), knees=(0.70, 0.85), shoulders=(1.35, 1.60), elbows=(0.15, 0.25), head_pitch=-0.30, roll=-0.10),
+         dict(lean=1.20, hips=(1.45, 0.95), knees=(1.95, 1.75), shoulders=(0.95, 1.20), elbows=(0.20, 0.30), head_pitch=0.10),
+         dict(lean=0.55, hips=(0.75, 0.10), knees=(1.10, 0.55), shoulders=(0.55, 0.70), elbows=(0.45, 0.60), head_pitch=0.15)][int(u)]
+    return Pose(**(dict(spread=(0.16, 0.16), head_roll=0.18) | k))
+
+
 # The little sister. Sitting means on the floor, legs in front; `perch` is for chairs.
 def si_idle(t):
     b = sin(t)
@@ -400,7 +411,8 @@ SETS = {
     "survivor": (survivor, moves.MOVES | hands.HANDS),
     "walker": (walker, {
         "idle": (zb_idle, 4, 3, True, 0), "walk": (zb_walk, 8, 6, True, 0.6), "chase": (zb_chase, 8, 9, True, 1.35),
-        "attack": (zb_attack, 6, 9, False, 0), "stagger": (zb_stagger, 4, 8, False, 0), "death": (zb_death, 6, 10, False, 0)}),
+        "attack": (zb_attack, 6, 9, False, 0), "stagger": (zb_stagger, 4, 8, False, 0), "death": (zb_death, 6, 10, False, 0),
+        "climb": (zb_climb, 6, 6, False, 0)}),
     "sister": (sister, {
         "idle": (si_idle, 6, 4, True, 0), "walk": (si_walk, 8, 11, True, 1.1), "run": (si_run, 8, 14, True, 2.4),
         "sit": (si_sit, 6, 3, True, 0), "read": (si_read, 6, 2, True, 0), "draw": (si_draw, 6, 5, True, 0), "play": (si_play, 6, 5, True, 0),

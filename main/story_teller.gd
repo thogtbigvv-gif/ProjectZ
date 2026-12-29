@@ -51,6 +51,9 @@ func follow(sister: Sister, home: Home) -> void:
 			if by is Zombie:
 				_warn_of("NOTICE_DOOR_FAILING", door, Condition.Level.WARN))
 		door.broken.connect(_warn_of.bind("NOTICE_DOOR_BROKEN", door, Condition.Level.DANGER))
+	for window in home.get_windows():
+		window.failing.connect(func(_by: Node2D) -> void: _call_out("NOTICE_BOARDS_FAILING", Condition.Level.WARN))
+		window.entered.connect(func(_who: Zombie) -> void: _call_out("NOTICE_IN_THE_WINDOW", Condition.Level.DANGER))
 	for trap: Trap in _main.get_tree().get_nodes_in_group(&"traps"):
 		_watch_trap(trap)
 	_main.get_tree().node_added.connect(_on_node_added)
@@ -96,10 +99,14 @@ func _on_fire(is_only_low: bool) -> void:
 		_main.notices.show_toast(_main.tr("NOTICE_FIRE_OUT"), Condition.Level.WARN)
 
 
-## About a door of theirs. He has to be there to hear it.
 func _warn_of(key: String, door: Door, level: Condition.Level) -> void:
+	_call_out(key, level, _home.get_door_name(door))
+
+
+## About a door or a window of theirs. He has to be there to hear it.
+func _call_out(key: String, level: Condition.Level, what := "") -> void:
 	if _home.is_in_yard(_main.player.global_position) or _home.is_inside(_main.player.global_position):
-		_main.notices.show_toast(_main.tr(key) % _main.tr(_home.get_door_name(door)), level)
+		_main.notices.show_toast(_main.tr(key) if what.is_empty() else _main.tr(key) % _main.tr(what), level)
 
 
 ## To things that outlive the session, without leaving anything behind.

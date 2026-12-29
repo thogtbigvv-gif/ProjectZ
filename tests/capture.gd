@@ -37,6 +37,10 @@ const SHOTS := {
 	searched_street = {tile = Vector2(20.0, 20.5), stage = "searched"},
 	searched_floor = {level = 1, tile = Vector2(9.6, 1.9), stage = "searched"},
 	searched_clinic = {tile = Vector2(40.4, 15.4), stage = "searched"},
+	# Somebody in the window of the family's living room, from inside and from the street
+	climbing = {tile = Vector2(46.4, 31.4), stage = "climbing"},
+	climbing_boards = {tile = Vector2(46.4, 31.4), stage = "climbing_boards"},
+	climbing_outside = {tile = Vector2(50.2, 34.6), stage = "climbing_outside"},
 	# What happens by itself
 	event_lamp = {tile = Vector2(24.8, 20.6), hour = 21.0, stage = "event_lamp"},
 	event_lamp_above = {level = 2, tile = Vector2(4.6, 0.8), hour = 21.0, stage = "event_lamp"},
@@ -465,7 +469,27 @@ func _stage(main: Main, stage: String) -> void:
 		"freezing":
 			main.player.body_temperature.set_value(32.4)
 			await _frames(30)
-		"searched":
+		"climbing", "climbing_boards", "climbing_outside":
+			for zombie in main.get_tree().get_nodes_in_group(&"zombies"):
+				zombie.queue_free()
+			var house := Home.find(main).building
+			var somebody := main.spawn_zombie(house.to_global(Iso.tile_to_screen(Vector2(4.6, 7.2))), load("res://entities/zombie/walker.tres") as ZombieConfig)
+			await _frames(4)
+			if stage == "climbing_boards":
+				for window in Home.find(main).get_windows():
+					window.board_up()
+			main.player.face(Iso.direction(main.player.global_position, somebody.global_position))
+			somebody.perception.alert(house.to_global(Iso.tile_to_screen(Vector2(3.0, 4.5))))
+			somebody.try_window(true)
+			var climb := somebody.state as ZombieClimbState
+			if stage == "climbing_outside":              # he is watching, and it would rather have him
+				somebody.global_position = climb.outside
+				climb.window.receive_hit(1.0, somebody)
+				climb._climb()
+			for _i in 900:
+				await _frames(1)
+				if climb == null or climb._over > 0.42 or (stage == "climbing_boards" and climb._blows > 2 and climb._blow_time > 0.35):
+					break
 			for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
 				if not container.is_opened() and Iso.distance(container.global_position, at) < 14.0:
 					container.load_state({items = []})
