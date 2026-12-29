@@ -441,6 +441,8 @@ func _give_starting_kit() -> void:
 
 ## Puts something the player carries, or that lies in an open container, at their feet.
 func drop_item(stack: ItemStack, from: InventoryGrid) -> void:
+	if stack not in (from.stacks if from != null else player.inventory.equipment.values()):
+		return                               # used up, or broken, while it was being dragged
 	if from != null:
 		from.remove(stack)
 		_put_down(stack)

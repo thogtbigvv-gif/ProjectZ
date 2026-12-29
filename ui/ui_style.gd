@@ -16,6 +16,19 @@ const INK := Color("0d0e14")
 const WARN := Color("d9a94f")
 const DANGER := Color("d2614f")
 const COLD := Color("9cc6dc")
+## What kind of thing something is: a tint behind it in the grid, and its icon beside the name.
+## Muted, so that none of them is taken for a warning.
+const CATEGORIES: Dictionary[ItemDefinition.Category, Array] = {
+	ItemDefinition.Category.FOOD: [&"food", Color("8f7f52")],
+	ItemDefinition.Category.DRINK: [&"water", Color("4f7a90")],
+	ItemDefinition.Category.MEDICAL: [&"medical", Color("5f8f72")],
+	ItemDefinition.Category.WEAPON: [&"weapon", Color("8f6a60")],
+	ItemDefinition.Category.TOOL: [&"tool", Color("737985")],
+	ItemDefinition.Category.CLOTHING: [&"clothing", Color("75688f")],
+	ItemDefinition.Category.BAG: [&"bag", Color("75688f")],
+	ItemDefinition.Category.MATERIAL: [&"material", Color("7a6a58")],
+	ItemDefinition.Category.TOY: [&"toy", Color("9a6f88")],
+}
 
 const TEXT_PC := 8
 const TEXT_TOUCH := 16
@@ -49,6 +62,14 @@ static func get_text_size() -> int:
 
 static func color_of(level: Condition.Level) -> Color:
 	return [TEXT, COLD, WARN, DANGER][level]
+
+
+static func get_category_icon(category: ItemDefinition.Category) -> StringName:
+	return CATEGORIES[category][0]
+
+
+static func get_category_color(category: ItemDefinition.Category) -> Color:
+	return CATEGORIES[category][1]
 
 
 ## A little triangle of whole pixels, five wide. `at` is its upper left corner.

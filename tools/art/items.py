@@ -310,12 +310,14 @@ def bag(cloth, height, roll=False):
 
 # --- materials, toys and food from the family's kitchen --------------------------------------
 def nails():
+    """An open box, because that is what it is called, and nails alone are a grey tangle."""
     rng = np.random.default_rng(8)
-    parts = []
-    for i in range(9):
-        a, x, y = rng.uniform(0, 180), rng.uniform(-0.17, 0.17), rng.uniform(-0.16, 0.16)
-        shank = limb((0, 0, -0.17), (0, 0, 0.17), 0.018)
-        parts.append(part(union(shank, moved(cylinder(0.045, 0.02), (0, 0, 0.17))), paint("metal", 0.3, 1.0, i), (x, y, 0.03 * i), lying(a)))
+    card = paint("straw", 0.4, 0.6, 3, [(lambda q, n: (np.abs(q[:, 2] + up(0.02)) < up(0.13)) & (np.abs(n[:, 1]) > 0.5), "red", 0.5)])
+    parts = [part(box((0.56, 0.32, up(0.48)), 0.02), card, (0, 0, up(-0.16)), yaw_basis(16))]
+    for i in range(5):
+        x, y = -0.19 + 0.095 * i, rng.uniform(-0.05, 0.05)
+        nail = limb((0, 0, 0), (0.35 * x, 0, up(rng.uniform(0.24, 0.38))), 0.024)
+        parts.append(part(nail, paint("metal", 0.3, 2.4, i), (x, y, up(0.08))))
     return parts
 
 

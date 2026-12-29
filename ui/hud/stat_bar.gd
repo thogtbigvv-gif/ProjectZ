@@ -8,7 +8,7 @@ const BLINK_SECONDS := 0.72
 const NOTICEABLE := 0.03
 const GAIN_SECONDS := 1.1
 const LOST := Color("8d4a40")
-const BACK := Color("0d0e14c0")
+const BACK := Color("23252ee0")
 const BACK_CLOSED := Color("3a3c46")
 const GAP := 2.0
 
@@ -36,6 +36,12 @@ var preview := -1.0:
 	set(value):
 		if value != preview:
 			preview = value
+			queue_redraw()
+## A notch in the bar, as a share of it, or -1: from there on something changes.
+var mark := -1.0:
+	set(value):
+		if value != mark:
+			mark = value
 			queue_redraw()
 ## -1 falling, 1 rising, 0 neither. An arrow beside the icon.
 var trend := 0:
@@ -146,6 +152,8 @@ func _draw() -> void:
 		_draw_part(inner, _ratio, preview, Color(UiStyle.TEXT, 0.45))
 	elif preview >= 0.0:
 		_draw_part(inner, preview, _ratio, LOST)
+	if mark >= 0.0:
+		draw_rect(Rect2(inner.position + Vector2(roundf(inner.size.x * mark), 0), Vector2(2.0 if UiStyle.is_touch else 1.0, inner.size.y)), UiStyle.INK)
 
 
 func _draw_icon(bar: Rect2, color: Color) -> void:

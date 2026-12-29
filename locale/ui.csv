@@ -29,6 +29,7 @@ ACTION_DRINK,Drink,Уух
 ACTION_APPLY,Apply,Хэрэглэх
 ACTION_REPAIR,Repair,Засах
 HINT_ITEMS_KEYS,Click an item to look at it. Drag to move it and press R to turn it. A double click uses it or hands it over.,Зүйл дээр дарж үзнэ. Чирж зөөнө; R дарж эргүүлнэ. Хоёр дарвал ашиглана эсвэл шилжүүлнэ.
+ITEM_WASTED,Not needed right now,Одоо хэрэггүй
 NOTICE_NO_ROOM,No room for that,Багтахгүй байна
 NOTICE_TOO_HEAVY,Too heavy,Хэтэрхий хүнд
 ITEM_GOOD_FOR,Good for: %s,Үүнд хэрэгтэй: %s

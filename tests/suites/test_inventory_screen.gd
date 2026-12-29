@@ -240,6 +240,52 @@ func test_quick_transfer_and_take_all() -> void:
 	check(box.is_empty() and carried.grid.count_of(&"bandage") == 2 and carried.grid.count_of(&"soda_can") == 2, "everything taken")
 
 
+## Two of four tins fit. The other two stay, and it says so.
+func test_a_part_of_a_stack() -> void:
+	carried.grid.add(ItemDatabase.make(&"canned_beef", 4))
+	box = InventoryGrid.new(6, 5, ItemDatabase.get_item(&"canned_beef").weight_kg * 2.0)
+	screen.open(box, "INVENTORY_TITLE")
+	await get_tree().process_frame
+	await _click(_own(), get_centre(&"canned_beef"))
+	await _click(_part("Transfer"))
+	check(carried.grid.count_of(&"canned_beef") == 2 and box.count_of(&"canned_beef") == 2, "as many as fit")
+	check(main.notices.get_toast() == tr("NOTICE_NOT_EVERYTHING"), "says so")
+	check((_part("ItemName") as Label).text == "Canned beef  x2" and _part("Transfer").visible, "the rest is still chosen")
+	box.capacity_kg *= 1.5
+	main.notices.clear()
+	await _drag_mouse(_own(), get_centre(&"canned_beef"), _box(), _box().get_cell_centre(Vector2i(4, 4)))
+	check(carried.grid.count_of(&"canned_beef") == 1 and box.count_of(&"canned_beef") == 3, "the same by dragging")
+	check(main.notices.get_toast() == tr("NOTICE_NOT_EVERYTHING"), "and it is said there too")
+
+
+## Eaten, or broken, while it was in the air: it falls nowhere, and nothing is made of it.
+func test_what_is_gone_while_it_is_dragged() -> void:
+	carried.grid.add(ItemDatabase.make(&"hammer"))
+	carried.equip(carried.grid.stacks[0])
+	carried.grid.add(ItemDatabase.make(&"aaruul"))
+	screen.open(box, "INVENTORY_TITLE")
+	await get_tree().process_frame
+	var out := _to_window(_part("Backdrop"), Vector2(4, 4))
+	for from: Control in [_part("Hand"), _own()]:
+		var at := _to_window(from, from.size * 0.5 if from != _own() else get_centre(&"aaruul"))
+		for to: Vector2 in [out, _to_window(_box(), Vector2(40, 40))]:
+			var before := carried.to_dict()
+			_mouse_button(at, true)
+			_mouse_move(at, to)
+			check(get_viewport().gui_is_dragging(), "in the air")
+			if from == _own():
+				carried.grid.consume(carried.grid.stacks[0])
+			else:
+				carried.destroy_equipped(ItemDefinition.Slot.HAND)
+			main.notices.clear()
+			_mouse_button(to, false)
+			await get_tree().process_frame
+			check(main.notices.get_toast().is_empty(), "nothing to complain about: " + main.notices.get_toast())
+			check(box.is_empty() and get_tree().get_nodes_in_group(&"ground_piles").is_empty(), "nothing came out of nothing")
+			carried.load_dict(before)
+			await get_tree().process_frame
+
+
 func test_a_container_too_heavy_to_empty() -> void:
 	carried.base_capacity_kg = 2.0
 	carried.load_dict({})
@@ -286,7 +332,7 @@ func test_inspecting_an_item() -> void:
 	screen.open()
 	await get_tree().process_frame
 	await _click(_own(), get_centre(&"kitchen_knife"))
-	var facts := (_part("ItemFacts") as Label).text
+	var facts := (_part("ItemFacts") as Label).text.replace("\u00a0", " ")
 	check((_part("ItemName") as Label).text == "Kitchen knife", "name")
 	check((_part("ItemText") as Label).text.begins_with("Fast and quiet"), "description")
 	check("50%" in facts and "17-27" in facts and "0.20 kg" in facts, "condition, damage and weight: " + facts)
@@ -296,6 +342,74 @@ func test_inspecting_an_item() -> void:
 	check((_part("Use") as Button).text == tr("ACTION_TAKE_OFF"), "now offers to put it away")
 	await _click(_own(), Vector2(250, 50))
 	check(not _part("Use").visible, "clicking an empty cell deselects")
+
+
+func test_what_kind_a_thing_is() -> void:
+	screen.open()
+	var warnings := [UiStyle.WARN, UiStyle.DANGER, UiStyle.COLD]
+	for id: StringName in ItemDatabase.get_all():
+		var item := ItemDatabase.get_item(id)
+		check(UiStyle.CATEGORIES.has(item.category) and Mark.get_texture(UiStyle.get_category_icon(item.category)) != null, "%s has an icon for its kind" % id)
+		check(not UiStyle.get_category_color(item.category) in warnings, "which is no warning")
+	carried.grid.add(ItemDatabase.make(&"bandage"))
+	carried.grid.add(ItemDatabase.make(&"canned_beef"))
+	await get_tree().process_frame
+	for pair: Array in [[&"bandage", &"medical", "CATEGORY_MEDICAL"], [&"canned_beef", &"food", "CATEGORY_FOOD"]]:
+		await _click(_own(), get_centre(pair[0]))
+		check((_part("CategoryMark") as Mark).icon == pair[1] and (_part("ItemFacts") as Label).text.begins_with(tr(pair[2])), "%s: icon and word" % pair[0])
+
+
+## What is carried, from where on it slows down, and what taking something would add.
+func test_the_load() -> void:
+	box.add(ItemDatabase.make(&"canned_beef", 4))
+	screen.open(box, "INVENTORY_TITLE")
+	await get_tree().process_frame
+	var bar := _part("Load") as StatBar
+	check_near(bar.mark, main.player.config.light_load, 0.001, "a notch where it begins to slow down")
+	check(bar.preview < 0.0 and bar.level == Condition.Level.FINE, "nothing chosen, nothing carried")
+	await _click(_box(), _box().get_cell_centre(box.stacks[0].cell))
+	check_near(bar.preview, box.stacks[0].get_weight() / carried.grid.capacity_kg, 0.001, "what taking it would add")
+	await _click(_part("Transfer"))
+	check_near(bar.get_ratio(), carried.get_load_ratio(), 0.001, "taken")
+	check(bar.preview < 0.0, "nothing more to add")
+	while carried.get_load_ratio() <= main.player.config.light_load:
+		carried.grid.add(ItemDatabase.make(&"canned_beef", 4))
+	check(bar.level == Condition.Level.WARN and bar.get_ratio() > bar.mark, "and too much of it")
+
+
+## A bandage without a wound: allowed, but not without a word.
+func test_what_would_be_wasted() -> void:
+	main.player.needs.set_values(100.0, 100.0)
+	carried.grid.add(ItemDatabase.make(&"bandage"))
+	carried.grid.add(ItemDatabase.make(&"canned_beef"))
+	carried.grid.add(ItemDatabase.make(&"canned_peas"))
+	screen.open()
+	await get_tree().process_frame
+	for id: StringName in [&"bandage", &"canned_beef", &"canned_peas"]:
+		await _click(_own(), get_centre(id))
+		check((_part("Obstacle") as Label).text == tr("ITEM_WASTED") and not (_part("Use") as Button).disabled, "%s: not now, but it can be done" % id)
+	main.player.needs.set_values(100.0, 80.0)
+	await get_tree().process_frame
+	check(not _part("Obstacle").visible, "peas are good against thirst as well")
+	main.player.health.take_damage(30.0)
+	await _click(_own(), get_centre(&"bandage"))
+	check(not _part("Obstacle").visible, "a wound is a reason")
+
+
+## Food out of a cupboard: whoever leaves has stopped eating.
+func test_nobody_eats_from_afar() -> void:
+	main.player.needs.set_values(40.0, 40.0)
+	box.add(ItemDatabase.make(&"canned_beef", 2))
+	carried.grid.add(ItemDatabase.make(&"canned_beef", 2))
+	for grid: InventoryGrid in [box, carried.grid]:
+		put(main.player, Vector2(20, 20.6))
+		check(main.player.item_use.start(grid.stacks[0], grid), "begins")
+		await seconds(0.1)
+		put(main.player, Vector2(20, 24.6))
+		await seconds(0.1)
+		check(main.player.item_use.is_busy() == (grid == carried.grid), "only what is carried comes along")
+	main.player.item_use.cancel()
+	check(box.count_of(&"canned_beef") == 2 and main.player.needs.satiety < 41.0, "nothing eaten")
 
 
 func test_eating_takes_time_and_uses_one() -> void:
@@ -485,12 +599,49 @@ func test_touch_opens_drags_and_uses() -> void:
 	check(main.player.state == Player.State.MOVE, "no attack from touching the screen")
 	main.player.needs.set_values(30.0, 30.0)
 	await _tap(_own(), get_centre(&"canned_peas"))
-	check((_part("ItemName") as Label).text == "Canned peas", "a tap shows it")
+	check((_part("ItemName") as Label).text == "Canned peas  x3", "a tap shows it, and how many there are")
 	await _tap(_part("Use"))
 	await seconds(1.7)
 	check(carried.grid.count_of(&"canned_peas") == 2, "eaten by touch")
 	await _tap(_part("Close"))
 	check(not screen.visible and main.touch_controls.visible, "closed by touch")
+
+
+## Nothing may move under the finger between two taps, and every text can be read.
+func test_the_bag_keeps_its_height() -> void:
+	carried.grid.add(ItemDatabase.make(&"hiking_pack"))
+	carried.equip(carried.grid.stacks[0])
+	carried.base_capacity_kg = 1000.0
+	var wide := InventoryGrid.new(8, 6, 120.0)
+	var text := _part("ItemText") as Label
+	for is_touch: bool in [false, true]:
+		main.set_touch_mode(is_touch)
+		for locale: String in ["en", "mn"]:
+			TranslationServer.set_locale(locale)
+			for container: InventoryGrid in [null, wide]:
+				screen.open(container, "ACTION_TAKE_ALL")
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var where := _own().global_position
+				var drop := Vector2.INF
+				if is_touch and container == wide:
+					check(_part("Gauges").visible, "%s: beside a chest one sees what food does" % locale)
+				for id: StringName in ItemDatabase.get_all():
+					carried.grid.load_array([ItemDatabase.make(id, 9, 0.2).to_dict()])
+					screen.call(&"_select", carried.grid.stacks[0], carried.grid)
+					await get_tree().process_frame
+					var what := "%s %s %s%s" % [id, locale, "touch" if is_touch else "mouse", " beside a chest" if container != null else ""]
+					check(_own().global_position.is_equal_approx(where), "%s: the grid moved by %s" % [what, _own().global_position - where])
+					if drop == Vector2.INF:
+						drop = _part("Drop").global_position
+					check(_part("Drop").global_position.is_equal_approx(drop), "%s: the button that throws away is always in the same place" % what)
+					if not text.visible or text.get_line_count() > text.max_lines_visible:
+						await _click(_part("Text"), Vector2(20, 30))
+						check(text.visible and text.get_line_count() <= text.max_lines_visible, "%s: a tap shows all of '%s' (%d lines)" % [what, text.text, text.get_line_count()])
+						check(_own().global_position.is_equal_approx(where), "%s: the grid moved after the tap" % what)
+						await _click(_part("Text"), Vector2(20, 30))
+						check(_part("ItemFacts").visible or _part("Obstacle").visible, "%s: and another one the numbers" % what)
+	main.set_touch_mode(false)
 
 
 func test_layout_on_all_screens() -> void:
