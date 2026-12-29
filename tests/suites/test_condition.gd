@@ -182,3 +182,47 @@ func test_touch_mode_changes_every_text_at_once() -> void:
 	main.set_touch_mode(false)
 	await get_tree().process_frame
 	check(not UiStyle.is_touch and label.get_theme_font_size(&"font_size") == 8, "small for a mouse")
+
+
+func test_supplies_at_home_are_for_two() -> void:
+	var main := await _calm_game()
+	var player := main.player
+	var home := main.sister.home
+	player.inventory.load_dict({})
+	check(home.is_inside(player.global_position), "he is at home")
+	var days := Facts.get_food_days(home.get_stores())
+	check(Condition.get_supplies_line(player).text.contains(Condition.get_duration_text(days * 24.0)), "the cupboards count: %s, %.1f days" % [Condition.get_supplies_line(player).text, days])
+	put(player, Vector2(20.0, 20.5))
+	var line := Condition.get_supplies_line(player)
+	check(line.text == tr("REPORT_SUPPLIES") % [Condition.get_duration_text(0.0), Condition.get_duration_text(0.0)] and line.level == Condition.Level.WARN, "outside only the bag: " + line.text)
+
+
+func test_a_day_begins() -> void:
+	var main := await start_story()
+	var daylight := main.get_node(^"Daylight") as Daylight
+	main.notices.clear()
+	main.clock.minutes = 1440.0 + (daylight.dawn - 0.05) * 60.0
+	await seconds(0.2)
+	check(not main.notices.get_toast().contains("2.") and Condition.get_morning_line(main.player, main.sister.home).text != main.notices.get_toast(), "not before it is light")
+	main.clock.minutes = 1440.0 + (daylight.dawn + 0.05) * 60.0
+	var is_told := func() -> bool: return main.notices.get_node(^"%Toasts").get_children().any(func(toast: Control) -> bool: return toast.get_meta(&"text").begins_with((tr("NOTICE_MORNING") % [2, 0, "", ""]).left(6)))
+	check(await wait_for(is_told, 1.5), "the second day is told: " + main.notices.get_toast())
+	await wait_for(func() -> bool: return not is_told.call(), 6.0)
+	await seconds(1.0)
+	check(not is_told.call(), "once")
+
+
+## Hunger and cold hurt again and again. What helps against them stays open.
+func test_hunger_closes_no_panel() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	put(main.player, Iso.screen_to_tile(stand_before(stove)))
+	stove.interact(main.player)
+	check(main.stove_panel.is_open(), "the stove")
+	main.player.health.take_damage(1.0)
+	main.hud.refresh()
+	check(main.stove_panel.is_open(), "still open")
+	check((main.hud.get_node(^"Hurt") as CanvasItem).modulate.a < 0.5, "and the picture does not turn red as from a bite")
+	var zombie := main.spawn_zombie(main.player.global_position + Vector2(20, 0), load("res://entities/zombie/walker.tres"), &"biter")
+	main.player.health.take_damage(1.0, zombie)
+	check(not main.stove_panel.is_open(), "a bite closes it")

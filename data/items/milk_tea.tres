@@ -14,6 +14,7 @@ health = 0.0
 use_seconds = 1.6
 action_key = "ACTION_DRINK"
 use_sound = &"drink"
+posture = &"drink"
 
 [resource]
 script = ExtResource("1")

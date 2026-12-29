@@ -89,6 +89,7 @@ const SHOTS := {
 	built = {tile = Vector2(52.6, 32.6), stage = "built"},
 	improved = {tile = Vector2(46.6, 31.6), stage = "built"},
 	card = {tile = Vector2(46.6, 31.6), stage = "card"},
+	morning = {tile = Vector2(46.6, 31.6), hour = 32.6, stage = "morning"},
 	mind = {tile = Vector2(46.6, 31.6), stage = "mind"},
 	searching = {tile = Vector2(3.4, 5.0), look = Vector2(1, -1), stage = "use"},
 	looking_out = {tile = Vector2(10.5, 4.7), look = Vector2(1, -1), stage = "use"},
@@ -220,6 +221,9 @@ func _stage(main: Main, stage: String) -> void:
 		"card":
 			main.story.card_wanted.emit("CHAPTER_2", StoryBook.find_chapter(2).pages)
 			await get_tree().create_timer(1.0).timeout
+		"morning":
+			main.speech.clear()
+			await _frames(20)
 		"mind":
 			main.story.look(5.0)
 			main.set_paused(true)

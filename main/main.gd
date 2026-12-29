@@ -83,6 +83,9 @@ func _ready() -> void:
 	weather.changed.connect(func(type: WeatherType) -> void:
 		if not type.notice_key.is_empty():
 			notices.show_toast(tr(type.notice_key)))
+	weather.passed.connect(func(type: WeatherType) -> void:
+		if not type.over_key.is_empty():
+			notices.show_toast(tr(type.over_key)))
 	_touch_mode = _wants_touch()
 	if load_game():
 		set_paused(true, GameMenu.Mode.START)

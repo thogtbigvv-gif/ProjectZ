@@ -37,6 +37,7 @@ class Key:
     elbow_r: tuple = (-0.7, 0.45, -0.3)
     axis: tuple = (0.0, 0.0, 0.0)      # all zero: it hangs from the hand, see characters.CARRY
     light: tuple = (0.0, 0.0, 0.0)     # the same for a flashlight, if that points somewhere else
+    uses: str = ""                     # what the left hand is busy with: food, bottle, bandage, see characters.survivor
 
     extra = {}
 
@@ -46,6 +47,8 @@ def mix(a: Key, b: Key, w: float) -> Key:
 
 
 def _lerp(a, b, w):
+    if isinstance(a, str):
+        return b if w > 0.5 else a
     return tuple(x + (y - x) * w for x, y in zip(a, b)) if isinstance(a, tuple) else a + (b - a) * w
 
 

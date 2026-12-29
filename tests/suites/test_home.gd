@@ -459,6 +459,47 @@ func test_nobody_haunts_an_empty_street() -> void:
 
 # --- words and screens ------------------------------------------------------------------------------
 
+func test_the_fire_is_missed() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	var said: Array[String] = []
+	main.story.remarked.connect(func(_who: StringName, key: String) -> void: said.append(key))
+	stove.fuel_minutes = (HeatSource.LOW_MINUTES + 0.6) * stove.type.burn_rate
+	await wait_for(func() -> bool: return stove.get_minutes_left() < HeatSource.LOW_MINUTES - 2.0, 20.0)
+	check(said.filter(func(key: String) -> bool: return key.begins_with("HER_FIRE_LOW")).size() == 1, "she says it, once: %s" % [said])
+	stove.fuel_minutes = 0.3
+	await wait_for(func() -> bool: return not stove.is_burning, 5.0)
+	check(main.notices.get_toast() == tr("NOTICE_FIRE_OUT"), "it is out")
+	main.notices.clear()
+	put(main.player, Vector2(20.0, 20.5))
+	stove.add_fuel(5.0)
+	stove.ignite()
+	stove.fuel_minutes = 0.3
+	await wait_for(func() -> bool: return not stove.is_burning, 5.0)
+	check(main.notices.get_toast() != tr("NOTICE_FIRE_OUT"), "far away nobody knows")
+
+
+## SleepComponent lets them come while he sleeps or waits: nobody comes twice.
+func test_waiting_at_home_draws_no_more_visitors() -> void:
+	var main := await start_story()
+	for i in 8:
+		main.spawn_zombie(Iso.tile_to_screen(Vector2(30.0 + i, 20.5)), load(WALKER), StringName("far%d" % i))
+	main.clock.minutes = 22.0 * 60.0
+	var visits := [0]
+	main.home_watch.visited.connect(func(_zombie: Zombie) -> void: visits[0] += 1)
+	main.player.sleep.mode = SleepComponent.Mode.WAIT
+	main.player.sleep.set_physics_process(false)
+	for _i in 20000:
+		main.home_watch._on_ticked()
+	check(visits[0] == 0, "not while he waits: %d" % visits[0])
+	main.player.sleep.mode = SleepComponent.Mode.NONE
+	for _i in 20000:
+		if visits[0] == 0:
+			main.home_watch._on_ticked()
+	check(visits[0] > 0, "but otherwise: %d" % visits[0])
+	main.player.sleep.set_physics_process(true)
+
+
 func test_everything_has_words() -> void:
 	for locale: String in ["en", "mn"]:
 		TranslationServer.set_locale(locale)

@@ -8,7 +8,7 @@ const EFFECTS := {"flag": 1, "unflag": 1, "count": 1, "mark": 1, "joy": 1, "fear
 	"note": 1, "card": 1, "notice": 1, "storm": 1, "give": 1, "nightmare": 0}
 ## Topics that the code asks for by name; those it puts together are tested below.
 const TOPICS: Array[StringName] = [&"talk", &"tale", &"tale_end", &"ask_yes", &"ask_no", &"comfort", &"comfort_calm", &"together", &"fed", &"fed_warm", &"fed_full", &"gift",
-	&"medicine", &"left", &"greet", &"greet_late", &"harmed", &"built", &"drawing_done", &"visitor", &"tins", &"nightmare", &"scared_noise", &"scared_intruder", &"neighbour",
+	&"medicine", &"left", &"greet", &"greet_late", &"harmed", &"built", &"drawing_done", &"visitor", &"tins", &"fire_low", &"nightmare", &"scared_noise", &"scared_intruder", &"neighbour",
 	&"radio", &"radio_dead", &"hare"]
 
 

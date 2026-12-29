@@ -160,7 +160,26 @@ def survivor(p: Pose) -> list[Part]:
         parts.append(Part(union(limb(j[f"hip_{s}"], j[f"knee_{s}"], 0.098, 0.076), limb(j[f"knee_{s}"], j[f"ankle_{s}"], 0.076, 0.062)), trousers))
         shaft = j[f"ankle_{s}"] + (j[f"knee_{s}"] - j[f"ankle_{s}"]) * 0.35
         parts.append(Part(union(limb(shaft, j[f"ankle_{s}"], 0.076, 0.074), limb(j[f"ankle_{s}"], j[f"toe_{s}"], 0.074, 0.062)), "pack"))
-    return parts
+    return parts + _used(p.uses, j, tb, g.head)
+
+
+def _used(what: str, j: dict, tb, head) -> list[Part]:
+    """What is eaten, drunk or tied on. It goes with the left arm."""
+    hand = j["ha_l"]
+    fore = (hand - j["el_l"]) / np.linalg.norm(hand - j["el_l"])
+    if what == "food":
+        return [Part(moved(ellipsoid((0.050, 0.050, 0.038)), hand + fore * 0.075 + tb[0] * 0.02), "straw")]
+    if what == "bottle":
+        lips = head + tb[0] * 0.13 - tb[2] * 0.07
+        way = lips - hand                                     # the neck always points at the mouth
+        way = way / np.linalg.norm(way)
+        way = way + np.array([0.0, 0.0, 0.8]) * (np.linalg.norm(lips - hand) > 0.24)
+        way = way / np.linalg.norm(way)
+        at = hand + fore * 0.03
+        return [Part(limb(at - way * 0.10, at + way * 0.08, 0.044), "blue"), Part(limb(at + way * 0.08, at + way * 0.15, 0.022), "white")]
+    if what == "bandage":
+        return [Part(limb(j["el_l"] + fore * 0.09, j["el_l"] + fore * 0.21, 0.074), "white"), Part(moved(ellipsoid((0.036, 0.036, 0.036)), j["ha_r"] + (j["ha_r"] - j["el_r"]) * 0.30), "white")]
+    return []
 
 
 def walker(p: Pose) -> list[Part]:

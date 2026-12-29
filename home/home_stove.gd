@@ -60,6 +60,16 @@ static func get_fuels(stores: Stores) -> Array[ItemStack]:
 			func(item: ItemDefinition) -> float: return -item.properties.size() * 1000.0 + (100.0 if item.id == &"firewood" else 0.0))
 
 
+## Hours that this stove burns with what is in it and all that is good for nothing but burning.
+func get_fuel_hours(stores: Stores) -> float:
+	var sum := fuel_minutes
+	for grid in stores.grids:
+		for stack in grid.stacks:
+			if stack.item.properties.size() == 1 and stack.item.properties[0] is FuelProperties:
+				sum += (stack.item.properties[0] as FuelProperties).minutes * stack.count
+	return sum / type.burn_rate / 60.0
+
+
 ## What can be cooked now, as a list of things to do.
 func get_cooking(player: Player) -> Array[Work]:
 	var result: Array[Work] = []

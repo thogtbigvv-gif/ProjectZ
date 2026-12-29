@@ -46,6 +46,7 @@ func preview(player: Player, item: ConsumableProperties) -> void:
 	_health.preview = _after(player.health.current, player.health.maximum, item.health if item != null else 0.0)
 	_satiety.preview = _after(player.needs.satiety, NeedsComponent.MAXIMUM, item.satiety if item != null else 0.0)
 	_hydration.preview = _after(player.needs.hydration, NeedsComponent.MAXIMUM, item.hydration if item != null else 0.0)
+	_warmth.preview = _after(player.body_temperature.get_ratio() * 100.0, 100.0, item.warmth if item != null else 0.0)
 	_rest.preview = _after(player.rest.value, RestComponent.MAXIMUM, item.rest if item != null else 0.0)
 
 

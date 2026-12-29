@@ -73,8 +73,9 @@ static func get_alerts(player: Player) -> Array[Line]:
 			lines.append(Line.new(_tr("STATE_HUNTED"), Level.DANGER))
 		Shelter.Threat.SEARCHED:
 			lines.append(Line.new(_tr("STATE_SEARCHED"), Level.WARN))
-	for key in _get_troubles(player):
-		lines.append(Line.new(_tr("STATE_" + key), _get_troubles(player)[key]))
+	var troubles := _get_troubles(player)
+	for key in troubles:
+		lines.append(Line.new(_tr("STATE_" + key), troubles[key]))
 	return _worst_first(lines)
 
 
@@ -134,25 +135,42 @@ static func get_cause_of_cold(player: Player) -> String:
 	return "REPORT_COLD_CLOTHES"
 
 
-## How long the food and drink in the bag will last, or null if hunger is switched off.
+## How long the food and drink will last, or null if hunger is switched off: what is in the bag,
+## or at home everything there is, for both of them.
 static func get_supplies_line(player: Player) -> Line:
 	if player.needs.rate <= 0.0 or GameClock.find(player) == null:
 		return null
-	var hours := get_supply_hours(player)
-	var level := Level.WARN if minf(hours.x, hours.y) < 12.0 else Level.FINE
-	return Line.new(_tr("REPORT_SUPPLIES") % [get_duration_text(hours.x), get_duration_text(hours.y)], level)
+	var home := Home.find(player)
+	var is_home := home != null and home.is_inside(player.global_position)
+	var hours := get_supply_hours(player, Stores.around(player) if is_home else null)
+	if is_home:
+		hours.x = Facts.get_food_days(Stores.around(player)) * 24.0
+	var level := Level.WARN if minf(hours.x, hours.y) < (24.0 if is_home else 12.0) else Level.FINE
+	return Line.new(_tr("REPORT_SUPPLIES_HOME" if is_home else "REPORT_SUPPLIES") % [get_duration_text(hours.x), get_duration_text(hours.y)], level)
 
 
-## Hours that the food (x) and the drink (y) in the bag will last, as hungry as the cold makes one now.
-static func get_supply_hours(player: Player) -> Vector2:
+## Hours that the food (x) and the drink (y) in `stores`, or in the bag, will last him alone, as
+## hungry as the cold makes one now.
+static func get_supply_hours(player: Player, stores: Stores = null) -> Vector2:
 	var sum := Vector2.ZERO
-	for stack in player.inventory.grid.stacks:
-		var food := stack.item.find(ConsumableProperties) as ConsumableProperties
-		if food != null:
-			sum += Vector2(food.satiety, food.hydration) * stack.count
+	for grid in stores.grids if stores != null else [player.inventory.grid] as Array[InventoryGrid]:
+		for stack in grid.stacks:
+			var food := stack.item.find(ConsumableProperties) as ConsumableProperties
+			if food != null:
+				sum += Vector2(food.satiety, food.hydration) * stack.count
 	var needs := player.needs
 	var minutes := sum.max(Vector2.ZERO) / NeedsComponent.MAXIMUM * Vector2(needs.satiety_minutes / needs.hunger_factor, needs.hydration_minutes) / needs.rate
 	return minutes * GameClock.find(player).get_speed()        # real minutes x game minutes per second = game hours
+
+
+## How a new day begins for the two of them: the cold outside, food and wood. For Notices.
+static func get_morning_line(player: Player, home: Home) -> Line:
+	var stores := home.get_stores()
+	stores.grids.append(player.inventory.grid)
+	var food := Facts.get_food_days(stores) * 24.0
+	var wood := home.get_stove().get_fuel_hours(stores)
+	var text := _tr("NOTICE_MORNING") % [GameClock.find(player).day, roundi(Weather.find(player).outdoor_temperature), get_duration_text(food), get_duration_text(wood)]
+	return Line.new(text, Level.WARN if minf(food, wood) < 24.0 else Level.FINE)
 
 
 ## When it gets dark or light, or null where there is no day.

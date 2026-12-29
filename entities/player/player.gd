@@ -39,6 +39,8 @@ const PRY_WEAR := 4.0
 ## The last metre up to something slows down from here, but never to a crawl.
 const STEP_SLOW_M := 0.4
 const LEAST_STEP := 0.35
+## What somebody does instead who wants to stay down.
+const LOW_POSTURES: Dictionary[StringName, StringName] = {&"eat": &"use_low", &"drink": &"use_low", &"treat": &"kneel", &"work": &"kneel"}
 
 @export var config: PlayerConfig
 
@@ -291,6 +293,9 @@ func stand_towards(look: Vector2, delta: float) -> void:
 func get_posture() -> StringName:
 	if state == State.REST:
 		return _rest_posture
+	if item_use.is_busy():
+		var use := item_use.get_posture()
+		return LOW_POSTURES.get(use, use) if is_crouching else use
 	return task.posture if task.is_busy() else interaction.posture
 
 

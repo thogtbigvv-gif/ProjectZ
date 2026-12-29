@@ -2,7 +2,7 @@ class_name HomeWatch
 extends Node
 ## Lets those outside find the house now and then: drawn by smoke, by light in a window, or
 ## by chance. How often depends on who is around and on how well the house is kept, see
-## Home.get_exposure(). While the brother sleeps in it, SleepComponent does the same.
+## Home.get_exposure(). While the brother sleeps or waits in it, SleepComponent does the same.
 
 ## Somebody is on the way here.
 signal visited(zombie: Zombie)
@@ -39,7 +39,7 @@ func _on_ticked() -> void:
 	_until_look += LOOK_MINUTES
 	var home := Home.find(self)
 	var player := get_tree().get_first_node_in_group(&"player") as Player
-	if is_paused or home == null or player == null or (player.sleep.mode == SleepComponent.Mode.SLEEP and home.is_inside(player.global_position)):
+	if is_paused or home == null or player == null or (player.sleep.is_active() and home.is_inside(player.global_position)):
 		return
 	if rng.randf() < 1.0 - pow(1.0 - get_risk(), LOOK_MINUTES / 60.0):
 		send()

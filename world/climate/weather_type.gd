@@ -20,6 +20,8 @@ const FOLDER := "res://data/weather/"
 @export var tint := Color.WHITE
 ## Shown when it begins. Empty = nothing is said.
 @export var notice_key := ""
+## The same for when it is over.
+@export var over_key := ""
 
 
 static func find(type: StringName) -> WeatherType:

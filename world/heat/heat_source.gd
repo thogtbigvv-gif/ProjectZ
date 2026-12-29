@@ -5,6 +5,11 @@ extends Interactable
 
 signal lit
 signal went_out
+## Somebody has to put something on soon.
+signal burned_low
+
+## Game minutes that are left then.
+const LOW_MINUTES := 40.0
 
 @export var type: HeatSourceType
 
@@ -136,7 +141,10 @@ func load_state(state: Dictionary) -> void:
 func _on_ticked() -> void:
 	if not is_burning:
 		return
+	var before := get_minutes_left()
 	fuel_minutes -= GameClock.TICK_MINUTES * type.burn_rate
+	if before >= LOW_MINUTES and get_minutes_left() < LOW_MINUTES and fuel_minutes > 0.0:
+		burned_low.emit()
 	if fuel_minutes <= 0.0:
 		fuel_minutes = 0.0
 		is_burning = false

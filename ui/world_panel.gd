@@ -28,7 +28,9 @@ func _ready() -> void:
 func bind(player: Player) -> void:
 	close()
 	_player = player
-	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: close())
+	player.health.damaged.connect(func(_amount: float, source: Node2D) -> void:
+		if source != null:                   # hunger and cold hurt too, and food and fire are what helps
+			close())
 
 
 func set_touch(enabled: bool) -> void:

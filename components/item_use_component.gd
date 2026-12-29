@@ -10,6 +10,7 @@ signal left_over(stack: ItemStack)
 
 @export var needs: NeedsComponent
 @export var rest: RestComponent
+@export var body_temperature: BodyTemperatureComponent
 @export var inventory: InventoryComponent
 
 var stack: ItemStack
@@ -38,6 +39,11 @@ func refusal(candidate: ItemStack) -> String:
 
 func is_busy() -> bool:
 	return stack != null
+
+
+## What the body does meanwhile, see PlayerAnimation. Empty while the hands are free.
+func get_posture() -> StringName:
+	return (stack.item.find(UsableProperties) as UsableProperties).posture if is_busy() else &""
 
 
 ## `grid` is where the stack lies: one can eat straight out of a fridge.
@@ -78,6 +84,7 @@ func _apply(usable: UsableProperties) -> void:
 		var food := usable as ConsumableProperties
 		needs.consume(food)
 		rest.refresh_by(food.rest)
+		body_temperature.warm_by(food.warmth)
 		if not food.leaves.is_empty():
 			_hand_over(food.leaves)
 	elif usable is TransformProperties:

@@ -13,6 +13,8 @@ const HURT_FROM := 45.0
 const HURT_TO := 8.0
 const HURT_MOST := 0.7
 const HIT_SECONDS := 0.7
+## How much of that hunger and cold show, which hurt from inside.
+const PANG := 0.35
 ## So many troubles are named at most.
 const MOST_ALERTS := 4
 const ALERT_SECONDS := 0.25
@@ -67,7 +69,7 @@ func bind(player: Player) -> void:
 	_stamina.reset(player.stamina.current / player.stamina.maximum)
 	_needs.reset(player)
 	player.health.changed.connect(_health.set_value)
-	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: _hit = 1.0)
+	player.health.damaged.connect(func(_amount: float, source: Node2D) -> void: _hit = maxf(_hit, 1.0 if source != null else PANG))
 	player.stamina.changed.connect(_stamina.set_value)
 	player.stamina.refused.connect(_stamina.blink)
 	player.inventory.equipment_changed.connect(func(slot: ItemDefinition.Slot) -> void:

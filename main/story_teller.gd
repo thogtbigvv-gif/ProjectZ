@@ -13,6 +13,8 @@ var _main: Main
 var _sister: Sister
 var _home: Home
 var _new_objective: StoryBook.Objective
+## The last day that was told how it begins.
+var _told_day := 1
 
 
 func _init(main: Main) -> void:
@@ -39,6 +41,9 @@ func follow(sister: Sister, home: Home) -> void:
 		sister.needs.cheer(6.0)
 		sister.needs.trust(2.0)
 		_remark(&"built"))
+	home.get_stove().burned_low.connect(_on_fire.bind(true))
+	home.get_stove().went_out.connect(_on_fire.bind(false))
+	_connect(_main.clock.ticked, _on_ticked)
 	for trap: Trap in _main.get_tree().get_nodes_in_group(&"traps"):
 		_watch_trap(trap)
 	_main.get_tree().node_added.connect(_on_node_added)
@@ -58,6 +63,27 @@ func follow(sister: Sister, home: Home) -> void:
 func _say_objective() -> void:
 	_main.notices.show_toast(_main.tr("NOTICE_ON_HIS_MIND") % _main.tr(_new_objective.text))
 	_new_objective = null
+
+
+## In the morning, or as soon as he is up: how things stand. Also when an old game goes on.
+func _on_ticked() -> void:
+	var daylight := _main.get_tree().get_first_node_in_group(&"daylight") as Daylight
+	if _main.clock.day <= _told_day or _sister.needs.is_paused or not daylight.is_day() or _main.player.sleep.is_active() or not _main.player.is_alive():
+		return
+	_told_day = _main.clock.day
+	var line := Condition.get_morning_line(_main.player, _home)
+	_main.notices.show_toast(line.text, line.level)
+
+
+## Whoever is awake in the house notices. She says it before it is too late.
+func _on_fire(is_only_low: bool) -> void:
+	if not _home.is_inside(_main.player.global_position) or _main.player.sleep.is_active():
+		return
+	if is_only_low:
+		if not _sister.needs.is_asleep:
+			_remark(&"fire_low")
+	else:
+		_main.notices.show_toast(_main.tr("NOTICE_FIRE_OUT"), Condition.Level.WARN)
 
 
 ## To things that outlive the session, without leaving anything behind.

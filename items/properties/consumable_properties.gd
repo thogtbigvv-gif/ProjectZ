@@ -17,6 +17,7 @@ extends UsableProperties
 func _init() -> void:
 	action_key = "ACTION_EAT"
 	use_sound = &"eat"
+	posture = &"eat"
 
 
 func describe() -> PackedStringArray:

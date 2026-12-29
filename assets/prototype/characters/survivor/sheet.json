@@ -335,6 +335,48 @@
       "loop": true,
       "speed": 0
     },
+    "to_eat": {
+      "frames": 2,
+      "fps": 14,
+      "loop": false,
+      "speed": 0
+    },
+    "eat": {
+      "frames": 8,
+      "fps": 7,
+      "loop": true,
+      "speed": 0
+    },
+    "to_drink": {
+      "frames": 2,
+      "fps": 14,
+      "loop": false,
+      "speed": 0
+    },
+    "drink": {
+      "frames": 8,
+      "fps": 5,
+      "loop": true,
+      "speed": 0
+    },
+    "to_treat": {
+      "frames": 2,
+      "fps": 14,
+      "loop": false,
+      "speed": 0
+    },
+    "treat": {
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "speed": 0
+    },
+    "use_low": {
+      "frames": 8,
+      "fps": 7,
+      "loop": true,
+      "speed": 0
+    },
     "to_pry": {
       "frames": 2,
       "fps": 14,

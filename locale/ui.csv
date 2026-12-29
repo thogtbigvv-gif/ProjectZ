@@ -117,6 +117,9 @@ HEAT_NO_FUEL,needs firewood,түлээ хэрэгтэй
 HEAT_NO_LIGHTER,needs a lighter,асаагуур хэрэгтэй
 CONTAINER_WOODPILE,Woodpile,Хураалттай түлээ
 NOTICE_STORM,A snowstorm is coming,Цасан шуурга дөхөж байна
+NOTICE_STORM_OVER,The storm is letting up,Шуурга намжиж байна
+NOTICE_FIRE_OUT,The stove has gone out,Зууханд гал унтарлаа
+NOTICE_MORNING,"Day %d. %d° outside. Food for %s, wood for %s.","%d дэх өдөр. Гадаа %d°. Хоол %s, түлээ %s хүрнэ."
 NOTICE_CHILLED,You are getting cold,Чи даарч эхэллээ
 NOTICE_COLD,You are shivering with cold,Чи дааран чичирч байна
 NOTICE_FREEZING,You are freezing. Find warmth!,Чи хөлдөж байна. Дулаан газар хай!
@@ -224,7 +227,8 @@ REPORT_WARM_ENOUGH,Warm enough.,Хангалттай дулаан.
 REPORT_COLD_WIND,The wind makes it %d° too cold for you.,Салхинаас болж %d°-аар хэт хүйтэн.
 REPORT_COLD_HUNGER,On an empty stomach it is %d° too cold for you.,Өлөн үед %d°-аар хэт хүйтэн.
 REPORT_COLD_CLOTHES,Your clothes are %d° too thin.,Хувцас чинь %d°-аар нимгэн.
-REPORT_SUPPLIES,"Food for %s, water for %s.","Хоол %s, ус %s хүрнэ."
+REPORT_SUPPLIES,"In the bag: food for %s, water for %s.","Цүнхэнд: хоол %s, ус %s хүрнэ."
+REPORT_SUPPLIES_HOME,"At home: food for you both for %s, water for %s.","Гэрт: хоёуланд чинь хоол %s, ус %s хүрнэ."
 REPORT_TIME,It is %s.,Цаг %s.
 REPORT_DARK_IN,Dark in %s,%s дараа харанхуй болно
 REPORT_LIGHT_IN,Light in %s,%s дараа гэрэл орно

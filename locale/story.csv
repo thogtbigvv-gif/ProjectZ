@@ -133,6 +133,9 @@ HER_INTRUDER_2,Temuulen!,Тэмүүлэн!
 HER_HARMED,Go away! Go away!,Зайл! Зайл!
 HER_NIGHTMARE_1,Big brother! … I dreamed that the door was open.,Ахаа! … Хаалга онгорхой байна гэж зүүдэллээ.
 HER_NIGHTMARE_2,They were all standing in the yard. And nobody said anything.,Тэд бүгдээрээ хашаанд зогсож байсан. Хэн ч юм хэлээгүй.
+HER_FIRE_LOW_1,The fire is getting small.,Гал жижигхэн болчихлоо.
+HER_FIRE_LOW_2,The stove is hungry. Shall I hand you a log?,Зуух өлсчихөж. Мод аваад өгөх үү?
+HER_FIRE_LOW_3,"That was the last log, wasn't it?","Тэр сүүлчийн мод байсан, тийм үү?"
 HER_TINS,The tins! Somebody's at the tins!,Лаазнууд! Хэн нэгэн лаазан дээр байна!
 HER_VISITOR,Somebody is walking along the fence.,Хэн нэгэн хашаа дагаж явна.
 HER_HUNGRY_1,I'm hungry.,Би өлсөж байна.

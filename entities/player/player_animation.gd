@@ -35,7 +35,8 @@ const PANTING := 2.4
 ## What one can stay in, and the pictures that lead there, and backwards out of it.
 const LEADS: Dictionary[StringName, StringName] = {
 	&"search": &"to_search", &"search_low": &"to_kneel", &"kneel": &"to_kneel", &"look": &"to_look", &"peer": &"to_peer",
-	&"pry": &"to_pry", &"work": &"to_work", &"sit": &"to_sit", &"lie": &"to_lie"}
+	&"pry": &"to_pry", &"work": &"to_work", &"sit": &"to_sit", &"lie": &"to_lie",
+	&"eat": &"to_eat", &"drink": &"to_drink", &"treat": &"to_treat", &"use_low": &"to_kneel"}
 ## Somebody who walks off is on their feet so much sooner.
 const HURRY := 3.0
 ## The part of a movement that somebody needs who is down already: from this picture to that.
@@ -162,14 +163,15 @@ func _advance_gesture(is_walking: bool, delta: float) -> void:
 func _advance_posture(is_walking: bool, delta: float) -> void:
 	var wanted := _player.get_posture() if not is_walking else &""
 	if not wanted.is_empty() and wanted != _posture:
-		var is_down := _player.is_crouching or _posture in [&"search_low", &"kneel"]
+		var is_down := _player.is_crouching or _posture in [&"search_low", &"kneel", &"use_low"]
 		_into = 0.5 if is_down and LEADS[wanted] == &"to_kneel" else 0.0
 		_posture = wanted
 		_posture_time = 0.0
 	_posture_time += delta
 	if not _posture.is_empty() and not (_low > 0.0 and _is_upright(_posture)):
 		_into = move_toward(_into, float(wanted == _posture), delta / get_lead_seconds(_posture) * (HURRY if is_walking else 1.0))
-		if _into <= 0.0 or not (_player.is_free() or _player.state == Player.State.REST):
+		var is_done := wanted != _posture and _into <= (0.5 if _player.is_crouching and not _is_upright(_posture) else 0.0)      # stays down
+		if is_done or not (_player.is_free() or _player.state == Player.State.REST):
 			_into = 0.0
 			_posture = &""
 	var is_resting := _player.state == Player.State.REST
