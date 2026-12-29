@@ -40,7 +40,7 @@ Version 0.7.1. Only the interface: how it looks, reads and answers. The [audit](
 
 ### Testing
 
-All 32 suites pass on Godot 4.8, 80,153 checks. Godot 4.7.2 and the exports: still to be run.
+All 32 suites pass on Godot 4.8 (80,153 checks) and on Godot 4.7.2 (80,159 checks).
 
 **The new suite `design`** checks the promises: contrast of every text colour over snow and on panels; one title, one cross and at most one main button on every panel, with a mouse and under a finger; every page of the menu and every button text in both languages on four windows and
 eight phones and tablets; the language changes at once, leaves no English word behind and is remembered; nonsense in the settings file does no harm; the question before loading; comparison, tooltips, load, day line, resting bars and words at the buttons.
@@ -49,7 +49,9 @@ eight phones and tablets; the language changes at once, leaves no English word b
 
 **Performance.** 0.7.0 and 0.7.1 were measured in turns, five times each, with 200 zombies: 2.9 to 3.7 and 2.9 to 3.3 ms per frame when they are calm, 3.0 to 4.2 and 3.1 to 4.4 ms when all are alerted. That is the same.
 
-**What was not tested.** Nothing has run on a real phone or a real Windows PC. Touch was tested with simulated fingers at phone sizes. The new Mongolian lines need a native speaker.
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 14) were exported. The game data of both was started on Linux, saved, closed and started again, and a game saved by 0.7.0 went on in 0.7.1 with the same bag, place and story. The line about two leaked objects at closing is still there sometimes, as in 0.7.0.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. Touch was tested with simulated fingers at phone sizes. The new Mongolian lines need a native speaker.
 
 ## 2026-12-29 · What is where, and who comes after
 
