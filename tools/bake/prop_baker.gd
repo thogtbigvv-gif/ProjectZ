@@ -17,7 +17,7 @@ const CONTAINERS := {
 	car_blue_x = "car", car_blue_y = "car", car_white_x = "car", car_white_y = "car", car_red_y = "car", car_wreck_x = "car", van_x = "van", van_y = "van",
 	kiosk = "kiosk", shed = "shed", outhouse = "outhouse", doghouse = "doghouse", water_cart = "water_cart", coal_bin = "coal_bin",
 	pantry_shelf = "pantry", wood_box = "wood_box", big_chest = "big_chest", bookshelf_x = "bookshelf", bookshelf_y = "bookshelf", child_bed = "under_bed",
-	basket = "basket",
+	basket = "basket", mailboxes_y = "mailboxes", suitcase = "suitcase", tv_stand = "tv_stand", ham_desk = "ham_desk",
 	dumpster = "dumpster", trash_bin = "trash", trash_heap = "trash",
 }
 ## Things one can make a fire in: [type, flame, where its foot is (x, y and height in metres)].
@@ -33,7 +33,7 @@ const FIRES := {
 ## on it]. The pillow is at the far end of a bed.
 const REST_SPOTS := {
 	bed_x = ["REST_BED", 1.0, 7.0, 0.0, Rect2(-0.95, -0.45, 1.9, 0.9), -1, 16.0], bed_y = ["REST_BED", 1.0, 7.0, 0.0, Rect2(-0.45, -0.95, 0.9, 1.9), -1, 16.0],
-	mattress = ["REST_MATTRESS", 0.8, 5.0, 0.0, Rect2(-0.9, -0.4, 1.8, 0.8), -1, 6.0],
+	mattress = ["REST_MATTRESS", 0.8, 5.0, 0.0, Rect2(-0.9, -0.4, 1.8, 0.8), -1, 6.0], bedding = ["REST_MATTRESS", 0.8, 6.0, 0.0, Rect2(-0.8, -0.8, 0.76, 1.6), -1, 7.0],
 	armchair_x = ["REST_ARMCHAIR", 0.6, 3.0, 0.0, Rect2(-0.2, -0.3, 0.4, 0.6), Facing.SW, 0.0], armchair_y = ["REST_ARMCHAIR", 0.6, 3.0, 0.0, Rect2(-0.3, -0.2, 0.6, 0.4), Facing.SE, 0.0],
 	bench = ["REST_BENCH", 0.0, 0.0, 0.0, Rect2(-0.65, -0.2, 1.3, 0.4), Facing.SW, 0.0], bus_stop = ["REST_BUS_STOP", 0.0, 0.0, 0.7, Rect2(-1.2, -0.5, 2.0, 0.36), Facing.SW, 0.0],
 }
@@ -53,8 +53,15 @@ const TRAPS := {nail_board = ["nails", 24.0, 90.0, 6], tin_line_x = ["tins", 0.0
 const MEMENTOS := {
 	family_photos_w = ["photos", "MEMENTO_PHOTOS"], telephone = ["telephone", "MEMENTO_TELEPHONE"], coat_rack = ["coats", "MEMENTO_COATS"],
 	radio_table_x = ["radio", "MEMENTO_RADIO"], radio_table_y = ["radio", "MEMENTO_RADIO"], play_corner = ["toys", "MEMENTO_TOYS"],
+	# Those of other people, in the block
+	photo_wall_n = ["others_photos", "MEMENTO_OTHERS_PHOTOS"], photo_wall_w = ["others_photos", "MEMENTO_OTHERS_PHOTOS"], calendar_n = ["calendar", "MEMENTO_CALENDAR"],
+	calendar_w = ["calendar", "MEMENTO_CALENDAR"], toys_floor = ["others_toys", "MEMENTO_OTHERS_TOYS"], tins_floor = ["tins", "MEMENTO_TINS"], sled = ["sled", "MEMENTO_SLED"],
+	roof_ladder_n = ["hatch", "MEMENTO_HATCH"], meter_box_n = ["meters", "MEMENTO_METERS"],
 }
+## Flights of stairs, see Stairs: [1 up or -1 down, blocked by furniture].
+const STAIRS := {stair_block = [1, true], stairs_up = [1, false], stairs_down = [-1, false]}
 ## Vehicles whose battery may have survived the frost, see CarAlarm.
+const RADIOS := ["radio_table_x", "radio_table_y", "ham_desk"]
 const ALARMS := ["car_blue_x", "car_blue_y", "car_white_x", "car_white_y", "car_red_y", "van_x", "van_y"]
 ## Parts of buildings, see BuildingBaker.bake_ger().
 const PARTS := ["house_roof", "ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
@@ -71,7 +78,7 @@ func run() -> bool:
 		var info: Dictionary = props[prop_name]
 		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood"] or prop_name in PARTS:
 			continue
-		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info)
+		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info, BakeUtil.vec(props.stairs_up.origin))
 		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
 		if TREES.has(prop_name):                 # behind the edge of the world nobody fells them
 			for part: NodePath in [^"Breakable", ^"Debris"]:
@@ -100,7 +107,7 @@ func run() -> bool:
 	return ok
 
 
-func _solid(prop_name: String, info: Dictionary) -> Node2D:
+func _solid(prop_name: String, info: Dictionary, props_origin := Vector2.ZERO) -> Node2D:
 	var root := Prop.new()
 	root.name = prop_name.to_pascal_case()
 	root.y_sort_enabled = true
@@ -143,6 +150,12 @@ func _solid(prop_name: String, info: Dictionary) -> Node2D:
 		(root.get_node(^"Breakable") as Breakable).needs_axe = true
 	if TRAPS.has(prop_name):
 		_trap(root, TRAPS[prop_name], size)
+	if STAIRS.has(prop_name):
+		_stairs(root, STAIRS[prop_name], size.y, props_origin)
+	if prop_name == "rope_end":
+		var rope := RopeDown.new()
+		rope.position = Iso.tile_to_screen(Vector2(0, -0.35) / Iso.TILE_SIDE_M)
+		_touchable(root, rope, "Rope", 0.45)
 	if prop_name == "toolbox":
 		_touchable(root, Toolbox.new(), "Tools", 0.45)
 	if prop_name == "snare":
@@ -152,6 +165,10 @@ func _solid(prop_name: String, info: Dictionary) -> Node2D:
 		_touchable(root, Snare.new(), "Snare", 0.45)
 	if prop_name == "oil_lamp":
 		_lamp(root)
+	if prop_name == "street_lamp":
+		_street_lamp(root)
+	if prop_name in RADIOS:
+		root.add_to_group(&"radios", true)
 	if prop_name == "basket":
 		BakeUtil.add(root, Neighbour.new(), "Neighbour")
 	if FIRES.has(prop_name):
@@ -159,6 +176,19 @@ func _solid(prop_name: String, info: Dictionary) -> Node2D:
 	root.cover_rect = Rect2(-origin, texture.get_size())
 	root.fades = info.height >= TALL_ENOUGH_TO_HIDE and texture.get_width() > 40 and not prop_name.begins_with("tree") and not prop_name.begins_with("swing")
 	return root
+
+
+## Used from its foot. One that is blocked has a second picture for afterwards.
+func _stairs(root: Node2D, info: Array, length: float, clear_origin: Vector2) -> void:
+	var stairs := Stairs.new()
+	stairs.leads = info[0]
+	stairs.is_blocked = info[1]
+	stairs.position = Iso.tile_to_screen(Vector2(0, length * 0.5 + 0.1) / Iso.TILE_SIDE_M)
+	_touchable(root, stairs, "Stairs", 0.5)
+	if stairs.is_blocked:
+		var clear := _sliced(_texture("stairs_up"), clear_origin, -0.5, Vector2(-0.5, 0.5) * length * PX_PER_AXIS_M, 0.0)
+		clear.visible = false
+		BakeUtil.add(root, clear, "Clear")
 
 
 ## What one bumps into: the footprint, or the list of [x, y, width, depth] in metres that
@@ -304,6 +334,41 @@ func _lamp(root: Node2D) -> void:
 	flame.material = material
 	flame.visible = false
 	BakeUtil.add(lamp, flame, "Flame")
+
+
+## It hangs over the street, half a metre in front of its pole.
+func _street_lamp(root: Node2D) -> void:
+	const HEAD_M := Vector2(0.68, 0.68)
+	const UP_M := 4.55
+	const HALO_SCALE := 0.32
+	var lamp := StreetLamp.new()
+	lamp.texture = load(BakeUtil.ART + "fx/light_pool.png") as Texture2D
+	lamp.position = Iso.tile_to_screen(HEAD_M / Iso.TILE_SIDE_M).round()
+	lamp.color = Color("fff0c4")
+	lamp.radius_m = 7.5
+	lamp.strength = 1.0
+	lamp.flicker = 0.06
+	lamp.is_lit = false
+	lamp.enabled = false
+	BakeUtil.add(root, lamp, "Light")
+	var glow := Polygon2D.new()
+	glow.polygon = PackedVector2Array([Vector2(-4, -1), Vector2(4, -1), Vector2(3, 1), Vector2(-3, 1)])
+	glow.position = Vector2(0, -roundf(UP_M * Iso.PX_PER_M_UP))
+	glow.color = Color("f4f6da")
+	var material := CanvasItemMaterial.new()
+	material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	glow.material = material
+	glow.visible = false
+	BakeUtil.add(lamp, glow, "Glow")
+	var halo := Sprite2D.new()
+	halo.texture = lamp.texture
+	halo.scale = Vector2(HALO_SCALE, HALO_SCALE * 1.7)
+	halo.modulate = Color(lamp.color, 0.35)
+	var haze := CanvasItemMaterial.new()
+	haze.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	haze.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	halo.material = haze
+	BakeUtil.add(glow, halo, "Halo")
 
 
 ## Signs, canopies, balconies: no collision, sorted by the edge they hang on.

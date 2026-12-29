@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 import noise
+import props_block
 import props_family
 import props_homes
 import props_street
@@ -787,6 +788,7 @@ for _a in ("n", "w"):
 CATALOGUE.update(props_homes.CATALOGUE)
 CATALOGUE.update(props_street.CATALOGUE)
 CATALOGUE.update(props_family.CATALOGUE)
+CATALOGUE.update(props_block.CATALOGUE)
 
 
 def make(args):

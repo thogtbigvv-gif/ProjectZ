@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SoundEvent" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_event.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/steps_above_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/steps_above_2.wav" id="s2"]
+
+[resource]
+script = ExtResource("1")
+id = &"steps_above"
+streams = Array[AudioStream]([ExtResource("s1"), ExtResource("s2")])
+volume_db = -7.0
+range_m = 22.0
+max_voices = 1
+priority = 2

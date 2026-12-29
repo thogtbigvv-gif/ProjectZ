@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/instant_noodles.tres" id="instant_noodles"]
+[ext_resource type="Resource" path="res://data/items/jam_jar.tres" id="jam_jar"]
+[ext_resource type="Resource" path="res://data/items/chocolate.tres" id="chocolate"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://data/items/juice_carton.tres" id="juice_carton"]
+[ext_resource type="Resource" path="res://data/items/crayons.tres" id="crayons"]
+[ext_resource type="Resource" path="res://data/items/canned_beef.tres" id="canned_beef"]
+[ext_resource type="Resource" path="res://data/items/battery.tres" id="battery"]
+
+[sub_resource type="Resource" id="entry_instant_noodles"]
+script = ExtResource("entry")
+item = ExtResource("instant_noodles")
+weight = 1.4
+count_max = 2
+
+[sub_resource type="Resource" id="entry_jam_jar"]
+script = ExtResource("entry")
+item = ExtResource("jam_jar")
+
+[sub_resource type="Resource" id="entry_chocolate"]
+script = ExtResource("entry")
+item = ExtResource("chocolate")
+
+[sub_resource type="Resource" id="entry_water_bottle"]
+script = ExtResource("entry")
+item = ExtResource("water_bottle")
+weight = 1.2
+
+[sub_resource type="Resource" id="entry_juice_carton"]
+script = ExtResource("entry")
+item = ExtResource("juice_carton")
+
+[sub_resource type="Resource" id="entry_crayons"]
+script = ExtResource("entry")
+item = ExtResource("crayons")
+weight = 0.6
+
+[sub_resource type="Resource" id="certain_canned_beef"]
+script = ExtResource("entry")
+item = ExtResource("canned_beef")
+
+[sub_resource type="Resource" id="certain_battery"]
+script = ExtResource("entry")
+item = ExtResource("battery")
+count_max = 2
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.0
+rolls_min = 2
+rolls_max = 3
+entries = Array[ExtResource("entry")]([SubResource("entry_instant_noodles"), SubResource("entry_jam_jar"), SubResource("entry_chocolate"), SubResource("entry_water_bottle"), SubResource("entry_juice_carton"), SubResource("entry_crayons")])
+certain = Array[ExtResource("entry")]([SubResource("certain_canned_beef"), SubResource("certain_battery")])

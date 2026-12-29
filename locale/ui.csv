@@ -301,3 +301,26 @@ VIEW_IN_NOBODY,Nobody in sight in there.,Дотор хэн ч харагдахг
 VIEW_IN_ONE,One of them is in there.,Дотор нэг нь байна.
 VIEW_IN_SOME,Several of them are in there.,Дотор хэд хэд нь байна.
 ITEM_COMPARED,Compared with %s: %s,Харьцуулбал (%s): %s
+ACTION_GO_UP,Go up,Дээш гарах
+ACTION_GO_DOWN,Go down,Доош буух
+ACTION_CLEAR_STAIRS,Clear the stairs,Шатыг чөлөөлөх
+TASK_CLEAR_STAIRS,Dragging furniture aside,Тавилга чирж зайлуулж байна
+ACTION_CLIMB_DOWN,Climb down,Доош авирах
+TASK_CLIMB_DOWN,Climbing over the railing,Хашлага давж байна
+ROPE_OF_SHEETS,Knotted sheets,Зангидсан даавуу
+NOTICE_TOO_TIRED_TO_CLIMB,Your arms would not hold you now. Get your breath back first.,Гар чинь одоо даахгүй. Эхлээд амьсгаагаа дар.
+ACTION_UNLOCK_DOOR,Unlock door,Түлхүүрээр онгойлгох
+NOTICE_KEY_FITS,The key fits.,Түлхүүр таарлаа.
+STOREY_1,Ground floor,Нэгдүгээр давхар
+STOREY_2,Second floor,Хоёрдугаар давхар
+STOREY_3,Third floor,Гуравдугаар давхар
+STOREY_4,Fourth floor,Дөрөвдүгээр давхар
+STOREY_5,Fifth floor,Тавдугаар давхар
+VIEW_DOWN_NOBODY,Nobody down in the street.,Доор гудамжинд хэн ч алга.
+VIEW_DOWN_ONE,One of them down in the street.,Доор гудамжинд нэг нь байна.
+VIEW_DOWN_SOME,Several of them down in the street.,Доор гудамжинд хэд хэд нь байна.
+CONTAINER_MAILBOXES,Letterboxes,Шуудангийн хайрцаг
+CONTAINER_SUITCASE,Suitcase,Чемодан
+CONTAINER_TV_STAND,Television cabinet,Зурагтын тавиур
+CONTAINER_HAM_DESK,Radio desk,Радиогийн ширээ
+NOTICE_SQUALL_OVER,The squall has passed,Цасан шуурхай өнгөрлөө

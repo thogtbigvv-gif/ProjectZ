@@ -4,13 +4,13 @@
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="2_taf00"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/bed_cover_y.png" id="3_huiq5"]
 
-[node name="BedCoverY" type="StaticBody2D" unique_id=1313522629]
+[node name="BedCoverY" type="StaticBody2D" unique_id=999080312]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_yks2o")
 cover_rect = Rect2(-16, -32, 46, 29)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1993285727]
+[node name="Visual" type="Node2D" parent="." unique_id=1233473282]
 y_sort_enabled = true
 script = ExtResource("2_taf00")
 texture = ExtResource("3_huiq5")

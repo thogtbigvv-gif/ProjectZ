@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://world/events/world_event.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"squall"
+kind = &"weather"
+when = Array[String](["chapter != 2 or flag.storm_over", "not storm", "not flag.front_coming"])
+weight = 3.5
+again_hours = 30.0
+kind_hours = 8.0
+wants_attention = false
+does = Array[String](["weather squall 0.6 1.4", "remark squall"])

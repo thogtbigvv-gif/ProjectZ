@@ -268,7 +268,7 @@ func test_every_window_breaks_from_both_sides() -> void:
 		check(pane.is_broken, "%s did not break" % EntityId.of(pane))
 		check(_radii().has(15.0), "%s broke in silence: %s" % [EntityId.of(pane), _radii()])
 		var now := layer.get_cell_atlas_coords(pane.cell * 2) if pane.axis == "n" else (layer.get_node(^"West") as TileMapLayer).get_cell_atlas_coords(pane.cell * 2)
-		check(whole.y >= 0 and now.y == pane.broken_row and now.y != whole.y, "%s looks the same: %s -> %s" % [EntityId.of(pane), whole, now])
+		check(whole.y >= 0 and now == Building.wall_tile(whole.x % 4, pane.broken_row) and now != whole, "%s looks the same: %s -> %s" % [EntityId.of(pane), whole, now])
 		_noises.clear()
 		await _swing_at(main, pane.get_centre(), from)
 		check(not _radii().has(15.0), "%s breaks twice" % EntityId.of(pane))
@@ -406,7 +406,9 @@ func test_distant_events_fit_the_moment() -> void:
 					var event := ambience.pick_event()
 					check(event != null and event.fits(hour, wind, inside), "nothing fits at %d h, wind %.1f, inside %s" % [hour, wind, inside])
 					seen[event.sound] = true
-	check(seen.size() == 9, "all of them come up: %s" % [seen.keys()])
+	var all := Array(ResourceLoader.list_directory("res://data/ambience")).map(func(file: String) -> StringName: return (load("res://data/ambience/" + file) as AmbientEvent).sound)
+	check(all.size() >= 8 and all.all(func(sound: StringName) -> bool: return seen.has(sound)), "all of them come up: %s" % [seen.keys()])
+	check(&"far_shot" not in all and &"far_blast" not in all, "shots are no mere ambience: they are events, and the zombies hear them")
 	var night := AmbientEvent.new()
 	night.from_hour = 20.0
 	night.to_hour = 6.0
@@ -419,7 +421,7 @@ func test_distant_events_fit_the_moment() -> void:
 func test_distant_events_attract_nobody() -> void:
 	var player := add_player()
 	Sounds.listener = player
-	Sounds.play_around(&"far_shots", 0.0, 20.0)
+	Sounds.play_around(&"far_shot", 0.0, 20.0)
 	check(Sounds.count_playing() == 1 and _noises.is_empty(), "%d voices, noises %s" % [Sounds.count_playing(), _radii()])
 	player.global_position += Vector2(500, 0)
 	await seconds(0.05)

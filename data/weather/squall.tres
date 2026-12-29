@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeatherType" format=3]
+
+[ext_resource type="Script" path="res://world/climate/weather_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"squall"
+weight = 0.0
+hours_min = 0.6
+hours_max = 1.4
+temperature_offset = -4.0
+wind = 0.8
+snowfall = 1.0
+sight = 0.35
+noise_carry = 0.6
+tint = Color(0.78, 0.82, 0.88, 1)
+over_key = "NOTICE_SQUALL_OVER"

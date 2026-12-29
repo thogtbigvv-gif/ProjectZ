@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_y463u"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/snow_drift.png" id="2_o1f1h"]
+
+[node name="SnowDrift" type="StaticBody2D" unique_id=2074857805]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_y463u")
+cover_rect = Rect2(-16, -12, 34, 23)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=675241144]
+texture = ExtResource("2_o1f1h")
+centered = false
+offset = Vector2(-16, -12)

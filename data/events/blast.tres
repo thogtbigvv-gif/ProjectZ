@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://world/events/world_event.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"blast"
+kind = &"shots"
+when = Array[String](["day >= 2"])
+weight = 0.7
+again_hours = 170.0
+kind_hours = 20.0
+most_times = 3
+does = Array[String](["blast west", "mark blast", "fear 6"])

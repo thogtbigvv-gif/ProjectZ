@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://world/events/world_event.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"open_door"
+kind = &"traces"
+when = Array[String](["not storm", "home or outdoors or storey > 1"])
+weight = 5.0
+again_hours = 16.0
+kind_hours = 4.0
+wants_attention = false
+does = Array[String](["door open_door"])

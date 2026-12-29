@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/borts.tres" id="borts"]
+[ext_resource type="Resource" path="res://data/items/canned_beef.tres" id="canned_beef"]
+[ext_resource type="Resource" path="res://data/items/painkillers.tres" id="painkillers"]
+[ext_resource type="Resource" path="res://data/items/lighter.tres" id="lighter"]
+[ext_resource type="Resource" path="res://data/items/milk_tea.tres" id="milk_tea"]
+[ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
+[ext_resource type="Resource" path="res://data/items/bandage.tres" id="bandage"]
+[ext_resource type="Resource" path="res://data/items/leather_jacket.tres" id="leather_jacket"]
+
+[sub_resource type="Resource" id="entry_borts"]
+script = ExtResource("entry")
+item = ExtResource("borts")
+weight = 1.6
+count_max = 2
+
+[sub_resource type="Resource" id="entry_canned_beef"]
+script = ExtResource("entry")
+item = ExtResource("canned_beef")
+weight = 1.2
+
+[sub_resource type="Resource" id="entry_painkillers"]
+script = ExtResource("entry")
+item = ExtResource("painkillers")
+
+[sub_resource type="Resource" id="entry_lighter"]
+script = ExtResource("entry")
+item = ExtResource("lighter")
+
+[sub_resource type="Resource" id="entry_milk_tea"]
+script = ExtResource("entry")
+item = ExtResource("milk_tea")
+
+[sub_resource type="Resource" id="entry_felt"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+weight = 0.8
+
+[sub_resource type="Resource" id="certain_bandage"]
+script = ExtResource("entry")
+item = ExtResource("bandage")
+count_max = 2
+
+[sub_resource type="Resource" id="certain_leather_jacket"]
+script = ExtResource("entry")
+item = ExtResource("leather_jacket")
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.0
+rolls_min = 2
+rolls_max = 3
+entries = Array[ExtResource("entry")]([SubResource("entry_borts"), SubResource("entry_canned_beef"), SubResource("entry_painkillers"), SubResource("entry_lighter"), SubResource("entry_milk_tea"), SubResource("entry_felt")])
+certain = Array[ExtResource("entry")]([SubResource("certain_bandage"), SubResource("certain_leather_jacket")])

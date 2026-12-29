@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://world/events/world_event.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"herd"
+kind = &"unrest"
+when = Array[String](["day >= 2"])
+weight = 6.0
+again_hours = 10.0
+kind_hours = 6.0
+wants_attention = false
+does = Array[String](["herd 5"])

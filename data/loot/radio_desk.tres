@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/wire.tres" id="wire"]
+[ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="duct_tape"]
+[ext_resource type="Resource" path="res://data/items/flashlight.tres" id="flashlight"]
+[ext_resource type="Resource" path="res://data/items/hammer.tres" id="hammer"]
+[ext_resource type="Resource" path="res://data/items/nails.tres" id="nails"]
+[ext_resource type="Resource" path="res://data/items/lighter.tres" id="lighter"]
+[ext_resource type="Resource" path="res://data/items/battery.tres" id="battery"]
+
+[sub_resource type="Resource" id="entry_wire"]
+script = ExtResource("entry")
+item = ExtResource("wire")
+weight = 2.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_duct_tape"]
+script = ExtResource("entry")
+item = ExtResource("duct_tape")
+weight = 1.6
+
+[sub_resource type="Resource" id="entry_flashlight"]
+script = ExtResource("entry")
+item = ExtResource("flashlight")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_hammer"]
+script = ExtResource("entry")
+item = ExtResource("hammer")
+
+[sub_resource type="Resource" id="entry_nails"]
+script = ExtResource("entry")
+item = ExtResource("nails")
+weight = 1.2
+count_max = 6
+
+[sub_resource type="Resource" id="entry_lighter"]
+script = ExtResource("entry")
+item = ExtResource("lighter")
+
+[sub_resource type="Resource" id="certain_battery"]
+script = ExtResource("entry")
+item = ExtResource("battery")
+count_max = 2
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.0
+rolls_min = 2
+rolls_max = 3
+entries = Array[ExtResource("entry")]([SubResource("entry_wire"), SubResource("entry_duct_tape"), SubResource("entry_flashlight"), SubResource("entry_hammer"), SubResource("entry_nails"), SubResource("entry_lighter")])
+certain = Array[ExtResource("entry")]([SubResource("certain_battery")])

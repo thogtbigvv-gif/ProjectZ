@@ -24,12 +24,12 @@ func get_floor(point: Vector2) -> FloorType:
 	return FloorType.find(&"soft" if distance > RUG_FROM and distance < RUG_TO else &"wood")
 
 
-func hides_inside() -> bool:
+func hides(_point: Vector2) -> bool:
 	return view == View.OUTSIDE and not is_closed
 
 
-func set_view(new_view: View) -> void:
-	super(new_view)
+func set_view(new_view: View, at_once := false) -> void:
+	super(new_view, at_once)
 	if is_closed:
 		return
 	# From outside the tent covers what stands in it and a door that swings inwards. Sorting

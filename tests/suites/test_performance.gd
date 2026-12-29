@@ -24,8 +24,10 @@ func test_two_hundred_zombies() -> void:
 	main.player.health.maximum = 1e9
 	main.player.health.current = 1e9
 	await seconds(1.0)
-	for label: String in ["calm", "all alerted at once"]:
-		if label != "calm":
+	for label: String in ["calm", "a blast far away", "all alerted at once"]:
+		if label == "a blast far away":
+			main.events.work.run("blast", "west")
+		elif label != "calm":
 			NoiseBus.emit_noise(main.player.global_position, 100.0, main.player)
 		var frames := 240
 		var total := 0.0

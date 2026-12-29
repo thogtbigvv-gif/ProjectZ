@@ -5,6 +5,7 @@ extends RefCounted
 ## at the rest of the game. A snapshot is cheap: nothing is computed before it is asked for.
 ##
 ##   hour, day, part (morning, afternoon, evening, night), chapter, storm, outside (°C)
+##   weather (clear, overcast, snowfall, squall, snowstorm), dark, outdoors, storey (of the block, 0 = elsewhere)
 ##   home, away (is he in the house), alone_hours, house (°C), fire, fire_hours, zombies_near
 ##   her_food, her_warmth, her_health, her_joy, her_fear, her_energy, her_illness, bond, doing, asleep
 ##   his_food, his_water, his_health, his_rest
@@ -53,6 +54,12 @@ func get_value(name: String) -> Variant:
 		"storm":
 			var weather := Weather.find(_node)
 			return weather != null and weather.wind > 0.6
+		"weather":
+			var weather := Weather.find(_node)
+			return String(weather.type.id) if weather != null else ""
+		"dark": return Daylight.brightness_at(_node) < HomeLamp.DARK_BELOW
+		"outdoors": return player != null and Storeys.level_of(player, player.global_position) == 0 and District.building_at(player) == null
+		"storey": return _get_storey(player)
 		"outside":
 			var weather := Weather.find(_node)
 			return weather.outdoor_temperature if weather != null else 0.0
@@ -91,11 +98,19 @@ func get_value(name: String) -> Variant:
 
 ## True if get_value() knows the name. For the tests.
 static func is_known(name: String) -> bool:
-	const NAMES: Array[String] = ["hour", "day", "part", "chapter", "storm", "outside", "home", "away", "alone_hours", "house", "fire", "fire_hours", "zombies_near",
+	const NAMES: Array[String] = ["hour", "day", "part", "chapter", "storm", "outside", "weather", "dark", "outdoors", "storey", "home", "away", "alone_hours", "house", "fire", "fire_hours", "zombies_near",
 		"her_food", "her_warmth", "her_health", "her_joy", "her_fear", "her_energy", "her_illness", "bond", "doing", "asleep",
 		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings"]
 	const LISTS: Array[String] = ["flag", "count", "has", "built", "door", "gift", "moment", "since", "note", "days"]
 	return name in NAMES or name.get_slice(".", 0) in LISTS and name.contains(".")
+
+
+## As one counts them there: 1 is the ground floor.
+func _get_storey(player: Player) -> int:
+	var storeys := Storeys.find(_node)
+	if player == null or storeys == null:
+		return 0
+	return storeys.level + 1 if storeys.level > 0 or District.building_at(player) == storeys.get_block() else 0
 
 
 func _get_from_list(list: String, id: StringName) -> Variant:

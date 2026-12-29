@@ -4,7 +4,7 @@ extends Node
 ## go, small things happen. It gives reasons; it never locks anything. What is told is in
 ## data/story, how it is shown is up to the interface.
 
-## Somebody says something in passing. `who` is "her" or "him".
+## Somebody says something in passing. `who` is "her", "him" or "radio".
 signal remarked(who: StringName, text_key: String)
 ## A conversation, something one looked at, the radio.
 signal told(line: DialogueLine, title: String)
@@ -104,7 +104,7 @@ func remark(topic: StringName) -> bool:
 	book.remember(line, get_minutes())
 	run(line.does)
 	for text in line.texts:
-		remarked.emit(&"her" if text.begins_with("HER_") else &"him", text)
+		remarked.emit(&"her" if text.begins_with("HER_") else &"radio" if text.begins_with("RADIO_") else &"him", text)
 	return true
 
 

@@ -96,7 +96,11 @@ func test_every_world_has_its_own_weather() -> void:
 	check(histories[0] != histories[2], "another world, other weather")
 	check(histories[0].size() > 20, "the weather changes: %d times in 12 days" % histories[0].size())
 	for type in WeatherType.get_all():
-		check(histories[0].any(func(entry: String) -> bool: return entry.begins_with(type.id)), "%s happens within 12 days" % type.id)
+		var happens := histories[0].any(func(entry: String) -> bool: return entry.begins_with(type.id))
+		if type.weight > 0.0:
+			check(happens, "%s happens within 12 days" % type.id)
+		else:                                           # that is up to WorldEvents
+			check(not happens, "%s never comes by itself" % type.id)
 
 
 func test_a_new_game_begins_calm_and_weather_glides() -> void:

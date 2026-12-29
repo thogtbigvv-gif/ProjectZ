@@ -47,6 +47,7 @@ var _is_over := false
 @onready var story: Story = $Story
 @onready var home_watch: HomeWatch = $HomeWatch
 @onready var population: Population = $Population
+@onready var events: WorldEvents = $Events
 @onready var debug: DebugOverlay = $Debug
 @onready var menu: GameMenu = $GameMenu
 
@@ -165,12 +166,19 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	clock.load_state({})                 # the rooms of the district begin as cold as it is outside
 	weather.load_state({})
 	population.load_state({})
+	events.load_state({})
+	events.is_paused = not has_story
 	EntityId.next_number = 1
 	district = district_scene.instantiate() as District
 	district.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(district)
 	move_child(district, 0)
 	item_drops.parent = district.sorted
+	if district.storeys != null:
+		district.storeys.capture = _capture_floor
+		district.storeys.restore = _restore_floor
+		district.storeys.traffic.spawn = spawn_zombie
+		district.storeys.changed.connect(_on_floor_changed)
 	_spawn_player()
 	_spawn_sister()
 	if saved.is_empty():
@@ -184,9 +192,10 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 		if saved.get("game", "") != ProjectSettings.get_setting("application/config/version", ""):
 			SessionState.free_the_stuck(self)
 	Sounds.listener = player
-	camera.bounds_tiles = district.get_camera_bounds()
 	camera.target = player
-	camera.snap_to_target()
+	_look_at_player()
+	if district.storeys != null:
+		district.storeys.show_surroundings()
 	debug.player = player
 	debug.camera = camera
 	hud.bind(player)
@@ -492,6 +501,24 @@ func spawn_zombie(at: Vector2, config: ZombieConfig, id := &"") -> Zombie:
 	district.sorted.add_child(zombie)
 	zombie.died.connect(population.remember)
 	return zombie
+
+
+func _look_at_player() -> void:
+	camera.bounds_tiles = district.get_camera_bounds()
+	camera.snap_to_target()
+
+
+func _capture_floor(level: int) -> Dictionary:
+	return SessionState.capture_place(level, self)
+
+
+func _restore_floor(level: int, state: Dictionary) -> void:
+	SessionState.restore_place(level, state, self)
+
+
+func _on_floor_changed(level: int) -> void:
+	_look_at_player()
+	notices.show_toast(tr(district.storeys.get_plan(level).name_key))
 
 
 func _on_player_died(who: Player) -> void:

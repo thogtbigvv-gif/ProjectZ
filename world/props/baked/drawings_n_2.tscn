@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_a72mg"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/drawings_n_2.png" id="2_6o5fx"]
 
-[node name="DrawingsN2" type="Node2D" unique_id=474621496]
+[node name="DrawingsN2" type="Node2D" unique_id=1391332042]
 y_sort_enabled = true
 script = ExtResource("1_a72mg")
 base_offset = Vector2(4, -49)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1691705964]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1489843880]
 position = Vector2(0, 9)
 texture = ExtResource("2_6o5fx")
 centered = false

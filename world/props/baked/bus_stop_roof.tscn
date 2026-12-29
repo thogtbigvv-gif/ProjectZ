@@ -5,20 +5,20 @@
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_26iko"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/bus_stop_roof.png" id="4_ueqtt"]
 
-[node name="BusStopRoof" type="StaticBody2D" unique_id=1686595062]
+[node name="BusStopRoof" type="StaticBody2D" unique_id=228300615]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_po36u")
 fades = true
 cover_rect = Rect2(-44, -106, 123, 66)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=44706299]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1976859089]
 z_index = -10
 texture = ExtResource("2_dar5u")
 centered = false
 offset = Vector2(7, -54)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1021124799]
+[node name="Visual" type="Node2D" parent="." unique_id=1369643920]
 y_sort_enabled = true
 script = ExtResource("3_26iko")
 texture = ExtResource("4_ueqtt")

@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/winter_deel.tres" id="winter_deel"]
+[ext_resource type="Resource" path="res://data/items/fur_hat.tres" id="fur_hat"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
+[ext_resource type="Resource" path="res://data/items/story_book.tres" id="story_book"]
+[ext_resource type="Resource" path="res://data/items/rag_doll.tres" id="rag_doll"]
+[ext_resource type="Resource" path="res://data/items/toy_horse.tres" id="toy_horse"]
+[ext_resource type="Resource" path="res://data/items/aaruul.tres" id="aaruul"]
+[ext_resource type="Resource" path="res://data/items/boortsog.tres" id="boortsog"]
+[ext_resource type="Resource" path="res://data/items/chocolate.tres" id="chocolate"]
+[ext_resource type="Resource" path="res://data/items/bandage.tres" id="bandage"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://data/items/flashlight.tres" id="flashlight"]
+
+[sub_resource type="Resource" id="entry_winter_deel"]
+script = ExtResource("entry")
+item = ExtResource("winter_deel")
+
+[sub_resource type="Resource" id="entry_fur_hat"]
+script = ExtResource("entry")
+item = ExtResource("fur_hat")
+weight = 1.4
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 1.5
+count_max = 3
+
+[sub_resource type="Resource" id="entry_felt"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+
+[sub_resource type="Resource" id="entry_story_book"]
+script = ExtResource("entry")
+item = ExtResource("story_book")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_rag_doll"]
+script = ExtResource("entry")
+item = ExtResource("rag_doll")
+
+[sub_resource type="Resource" id="entry_toy_horse"]
+script = ExtResource("entry")
+item = ExtResource("toy_horse")
+
+[sub_resource type="Resource" id="entry_aaruul"]
+script = ExtResource("entry")
+item = ExtResource("aaruul")
+weight = 1.4
+count_max = 3
+
+[sub_resource type="Resource" id="entry_boortsog"]
+script = ExtResource("entry")
+item = ExtResource("boortsog")
+weight = 1.4
+count_max = 3
+
+[sub_resource type="Resource" id="entry_chocolate"]
+script = ExtResource("entry")
+item = ExtResource("chocolate")
+
+[sub_resource type="Resource" id="entry_bandage"]
+script = ExtResource("entry")
+item = ExtResource("bandage")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_water_bottle"]
+script = ExtResource("entry")
+item = ExtResource("water_bottle")
+
+[sub_resource type="Resource" id="entry_flashlight"]
+script = ExtResource("entry")
+item = ExtResource("flashlight")
+weight = 0.8
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.05
+rolls_min = 2
+rolls_max = 3
+entries = Array[ExtResource("entry")]([SubResource("entry_winter_deel"), SubResource("entry_fur_hat"), SubResource("entry_rag"), SubResource("entry_felt"), SubResource("entry_story_book"), SubResource("entry_rag_doll"), SubResource("entry_toy_horse"), SubResource("entry_aaruul"), SubResource("entry_boortsog"), SubResource("entry_chocolate"), SubResource("entry_bandage"), SubResource("entry_water_bottle"), SubResource("entry_flashlight")])

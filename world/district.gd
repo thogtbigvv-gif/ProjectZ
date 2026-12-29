@@ -19,6 +19,8 @@ var _shade: Tween
 
 @onready var sorted: Node2D = $Sorted
 @onready var player_start: Marker2D = $PlayerStart
+## The floors above the ground, or null where there are none.
+@onready var storeys := get_node_or_null(^"Storeys") as Storeys
 
 
 func _ready() -> void:
@@ -44,6 +46,12 @@ func _on_view_changed(view: Building.View, building: Building) -> void:
 		if node is Prop or node is TileMapLayer or node is Building:
 			var is_outdoors := _seen_from != null and node != _seen_from and not (node is Prop and _seen_from.contains((node as Prop).global_position))
 			_shade_to(node as CanvasItem, is_outdoors)
+
+
+## Without waiting, for whoever comes back from an upper floor.
+func finish_shading() -> void:
+	if _shade != null and _shade.is_valid():
+		_shade.custom_step(SHADE_SECONDS)
 
 
 ## People and what they dropped keep their colours: they are what one looks out for.
@@ -111,8 +119,9 @@ func _shows_snow(layer: TileMapLayer, cell: Vector2i, pixel: Vector2i) -> bool:
 	return SNOW_MASK.get_bitv(from + pixel)
 
 
+## Of the floor the player is on.
 func get_camera_bounds() -> Rect2:
-	return Rect2(playable_tiles).grow(-camera_inset)
+	return Rect2(playable_tiles).grow(-camera_inset) if storeys == null or storeys.level == 0 else storeys.get_camera_bounds(storeys.level)
 
 
 ## Close to where the map ends, so that whoever appears there has come from further away.

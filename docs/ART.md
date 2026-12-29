@@ -112,11 +112,13 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 
 - `tools/art/prop_kit.py` holds the shared parts; the props themselves are in `props.py`, `props_homes.py` and `props_street.py`.
   `["id", x, y]` in `tools/bake/blueprints.gd` places one, `CONTAINERS` in `tools/bake/prop_baker.gd` makes it searchable.
+- `tools/art/props_block.py`: what belongs to the block and its flats: stairs, mailboxes, radiators, balconies with things on them, sheets, prams, suitcases, the radio of the fifth floor. The facade with its concrete panels is in `tiles.py`.
 - `props/ger_*.png`: a ger consists of the closed tent (`ger_a`, `ger_b`), the far wall from inside, the near wall cut low, and the floor.
 - `fx/flame_*.png`, `embers.png`: frames side by side; the widths are in `FLAMES` in `tools/bake/art_baker.gd`.
 - `fx/snow_*.png`: tiles whose edges match. `fx/frost.png` covers the screen when the survivor freezes.
 - `fx/footprints.png`: 16x16 px cells. Columns are 16 directions clockwise from east, rows are shallow, deep and deepest. Half transparent, so that they darken whatever snow they are in.
 - `fx/light_*.png`: white with stepped alpha, the shape of a light.
+- The light of a street lamp is `fx/light_pool.png` on the ground, and the same picture small and faint as a halo at the top. See `_street_lamp()` in `tools/bake/prop_baker.gd`.
 - `audio/*.wav`: `<event>_<number>.wav`. A `.tres` in `data/sounds/` lists the variants of an event.
 
 - `items/*.png`: 32x32 px per grid cell, so a 1x3 weapon is 32x96. The file name is the item ID.

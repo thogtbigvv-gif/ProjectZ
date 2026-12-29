@@ -22,6 +22,7 @@ apartment_block@3.00,4.00/fridge@0.35,0.35
 apartment_block@3.00,4.00/fridge@13.55,0.35
 apartment_block@3.00,4.00/kitchen_cabinet_x@1.40,0.32
 apartment_block@3.00,4.00/kitchen_cabinet_x@12.60,0.32
+apartment_block@3.00,4.00/mailboxes_y@6.13,3.45
 apartment_block@3.00,4.00/medical_cabinet_x@11.50,3.28
 apartment_block@3.00,4.00/nightstand@9.10,0.24
 apartment_block@3.00,4.00/stove@11.50,0.40

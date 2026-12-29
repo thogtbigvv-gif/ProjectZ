@@ -68,6 +68,9 @@ func get_risk() -> float:
 	var risk := 0.0
 	for zombie: Zombie in _who.get_tree().get_nodes_in_group(&"zombies"):
 		risk += CHANCE_PER_ZOMBIE * maxf(1.0 - Iso.distance(zombie.global_position, _who.global_position) / AROUND_M, 0.0)
+	var storeys := Storeys.find(_who)
+	if storeys != null:                          # over the stairs
+		risk += CHANCE_PER_ZOMBIE * storeys.traffic.count_ready(storeys.level_at(_who.global_position))
 	if not is_enclosed:
 		risk *= 3.0
 	risk *= 1.0 + 0.6 * mini(broken_windows, 2)
@@ -83,6 +86,9 @@ func get_risk() -> float:
 ## Lets the nearest zombie outdoors find the way here: it turns up not far away and knows
 ## that somebody is there. Nobody is created. Null if there is none.
 func send_visitor(rng: RandomNumberGenerator) -> Zombie:
+	var storeys := Storeys.find(_who)
+	if storeys != null and storeys.level_at(_who.global_position) > 0:
+		return storeys.traffic.send_visitor()
 	return lead_to(_who, _who.global_position, rng)
 
 

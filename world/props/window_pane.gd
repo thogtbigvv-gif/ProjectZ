@@ -22,6 +22,9 @@ const BOARDS_HEALTH := 90.0
 ## Row of the version with planks nailed across it, or -1 if there is none.
 @export var boarded_row := -1
 
+## The glass lies on the floor from the beginning.
+@export var starts_broken := false
+
 var is_broken := false
 ## Planks instead of glass. Lets no light out and no wind in, as long as they hold.
 var is_boarded := false
@@ -41,6 +44,8 @@ func _ready() -> void:
 		var view := WindowView.create(self, building)
 		view.position = _middle()
 		add_child(view)
+	if starts_broken:
+		_break()
 
 
 ## Any blow is enough for glass. `source` is who made the noise.

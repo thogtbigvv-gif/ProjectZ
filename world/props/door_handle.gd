@@ -33,6 +33,8 @@ func _get_action_key() -> String:
 		return "ACTION_OPEN_DOOR"
 	if _is_at_bolt():
 		return "ACTION_UNBOLT"
+	if _has_key():
+		return "ACTION_UNLOCK_DOOR"
 	if not _door.is_known_to_be_locked():
 		return "ACTION_OPEN_DOOR"
 	return "ACTION_PRY_DOOR" if _can_pry() else "ACTION_LOCKED_DOOR"
@@ -60,7 +62,7 @@ func get_gesture(from: Vector2) -> StringName:
 	if _door.is_sealed:
 		return &"push"
 	if _door.is_locked:
-		return &"push" if _is_at_bolt() else &"pry" if _door.is_known_to_be_locked() else &"pull"
+		return &"push" if _is_at_bolt() or _has_key() else &"pry" if _door.is_known_to_be_locked() else &"pull"
 	return &"push" if (_get_side(from) > 0.0) != _door.is_open else &"pull"
 
 
@@ -99,6 +101,11 @@ func _get_side(from: Vector2) -> float:
 func _is_at_bolt() -> bool:
 	var player := _get_player()
 	return player != null and _door.is_on_bolt_side(player.global_position)
+
+
+func _has_key() -> bool:
+	var player := _get_player()
+	return player != null and _door.has_key(player)
 
 
 func _can_pry() -> bool:

@@ -234,6 +234,7 @@ def decal_atlas() -> tuple[Image.Image, list[str]]:
 WALL_H, STUB_H, FENCE_H, THICK = 2.60, 0.30, 1.55, 0.14
 DOOR_W, DOOR_H = 1.06, 2.05
 WCELL_W, WCELL_H, WBASE = 24, 104, 84     # half-tile cell; WBASE = row of the tile's top vertex
+WALLS_PER_BLOCK = 39                       # 39 rows of 104 px are just below 4096. See Building.wall_tile()
 
 
 def _face(q):
@@ -242,19 +243,25 @@ def _face(q):
 
 
 def skin_panel(kind, seed, axis):
-    """Soviet prefab concrete panel, unpainted."""
+    """Soviet prefab concrete panel. "ext" kept its yellowish plaster, "grey" never had any, and of the
+    paint on "green" about half is left."""
+    base, worn = {"ext": ("ochre", None), "grey": ("concrete", None), "green": ("concrete", "green")}[kind]
+
     def f(q, n):
         s, z = _face(q)
         k = s / TILE
-        r = np.full(len(q), I["ochre"])
-        b = (noise.fbm(k, z / 2.6, 4, 1, seed, 3) - 0.5) * 1.5 + 0.35
+        r = np.full(len(q), I[base])
+        b = (noise.fbm(k, z / 2.6, 4, 1, seed, 3) - 0.5) * 1.5 + (0.35 if kind == "ext" else 0.95)
+        if worn:
+            left = noise.fbm(k, z / 2.6, 3, 1, seed + 7, 3) < 0.60
+            r[left], b[left] = I[worn], b[left] - 0.15
         streak = (noise.value(k, k * 0, 10, 1, seed + 3) > 0.72) & (noise.value(k, z / 2.6, 3, 1, seed + 4) > 0.45)
         b -= streak * 0.8
         b -= ((k < 0.03) | (k > 0.97)) * 1.3
         b -= (z > WALL_H - 0.07) * 1.4
         plinth = z < 0.38
         r[plinth] = I["concrete"]
-        b[plinth] -= 0.7
+        b[plinth] -= 0.7 if kind == "ext" else 1.1
         front = n[:, 1] > 0.5
         snowcap = n[:, 2] > 0.5
         r[snowcap], b[snowcap] = I["concrete"], -1.6
@@ -291,6 +298,61 @@ def skin_wallpaper(seed):
         r[skirting], b[skirting] = I["wood"], -0.4
         peeled = noise.fbm(k, z / 2.6, 3, 1, seed + 2, 2) > 0.70
         r[peeled & ~skirting] = I["plaster"]
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["concrete"], -2.2
+        return r, b
+    return f
+
+
+def skin_olive(seed):
+    """Wallpaper with broad stripes, and a paler patch where a wardrobe or a picture was."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        stripe = ((k * 4) % 1) < 0.5
+        r = np.where(stripe, I["straw"], I["ochre"])
+        b = (noise.fbm(k, z / 2.6, 3, 1, seed, 3) - 0.5) * 1.1 - 0.35 - (((k * 4) % 0.5) < 0.05) * 0.8
+        b += ((np.abs(k - 0.5) < 0.22) & (np.abs(z - 1.55) < 0.28)) * 0.55
+        damp = noise.fbm(k, z / 2.6, 3, 1, seed + 2, 2) + (z > 2.1) * 0.08 > 0.70
+        r[damp] = I["concrete"]
+        skirting = z < 0.14
+        r[skirting], b[skirting] = I["wood"], -0.4
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["concrete"], -2.2
+        return r, b
+    return f
+
+
+def skin_blue(seed):
+    """Wallpaper with small diamonds, as half the block had it."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        d = np.abs(((k * 5) % 1) - 0.5) + np.abs(((z * 3.4) % 1) - 0.5)
+        r = np.full(len(q), I["ornament"])
+        b = (noise.fbm(k, z / 2.6, 3, 1, seed, 3) - 0.5) * 1.1 - 0.2 + (np.abs(d - 0.36) < 0.07) * 0.8 + (d < 0.10) * 0.8
+        torn = noise.fbm(k, z / 2.6, 3, 1, seed + 2, 2) > 0.68
+        r[torn], b[torn] = I["plaster"], -0.3
+        skirting = z < 0.14
+        r[skirting], b[skirting] = I["wood"], -0.4
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["concrete"], -2.2
+        return r, b
+    return f
+
+
+def skin_sooty(seed):
+    """Where a stove stood without a chimney: bare plaster, black towards the ceiling, paper in strips."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        r = np.full(len(q), I["plaster"])
+        soot = np.clip((z - 1.0) / 1.5, 0, 1)
+        b = (noise.fbm(k, z / 2.6, 3, 1, seed, 3) - 0.5) * 1.7 - 0.7 - soot * (1.1 + noise.fbm(k, z / 2.6, 3, 1, seed + 3, 2))
+        strip = noise.fbm(k, z / 5.2, 5, 1, seed + 2, 2) > 0.62
+        r[strip] = I["wallpaper"]
+        skirting = z < 0.12
+        r[skirting], b[skirting] = I["wood"], -1.0
         top = n[:, 2] > 0.5
         r[top], b[top] = I["concrete"], -2.2
         return r, b
@@ -578,18 +640,36 @@ def wall_set() -> dict:
         add(f"{name}_window_broken", wall_parts(skin, "window", frame="ornament", broken=True), sight=False)
     for name, skin in (("home", lime), ("cosy", cosy), ("store", store)):
         add(f"{name}_window_boarded", wall_parts(skin, "window", boarded=True))
+    # The block of flats: more kinds of concrete outside, and what people pasted on it inside.
+    for name, skin in (("grey", skin_panel("grey", 13, "n")), ("green", skin_panel("green", 17, "n"))):
+        add(f"{name}_solid", wall_parts(skin))
+        add(f"{name}_window", wall_parts(skin, "window"), sight=False)
+        add(f"{name}_boarded", wall_parts(skin, "window", boarded=True))
+    for name, skin in (("olive", skin_olive(101)), ("blue", skin_blue(107)), ("sooty", skin_sooty(113))):
+        add(f"{name}_solid", wall_parts(skin))
+        add(f"{name}_window", wall_parts(skin, "window"), sight=False)
+        add(f"{name}_door", wall_parts(skin, "door"), door=True, sight=False)
+        add(f"{name}_stub", wall_parts(skin, height=STUB_H))
+        add(f"{name}_stub_door", wall_parts(skin, "door", height=STUB_H), door=True, sight=False)
+        add(f"{name}_window_broken", wall_parts(skin, "window", broken=True), sight=False)
+        add(f"{name}_window_boarded", wall_parts(skin, "window", boarded=True))
+    for name, skin in (("stair", stair), ("flat", flat)):
+        add(f"{name}_window_boarded", wall_parts(skin, "window", boarded=True))
     return sets
 
 
 def wall_atlas() -> tuple[Image.Image, dict]:
+    """Rows of four half walls, in as many columns as it takes to stay below what every phone can show."""
     sets = wall_set()
-    img = Image.new("RGBA", (WCELL_W * 4, WCELL_H * len(sets)))
-    meta = {"cell": [WCELL_W, WCELL_H], "base": WBASE, "columns": ["n_left", "n_right", "w_left", "w_right"], "rows": {}}
+    blocks = -(-len(sets) // WALLS_PER_BLOCK)
+    img = Image.new("RGBA", (WCELL_W * 4 * blocks, WCELL_H * WALLS_PER_BLOCK))
+    meta = {"cell": [WCELL_W, WCELL_H], "base": WBASE, "columns": ["n_left", "n_right", "w_left", "w_right"], "per_block": WALLS_PER_BLOCK, "rows": {}}
     for row, (name, d) in enumerate(sets.items()):
+        x, y = WCELL_W * 4 * (row // WALLS_PER_BLOCK), WCELL_H * (row % WALLS_PER_BLOCK)
         for i, axis in enumerate(("n", "w")):
             left, right = slice_wall(render_wall(d["items"], axis), axis)
-            img.paste(left, (WCELL_W * i * 2, row * WCELL_H))
-            img.paste(right, (WCELL_W * (i * 2 + 1), row * WCELL_H))
+            img.paste(left, (x + WCELL_W * i * 2, y))
+            img.paste(right, (x + WCELL_W * (i * 2 + 1), y))
         meta["rows"][name] = {"row": row, "solid": d["solid"], "sight": d["sight"], "door": d["door"]}
     return img, meta
 

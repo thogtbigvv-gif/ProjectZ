@@ -6,19 +6,19 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/tin_line_y.png" id="4_unmrk"]
 [ext_resource type="Script" path="res://home/trap.gd" id="5_ba1pl"]
 
-[node name="TinLineY" type="StaticBody2D" unique_id=1550445238]
+[node name="TinLineY" type="StaticBody2D" unique_id=1997280374]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_rvi1s")
 cover_rect = Rect2(-28, -32, 56, 46)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=715812113]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=261979868]
 z_index = -10
 texture = ExtResource("2_i7dhl")
 centered = false
 offset = Vector2(-28, -18)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1953999416]
+[node name="Visual" type="Node2D" parent="." unique_id=271224112]
 y_sort_enabled = true
 script = ExtResource("3_awmum")
 texture = ExtResource("4_unmrk")
@@ -26,7 +26,7 @@ origin = Vector2(28, 32)
 slope = -0.5
 span = Vector2(-27.15288, 27.15288)
 
-[node name="Trap" type="Area2D" parent="." unique_id=389651761]
+[node name="Trap" type="Area2D" parent="." unique_id=163024927]
 collision_layer = 0
 collision_mask = 132
 monitorable = false
@@ -35,5 +35,5 @@ kind = &"tins"
 damage = 0.0
 impact = 0.0
 
-[node name="Shape" type="CollisionPolygon2D" parent="Trap" unique_id=480260507]
+[node name="Shape" type="CollisionPolygon2D" parent="Trap" unique_id=634193391]
 polygon = PackedVector2Array(22.627419, -15.839193, 31.678387, -11.313709, -22.627419, 15.839193, -31.678387, 11.313709)

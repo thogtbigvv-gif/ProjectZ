@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/canned_beef.tres" id="canned_beef"]
+[ext_resource type="Resource" path="res://data/items/canned_peas.tres" id="canned_peas"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="flour"]
+[ext_resource type="Resource" path="res://data/items/instant_noodles.tres" id="instant_noodles"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://data/items/firewood.tres" id="firewood"]
+[ext_resource type="Resource" path="res://data/items/coal.tres" id="coal"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/nails.tres" id="nails"]
+[ext_resource type="Resource" path="res://data/items/wooden_plank.tres" id="wooden_plank"]
+[ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
+[ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
+
+[sub_resource type="Resource" id="entry_canned_beef"]
+script = ExtResource("entry")
+item = ExtResource("canned_beef")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_canned_peas"]
+script = ExtResource("entry")
+item = ExtResource("canned_peas")
+weight = 1.2
+
+[sub_resource type="Resource" id="entry_flour"]
+script = ExtResource("entry")
+item = ExtResource("flour")
+weight = 1.4
+
+[sub_resource type="Resource" id="entry_instant_noodles"]
+script = ExtResource("entry")
+item = ExtResource("instant_noodles")
+count_max = 2
+
+[sub_resource type="Resource" id="entry_water_bottle"]
+script = ExtResource("entry")
+item = ExtResource("water_bottle")
+
+[sub_resource type="Resource" id="entry_firewood"]
+script = ExtResource("entry")
+item = ExtResource("firewood")
+weight = 1.4
+count_max = 2
+
+[sub_resource type="Resource" id="entry_coal"]
+script = ExtResource("entry")
+item = ExtResource("coal")
+weight = 1.4
+count_max = 3
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+count_max = 2
+
+[sub_resource type="Resource" id="entry_nails"]
+script = ExtResource("entry")
+item = ExtResource("nails")
+count_max = 6
+
+[sub_resource type="Resource" id="entry_wooden_plank"]
+script = ExtResource("entry")
+item = ExtResource("wooden_plank")
+count_max = 2
+
+[sub_resource type="Resource" id="entry_empty_bottle"]
+script = ExtResource("entry")
+item = ExtResource("empty_bottle")
+count_max = 2
+
+[sub_resource type="Resource" id="entry_felt"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.05
+rolls_min = 2
+rolls_max = 4
+entries = Array[ExtResource("entry")]([SubResource("entry_canned_beef"), SubResource("entry_canned_peas"), SubResource("entry_flour"), SubResource("entry_instant_noodles"), SubResource("entry_water_bottle"), SubResource("entry_firewood"), SubResource("entry_coal"), SubResource("entry_rag"), SubResource("entry_nails"), SubResource("entry_wooden_plank"), SubResource("entry_empty_bottle"), SubResource("entry_felt")])

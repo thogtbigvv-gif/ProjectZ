@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://world/events/world_event.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"steps"
+kind = &"block"
+when = Array[String](["storey >= 2"])
+weight = 14.0
+again_hours = 2.5
+kind_hours = 1.0
+does = Array[String](["steps"])

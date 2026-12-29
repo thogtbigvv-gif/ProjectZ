@@ -146,6 +146,9 @@ func is_in_view(at: Vector2, least_m: float) -> bool:
 	var player := _get_player()
 	if player == null:
 		return false
+	var storeys := Storeys.find(self)
+	if storeys != null and storeys.level > 0:    # he looks down on it
+		return Iso.distance(storeys.fold(player.global_position, 0), at) < least_m or storeys.is_on_screen(at, SCREEN_MARGIN_PX)
 	var distance := Iso.distance(at, player.global_position)
 	if distance < least_m:
 		return true
@@ -187,6 +190,8 @@ func _is_open(at: Vector2) -> bool:
 
 func remember(corpse: Corpse) -> void:
 	corpse.since = _clock.minutes
+	if Storeys.level_of(self, corpse.global_position) > 0:
+		return
 	var one := Fallen.new()
 	one.at = corpse.global_position
 	one.minutes = _clock.minutes
@@ -200,7 +205,7 @@ func _forget() -> void:
 ## The snow covers the bodies, out of sight. Not those with something in them that somebody left there.
 func _bury() -> void:
 	var bodies: Array[Corpse] = []
-	bodies.assign(get_tree().get_nodes_in_group(&"corpses"))
+	bodies.assign(_on_the_ground(&"corpses"))
 	bodies.sort_custom(func(a: Corpse, b: Corpse) -> bool: return a.since < b.since)
 	var left := bodies.size()
 	for body in bodies:
@@ -223,8 +228,15 @@ func _get_player() -> Player:
 	return get_tree().get_first_node_in_group(&"player") as Player
 
 
+## Those on the upper floors of the block are nobody's replacement, and nobody replaces them.
 func _get_zombies() -> Array[Node]:
-	return get_tree().get_nodes_in_group(&"zombies").filter(func(zombie: Node) -> bool: return not zombie.is_queued_for_deletion())
+	return _on_the_ground(&"zombies")
+
+
+func _on_the_ground(group: StringName) -> Array[Node]:
+	var storeys := Storeys.find(self)
+	return get_tree().get_nodes_in_group(group).filter(func(one: Node2D) -> bool:
+		return not one.is_queued_for_deletion() and (storeys == null or storeys.level_at(one.global_position) == 0))
 
 
 # --- saved games -----------------------------------------------------------------------------------

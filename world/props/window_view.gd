@@ -13,6 +13,7 @@ const STAND_M := 0.6
 const WIDTH := 0.45
 const RANGE_M := 18.0
 const RANGE_IN_THE_DARK_M := 5.0
+const FROM_ABOVE := 1.6
 const CLOSE_M := 4.0
 const MANY := 5
 ## The picture leans out this far.
@@ -121,16 +122,25 @@ func _describe(towards: Vector2, looks_out: bool) -> String:
 	var eye := global_position + Iso.to_screen(towards * FACE_M)
 	var number := 0
 	var nearest := INF
+	var storeys := Storeys.find(self)
+	var is_high_up := storeys != null and storeys.level_at(global_position) > 0
+	if is_high_up:                               # over the fences, into the street
+		reach *= FROM_ABOVE
+		eye = storeys.fold(eye, 0)
 	for zombie: Zombie in get_tree().get_nodes_in_group(&"zombies"):
+		if is_high_up and (storeys.level_at(zombie.global_position) != 0 or District.building_at(zombie) != null):
+			continue
 		var offset := Iso.to_ground(zombie.global_position - eye)
 		if offset.length() > reach or offset.normalized().dot(towards) < WIDTH or _building.contains(zombie.global_position) == looks_out:
 			continue
 		var ray := PhysicsRayQueryParameters2D.create(eye, zombie.global_position, CollisionLayers.SIGHT)
-		if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+		if is_high_up or get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 			number += 1
 			nearest = minf(nearest, offset.length())
 	if not looks_out:
 		return "VIEW_IN_NOBODY" if number == 0 else "VIEW_IN_ONE" if number == 1 else "VIEW_IN_SOME"
 	if number > 0:
+		if is_high_up:
+			return "VIEW_DOWN_ONE" if number == 1 else "VIEW_DOWN_SOME" if number < MANY else "VIEW_OUT_MANY"
 		return "VIEW_OUT_CLOSE" if nearest < CLOSE_M else "VIEW_OUT_ONE" if number == 1 else "VIEW_OUT_SOME" if number < MANY else "VIEW_OUT_MANY"
-	return "VIEW_OUT_SNOW" if sight < THICK else "VIEW_OUT_DARK" if brightness < DARK else "VIEW_OUT_NOBODY"
+	return "VIEW_OUT_SNOW" if sight < THICK else "VIEW_OUT_DARK" if brightness < DARK else "VIEW_DOWN_NOBODY" if is_high_up else "VIEW_OUT_NOBODY"

@@ -138,6 +138,15 @@ func load_state(state: Dictionary) -> void:
 	_apply()
 
 
+## Nobody was there meanwhile, and nobody hears it go out.
+func pass_time(minutes: float) -> void:
+	if not is_burning or minutes <= 0.0:
+		return
+	fuel_minutes = maxf(fuel_minutes - minutes * type.burn_rate, 0.0)
+	is_burning = fuel_minutes > 0.0
+	_apply()
+
+
 func _on_ticked() -> void:
 	if not is_burning:
 		return
