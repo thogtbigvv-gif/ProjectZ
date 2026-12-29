@@ -278,7 +278,7 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(3)
 		"flashlight":
 			_arm(main.player, &"flashlight")
-			main.player.call(&"_set_facing", Vector2(1, -0.5))
+			main.player.face(Vector2(1, -0.5))
 			for offset: Vector2 in [Vector2(4.0, -1.5), Vector2(-3.0, 3.4)]:
 				main.spawn_zombie(at + Iso.tile_to_screen(offset), config)
 			await _frames(20)

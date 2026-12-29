@@ -15,24 +15,59 @@ up the new image without code changes.
 One PNG per action, 64x64 px cells. Each **column** is a frame and each **row** a direction, top to bottom:
 E, SE, S, SW, W, NW, N, NE. The feet stand on pixel (32, 54) of every cell.
 
-| Survivor | Frames | fps | | Walker | Frames | fps |
-| --- | --- | --- | --- | --- | --- | --- |
-| idle | 4 | 4 | | idle | 4 | 3 |
-| walk | 8 | 10 | | walk | 8 | 6 |
-| run | 8 | 13 | | chase | 8 | 9 |
-| shove | 5 | 14 | | attack | 6 | 9 |
-| hurt | 3 | 10 | | stagger | 4 | 8 |
-| death | 6 | 9 | | death | 6 | 10 |
-| swing | 6 | 12 | | | | |
+| Walker | Frames | fps |
+| --- | --- | --- |
+| idle | 4 | 3 |
+| walk | 8 | 6 |
+| chase | 8 | 9 |
+| attack | 6 | 9 |
+| stagger | 4 | 8 |
+| death | 6 | 10 |
+
+### The survivor
+
+The sheets to replace are in `characters/survivor/sheets/`, one per action, same cells and rows as above. The game does not load them: `python3 tools/art/build.py characters`
+draws them and packs them into `survivor.png` with `atlas.json`, without the empty space around each figure. To pack sheets of your own and leave the drawing out:
+
+```sh
+python3 tools/art/characters.py assets/prototype/characters --pack survivor
+```
+
+| Action | Frames | When |
+| --- | --- | --- |
+| idle | 8 | breathing, faster when out of breath |
+| start | 3 | the first tenth of a second of walking |
+| stroll, walk, jog, run | 8, 10, 8, 10 | by speed: up to 1.25, 2.3, 3.2 m/s, and above |
+| stop_l, stop_r | 4 | coming to a stop with the left or right foot in front |
+| brake | 5 | out of a run, also before turning back |
+| pivot | 4 | turning on the spot |
+| crouch | 3 | between standing and crouching, both ways |
+| crouch_idle, crouch_walk | 6, 10 | sneaking |
+| stoop_walk | 8 | half way down while walking |
+| guard, ready, brace | 6 | hands up after a fight: fists and light things, a hammer, two hands |
+| guard_walk, ready_walk, brace_walk | 8 | the same while walking |
+| lower_guard, lower_ready, lower_brace | 2 | between that and standing at ease |
+| jab, cross | 6, 7 | the two punches; frames 2 and 3 land |
+| shove | 6 | frame 2 lands |
+| stab, swing, swipe, chop | 7, 8, 8, 9 | knife; hammer and pan; pipe, crowbar and plank; axe. Frames 2, 3, 3 and 4 land |
+| hurt, hurt_back | 4 | hit from the front, from behind |
+| dodge, backstep, sidestep_l, sidestep_r | 6 | by direction |
+| death | 10 | |
+
+- **Steps:** a foot comes down in the first frame of a cycle (right) and in the middle (left). `stride` in `sheet.json` says how many metres one cycle covers. If yours covers more
+  or less, change the number, or the feet will slide.
+- **Blows:** `hit` in `sheet.json` says which frame lands. The game shows it in the moment of the hit.
+- `tools/art/survivor_moves.py` holds the poses: where hips, hands and feet are. Knees and elbows follow.
+  `tests/film.tscn` films them in the game.
 
 The sister (`characters/sister/`) uses the same cells and rows. She is about 36 px tall: idle, walk, run, sit, read, draw, play, perch (on a chair), eat, sleep, hide, hug, sweep. Frames
 and speeds are in her `sheet.json`.
 
-`characters/held/*.png` holds the weapon in the survivor's hand: one sheet per look (blade, hammer, club, axe, flashlight) with
-all actions side by side in the order given in `sheet.json`. It contains only the pixels that the body does not cover,
-so a new survivor needs new sheets too.
+`characters/held/<look>.png` with `<look>.json` holds the thing in the survivor's hand: one atlas per look (blade, hammer, club, axe, flashlight) with
+all actions that look is used in. The cells were 96x96 with the feet at (48, 74), because a raised axe does not fit into 64. It contains only the pixels that the body does not cover,
+so a new survivor needs new ones too.
 
-If you change a frame count, edit `sheet.json` beside the PNGs and re-bake.
+If you change a frame count of the walker or the sister, edit `sheet.json` beside the PNGs and re-bake. The survivor's is written from `MOVES` in `survivor_moves.py`.
 
 ## Tiles and props
 

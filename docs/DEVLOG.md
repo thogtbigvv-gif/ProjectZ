@@ -1,5 +1,72 @@
 # Development log
 
+## 2026-12-28 · A body for the survivor
+
+Version 0.6.1. Only the survivor changed: how the body moves, what is drawn of it, and how it fights. No new places, items, enemies or story, and nothing about zombies, Nomin,
+the home, survival or saves.
+
+![Movement](screenshots/moves.png)
+
+### What was wrong
+
+- Speed went from nothing to full in a quarter of a second at the same rate up and down, and the sprite jumped to the new direction in one frame, also when turning round.
+- There were six movements. Between them was nothing: walking became standing from one frame to the next, a blow ended in the idle pose.
+- Animations ran on their own clock, scaled by speed, so feet slid a little. The frame that hit was shown roughly when the blow landed, but later when tired.
+- With empty hands the attack button shoved.
+
+### What is new
+
+- **Weight.** A walk is up after two steps, a run after half a second, and coming out of one takes a third of a second and half a metre. The body turns through the directions between.
+  Whoever turns back out of a run digs in the heels first. A heavy load and wounds make all of it slower.
+- **37 movements in 8 directions** instead of 7, all drawn anew: breathing, setting off, four gaits, stopping on either foot, braking, turning on the spot, crouching, sneaking, three
+  stances, being hit from the front and from behind, falling.
+- **Crouching** (C, or a button on phones): 0.95 m/s, heard from 1.2 metres instead of 3.5. Running, fighting and being hit end it.
+- **Dodging** (Ctrl, or a button): 1.3 metres in 0.4 seconds for 16 stamina, with a pause of 0.7 seconds.
+- **Two punches** with empty hands. Shoving stays on its own button, which phones now show always.
+- **Each kind of weapon has its movement:** knives stab, hammer and pan come down from the shoulder, pipe, crowbar and plank sweep, the axe falls. After a fight it is held up for a few seconds, also
+  while walking. The numbers of the weapons are the same as before.
+
+### Decisions
+
+- **Weight at the end of a change, not at its beginning.** Every key does something in the same frame. The delay people hate is the one before anything happens.
+- **Blending in the drawings.** Godot cannot mix two pixel pictures, and fading between them looks like a ghost. So the poses between are drawn, and four gaits share one step.
+- **Feet follow the ground and blows follow the hit.** The animation has no clock of its own there, so the two cannot drift apart.
+- **The dodge protects from nothing.** It works because a lunge comes down where one was. Running is faster and cheaper, so it is no way to travel.
+- **Fists are a way out, not a weapon.** They need about eight seconds and more strength than one has for a single zombie, do not stop a lunge and break nothing.
+- **Shoving gains exactly the room it did.** The first version stepped forward with it and gave away 13 centimetres; now the feet stay where they are.
+- **Sneaking is quiet, not invisible.** Making it harder to be seen would have meant changing the zombies.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| After walking diagonally one always ended up looking straight | Two keys are never let go of in the same frame | If the direction changed less than 0.08 seconds before the end, the one before counts |
+| Standing at a wall and turning away, one braked first | The speed one wanted to have was still there | A body that does not move has no speed to lose |
+| A raised axe was cut off at the top | The cell was 64 pixels | Things in the hand have cells of 96, and only what is visible is stored |
+| All sheets together would have been 30 MB of memory on a phone | Most of a cell is empty | One atlas without the empty space: 9 MB |
+| Whoever died facing south lost their feet | Lying flat is longer than a cell | One falls onto the rucksack, knees drawn up; every sheet was checked for pixels at its edges |
+| Five windows could not be broken in the tests any more | The test put the survivor inside a cabinet, and a step pushed them out of it | The test stands where somebody can stand |
+
+### Testing
+
+All 25 suites pass on Godot 4.8 and on 4.7.2, about 47,800 checks on each. New is `moves`: speed curves, all directions, turning, two keys let go of one after the other, walls, the order of
+movements, steps against ground covered, the frame that hits against the moment of the hit for five weapons and fists, fresh and tired, sneaking past a zombie, dodging out of a lunge, the
+way of each punch, and one minute of random keys. One earlier run on 4.7.2 failed on a single slow frame (20 ms) with 200 zombies; 15 repetitions stayed below 13 ms, with the old code and the new alike.
+
+**By eye.** `tests/film.tscn` plays the game with pressed keys and saves strips of pictures. Sixteen of them were looked at, mostly towards the east and south; the other directions were checked on the drawn sheets.
+
+**Old saves.** Recorded games of versions 1, 2, 3 and 0.6.0 load. Crouching is a new optional field; the format stays 3.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key) were exported. The game data of both was started on Linux: he walked, the game was closed and started again; the position, bag, clock,
+weather and Nomin's needs were kept.
+
+**Performance.** With 200 zombies: calm 2.2 to 2.9 ms of script and physics per frame, all hunting 2.8 to 3.6 ms, no different from 0.6.0 on the same machine. The survivor's pictures take 9 MB instead of 5.
+Not measured on a phone.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. **Nobody has held the controls:** whether walking feels right in the hand is a question for a person with a
+keyboard or a phone. Nobody has listened to the sound of the punches.
+
+
 ## 2026-12-28 · Phase 6, "The Beginning": somebody who needs you
 
 Version 0.6.0. After the [plan](PHASE_6_PLAN.md), which lists what was there already, the conflicts, and what was decided.

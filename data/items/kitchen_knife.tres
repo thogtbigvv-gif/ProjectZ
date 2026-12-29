@@ -22,6 +22,8 @@ total_time = 0.42
 noise = 3.0
 door_damage = 3.0
 look = &"blade"
+stance = &"guard"
+blow = &"stab"
 hit_sound = &"hit_blade"
 
 [resource]

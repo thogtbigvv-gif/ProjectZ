@@ -139,6 +139,13 @@ def hit_blunt(rng):
     return mix(0.3, (0, 1.0, _flesh(rng)), (0.003, 0.9, crack), (0, 0.5, noise(rng, 0.03, 800, 4000) * hit(0.03, 0.0005, 0.02)))
 
 
+def punch(rng):
+    """A glove on cloth: duller and shorter than anything made of iron."""
+    cloth = noise(rng, 0.09, 500, 3200) * hit(0.09, 0.001, 0.05)
+    body = sweep(curve([(0, 190), (0.35, 88), (1, 60)], 0.12)) * hit(0.12, 0.001, 0.09)
+    return mix(0.2, (0, 1.0, body), (0.001, 0.7, cloth), (0.006, 0.35, _flesh(rng)))
+
+
 def hit_blade(rng):
     slice_ = noise(rng, 0.10, 2200, 8500) * swell(0.10, 0.15, 1.5)
     squelch = noise(rng, 0.2, 500, 1700) * swell(0.2, 0.3, 2) * (0.5 + 0.5 * np.sin(2 * np.pi * curve([(0, 30), (1, 55)], 0.2) * times(0.2)))
@@ -510,7 +517,7 @@ SOUNDS = {
     "door_hit_wood": (door_hit_wood, 3), "door_hit_steel": (door_hit_steel, 3), "door_break_wood": (door_break_wood, 1), "door_break_steel": (door_break_steel, 1),
     "glass_break": (glass_break, 3), "door_locked": (door_locked, 1), "door_bolt": (door_bolt, 1), "body_fall": (body_fall, 2), "pry": (pry, 2), "paper": (paper, 2), "door_knock": (door_knock, 2), "build": (build, 2), "cook": (cook, 2),
     "trap_nails": (trap_nails, 2), "trap_tins": (trap_tins, 2), "radio_noise": (radio_noise, 2), "car_alarm": (car_alarm, 1),
-    "swing": (swing, 3), "hit_blunt": (hit_blunt, 3), "hit_blade": (hit_blade, 3), "shove": (shove, 2), "weapon_break": (weapon_break, 1),
+    "swing": (swing, 3), "hit_blunt": (hit_blunt, 3), "punch": (punch, 3), "hit_blade": (hit_blade, 3), "shove": (shove, 2), "weapon_break": (weapon_break, 1),
     "zombie_groan": (zombie_groan, 5), "zombie_growl": (zombie_growl, 3), "zombie_attack": (zombie_attack, 3), "zombie_hurt": (zombie_hurt, 3), "zombie_death": (zombie_death, 2),
     "player_hurt": (player_hurt, 3), "player_death": (player_death, 1), "shiver": (shiver, 2), "pant": (pant, 2),
     "rustle": (rustle, 3), "equip": (equip, 2), "pickup": (pickup, 2), "drop": (drop, 2), "container_wood": (container_wood, 2), "container_metal": (container_metal, 2),

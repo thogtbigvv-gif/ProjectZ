@@ -1,7 +1,8 @@
 class_name Player
 extends IsoBody
-## The survivor. Owns movement and the small action state machine; health, stamina,
-## interaction and animation are separate components.
+## The survivor. Owns the small action state machine and ties the parts together: how the
+## body moves is in PlayerMotion, blows are in PlayerStrikes, what is shown of it all is in
+## PlayerAnimation; health, stamina, interaction and the rest are components too.
 
 signal died
 ## The player opened something that holds items.
@@ -15,19 +16,20 @@ signal sister_addressed(sister: Sister)
 signal cooked(recipe: Recipe)
 ## Something the player should be told, as a translation key.
 signal noticed(key: String)
+signal crouch_changed(is_crouching: bool)
 
-enum State { MOVE, SHOVE, HURT, DEAD, ATTACK, REST }
+enum State { MOVE, SHOVE, HURT, DEAD, ATTACK, REST, DODGE }
 
-## Length of the swing animation at normal speed.
-const SWING_SECONDS := 0.5
 const FOOTING_SECONDS := 0.1
 ## Off the map by more than this counts as standing in a gap, see get_reachable_point().
 const OFF_MAP_M := 0.05
 const DEEPEST_GAP_M := 1.6
-## A blow asked for this shortly before the last one is over follows it at once.
+## A blow or a dodge asked for this shortly before the last one is over follows it at once.
 const BUFFER_SECONDS := 0.22
-## The moment in which a blow that lands stands still.
-const IMPACT_SECONDS := 0.05
+## The dodge: the push takes this share of it, and this much of the speed is left at the end.
+const DODGE_PUSH := 0.12
+const DODGE_COAST := 0.5
+const DODGE_END_SPEED := 0.35
 const PRY_SECONDS := 3.0
 ## Prying wears the tool as much as this many blows.
 const PRY_WEAR := 4.0
@@ -37,20 +39,21 @@ const PRY_WEAR := 4.0
 var state := State.MOVE
 var facing: int = Facing.S
 var is_running := false
+var is_crouching := false
+var motion: PlayerMotion
 ## Translation keys of the notes read so far, in the order in which they were found.
 var notes_read: Array[String] = []
 
-var _velocity := Vector2.ZERO
 var _state_time := 0.0
-var _strike_landed := false
-var _strike_direction := Vector2.ZERO
-## Above 1 the arms are tired and everything takes longer.
-var _strike_slowness := 1.0
-var _impact_left := 0.0
-var _next_strike := Callable()
-var _next_strike_left := 0.0
+## What was asked for a moment too early, and how long that still counts.
+var _next_action := Callable()
+var _next_action_left := 0.0
+## Until then the arms are still on their way back, though the legs may walk.
+var _recovery_left := 0.0
+var _guard_left := 0.0
+var _dodge_direction := Vector2.ZERO
+var _dodge_ready_in := 0.0
 var _invulnerable_left := 0.0
-var _step_distance := 0.0
 var _way_in := Vector2.INF
 var _footing_left := 0.0
 
@@ -68,27 +71,37 @@ var _footing_left := 0.0
 @onready var melee: MeleeComponent = $Melee
 @onready var body_temperature: BodyTemperatureComponent = $BodyTemperature
 @onready var exposure: ExposureComponent = $Exposure
+@onready var strikes: PlayerStrikes = $Strikes
+@onready var animation: PlayerAnimation = $Animation
 
 
 func _ready() -> void:
+	motion = PlayerMotion.new(config)
+	face(Facing.to_ground(facing))
 	input.attack_requested.connect(try_attack)
 	input.shove_requested.connect(try_shove)
 	input.interact_requested.connect(try_interact)
+	input.dodge_requested.connect(try_dodge)
+	input.crouch_requested.connect(func() -> void: set_crouching(not is_crouching))
+	input.run_requested.connect(set_crouching.bind(false))
+	animation.stepped.connect(_on_stepped)
 	health.died.connect(_on_died)
 	health.damaged.connect(func(_amount: float, _source: Node2D) -> void: sleep.wake("WOKE_PAIN"))
 	sleep.ended.connect(func(_reason: String) -> void:
 		if state == State.REST:
 			_enter(State.MOVE))
-	melee.struck.connect(func(targets: int, _is_critical: bool) -> void:
-		if targets > 0:
-			_impact_left = IMPACT_SECONDS)
-	item_use.started.connect(func(_stack: ItemStack) -> void: task.cancel())
+	item_use.started.connect(func(_stack: ItemStack) -> void:
+		_guard_left = 0.0
+		task.cancel())
 
 
 func _physics_process(delta: float) -> void:
 	_state_time += delta
 	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
-	_next_strike_left -= delta
+	_recovery_left = maxf(_recovery_left - delta, 0.0)
+	_dodge_ready_in = maxf(_dodge_ready_in - delta, 0.0)
+	_guard_left = maxf(_guard_left - delta, 0.0)
+	_next_action_left -= delta
 	_footing_left -= delta
 	if _footing_left <= 0.0:
 		_footing_left = FOOTING_SECONDS
@@ -96,27 +109,23 @@ func _physics_process(delta: float) -> void:
 		_remember_way_in()
 	match state:
 		State.MOVE:
-			_process_move(delta, 1.0)
+			_process_move(delta, config.recovering_speed if _recovery_left > 0.0 else 1.0)
 			_follow_up()
 		State.HURT:
 			_process_move(delta, config.hurt_speed_factor)
 			if _state_time >= config.hurt_time:
 				_enter(State.MOVE)
-		State.SHOVE:
-			_process_strike(delta, config.shove_hit_time, config.shove_total_time)
-		State.ATTACK:
-			var weapon := melee.get_weapon()
-			if weapon != null:
-				_process_strike(delta, weapon.hit_time, weapon.total_time)
-			elif _state_time >= config.shove_total_time:
-				_enter(State.MOVE)          # it broke or was put away in mid-swing
+		State.SHOVE, State.ATTACK:
+			_process_strike(delta)
+		State.DODGE:
+			_process_dodge(delta)
 		State.REST:
 			ground_velocity = Vector2.ZERO
 			if not input.get_move().is_zero_approx():
 				sleep.wake()
 		State.DEAD:
 			ground_velocity = Vector2.ZERO
-	_animate()
+	animation.update(delta)
 
 
 ## Where furniture has been broken up, the walkable map still has a hole, and what is closest
@@ -137,28 +146,60 @@ func try_interact() -> bool:
 	return state == State.MOVE and interactor.interact(self)
 
 
-## Swings the weapon in hand, or shoves with empty hands. `aim` is a ground direction;
+## Swings the weapon in hand, or punches with empty hands. `aim` is a ground direction;
 ## zero means "ahead, or at the closest threat".
 func try_attack(aim := Vector2.ZERO) -> bool:
-	sleep.wake()
-	var weapon := melee.get_weapon()
-	if weapon == null:
-		return try_shove(aim)
-	if _is_too_early(try_attack.bind(aim)):
-		return false
-	if not _begin_strike(State.ATTACK, aim, weapon.reach, weapon.stamina):
-		return false
-	animator.trigger(&"swing", facing, SWING_SECONDS / (weapon.total_time * _strike_slowness))
-	melee.swing()
-	return true
+	return _try_strike(PlayerStrikes.Kind.PUNCH if melee.get_weapon() == null else PlayerStrikes.Kind.WEAPON, aim, try_attack.bind(aim))
 
 
 func try_shove(aim := Vector2.ZERO) -> bool:
+	return _try_strike(PlayerStrikes.Kind.SHOVE, aim, try_shove.bind(aim))
+
+
+## A quick step in the direction of walking, or back if standing. It only helps by getting
+## the body out of the way, and costs too much to be a way of travelling.
+func try_dodge() -> bool:
 	sleep.wake()
-	if _is_too_early(try_shove.bind(aim)) or not _begin_strike(State.SHOVE, aim, config.shove_reach, config.shove_stamina):
+	if _is_too_early(try_dodge) or state != State.MOVE or _dodge_ready_in > 0.0 or not stamina.demand(config.dodge_stamina):
 		return false
-	animator.trigger(&"shove", facing, 1.0 / _strike_slowness)
+	var move := input.get_move()
+	_dodge_direction = -motion.heading if move.is_zero_approx() else move.normalized()
+	if not is_on_guard() and not move.is_zero_approx():
+		motion.aim(_dodge_direction)            # nobody to keep an eye on
+		animation.dodge(0.0)
+	else:
+		motion.aim(motion.heading)
+		animation.dodge(motion.heading.angle_to(_dodge_direction))
+	stop_work()
+	if is_on_guard():
+		_guard_left = config.guard_time
+	set_crouching(false)
+	is_running = false
+	stamina.spend(config.dodge_stamina * get_load_effort())
+	_enter(State.DODGE)
+	Sounds.play(&"rustle", global_position, self, config.dodge_noise)
+	animation.update(0.0)
 	return true
+
+
+## At once, for whoever puts the survivor somewhere. Walking and blows turn the body in time.
+func face(direction: Vector2) -> void:
+	motion.face(direction)
+	facing = Facing.from_ground(direction, facing)
+	interactor.look = motion.heading
+
+
+## Slower and much quieter. Running, fighting and being hit put an end to it.
+func set_crouching(value: bool) -> void:
+	if value == is_crouching or (value and state != State.MOVE):
+		return
+	is_crouching = value
+	crouch_changed.emit(value)
+
+
+## Hands up, because there was a fight just now.
+func is_on_guard() -> bool:
+	return _guard_left > 0.0 and not is_running and not is_crouching
 
 
 ## Works on a locked door, if there is something in hand to do it with. Quieter than blows.
@@ -179,6 +220,7 @@ func begin_task(name_key: String, seconds: float, work: Callable, sound := &"", 
 	if state != State.MOVE:
 		return false
 	item_use.cancel()
+	_guard_left = 0.0
 	return task.start(name_key, seconds, work, sound, sound_gap)
 
 
@@ -192,10 +234,11 @@ func lie_down() -> bool:
 	if state != State.MOVE:
 		return false
 	stop_work()
-	_velocity = Vector2.ZERO
+	set_crouching(false)
+	motion.stop()
 	is_running = false
+	_guard_left = 0.0
 	_enter(State.REST)
-	animator.show_action(&"idle", facing)
 	return true
 
 
@@ -218,13 +261,18 @@ func receive_hit(amount: float, source: Node2D) -> bool:
 	stop_work()
 	health.take_damage(Damage.after_protection(amount, inventory.get_protection()), source)
 	if state != State.DEAD:
+		var from := Vector2.ZERO if source == null else Iso.direction(global_position, source.global_position)
+		set_crouching(false)
+		_guard_left = config.guard_time
+		motion.velocity -= from * config.hurt_push
+		motion.aim(motion.heading)
+		animation.react(motion.heading.angle_to(from) if not from.is_zero_approx() else 0.0)
 		_enter(State.HURT)
-		animator.trigger(&"hurt", facing)
 	return true
 
 
 func save_state() -> Dictionary:
-	return {position = SaveFile.pack_point(global_position), facing = facing, health = snappedf(health.current, 0.01),
+	return {position = SaveFile.pack_point(global_position), facing = facing, is_crouching = is_crouching, health = snappedf(health.current, 0.01),
 		stamina = snappedf(stamina.current, 0.01), is_exhausted = stamina.is_exhausted,
 		satiety = snappedf(needs.satiety, 0.01), hydration = snappedf(needs.hydration, 0.01),
 		rest = snappedf(rest.value, 0.01), body_temperature = snappedf(body_temperature.value, 0.001), notes = notes_read, inventory = inventory.to_dict()}
@@ -234,7 +282,8 @@ func save_state() -> Dictionary:
 func load_state(data: Dictionary) -> Array[ItemStack]:
 	global_position = SaveFile.unpack_point(data.get("position"), global_position)
 	reset_physics_interpolation()
-	_set_facing(Facing.to_ground(posmod(int(data.get("facing", facing)), Facing.COUNT)))
+	face(Facing.to_ground(posmod(int(data.get("facing", facing)), Facing.COUNT)))
+	set_crouching(data.get("is_crouching", false))         # not in saves from before 0.6.1
 	health.restore(maxf(data.get("health", health.maximum), 1.0))
 	needs.set_values(data.get("satiety", NeedsComponent.MAXIMUM), data.get("hydration", NeedsComponent.MAXIMUM))
 	rest.set_value(data.get("rest", RestComponent.MAXIMUM))
@@ -265,6 +314,15 @@ func is_limping() -> bool:
 	return health.current < config.limp_below
 
 
+## How quickly the body gets going, stops and turns: a full rucksack wants to go on.
+func get_agility() -> float:
+	return remap(get_load_factor(), config.full_load_speed, 1.0, config.full_load_agility, 1.0) * (config.limp_speed if is_limping() else 1.0)
+
+
+func get_state_time() -> float:
+	return _state_time
+
+
 ## Everything about the body that slows it down: load, cold, tiredness, wounds.
 func get_speed_factor() -> float:
 	return get_load_factor() * body_temperature.get_speed_factor() * rest.get_speed_factor() \
@@ -273,105 +331,91 @@ func get_speed_factor() -> float:
 
 func _process_move(delta: float, speed_factor: float) -> void:
 	var move := input.get_move()
-	is_running = input.wants_run() and not stamina.is_exhausted and move.length() > 0.5 and state == State.MOVE
+	is_running = input.wants_run() and not is_crouching and not stamina.is_exhausted and move.length() > 0.5 and state == State.MOVE
 	if is_running:
 		stop_work()
-	var speed := (config.run_speed if is_running else config.walk_speed) * speed_factor * get_speed_factor() * footing
-	_velocity = _velocity.move_toward(move.limit_length() * speed, config.acceleration * delta)
-	move_on_ground(_velocity, delta)
+	var speed := (config.crouch_speed if is_crouching else config.run_speed if is_running else config.walk_speed) * speed_factor * get_speed_factor() * footing
+	motion.steer(move, speed, get_agility(), delta)
+	_go(motion.velocity, move, delta)
 	if is_running and ground_velocity.length() > 0.5:
 		stamina.spend(config.run_stamina_per_second * get_load_effort() * delta / footing)
 	if not move.is_zero_approx():
-		_set_facing(move)
-	_emit_steps(delta)
+		interactor.look = move
 
 
-func _begin_strike(as_state: State, aim: Vector2, reach_m: float, cost: float) -> bool:
-	if state != State.MOVE or not stamina.demand(cost):
-		return false
-	stop_work()
-	_next_strike = Callable()
-	_impact_left = 0.0
-	_strike_slowness = Damage.swing_time_factor(stamina.current / stamina.maximum)
-	_strike_direction = aim if not aim.is_zero_approx() else _auto_aim(reach_m)
-	_set_facing(_strike_direction)
-	stamina.spend(cost)
-	_strike_landed = false
-	_enter(as_state)
-	return true
-
-
-func _process_strike(delta: float, hit_time: float, total_time: float) -> void:
+## A step puts the body behind a blow; what is left of a run fades out. Whoever shoves
+## stands firm: the point of it is to gain room.
+func _process_strike(delta: float) -> void:
 	is_running = false
-	_velocity = _velocity.move_toward(Vector2.ZERO, config.acceleration * delta)
-	move_on_ground(_velocity, delta)
-	if _impact_left > 0.0:
-		_impact_left -= delta
-		_state_time -= delta
-		animator.pause()
-		if _impact_left <= 0.0:
-			animator.play()
-		return
-	if not _strike_landed and _state_time >= hit_time * _strike_slowness:
-		_strike_landed = true
-		if state == State.SHOVE:
-			_land_shove()
-		else:
-			melee.strike(_strike_direction)
-	if _state_time >= total_time * _strike_slowness:
+	var goal := Vector2.ZERO if strikes.has_landed or state == State.SHOVE else strikes.direction * config.strike_step_speed * footing
+	motion.approach(goal, get_agility(), delta)
+	motion.turn(deg_to_rad(config.strike_turn_rate_deg), delta)
+	_go(motion.velocity, goal, delta)
+	if not strikes.advance(delta):
+		_enter(State.MOVE)
+	elif strikes.can_walk_on() and not input.get_move().is_zero_approx():
+		_recovery_left = strikes.get_time_left()
 		_enter(State.MOVE)
 
 
-## Remembers `strike` if somebody is still busy with the last one, so that a click a moment
-## too early is not lost. Hammering the button gains nothing: only the last click counts.
-func _is_too_early(strike: Callable) -> bool:
-	if state not in [State.ATTACK, State.SHOVE, State.HURT]:
+func _process_dodge(delta: float) -> void:
+	var share := _state_time / config.dodge_time
+	var pace := minf(share / DODGE_PUSH, 1.0) * remap(clampf(share, DODGE_COAST, 1.0), DODGE_COAST, 1.0, 1.0, DODGE_END_SPEED)
+	motion.velocity = _dodge_direction * config.dodge_speed * pace * get_speed_factor() * footing
+	motion.turn(deg_to_rad(config.strike_turn_rate_deg), delta)
+	_go(motion.velocity, _dodge_direction, delta)
+	if share >= 1.0:
+		_dodge_ready_in = config.dodge_cooldown
+		_enter(State.MOVE)
+		_on_stepped()
+
+
+func _go(velocity_m: Vector2, wanted: Vector2, delta: float) -> void:
+	move_on_ground(velocity_m, delta)
+	motion.feel(ground_velocity, wanted)
+	facing = Facing.from_ground(motion.heading, facing)
+
+
+func _try_strike(kind: PlayerStrikes.Kind, aim: Vector2, again: Callable) -> bool:
+	sleep.wake()
+	if _is_too_early(again) or state != State.MOVE or not strikes.begin(kind, aim, motion.heading):
 		return false
-	_next_strike = strike
-	_next_strike_left = BUFFER_SECONDS
+	stop_work()
+	set_crouching(false)
+	_next_action = Callable()
+	_guard_left = config.guard_time
+	motion.aim(strikes.direction)
+	interactor.look = strikes.direction
+	_enter(State.SHOVE if kind == PlayerStrikes.Kind.SHOVE else State.ATTACK)
+	animation.update(0.0)
+	return true
+
+
+## Remembers `action` if somebody is still busy with the last one, so that a click a moment
+## too early is not lost. Hammering the button gains nothing: only the last click counts.
+func _is_too_early(action: Callable) -> bool:
+	if state not in [State.ATTACK, State.SHOVE, State.HURT, State.DODGE] and _recovery_left <= 0.0:
+		return false
+	_next_action = action
+	_next_action_left = BUFFER_SECONDS
 	return true
 
 
 func _follow_up() -> void:
-	if not _next_strike.is_valid():
+	if not _next_action.is_valid() or _recovery_left > 0.0:
 		return
-	var strike := _next_strike
-	_next_strike = Callable()
-	if _next_strike_left > 0.0:
-		strike.call()
+	var action := _next_action
+	_next_action = Callable()
+	if _next_action_left > 0.0:
+		action.call()
 
 
-func _land_shove() -> void:
-	Sounds.play(&"shove", global_position, self, config.shove_noise)
-	var pushed := melee.zombies_in_front(_strike_direction, config.shove_reach, config.shove_half_angle_deg)
-	melee.swept.emit(_strike_direction, config.shove_reach, config.shove_half_angle_deg, not pushed.is_empty())
-	for zombie in pushed:
-		zombie.receive_shove(Iso.direction(global_position, zombie.global_position) * config.shove_knockback_speed, config.shove_impact)
-
-
-func _auto_aim(reach_m: float) -> Vector2:
-	var best := Facing.to_ground(facing)
-	var best_distance := INF
-	for zombie in melee.zombies_within(reach_m * 1.3):
-		var distance := Iso.distance(global_position, zombie.global_position)
-		if distance < best_distance:
-			best_distance = distance
-			best = Iso.direction(global_position, zombie.global_position)
-	return best
-
-
-func _emit_steps(delta: float) -> void:
-	_step_distance += ground_velocity.length() * delta
-	if _step_distance >= config.step_length:
-		_step_distance = 0.0
-		var floor_type := District.floor_at(self)
-		Sounds.play(floor_type.step_sound, global_position, self,
-				(config.run_noise if is_running else config.walk_noise) * floor_type.noise_factor, config.run_loudness_db if is_running else 0.0)
-
-
-func _set_facing(direction: Vector2) -> void:
-	facing = Facing.from_ground(direction, facing)
-	interactor.look = direction
+## Heard by the player, and by everybody else within the radius.
+func _on_stepped() -> void:
+	var floor_type := District.floor_at(self)
+	var noise := config.crouch_noise if is_crouching else config.run_noise if is_running else config.walk_noise
+	Sounds.play(floor_type.step_sound, global_position, self, noise * floor_type.noise_factor,
+			config.crouch_loudness_db if is_crouching else config.run_loudness_db if is_running else 0.0)
 
 
 func _enter(new_state: State) -> void:
@@ -379,23 +423,12 @@ func _enter(new_state: State) -> void:
 	_state_time = 0.0
 
 
-func _animate() -> void:
-	if state != State.MOVE:
-		return
-	var speed := ground_velocity.length()
-	if speed < 0.15:
-		animator.show_action(&"idle", facing)
-	elif is_running:
-		animator.show_action(&"run", facing, clampf(speed / config.run_speed, 0.6, 1.2))
-	else:
-		animator.show_action(&"walk", facing, clampf(speed / config.walk_speed, 0.5, 1.6))
-
-
 func _on_died() -> void:
 	_enter(State.DEAD)
 	stop_work()
 	is_running = false
-	_velocity = Vector2.ZERO
+	set_crouching(false)
+	motion.stop()
 	collision_layer = 0
-	animator.trigger(&"death", facing)
+	animation.die()
 	died.emit()

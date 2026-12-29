@@ -93,7 +93,23 @@ After the [plan](PHASE_6_PLAN.md). (There is no phase 5; the quality release too
 **Left out, and nothing in the game pretends otherwise:** chapter 5, "Beyond the Village" (expanded exploration), needs a second map and map streaming.
 The parents' fate is open on purpose. There are no survivors to meet face to face, no hunting besides snares, no electricity.
 
+## 0.6.1, a body for the survivor: done
+
+Only the survivor changed. Zombies, Nomin, story, home, items and saves are as they were.
+
+- **Weight:** getting going, turning through the directions between, coming to a stop, digging in the heels to run back. A heavy load and wounds make all of it slower.
+- **37 movements in 8 directions,** drawn anew. Steps follow the ground covered, blows the moment they land.
+- **Crouching and sneaking:** 0.95 m/s, heard from 1.2 metres instead of 3.5.
+- **Dodging** forward, back and aside, for stamina and with a pause, without protection.
+- **Two punches,** a stance and a movement for each kind of weapon, being hit from the front and from behind.
+- PC and touch controls for it, in English and Mongolian.
+
 ## Known gaps
+
+- **Nobody has held the controls yet.** How walking feels was tuned by numbers and by looking at films of the game, not by hand on a keyboard or a phone.
+- Sneaking is quiet, but not harder to see: that would be a change to the zombies.
+- The survivor has no movement for opening doors, searching, eating, bandaging, prying, or lying down.
+- Walking always turns the body along. There is no walking sideways or backwards with the eyes on an enemy, only dodging.
 
 - **Not tested on a real phone or a real Windows PC.** See the testing section of the [log](DEVLOG.md).
 - **Nobody has listened to the sounds yet.** Their length and level were checked by a program (none is clipped), not by ear.
@@ -123,7 +139,7 @@ The parents' fate is open on purpose. There are no survivors to meet face to fac
 
 ## Recommended next
 
-1. **Play it on two or three real Android phones and a Windows PC,** with sound. Tune volumes, button sizes, fight timing, the speed of the cold
+1. **Play it on two or three real Android phones and a Windows PC,** with sound. Tune volumes, button sizes, fight timing, the weight of walking (`PlayerConfig`), the speed of the cold
    and the frame rate, above all in a snowstorm. Watch somebody who has never seen the game: do they find Nomin, the stove and the bench without help, and do they care?
 2. **Have the Mongolian read by a native speaker,** now that there is a story in it: how a brother and a sister really talk.
 3. **Newcomers from the edge of the map,** a few every couple of days, so that a cleared district does not stay safe forever. Visitors to the house depend on them.

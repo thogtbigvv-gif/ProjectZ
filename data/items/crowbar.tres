@@ -23,6 +23,8 @@ noise = 6.0
 door_damage = 30.0
 pries = true
 look = &"club"
+stance = &"brace"
+blow = &"swipe"
 
 [resource]
 script = ExtResource("1")

@@ -192,6 +192,7 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	for panel in _get_panels():
 		panel.bind(player)
 	touch_controls.set_armed(player.melee.get_weapon() != null)
+	touch_controls.set_crouching(player.is_crouching)
 	($Autosave as Timer).start()
 	set_paused(false)
 
@@ -302,6 +303,7 @@ func _spawn_player() -> void:
 	player.rest.rate = SandboxSettings.active.needs_rate
 	player.inventory.equipment_changed.connect(func(_slot: ItemDefinition.Slot) -> void:
 		touch_controls.set_armed(player.melee.get_weapon() != null))
+	player.crouch_changed.connect(touch_controls.set_crouching)
 	player.sleep.started.connect(func(_is_asleep: bool) -> void: _make_room())
 	player.sleep.ended.connect(func(_reason: String) -> void: _make_room())
 	player.item_use.left_over.connect(_put_down)
@@ -311,7 +313,7 @@ func _spawn_player() -> void:
 		notices.show_toast(tr("NOTICE_WORN") % tr(item.name_key), Condition.Level.WARN))
 	player.melee.struck.connect(func(targets: int, is_critical: bool) -> void:
 		if targets > 0:
-			camera.jolt(Facing.to_ground(player.facing), 2.0 if is_critical else 1.0))
+			camera.jolt(player.strikes.direction, 2.0 if is_critical else 1.0))
 	player.health.damaged.connect(func(_amount: float, source: Node2D) -> void:
 		_last_blow_by = source
 		if source != null:

@@ -22,6 +22,8 @@ total_time = 0.7
 noise = 6.0
 door_damage = 12.0
 look = &"club"
+stance = &"brace"
+blow = &"swipe"
 
 [resource]
 script = ExtResource("1")

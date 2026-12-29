@@ -26,6 +26,26 @@ Godot's own `move_and_slide` slides in pixels, which changes the speed along iso
 `Facing` turns a direction into one of eight, with 6° of hysteresis so that the sprite does not
 flicker between two directions.
 
+### The survivor
+
+```
+PlayerInput ──> Player (what is going on: MOVE, ATTACK, SHOVE, DODGE, HURT, REST, DEAD)
+                  ├─> PlayerMotion     velocity and heading: weight, turning, braking
+                  ├─> PlayerStrikes    one blow at a time: wind-up, landing, way back
+                  └─> PlayerAnimation  which drawing fits all that, every physics frame
+```
+
+- **`PlayerMotion` is pure** (no node, no input, no collisions), so the feel of walking is a handful of numbers in `PlayerConfig` and can be tested
+  without a scene. It answers in the first frame; only the end of a change takes time. The body turns through the directions between, and nobody
+  walks backwards at full speed: the legs wait for the chest. Load and wounds lower one factor, `Player.get_agility()`.
+- Two keys are never let go of in the same instant. A diagonal that became a straight line less than 0.08 seconds before the end was meant as a diagonal.
+- **`PlayerAnimation` has no clock of its own where it can be helped.** Steps move on with the ground covered (`strides`: metres per cycle), so feet do not
+  slide at any speed, and the sound of a step comes when the foot does. Blows follow `PlayerStrikes.get_frame()`: the frame that hits (`hits`) is shown from the tick in which it hits,
+  whatever the weapon and however tired the arms. Both tables come with the drawings.
+- **Blending** of pixel art happens in the drawings: poses mixed between standing and crouching, and between a raised and a lowered guard, and four gaits that share
+  one step. The code picks among them by two numbers, `_low` and `_guard`.
+- Crouching makes slower and quieter. It does not change what zombies see: that is `ExposureComponent`, and zombies were not to change in 0.6.1.
+
 ## Input
 
 ```
@@ -39,7 +59,7 @@ both platforms share all gameplay.
 
 - The joystick converts the thumb's screen direction to a ground direction first. Godot 4.7 added
   a `VirtualJoystick` node, but it passes on the raw screen direction.
-- Godot also reports touches as fake mouse clicks. `PlayerInput` ignores those; otherwise every tap would shove.
+- Godot also reports touches as fake mouse clicks. `PlayerInput` ignores those; otherwise every tap would strike.
 
 The inventory uses Godot's own drag and drop. On a phone it works through the fake mouse, so there is one
 implementation for both. Everything can also be done with buttons, without dragging.
@@ -208,6 +228,12 @@ a zombie left the map so that it finds back.
 - `Damage` holds every formula as a pure function without dice, so each number can be tested.
 - `MeleeComponent` finds out who is hit: in reach, inside the arc, nothing in between, closest first.
   If there is no zombie, the blow lands on a closed door.
+- **Fists** are two `WeaponProperties` without an item, `data/combat/jab.tres` and `cross.tres`. The second follows if asked for soon after the first. They
+  do little, tire quickly, do not stop a lunge and break nothing: a way out with empty hands, not a way to fight.
+- **A blow is a step.** The body goes 0.9 metres per second into it until it lands. Shoving stands firm, because its point is to gain room.
+  The legs may walk on after about half of the way back, at 60 %; the next blow has to wait for the arms.
+- **A dodge protects from nothing.** It moves the body 1.3 metres in 0.4 seconds, and a lunge misses because nobody is there. It costs 16 stamina and
+  0.7 seconds of pause, so running is faster and cheaper. On guard the eyes stay on the enemy: a step back or aside; otherwise one ducks forward.
 - **Balance:** every shove and blow takes some of a zombie's 100 points (`WeaponProperties.impact`). Without any left it goes down
   (`ZombieDownState`): harmless for three seconds, hit half as hard again, and one can step over it, because it moves to the layer *Downed*.
   Left alone it regains its balance. Light weapons do not stop a lunge that has begun.
@@ -343,7 +369,8 @@ Re-baking **overwrites** the baked scenes. Before editing one by hand, move it o
 | To add | Do this |
 | --- | --- |
 | An item | New `ItemDefinition` `.tres` in `data/items/`, an icon of 32 px per cell, two rows in `locale/items.csv`, its ID in `tests/data/item_ids.txt`, and a place in a loot table |
-| A weapon | An item with `WeaponProperties`. `look` chooses one of the pictures in the hand |
+| A weapon | An item with `WeaponProperties`. `look` chooses one of the pictures in the hand, `stance` and `blow` how it is held and used (the actions drawn for that look are in `tools/art/survivor_moves.py`) |
+| A movement of the survivor | A pose or cycle in `MOVES` in `tools/art/survivor_moves.py`, re-run the art and the bake, then name it in `PlayerAnimation` |
 | A container | New `LootContainerType` and `LootTable` in `data/`, then list the prop in `CONTAINERS` in `tools/bake/prop_baker.gd` |
 | A sandbox setting | A property in `SandboxSettings`, also in `to_dict` and `from_dict`, and a row in `CHOICES` |
 | Something that is saved | An `entity_id`, `save_state()` and `load_state()`, and a group for `SessionState` |

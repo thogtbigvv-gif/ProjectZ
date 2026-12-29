@@ -68,8 +68,9 @@ func test_a_blow_hits_and_wears_the_weapon() -> void:
 	var stamina := player.stamina.current
 	await seconds(0.1)
 	check(player.try_attack(Vector2.RIGHT), "swings")
-	check(player.state == Player.State.ATTACK and player.animator.animation == &"swing_e", "shows the swing")
+	check(player.state == Player.State.ATTACK and player.animator.action == &"swing", "shows the swing")
 	await seconds(0.1)
+	check(player.facing == Facing.E, "the chest has come round")
 	check(zombie.health.current == 100.0, "not before the hammer comes down")
 	await seconds(0.15)
 	var weapon := _numbers(&"hammer")
@@ -138,15 +139,16 @@ func test_auto_aim_picks_the_closest_threat() -> void:
 	check(zombie.health.current < 100.0, "the space bar turns towards it")
 
 
-func test_empty_hands_shove_and_armed_hands_can_still_shove() -> void:
+func test_empty_hands_punch_and_everybody_can_shove() -> void:
 	var player := add_player()
 	await seconds(0.1)
-	key(KEY_SPACE, true)
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	key(KEY_SPACE, false)
-	check(player.state == Player.State.SHOVE, "empty hands shove")
-	await seconds(0.8)
+	for case: Array in [[KEY_SPACE, Player.State.ATTACK, &"jab"], [KEY_Q, Player.State.SHOVE, &"shove"]]:
+		key(case[0], true)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		key(case[0], false)
+		check(player.state == case[1] and player.animator.action == case[2], "empty hands: %s" % player.animator.action)
+		await seconds(0.8)
 	player.inventory.grid.add(ItemDatabase.make(&"axe"))
 	player.inventory.equip(player.inventory.grid.stacks[0])
 	var zombie := _dummy(Vector2(0.9, 0))
@@ -252,7 +254,7 @@ func test_blows_on_the_ground_count_more() -> void:
 	for _i in 3:
 		var before := zombie.health.current
 		player.try_attack(Vector2.RIGHT)
-		await seconds(weapon.total_time + Player.IMPACT_SECONDS + 0.05)
+		await seconds(weapon.total_time + PlayerStrikes.IMPACT_SECONDS + 0.05)
 		least = minf(least, before - zombie.health.current)
 	check(least >= weapon.damage_min * Damage.DOWNED_FACTOR - 0.01, "at least %.0f" % least)
 	check(zombie.is_down(), "a blow does not make it stagger to its feet")
@@ -285,7 +287,7 @@ func test_a_click_a_moment_too_early_is_not_lost() -> void:
 		player.try_attack(Vector2.RIGHT)
 		await seconds(case[0])
 		check(not player.try_attack(Vector2.LEFT) and player.facing == Facing.E, "still busy with the first")
-		await seconds(weapon.total_time - case[0] + 0.05)
+		await seconds(weapon.total_time - case[0] + 0.12)
 		check((player.state == Player.State.ATTACK) == case[1], "clicked after %.2f s: %s" % [case[0], Player.State.find_key(player.state)])
 		if case[1]:
 			check(player.facing == Facing.W, "strikes where the second click pointed")
@@ -298,7 +300,7 @@ func test_hammering_the_button_gains_nothing() -> void:
 	var player := _armed_player(&"crowbar")
 	await seconds(0.1)
 	var swings := [0]
-	player.animator.animation_changed.connect(func() -> void: swings[0] += int(String(player.animator.animation).begins_with("swing")))
+	player.melee.swept.connect(func(_direction: Vector2, _reach: float, _angle: float, _has_hit: bool) -> void: swings[0] += 1)
 	for _i in 120:
 		player.stamina.current = 100.0
 		player.try_attack(Vector2.RIGHT)
@@ -530,11 +532,12 @@ func test_hud_and_touch_show_the_weapon() -> void:
 	main.set_touch_mode(true)
 	var row := main.hud.get_node(^"%Weapon") as Control
 	var shove := main.touch_controls.get_node(^"Safe/Shove") as TouchActionButton
-	check(not row.visible and not shove.visible, "nothing to show with empty hands")
+	var attack := main.touch_controls.get_node(^"Safe/Attack") as TouchActionButton
+	check(not row.visible and attack.icon == TouchControls.ICON_PUNCH, "empty hands: a fist on the button")
 	main.player.inventory.grid.add(ItemDatabase.make(&"hammer", 1, 0.5))
 	main.player.inventory.equip(main.player.inventory.grid.stacks[-1])
 	check(row.visible and (main.hud.get_node(^"%WeaponName") as Label).text == "Hammer", "name on the HUD")
-	check(shove.visible, "shoving has its own button now")
+	check(attack.icon == TouchControls.ICON_ATTACK and shove.visible, "a weapon on the button")
 	put(main.player, Vector2(20, 20.6))
 	await seconds(0.1)
 	touch(0, shove.get_global_rect().get_center(), true)
@@ -543,7 +546,6 @@ func test_hud_and_touch_show_the_weapon() -> void:
 	check(main.player.state == Player.State.SHOVE, "shoves by touch")
 	touch(0, shove.get_global_rect().get_center(), false)
 	await seconds(0.8)
-	var attack := main.touch_controls.get_node(^"Safe/Attack") as TouchActionButton
 	touch(0, attack.get_global_rect().get_center(), true)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -555,7 +557,7 @@ func test_hud_and_touch_show_the_weapon() -> void:
 	await seconds(0.1)
 	main.player.melee.strike(Vector2.RIGHT)
 	check(main.notices.get_toast() == "Hammer broke", "toast: " + main.notices.get_toast())
-	check(not row.visible and not shove.visible, "back to empty hands")
+	check(not row.visible and attack.icon == TouchControls.ICON_PUNCH, "back to empty hands")
 
 
 func test_the_way_of_a_blow_is_seen() -> void:

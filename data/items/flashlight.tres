@@ -25,6 +25,8 @@ total_time = 0.55
 noise = 4.0
 door_damage = 2.0
 look = &"flashlight"
+stance = &"guard"
+blow = &"swing"
 
 [resource]
 script = ExtResource("1")

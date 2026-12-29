@@ -194,8 +194,10 @@ NOTE_BUS,"They said the bus comes at six. It is nine now. In the storm they cann
 NOTE_NAILED,"Bat was bitten. He told us to nail the door and go. There is wood and food for the whole winter in here, and he will not need any of it. If you read this, you have met him. Forgive us.","Батыг хазчихсан. Тэр өөрөө хаалгыг хадаад яв гэсэн. Энд бүтэн өвлийн түлээ, хоол бий, түүнд хэрэг болохгүй. Үүнийг уншиж байгаа бол чи түүнтэй уулзсан байх. Биднийг уучлаарай."
 CONTROL_MOVE,move,явах
 CONTROL_RUN,run,гүйх
+CONTROL_CROUCH,crouch,бөхийх
 CONTROL_ATTACK,attack,цохих
 CONTROL_SHOVE,shove,түлхэх
+CONTROL_DODGE,dodge,бултах
 CONTROL_USE,use,ашиглах
 CONTROL_INVENTORY,inventory,үүргэвч
 CONTROL_PAUSE,pause,зогсоох

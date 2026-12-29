@@ -5,7 +5,7 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.6.0, "The Beginning".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.6.1, "The Beginning".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, gers and garages, some of them looted before you, past zombies that hear you, search for you and
 call each other. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
@@ -34,6 +34,10 @@ sandbox. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
 | --- | --- |
 | ![Ger](docs/screenshots/ger.png) | ![Storm](docs/screenshots/storm.png) |
 
+Walking, running, sneaking, dodging, punching and swinging a pipe, filmed in the game, left to right:
+
+![Movement](docs/screenshots/moves.png)
+
 | A garage somebody lived in | Paused: what is wrong, and how long things last |
 | --- | --- |
 | ![Garage](docs/screenshots/garage.png) | ![Paused](docs/screenshots/paused.png) |
@@ -61,8 +65,10 @@ To try the touch controls on a PC: `godot --path . -- --touch`
 | --- | --- | --- |
 | Move, 8 directions | WASD or arrow keys | Joystick: put a thumb anywhere in the lower left |
 | Run (uses stamina) | Hold Shift | Run button, tap to switch on and off |
-| Attack with the weapon in hand (empty hands shove) | Left click towards the cursor, or Space | Large button |
-| Shove | Right click, or Q | Hand button, there while you hold a weapon |
+| Crouch and sneak: slow, but hardly to be heard | C, once down, once up | Crouch button, tap to switch on and off |
+| Attack with the weapon in hand, or punch with empty hands | Left click towards the cursor, or Space | Large button |
+| Shove | Right click, or Q | Hand button |
+| Dodge the way you are going, or back if you stand (uses stamina) | Ctrl | Button with the leaning figure |
 | Use, open a door, search | E | Pointing hand button |
 | Break a door, a window or wooden furniture | Attack it with a tool in hand | Attack it with a tool in hand |
 | Sleep or wait | E at a bed, armchair, bench or the bus stop; any key gets you up | Pointing hand button; a tap gets you up |
@@ -149,9 +155,11 @@ For a store release, create your own keystore and keep it out of the repository,
 tests/run.sh                 # everything, about 40 seconds
 tests/run.sh zombie save     # some suites
 godot --path . tests/capture.tscn -- --out=/tmp/shots --only=shop,shove
+godot --path . --fixed-fps 60 --resolution 640x360 tests/film.tscn -- --out=/tmp/films --only=walk,axe
 ```
 
-The tests play the real main scene with simulated keys and touches. The last command saves screenshots.
+The tests play the real main scene with simulated keys and touches. The last two commands save screenshots, and strips of
+pictures of the survivor in motion.
 
 ## Where things are
 

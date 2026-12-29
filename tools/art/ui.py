@@ -50,6 +50,34 @@ def _shove(d):
     d.point((3, 21), fill=(0, 0, 0, 0))
 
 
+def _punch(d):
+    d.rounded_rectangle((3, 6, 16, 18), 3, fill=LIGHT)
+    for y in (9, 12, 15):
+        d.line((3, y, 8, y), fill=(*DARK, 255))
+    d.line((9, 7, 9, 17), fill=(*DARK, 255))
+    d.rectangle((10, 11, 13, 13), fill=(*DARK, 255))
+    d.rectangle((17, 8, 21, 16), fill=LIGHT)
+
+
+def _crouch(d):
+    d.ellipse((14, 4, 18, 8), fill=LIGHT)
+    d.line((14, 10, 6, 14), fill=LIGHT, width=4)
+    d.line((14, 10, 17, 14, 20, 14), fill=LIGHT, width=2)
+    d.line((6, 15, 13, 16, 10, 21), fill=LIGHT, width=3)
+    d.line((10, 22, 14, 22), fill=LIGHT, width=2)
+    d.line((6, 15, 6, 20, 3, 22), fill=LIGHT, width=2)
+
+
+def _dodge(d):
+    d.ellipse((16, 2, 20, 6), fill=LIGHT)
+    d.line((16, 8, 11, 14), fill=LIGHT, width=4)
+    d.line((16, 9, 21, 12), fill=LIGHT, width=2)
+    d.line((12, 14, 18, 16, 20, 21), fill=LIGHT, width=2)
+    d.line((11, 14, 8, 21, 5, 21), fill=LIGHT, width=2)
+    for y, x in ((5, 9), (9, 6), (13, 4)):
+        d.line((x - 4, y, x, y), fill=LIGHT, width=1)
+
+
 def _attack(d):
     d.line((4, 20, 15, 9), fill=LIGHT, width=3)
     d.polygon([(12, 6), (16, 2), (22, 8), (18, 12)], fill=LIGHT)
@@ -260,7 +288,7 @@ def build_all(ui: Path, icon_dir: Path, fx: Path):
     for name, d in (("button", 48), ("button_large", 62)):
         disc(d, 2, 120, 150).save(ui / f"{name}.png")
         disc(d, 3, 170, 255, True).save(ui / f"{name}_pressed.png")
-    for name, fn in (("run", _run), ("attack", _attack), ("shove", _shove), ("interact", _hand), ("bag", _bag), ("pause", _pause)):
+    for name, fn in (("run", _run), ("attack", _attack), ("shove", _shove), ("punch", _punch), ("crouch", _crouch), ("dodge", _dodge), ("interact", _hand), ("bag", _bag), ("pause", _pause)):
         icon(fn).save(ui / f"icon_{name}.png")
     for name in STATS:
         stat(name).save(ui / f"stat_{name}.png")

@@ -12,6 +12,8 @@ extends Control
 @export var disabled := false
 
 var is_down := false
+## Shown as pressed although no finger is on it, because what it stands for is going on.
+var is_lit := false
 
 var _finger := -1
 
@@ -55,6 +57,11 @@ func set_disabled(value: bool) -> void:
 	queue_redraw()
 
 
+func set_lit(value: bool) -> void:
+	is_lit = value
+	queue_redraw()
+
+
 func _contains(point: Vector2) -> bool:
 	return point.distance_to(size * 0.5) <= size.x * 0.5 + 4.0
 
@@ -71,5 +78,5 @@ func _send(down: bool) -> void:
 
 func _draw() -> void:
 	var tint := Color(1, 1, 1, 0.5) if disabled else Color.WHITE
-	draw_texture(pressed if is_down else normal, Vector2.ZERO, tint)
+	draw_texture(pressed if is_down or is_lit else normal, Vector2.ZERO, tint)
 	draw_texture(icon, ((size - icon.get_size()) * 0.5).round(), tint)

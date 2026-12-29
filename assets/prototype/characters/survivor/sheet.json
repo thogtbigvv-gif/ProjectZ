@@ -16,44 +16,240 @@
   ],
   "actions": {
     "idle": {
-      "frames": 4,
-      "fps": 4,
+      "frames": 8,
+      "fps": 3,
       "loop": true,
       "speed": 0
     },
-    "walk": {
-      "frames": 8,
-      "fps": 10,
-      "loop": true,
-      "speed": 1.7
+    "start": {
+      "frames": 3,
+      "fps": 25,
+      "loop": false,
+      "speed": 0
     },
-    "run": {
+    "stroll": {
+      "frames": 8,
+      "fps": 9,
+      "loop": true,
+      "speed": 0.95,
+      "stride": 0.8
+    },
+    "walk": {
+      "frames": 10,
+      "fps": 14,
+      "loop": true,
+      "speed": 1.7,
+      "stride": 1.24
+    },
+    "jog": {
       "frames": 8,
       "fps": 13,
       "loop": true,
-      "speed": 3.7
+      "speed": 2.7,
+      "stride": 1.7999999999999998
     },
-    "shove": {
+    "run": {
+      "frames": 10,
+      "fps": 16,
+      "loop": true,
+      "speed": 3.7,
+      "stride": 2.36
+    },
+    "stop_l": {
+      "frames": 4,
+      "fps": 18,
+      "loop": false,
+      "speed": 0
+    },
+    "stop_r": {
+      "frames": 4,
+      "fps": 18,
+      "loop": false,
+      "speed": 0
+    },
+    "brake": {
       "frames": 5,
       "fps": 14,
       "loop": false,
       "speed": 0
     },
-    "hurt": {
+    "pivot": {
+      "frames": 4,
+      "fps": 14,
+      "loop": false,
+      "speed": 0
+    },
+    "crouch": {
       "frames": 3,
+      "fps": 16,
+      "loop": false,
+      "speed": 0
+    },
+    "crouch_idle": {
+      "frames": 6,
+      "fps": 3,
+      "loop": true,
+      "speed": 0
+    },
+    "stoop_walk": {
+      "frames": 8,
+      "fps": 9,
+      "loop": true,
+      "speed": 0.95,
+      "stride": 0.85
+    },
+    "crouch_walk": {
+      "frames": 10,
       "fps": 10,
+      "loop": true,
+      "speed": 0.95,
+      "stride": 0.9
+    },
+    "guard": {
+      "frames": 6,
+      "fps": 6,
+      "loop": true,
+      "speed": 0
+    },
+    "guard_walk": {
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "speed": 1.7,
+      "stride": 1.1
+    },
+    "lower_guard": {
+      "frames": 2,
+      "fps": 12,
+      "loop": false,
+      "speed": 0
+    },
+    "ready": {
+      "frames": 6,
+      "fps": 6,
+      "loop": true,
+      "speed": 0
+    },
+    "ready_walk": {
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "speed": 1.7,
+      "stride": 1.1
+    },
+    "lower_ready": {
+      "frames": 2,
+      "fps": 12,
+      "loop": false,
+      "speed": 0
+    },
+    "brace": {
+      "frames": 6,
+      "fps": 6,
+      "loop": true,
+      "speed": 0
+    },
+    "brace_walk": {
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "speed": 1.7,
+      "stride": 1.1
+    },
+    "lower_brace": {
+      "frames": 2,
+      "fps": 12,
+      "loop": false,
+      "speed": 0
+    },
+    "jab": {
+      "frames": 6,
+      "fps": 14,
+      "loop": false,
+      "speed": 0,
+      "hit": 2
+    },
+    "cross": {
+      "frames": 7,
+      "fps": 13,
+      "loop": false,
+      "speed": 0,
+      "hit": 3
+    },
+    "shove": {
+      "frames": 6,
+      "fps": 14,
+      "loop": false,
+      "speed": 0,
+      "hit": 2
+    },
+    "swing": {
+      "frames": 8,
+      "fps": 13,
+      "loop": false,
+      "speed": 0,
+      "hit": 3
+    },
+    "stab": {
+      "frames": 7,
+      "fps": 15,
+      "loop": false,
+      "speed": 0,
+      "hit": 2
+    },
+    "swipe": {
+      "frames": 8,
+      "fps": 12,
+      "loop": false,
+      "speed": 0,
+      "hit": 3
+    },
+    "chop": {
+      "frames": 9,
+      "fps": 10,
+      "loop": false,
+      "speed": 0,
+      "hit": 4
+    },
+    "hurt": {
+      "frames": 4,
+      "fps": 13,
+      "loop": false,
+      "speed": 0
+    },
+    "hurt_back": {
+      "frames": 4,
+      "fps": 13,
+      "loop": false,
+      "speed": 0
+    },
+    "dodge": {
+      "frames": 6,
+      "fps": 14,
+      "loop": false,
+      "speed": 0
+    },
+    "backstep": {
+      "frames": 6,
+      "fps": 14,
+      "loop": false,
+      "speed": 0
+    },
+    "sidestep_l": {
+      "frames": 6,
+      "fps": 14,
+      "loop": false,
+      "speed": 0
+    },
+    "sidestep_r": {
+      "frames": 6,
+      "fps": 14,
       "loop": false,
       "speed": 0
     },
     "death": {
-      "frames": 6,
-      "fps": 9,
-      "loop": false,
-      "speed": 0
-    },
-    "swing": {
-      "frames": 6,
-      "fps": 12,
+      "frames": 10,
+      "fps": 11,
       "loop": false,
       "speed": 0
     }

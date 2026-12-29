@@ -5,7 +5,8 @@ extends RefCounted
 ## Everything one needs to know to play: the text, and the actions whose keys belong to it.
 const CONTROLS: Array[Array] = [
 	["CONTROL_MOVE", [&"move_up", &"move_left", &"move_down", &"move_right"]],
-	["CONTROL_RUN", [&"run"]], ["CONTROL_ATTACK", [&"attack"]], ["CONTROL_SHOVE", [&"shove"]],
+	["CONTROL_RUN", [&"run"]], ["CONTROL_CROUCH", [&"crouch"]],
+	["CONTROL_ATTACK", [&"attack"]], ["CONTROL_SHOVE", [&"shove"]], ["CONTROL_DODGE", [&"dodge"]],
 	["CONTROL_USE", [&"interact"]], ["CONTROL_INVENTORY", [&"inventory"]], ["CONTROL_PAUSE", [&"pause"]],
 ]
 const BUTTONS: Dictionary[MouseButton, String] = {MOUSE_BUTTON_LEFT: "BUTTON_LEFT", MOUSE_BUTTON_RIGHT: "BUTTON_RIGHT"}

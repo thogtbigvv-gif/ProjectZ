@@ -63,9 +63,8 @@ func test_walk_animation_keeps_its_frame_when_turning() -> void:
 	_hold([KEY_D], true)
 	await wait_for(func() -> bool: return player.animator.frame == 4, 3.0)
 	_hold([KEY_S], true)
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	check(player.animator.animation == &"walk_se" and player.animator.frame >= 4, "restarted at frame %d" % player.animator.frame)
+	await seconds(0.08)
+	check(player.animator.animation == &"walk_se" and player.animator.frame in [4, 5, 6], "restarted at frame %d" % player.animator.frame)
 
 
 func test_walls_stop_and_deflect() -> void:
@@ -136,9 +135,9 @@ func test_shove_pushes_a_zombie_back() -> void:
 	var zombie := add_zombie(Iso.to_screen(Vector2(0.9, 0)), Vector2.LEFT)
 	await seconds(0.05)
 	var before := Iso.distance(player.global_position, zombie.global_position)
-	key(KEY_SPACE, true)
+	key(KEY_Q, true)
 	await seconds(0.3)
-	key(KEY_SPACE, false)
+	key(KEY_Q, false)
 	check(zombie.state_id == &"stagger", "zombie is %s" % zombie.state_id)
 	check(Iso.distance(player.global_position, zombie.global_position) > before + 0.3, "was not pushed away")
 	check(player.stamina.current < 90.0, "shoving costs stamina")

@@ -17,6 +17,8 @@ from PIL import Image
 
 import noise
 import palette as pal
+import survivor_moves as moves
+from atlas import pack
 from render import Part, box, cut, despeckle, ellipsoid, limb, moved, render, union, yaw_basis
 
 CELL, ORIGIN = 64, (32, 54)
@@ -61,8 +63,10 @@ def _rot(pitch, roll, yaw):
     return r @ p @ y
 
 
-def solve(p: Pose) -> Rig:
+def solve(p) -> Rig:
     """Forward kinematics in body space (x fwd, y right, z up); feet planted on z=0."""
+    if isinstance(p, moves.Key):
+        return Rig(**moves.joints(p, _rot))
     j = {}
     pelvis = np.array([p.shift, 0, 0.86])
     for s, side in ((-1, "l"), (1, "r")):
@@ -324,51 +328,6 @@ def _gait(t, a, k0, k1):
     return hips, knees
 
 
-def sv_idle(t):
-    b = sin(t)
-    return Pose(lean=0.04 + 0.015 * b, hips=(0.05, -0.05), shoulders=(0.02 + 0.03 * b, 0.02 - 0.03 * b), elbows=(0.30, 0.30), spread=(0.17 + 0.02 * b,) * 2)
-
-
-def sv_walk(t):
-    h, k = _gait(t, 0.46, 0.08, 0.75)
-    return Pose(lean=0.07, twist=0.10 * sin(t), hips=h, knees=k, shoulders=(-0.50 * sin(t), 0.50 * sin(t)), elbows=(0.45, 0.45), spread=(0.14, 0.14))
-
-
-def sv_run(t):
-    h, k = _gait(t, 0.70, 0.20, 1.40)
-    return Pose(lean=0.30, twist=0.18 * sin(t), hips=(h[0] + 0.12, h[1] + 0.12), knees=k, shoulders=(-0.95 * sin(t), 0.95 * sin(t)),
-                elbows=(1.45, 1.45), spread=(0.18, 0.18), head_pitch=-0.12, lift=0.05 * abs(cos(t)))
-
-
-def sv_shove(u):
-    w = [0.25, 0.7, 1.0, 0.9, 0.35][int(u)]
-    e = [1.9, 1.2, 0.15, 0.3, 0.8][int(u)]
-    return Pose(lean=0.02 + 0.24 * w, hips=(0.38 * w, -0.32 * w), knees=(0.30 * w + 0.06, 0.12), shoulders=(1.35 * max(w, 0.45),) * 2,
-                elbows=(e, e), spread=(0.10, 0.10))
-
-
-def sv_hurt(u):
-    w = [1.0, 0.75, 0.3][int(u)]
-    return Pose(lean=-0.28 * w, twist=0.35 * w, hips=(0.20 * w, -0.15 * w), knees=(0.25 * w, 0.25 * w), shoulders=(0.7 * w, 0.3 * w),
-                elbows=(1.2 * w + 0.2, 0.9 * w + 0.2), spread=(0.35, 0.35), head_pitch=-0.15 * w)
-
-
-def sv_death(u):
-    w = [0.05, 0.22, 0.50, 0.82, 1.0, 1.0][int(u)]
-    return Pose(lean=0.05 - 0.15 * w, hips=(0.25 * w, 0.05), knees=(0.55 * w, 0.2 * w), shoulders=(0.9 * (1 - w) + 0.2, 0.4), elbows=(0.6, 0.5),
-                spread=(0.5 * w + 0.1, 0.7 * w + 0.1), fall=w, head_roll=0.3 * w)
-
-
-def sv_swing(u):
-    """Overhand blow with the right hand. The hit lands on frame 2."""
-    i = int(u)
-    return Pose(lean=[0.02, -0.12, 0.34, 0.36, 0.22, 0.08][i], twist=[0.25, 0.42, -0.28, -0.36, -0.20, 0.0][i],
-                hips=([0.0, -0.10, 0.36, 0.40, 0.26, 0.08][i], [0.0, 0.12, -0.32, -0.34, -0.22, -0.06][i]), knees=(0.20, 0.16),
-                shoulders=([0.5, 0.8, 0.1, -0.2, -0.1, 0.0][i], [1.9, 2.6, 1.35, 0.85, 0.55, 0.2][i]),
-                elbows=([0.9, 1.1, 0.8, 0.7, 0.5, 0.35][i], [1.3, 1.1, 0.15, 0.20, 0.40, 0.35][i]), spread=(0.25, 0.10),
-                extra={"grip": [1.2, 1.25, 0.55, 0.40, 0.9, 1.5][i]})
-
-
 def zb_death(u):
     w = [0.10, 0.30, 0.58, 0.86, 1.0, 1.0][int(u)]
     return Pose(lean=0.16 - 0.40 * w, twist=-0.15 * w, hips=(0.20 * w, -0.05), knees=(0.40 * w, 0.15 * w), shoulders=(1.1 * (1 - w) + 0.3, 0.7 * (1 - w) + 0.1),
@@ -477,11 +436,10 @@ def si_sweep(t):
 
 
 CYC = 2 * pi
+PACKED = ("survivor",)                # many frames: the game loads them packed, see pack_character()
 # action: (pose function, frames, fps, loops, reference ground speed m/s or 0)
 SETS = {
-    "survivor": (survivor, {
-        "idle": (sv_idle, 4, 4, True, 0), "walk": (sv_walk, 8, 10, True, 1.7), "run": (sv_run, 8, 13, True, 3.7),
-        "shove": (sv_shove, 5, 14, False, 0), "hurt": (sv_hurt, 3, 10, False, 0), "death": (sv_death, 6, 9, False, 0), "swing": (sv_swing, 6, 12, False, 0)}),
+    "survivor": (survivor, moves.MOVES),
     "walker": (walker, {
         "idle": (zb_idle, 4, 3, True, 0), "walk": (zb_walk, 8, 6, True, 0.6), "chase": (zb_chase, 8, 9, True, 1.35),
         "attack": (zb_attack, 6, 9, False, 0), "stagger": (zb_stagger, 4, 8, False, 0), "death": (zb_death, 6, 10, False, 0)}),
@@ -496,7 +454,9 @@ SETS = {
 # --- things in the survivor's hand --------------------------------------------------
 # Rendered together with the body, but only their own pixels are kept. Drawn on top of
 # the body's sprite that gives correct occlusion for every direction and pose.
-HELD_ACTIONS = ("idle", "walk", "run", "swing", "shove", "hurt")
+# CARRY is how each one hangs from the hand while nothing happens: the angle between arm and tool.
+CARRY = {"flashlight": 1.45, "blade": 1.00, "hammer": 0.60, "club": 0.48, "axe": 0.48}
+HELD_CELL, HELD_ORIGIN = 96, (48, 74)      # a raised axe does not fit into the cell of the body
 
 
 def _blade(a, side):
@@ -528,53 +488,92 @@ HELD = {"flashlight": _flashlight, "blade": _blade, "hammer": _hammer, "club": _
 
 
 def held_parts(look, pose):
-    """The grip is an angle between forearm and tool, turned towards the front."""
     g = solve(pose)
     hand = g.f["ha_r"]
     fore = hand - g.f["el_r"]
     fore = fore / np.linalg.norm(fore)
-    side = np.cross(fore, g.torso_basis[1])
-    side /= np.linalg.norm(side)
-    grip = pose.extra.get("grip", 1.75)
-    axis = cos(grip) * fore + sin(grip) * side
-    front = np.cross(g.torso_basis[1], axis)
-    front = -front / np.linalg.norm(front)
+    axis = np.array(pose.axis, float)
+    if not axis.any():
+        arm = hand - g.f["sh_r"]                           # half the whole arm, half the forearm: a loose wrist
+        arm = fore + arm / np.linalg.norm(arm)
+        arm /= np.linalg.norm(arm)
+        side = np.cross(arm, g.torso_basis[1])
+        axis = cos(CARRY[look]) * arm + sin(CARRY[look]) * side / np.linalg.norm(side)
+    axis /= np.linalg.norm(axis)
+    edge = np.cross(g.torso_basis[1], axis)                # pointing up it faces forward, pointing forward it faces down
+    edge /= max(np.linalg.norm(edge), 1e-6)
     at = hand + fore * 0.045
-    return [Part(sdf, ramp, at) for sdf, ramp in HELD[look](axis, front)]
+    return [Part(sdf, ramp, at) for sdf, ramp in HELD[look](axis, edge)]
+
+
+def _window(at, tool, size=0.80, step=0.10, near=0.10):
+    """The part of the cell in which the tool can be seen: tracing the rest would be a waste of time."""
+    line = np.arange(-size, size + 0.01, step)
+    grid = at + np.stack(np.meshgrid(line, line, line), -1).reshape(-1, 3)
+    grid = grid[np.min([q.dist(grid) for q in tool], 0) < near]
+    x = HELD_ORIGIN[0] + grid[:, 0] * 32.0
+    y = HELD_ORIGIN[1] + grid[:, 1] * 16.0 - grid[:, 2] * 27.71
+    low, high = np.floor([x.min(), y.min()]) - 5, np.ceil([x.max(), y.max()]) + 5
+    return (*np.clip(low, 0, HELD_CELL - 1).astype(int).tolist(), *np.clip(high, 1, HELD_CELL).astype(int).tolist())
 
 
 def held_frame(args):
     look, action, d, i = args
-    fn, n, _, loop, _ = SETS["survivor"][1][action]
+    fn, n, _, loop, *_ = SETS["survivor"][1][action]
     pose = fn(i / n * CYC if loop else i)
     basis = yaw_basis(d * 45.0)
     body = survivor(pose)
     parts = [replace(q, pos=q.pos @ basis, basis=q.basis @ basis) for q in body + held_parts(look, pose)]
-    res = render(parts, CELL, CELL, *ORIGIN, reach=4.0, steps=48, ambient=0.46, diffuse=0.50, shadows=False, crease=0.07)
+    left, top, right, bottom = _window(parts[-1].pos, parts[len(body):])
+    res = render(parts, right - left, bottom - top, HELD_ORIGIN[0] - left, HELD_ORIGIN[1] - top, reach=4.0, steps=48, ambient=0.46, diffuse=0.50, shadows=False, crease=0.07)
     rgba = np.array(res.image())
     rgba[res.part < len(body)] = 0
-    return Image.fromarray(rgba, "RGBA")
+    cell = Image.new("RGBA", (HELD_CELL, HELD_CELL))
+    cell.paste(Image.fromarray(rgba, "RGBA"), (left, top))
+    return cell
 
 
 def build_held(out: Path, pool, only=None):
-    """One sheet per look: rows = directions, columns = frames of all HELD_ACTIONS in order."""
+    """One packed sheet per look, with all actions in which that thing may be seen."""
     out.mkdir(parents=True, exist_ok=True)
     actions = SETS["survivor"][1]
-    columns = [(a, i) for a in HELD_ACTIONS for i in range(actions[a][1])]
     for look in only or HELD:
-        jobs = [(look, a, d, i) for d in range(8) for a, i in columns]
-        sheet = Image.new("RGBA", (CELL * len(columns), CELL * 8))
-        for k, im in enumerate(pool.map(held_frame, jobs, chunksize=8)):
-            sheet.paste(im, (k % len(columns) * CELL, k // len(columns) * CELL))
-        sheet.save(out / f"{look}.png", optimize=True)
-    (out / "sheet.json").write_text(json.dumps({"cell": CELL, "looks": list(HELD), "actions": [[a, actions[a][1]] for a in HELD_ACTIONS]}, indent=1) + "\n")
+        cells = [(a, d, i) for a in moves.HELD_MOVES[look] for d in range(8) for i in range(actions[a][1])]
+        atlas, places = pack(pool.map(held_frame, [(look, *c) for c in cells], chunksize=16), 512)
+        atlas.save(out / f"{look}.png", optimize=True)
+        _write_places(out / f"{look}.json", cells, places, HELD_CELL)
     print("held", len(HELD))
+
+
+def _write_places(path: Path, cells, places, cell=CELL):
+    """action -> direction -> frame -> [x, y, w, h, left, top]"""
+    actions: dict = {}
+    for (action, d, _), place in zip(cells, places):
+        actions.setdefault(action, [[] for _ in range(8)])[d].append(place)
+    lines = ",\n".join(f' "{a}": {json.dumps(rows, separators=(",", ":"))}' for a, rows in actions.items())
+    path.write_text('{"cell": %d, "frames": {\n%s\n}}\n' % (cell, lines))
+
+
+def pack_character(dir_: Path):
+    """Turns sheets/<action>.png, one row per direction, into the one texture the game loads."""
+    actions = json.loads((dir_ / "sheet.json").read_text())["actions"]
+    cells, frames = [], []
+    for action, info in actions.items():
+        sheet = Image.open(dir_ / "sheets" / f"{action}.png").convert("RGBA")
+        for d in range(8):
+            for i in range(info["frames"]):
+                cells.append((action, d, i))
+                frames.append(sheet.crop((i * CELL, d * CELL, (i + 1) * CELL, (d + 1) * CELL)))
+    atlas, places = pack(frames, 2048)
+    atlas.save(dir_ / f"{dir_.name}.png", optimize=True)
+    _write_places(dir_ / "atlas.json", cells, places)
+    print("packed", dir_.name, atlas.size)
 
 
 def frame(args):
     name, action, d, i = args
     build, actions = SETS[name]
-    fn, n, _, loop, _ = actions[action]
+    fn, n, _, loop, *_ = actions[action]
     pose = fn(i / n * CYC if loop else i)
     basis = yaw_basis(d * 45.0)
     parts = [replace(q, pos=q.pos @ basis, basis=q.basis @ basis) for q in build(pose)]
@@ -590,22 +589,29 @@ def build_all(out: Path, only=None, pool=None):
         if who and name not in who:
             continue
         meta = {"cell": CELL, "origin": ORIGIN, "directions": DIRS, "actions": {}}
-        (out / name).mkdir(parents=True, exist_ok=True)
-        for action, (_, n, fps, loop, speed) in actions.items():
-            meta["actions"][action] = {"frames": n, "fps": fps, "loop": loop, "speed": speed}
+        sheets = out / name / "sheets" if name in PACKED else out / name
+        sheets.mkdir(parents=True, exist_ok=True)
+        for action, (_, n, fps, loop, speed, *more) in actions.items():
+            meta["actions"][action] = {"frames": n, "fps": fps, "loop": loop, "speed": speed} | (more[0] if more else {})
             if only and action not in only:
                 continue
             jobs = [(name, action, d, i) for d in range(8) for i in range(n)]
             sheet = Image.new("RGBA", (CELL * n, CELL * 8))
-            for job, im in zip(jobs, pool.map(frame, jobs)):
+            for job, im in zip(jobs, pool.map(frame, jobs, chunksize=8)):
                 sheet.paste(im, (job[3] * CELL, job[2] * CELL))
-            sheet.save(out / name / f"{action}.png", optimize=True)
+            sheet.save(sheets / f"{action}.png", optimize=True)
         (out / name / "sheet.json").write_text(json.dumps(meta, indent=2) + "\n")
+        if name in PACKED:
+            (sheets / ".gdignore").touch()
+            pack_character(out / name)
         print("character", name)
     if not who and (not only or "held" in only or any(o in HELD for o in only)):
         build_held(out / "held", pool)
 
 
 if __name__ == "__main__":
+    if "--pack" in sys.argv:                      # sheets drawn by somebody else: leave them as they are
+        pack_character(Path(sys.argv[1]) / sys.argv[sys.argv.index("--pack") + 1])
+        sys.exit()
     with Pool() as pool:
         build_all(Path(sys.argv[1]), sys.argv[2:] or None, pool)

@@ -26,6 +26,10 @@ extends ItemProperties
 @export var pries := false
 ## Which overlay is drawn in the survivor's hand: assets/prototype/characters/held/<look>.
 @export var look: StringName = &"club"
+## How it is held when there is trouble, and the movement it is used with. Actions of the
+## survivor's sheet; tools/art/survivor_moves.py draws them for each look.
+@export var stance: StringName = &"brace"
+@export var blow: StringName = &"swipe"
 
 
 func describe() -> PackedStringArray:
