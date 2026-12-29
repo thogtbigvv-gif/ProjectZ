@@ -41,6 +41,9 @@ const SHOTS := {
 	climbing = {tile = Vector2(46.4, 31.4), stage = "climbing"},
 	climbing_boards = {tile = Vector2(46.4, 31.4), stage = "climbing_boards"},
 	climbing_outside = {tile = Vector2(50.2, 34.6), stage = "climbing_outside"},
+	# Somebody on the stairs, from below and from above
+	from_below = {level = 2, tile = Vector2(8.2, 3.2), stage = "from_below"},
+	from_above = {level = 2, tile = Vector2(8.6, 3.4), stage = "from_above"},
 	# What happens by itself
 	event_lamp = {tile = Vector2(24.8, 20.6), hour = 21.0, stage = "event_lamp"},
 	event_lamp_above = {level = 2, tile = Vector2(4.6, 0.8), hour = 21.0, stage = "event_lamp"},
@@ -122,6 +125,7 @@ const SHOTS := {
 	sister_ask = {tile = Vector2(45.6, 31.9), hour = 17.0, stage = "sister_ask"},
 	talk = {tile = Vector2(45.6, 31.9), hour = 18.5, stage = "talk"},
 	tracks = {tile = Vector2(19.8, 5.8), stage = "tracks"},
+	tracks_of_zombies = {tile = Vector2(20.4, 7.4), stage = "tracks_of_zombies"},
 	tracks_yard = {tile = Vector2(12.6, 14.6), stage = "tracks"},
 	tracks_fading = {tile = Vector2(19.8, 5.8), stage = "tracks_fading"},
 	tracks_storm = {tile = Vector2(19.8, 5.8), weather = "snowstorm", stage = "tracks"},
@@ -490,6 +494,16 @@ func _stage(main: Main, stage: String) -> void:
 				await _frames(1)
 				if climb == null or climb._over > 0.42 or (stage == "climbing_boards" and climb._blows > 2 and climb._blow_time > 0.35):
 					break
+		"from_below", "from_above":
+			for zombie in main.get_tree().get_nodes_in_group(&"zombies"):
+				zombie.queue_free()
+			var block := main.district.storeys
+			var side := 1 if stage == "from_above" else -1
+			var coming := main.spawn_zombie(block.get_landing(block.level, block.level + side), load("res://entities/zombie/walker.tres") as ZombieConfig)
+			coming.come_over(block.traffic._find_stairs(block.level, block.level + side), &"chase")
+			await _frames(28)
+			coming.set_physics_process(false)
+		"searched":
 			for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
 				if not container.is_opened() and Iso.distance(container.global_position, at) < 14.0:
 					container.load_state({items = []})
@@ -516,6 +530,17 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.needs.set_values(30.0, 65.0)
 			main.player.item_use.start(main.player.inventory.grid.stacks[0], main.player.inventory.grid)
 			await _frames(30)
+		"tracks_of_zombies":
+			for zombie in main.get_tree().get_nodes_in_group(&"zombies"):
+				zombie.queue_free()
+			var ways := [[Vector2(16.8, 5.2), Vector2(22.6, 6.4)], [Vector2(17.0, 7.6), Vector2(21.8, 4.4)]]
+			for way: Array in ways:
+				var walker := main.spawn_zombie(Iso.tile_to_screen(way[0]), config)
+				walker.config = config.duplicate()
+				walker.config.vision_range = 0.1
+				walker.change_state(&"roam")
+				walker.walk_to(Iso.tile_to_screen(way[1]), 1.3)
+			await _frames(330)
 		"tracks", "tracks_fading":
 			for zombie in get_tree().get_nodes_in_group(&"zombies"):
 				zombie.queue_free()

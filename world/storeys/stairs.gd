@@ -10,6 +10,10 @@ const CLEAR_SECONDS := 9.0
 ## Wardrobes that go down a flight of concrete stairs.
 const CLEAR_NOISE_M := 13.0
 
+## From the middle of the prop to where the flight begins, and how steep it is.
+const HALF_FLIGHT_M := 1.25
+const RISE := 0.655
+
 ## 1 up, -1 down.
 @export_range(-1, 1, 2) var leads := 1
 ## Filled with furniture, by somebody who did not want anybody to come down.
@@ -69,6 +73,16 @@ func interact(by: Node2D) -> void:
 	var storeys := Storeys.find(self)
 	if storeys != null and by is Player:
 		storeys.climb(by as Player, storeys.level + leads)
+
+
+## A place on the flight, or before it if `along_m` is below 0.
+func get_step(along_m: float) -> Vector2:
+	return (get_parent() as Node2D).global_position + Iso.tile_to_screen(Vector2(0, HALF_FLIGHT_M - along_m) / Iso.TILE_SIDE_M)
+
+
+## How many metres above the floor that is.
+func get_height(along_m: float) -> float:
+	return leads * maxf(along_m, 0.0) * RISE
 
 
 func clear() -> void:

@@ -361,6 +361,64 @@ func test_most_of_them_do_not_care() -> void:
 	check(noticed > glances * 0.2 and noticed < glances * 0.5, "%d of about %d glances" % [noticed, glances])
 
 
+# --- those of the zombies -----------------------------------------------------------------------------
+
+func test_zombies_drag_one_foot() -> void:
+	var theirs := Footprints.find_of_zombies(_main)
+	check(theirs != null and theirs != _prints and theirs.get_count() == 0, "they have a sheet of snow of their own")
+	put(_main.player, FIELD + Vector2(-2.0, 2.0))
+	var before := _prints.get_count()
+	var zombie := _main.spawn_zombie(Iso.tile_to_screen(FIELD), load("res://entities/zombie/walker.tres") as ZombieConfig)
+	zombie.config = zombie.config.duplicate()
+	zombie.config.vision_range = 0.1
+	await seconds(0.3)
+	for running: bool in [false, true]:
+		var first := theirs.get_count()
+		put(zombie, FIELD)
+		var start := zombie.global_position
+		zombie.change_state(&"roam")
+		zombie.walk_to(start + Iso.to_screen(Vector2(3.0, 0.0)), zombie.config.chase_speed if running else zombie.config.roam_speed)
+		await wait_for(func() -> bool: return Iso.distance(zombie.global_position, start) > 2.6, 8.0)
+		var made := theirs.get_count() - first
+		check(made >= 3 and made <= 6, "%d on 2.6 m" % made)
+		var depths := range(first, theirs.get_count()).map(func(number: int) -> int: return theirs.get_depth(number))
+		for i in range(1, depths.size()):
+			check((depths[i] == Footprints.DRAGGED) != (depths[i - 1] == Footprints.DRAGGED), "one foot is lifted, the other drags: %s" % [depths])
+		check(theirs.get_direction(theirs.get_count() - 1).dot(Vector2.RIGHT) > 0.9, "and they show where it went")
+	check(_prints.get_count() == before, "his own trail is his own")
+	zombie.free()
+
+
+## They would go round and round after each other.
+func test_zombies_do_not_follow_zombies() -> void:
+	var theirs := Footprints.find_of_zombies(_main)
+	put(_main.player, Vector2(20.0, 36.0))
+	for i in 6:
+		theirs.tread(Iso.tile_to_screen(FIELD) + Iso.to_screen(Vector2(-0.6 * i, 0.0)), Vector2.LEFT, i % 2 == 0, false)
+	check(theirs.get_count() == 6, "a trail right before it")
+	var zombie := _spawn_reader(FIELD + Vector2(0.6, 0.6), Vector2.UP)
+	await seconds(2.5)
+	check(zombie.state_id == &"idle", "it does not care: %s" % zombie.state_id)
+
+
+func test_only_where_he_could_find_them() -> void:
+	var theirs := Footprints.find_of_zombies(_main)
+	put(_main.player, Vector2(3.0, 36.0))
+	var zombie := _main.spawn_zombie(Iso.tile_to_screen(FIELD), load("res://entities/zombie/walker.tres") as ZombieConfig)
+	await seconds(1.0)
+	zombie.change_state(&"roam")
+	zombie.walk_to(zombie.global_position + Iso.to_screen(Vector2(3.0, 0.0)), 1.0)
+	await seconds(4.0)
+	check(theirs.get_count() == 0, "none at the other end of the settlement: %d" % theirs.get_count())
+	for i in Footprints.MOST * 3:
+		theirs.tread(Iso.tile_to_screen(FIELD), Vector2.RIGHT, i % 2 == 0, false)
+	check(theirs.get_count() == theirs.most and theirs.most > Footprints.MOST, "%d at the most" % theirs.most)
+	check(is_equal_approx(theirs.get_strength(theirs.get_count() - 1), 1.0) and theirs.get_strength(0) < 0.05, "the oldest go first")
+	_main.clock.advance(theirs.life_minutes * 1.2)
+	await seconds(0.1)
+	check(theirs.get_count() == 0, "and they wear away like his")
+
+
 # --- cost -----------------------------------------------------------------------------------------
 
 func test_a_full_trail_costs_next_to_nothing() -> void:

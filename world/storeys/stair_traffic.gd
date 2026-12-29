@@ -20,7 +20,7 @@ const ON_TRACK_M := 4.0
 ## For one flight, and from one flight to the next.
 const FLIGHT_SECONDS := 3.6
 ## Their steps are heard this long before they arrive.
-const WARNING_SECONDS := 2.0
+const WARNING_SECONDS := 3.4
 const STEP_SECONDS := 0.55
 ## After this they give up, wherever they are.
 const PATIENCE_SECONDS := 45.0
@@ -153,7 +153,7 @@ func _advance(climber: Climber, delta: float) -> void:
 			climber.step_left += STEP_SECONDS
 			var stairs := storeys.get_landing(storeys.level, climber.level if direction != 0 else storeys.level - 1)
 			Sounds.play(&"step_hard", stairs, null, 0.0, -4.0)
-	if climber.left > 0.0:
+	if climber.left > _get_seen_for(climber):
 		return
 	if climber.level != storeys.level:
 		climber.level += direction
@@ -164,8 +164,15 @@ func _advance(climber: Climber, delta: float) -> void:
 		climber.left = FLIGHT_SECONDS
 
 
-## `side` is where they come from: -1 below, 1 above, 0 if he came to meet them.
-func _arrive(climber: Climber, side: int) -> Zombie:
+## So long before they are off the stairs they are seen on them.
+func _get_seen_for(climber: Climber) -> float:
+	var is_next := absi(storeys.level - climber.level) == 1
+	return ZombieStairsState.get_seconds(ZombieConfig.find(StringName(climber.state.get("type", "walker")))) if is_next else 0.0
+
+
+## `side` is where they come from: -1 below, 1 above, 0 if he came to meet them. Whoever is awake sees them
+## come over the stairs.
+func _arrive(climber: Climber, side: int, is_seen := true) -> Zombie:
 	var from := climber.level + (side if side != 0 and storeys.get_plan(climber.level + side) != null else -1 if climber.level > 0 else 1)
 	var at := storeys.get_landing(climber.level, from)
 	if at == Vector2.INF or not at.is_finite():
@@ -184,9 +191,22 @@ func _arrive(climber: Climber, side: int) -> Zombie:
 		zombie.perception.set_lead(player.global_position if climber.is_sure else at)
 		zombie.perception.is_sure = climber.is_sure
 		zombie.face(Iso.direction(at, player.global_position))
-		zombie.change_state(&"search" if not climber.is_sure else &"chase")
+		var next: StringName = &"chase" if climber.is_sure else &"search"
+		var stairs := _find_stairs(climber.level, from) if is_seen and side != 0 else null
+		if stairs != null:
+			zombie.come_over(stairs, next)
+		else:
+			zombie.change_state(next)
 	arrived.emit(zombie)
 	return zombie
+
+
+## The flight on floor `at` that leads to floor `to`, or null.
+func _find_stairs(at: int, to: int) -> Stairs:
+	for stairs: Stairs in get_tree().get_nodes_in_group(&"stairs"):
+		if stairs.leads == signi(to - at) and not stairs.is_blocked and storeys.level_at(stairs.global_position) == at:
+			return stairs
+	return null
 
 
 # --- noise --------------------------------------------------------------------------------------------
@@ -266,7 +286,7 @@ func send_visitor() -> Zombie:
 	storeys.get_state(chosen[0]).zombies.erase(chosen[1])
 	_climbers.erase(climber)
 	climber.level = storeys.level
-	return _arrive(climber, signi(int(chosen[0]) - storeys.level))
+	return _arrive(climber, signi(int(chosen[0]) - storeys.level), false)
 
 
 ## [[level, ID], ...]

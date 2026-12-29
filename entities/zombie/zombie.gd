@@ -15,7 +15,7 @@ signal died(corpse: Corpse)
 
 const SEPARATION_RADIUS_M := 0.55
 ## States that belong to one and the same hunt.
-const HUNTING: Array[StringName] = [&"chase", &"attack", &"bash", &"climb", &"stagger", &"down"]
+const HUNTING: Array[StringName] = [&"chase", &"attack", &"bash", &"climb", &"stairs", &"stagger", &"down"]
 ## Physics frames per step while far from the player and off the screen.
 const FAR_STEP := 4
 ## Slightly different looks, one of them for each individual.
@@ -62,6 +62,7 @@ var _is_far := false
 var _waited := 0.0
 var _since_blow := INF
 var _no_window_for := 0.0
+var _is_left_foot := false
 var _step_offset := randi() % FAR_STEP
 var _velocity := Vector2.ZERO
 var _separation := Vector2.ZERO
@@ -102,6 +103,7 @@ func _ready() -> void:
 		&"down": ZombieDownState.new(self),
 		&"bash": ZombieBashState.new(self),
 		&"climb": ZombieClimbState.new(self),
+		&"stairs": ZombieStairsState.new(self),
 	}
 	NoiseBus.noise_made.connect(_on_noise_made)
 	_think_left = rng.randf() * config.think_interval
@@ -125,7 +127,8 @@ func _physics_process(delta: float) -> void:
 		_velocity = ground_velocity
 	else:
 		_follow_path(delta)
-	voice.walk(ground_velocity.length() * delta)
+	if voice.walk(ground_velocity.length() * delta) and building == null and not _is_far:
+		_leave_footprint()
 	_animate()
 
 
@@ -142,7 +145,8 @@ func change_state(new_id: StringName) -> void:
 
 func save_state() -> Dictionary:
 	var climb := state as ZombieClimbState
-	var at := climb.outside if climb != null and climb.is_in_window() else global_position      # not in the middle of a wall
+	var on_stairs := state as ZombieStairsState
+	var at := climb.outside if climb != null and climb.is_in_window() else on_stairs.landing if on_stairs != null else global_position      # not in the middle of a wall
 	return {type = String(config.id), position = SaveFile.pack_point(at), home = SaveFile.pack_point(home),
 		look = snappedf(look.angle(), 0.001), health = snappedf(health.current, 0.01), state = String(state_id), senses = perception.save_state()}
 
@@ -154,7 +158,7 @@ func load_state(data: Dictionary) -> void:
 	health.restore(maxf(data.get("health", health.maximum), 1.0))
 	perception.load_state(data.get("senses", {}))
 	var id := StringName(data.get("state", "idle"))
-	if id in [&"attack", &"stagger", &"down", &"bash", &"climb"]:
+	if id in [&"attack", &"stagger", &"down", &"bash", &"climb", &"stairs"]:
 		id = &"chase"                   # over in a moment; the chase leads back to it
 	if not _states.has(id) or (id in [&"chase", &"search"] and not perception.has_lead):
 		id = &"idle"
@@ -271,6 +275,15 @@ func get_blocking_door() -> Door:
 		if not hit.is_empty() and (hit.collider as Node).get_parent() is Door:
 			return (hit.collider as Node).get_parent() as Door
 	return null
+
+
+## Comes over a flight of stairs to where it was put, and does `next` there.
+func come_over(stairs: Stairs, next: StringName) -> void:
+	var over := _states[&"stairs"] as ZombieStairsState
+	over.stairs = stairs
+	over.landing = global_position
+	over.next = next
+	change_state(&"stairs")
 
 
 ## Goes for a window if its prey is behind one, and the way through it is a good deal shorter than the way
@@ -400,6 +413,14 @@ func _on_noise_made(position_px: Vector2, radius_m: float, source: Node) -> void
 		return
 	if perception.hear(position_px, radius_m):
 		state.on_noise()
+
+
+## One foot is lifted, the other one drags. Only near the player: nobody else reads them.
+func _leave_footprint() -> void:
+	_is_left_foot = not _is_left_foot
+	var footprints := Footprints.find_of_zombies(self)
+	if footprints != null:
+		footprints.tread(global_position, ground_velocity, _is_left_foot, state_id == &"chase")
 
 
 func _animate() -> void:
