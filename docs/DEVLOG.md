@@ -24,6 +24,7 @@ Version 0.6.4. Nothing new to do, but what there is hangs together better. The [
 | The bag did not fit beside the big chest | The layout tests knew containers up to 6 wide, the chest has 8 | They know 8 now; what is worn steps aside |
 | On the phone he struck the wall | The nearest zombie was chosen by distance only | It has to be one he can hit |
 | "It lasts until morning", and the stove was out when he got up | Calculated to the minute: it went out in the minute of getting up | A quarter of an hour in reserve. Found by a test that lets the night pass |
+| Reading every note failed in one run out of twelve | Nomin had sat down at the table with the letter, and E rightly spoke to her | The test keeps her in her room |
 | Nomin's test for the morning failed after she had learnt to stay under the blankets | Its stove was full of wood, but nobody had lit it | The test lights it |
 
 ### Files
