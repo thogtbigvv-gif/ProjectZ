@@ -12,6 +12,12 @@ const HURT_BELOW := 60.0
 ## Share of what is missing from which the wind or an empty stomach is named as the reason.
 const MAIN_CAUSE := 0.4
 const FIRE_NEAR_M := 8.0
+## The Mark of every trouble: the same as at the gauge that shows it.
+const ICONS: Dictionary[String, StringName] = {"WOUNDED": &"health", "BREATHLESS": &"stamina", "THIRSTY": &"water", "PARCHED": &"water",
+	"HUNGRY": &"food", "STARVING": &"food", "CHILLED": &"warmth", "COLD": &"warmth", "FREEZING": &"warmth", "DYING": &"warmth",
+	"TIRED": &"rest", "WORN_OUT": &"rest", "LOADED": &"bag"}
+## What passes by itself, or was chosen. Named after everything that wears the body down.
+const PASSING: Array[String] = ["BREATHLESS", "LOADED"]
 
 
 ## One statement, translated.
@@ -75,13 +81,14 @@ static func get_alerts(player: Player) -> Array[Line]:
 	var lines: Array[Line] = []
 	match get_threat(player):
 		Shelter.Threat.HUNTED:
-			lines.append(Line.new(_tr("STATE_HUNTED"), Level.DANGER))
+			lines.append(Line.new(_tr("STATE_HUNTED"), Level.DANGER, &"eye"))
 		Shelter.Threat.SEARCHED:
-			lines.append(Line.new(_tr("STATE_SEARCHED"), Level.WARN))
+			lines.append(Line.new(_tr("STATE_SEARCHED"), Level.WARN, &"eye"))
+	var passing: Array[Line] = []
 	var troubles := _get_troubles(player)
 	for key in troubles:
-		lines.append(Line.new(_tr("STATE_" + key), troubles[key]))
-	return _worst_first(lines)
+		(passing if key in PASSING else lines).append(Line.new(_tr("STATE_" + key), troubles[key], ICONS[key]))
+	return _worst_first(lines) + passing
 
 
 ## Whole sentences: what is wrong and what it does, how cold it is here and why, how long the

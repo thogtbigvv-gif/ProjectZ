@@ -7,6 +7,10 @@ const BLINK_SECONDS := 0.72
 ## Smaller steps than this just happen: they are the slow changes of every minute.
 const NOTICEABLE := 0.03
 const GAIN_SECONDS := 1.1
+## While something is deadly its icon glows up slowly: seen from the corner of the eye, and not
+## by its colour alone.
+const PULSE_SECONDS := 1.6
+const PULSE_MOST := 0.75
 const LOST := Color("8d4a40")
 const BACK := Color("23252ee0")
 const BACK_CLOSED := Color("3a3c46")
@@ -55,6 +59,7 @@ var _shown_loss := 1.0
 var _gain_from := 1.0
 var _gain_left := 0.0
 var _blink_left := 0.0
+var _pulse := 0.0
 
 
 func _ready() -> void:
@@ -106,6 +111,9 @@ func _process(delta: float) -> void:
 	if _blink_left > 0.0 or _gain_left > 0.0:
 		_blink_left = maxf(_blink_left - delta, 0.0)
 		_gain_left = maxf(_gain_left - delta, 0.0)
+		queue_redraw()
+	if icon != null and level == Condition.Level.DANGER:
+		_pulse = fmod(_pulse + delta / PULSE_SECONDS, 1.0)
 		queue_redraw()
 	if _shown_loss > _ratio:
 		var speed := maxf(0.35, (_shown_loss - _ratio) * 3.0)     # big hits drain faster
@@ -159,6 +167,8 @@ func _draw() -> void:
 func _draw_icon(bar: Rect2, color: Color) -> void:
 	var mark := _get_icon_size()
 	var at := Vector2(floorf((bar.size.x - mark.x) * 0.5), 0) if is_stacked else Vector2(0, floorf((size.y - mark.y) * 0.5))
+	if level == Condition.Level.DANGER:
+		color = color.lerp(UiStyle.TEXT, PULSE_MOST * (0.5 - 0.5 * cos(_pulse * TAU)))
 	draw_texture_rect(icon, Rect2(at, mark), false, color)
 	if trend != 0:
 		var unit := mark.x / icon.get_size().x
