@@ -85,6 +85,11 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 		point.config = load(WALKER) as ZombieConfig
 		point.is_start = false
 		BakeUtil.add(points, point, "Arrival")
+	var marks := BakeUtil.add(root, Node2D.new(), "Marks")
+	for place: String in plan.marks:
+		var mark := Marker2D.new()
+		mark.position = Iso.tile_to_screen(plan.marks[place])
+		BakeUtil.add(marks, mark, place)
 	tree.root.add_child(root)
 	await tree.physics_frame
 	nav.navigation_polygon = _bake_navigation(root, size)

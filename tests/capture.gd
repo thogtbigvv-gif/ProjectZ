@@ -31,6 +31,14 @@ const SHOTS := {
 	floor_5_sign = {level = 4, tile = Vector2(12.3, 5.3)},
 	floor_5_night = {level = 4, tile = Vector2(2.2, 1.4), hour = 22.0, stage = "flashlight"},
 	floor_4_storm = {level = 3, tile = Vector2(8.6, 4.8), weather = "snowstorm"},
+	# What happens by itself
+	event_lamp = {tile = Vector2(24.8, 20.6), hour = 21.0, stage = "event_lamp"},
+	event_lamp_above = {level = 2, tile = Vector2(4.6, 0.8), hour = 21.0, stage = "event_lamp"},
+	event_trail = {tile = Vector2(27.0, 27.0), weather = "clear", stage = "event_trail"},
+	event_squall = {tile = Vector2(27.0, 21.0), weather = "squall", stage = "event_squall"},
+	event_radio = {tile = Vector2(48.6, 31.6), hour = 19.0, stage = "event_radio"},
+	event_ham = {level = 4, tile = Vector2(2.2, 1.6), hour = 19.0, stage = "event_ham"},
+	event_rifleman = {tile = Vector2(52.4, 22.4), stage = "event_rifleman"},
 	overview = {tile = Vector2(20.0, 22.0), zoom_steps = -1},
 	debug = {tile = Vector2(12.0, 18.0), debug = true},
 	chase = {tile = Vector2(20.0, 20.0), stage = "chase"},
@@ -154,6 +162,7 @@ func _ready() -> void:
 	for _i in 3:
 		await get_tree().process_frame
 	main.card.close()                        # the prologue has its own picture
+	main.events.is_paused = true             # only when it is wanted
 	RenderingServer.render_loop_enabled = false
 	for shot: String in SHOTS:
 		if not only.is_empty() and shot not in only:
@@ -200,6 +209,57 @@ func _stage(main: Main, stage: String) -> void:
 	var at := main.player.global_position
 	var config := load("res://entities/zombie/walker.tres") as ZombieConfig
 	match stage:
+		"event_lamp":
+			var here := main.district.storeys.fold(at, 0)
+			var lamps := main.get_tree().get_nodes_in_group(&"street_lamps")
+			lamps.sort_custom(func(a: StreetLamp, b: StreetLamp) -> bool: return Iso.distance(a.global_position, here) < Iso.distance(b.global_position, here))
+			(lamps[0] as StreetLamp).burn(60.0)
+			main.spawn_zombie((lamps[0] as StreetLamp).global_position + Iso.tile_to_screen(Vector2(-1.2, 0.5)), config)
+			main.spawn_zombie((lamps[0] as StreetLamp).global_position + Iso.tile_to_screen(Vector2(0.4, 1.3)), config)
+			await _frames(20)
+			main.story.remark(&"lamp")
+			await _frames(8)
+		"event_trail":
+			var footprints := Footprints.find(main)
+			for number in 20:
+				main.events.rng.seed = number
+				if main.events.work.run("trail", "lost footprints"):
+					break
+			var found: Array = main.events.work.save_state().filter(func(find: Array) -> bool: return find[2] == "footprints")
+			if not found.is_empty():
+				main.player.global_position = Vector2(found[0][0], found[0][1]) + Vector2(24, 14)
+			print("trail: ", footprints.get_count(), " ", found)
+			main.player.reset_physics_interpolation()
+			main.camera.snap_to_target()
+			await _frames(20)
+			main.events.work.look_around()
+			await _frames(8)
+		"event_squall":
+			main.speech.clear()
+			main.story.remark(&"squall")
+			await _frames(8)
+		"event_radio", "event_ham":
+			for radio: Node2D in main.get_tree().get_nodes_in_group(&"radios"):
+				if Storeys.level_of(radio, radio.global_position) == main.district.storeys.level:
+					main.player.global_position = PathFollower.nearest_walkable(main.player, radio.global_position + Iso.tile_to_screen(Vector2(0.4, 1.3)))
+			main.player.reset_physics_interpolation()
+			main.camera.snap_to_target()
+			await _frames(20)
+			main.speech.clear()
+			main.events.let_happen(main.events.find_event(&"radio_voice" if stage == "event_radio" else &"ham_voice"))
+			await _frames(8)
+		"event_rifleman":
+			main.player.global_position = Iso.tile_to_screen(Vector2(12.0, 34.0))
+			main.camera.snap_to_target()
+			await _frames(4)
+			main.events.work.run("leave", "rifleman_bag east rifleman")
+			main.player.global_position = at
+			main.player.reset_physics_interpolation()
+			main.camera.snap_to_target()
+			await _frames(12)
+			main.speech.clear()
+			main.events.work.look_around()
+			await _frames(8)
 		"stairs":
 			(main.get_tree().get_first_node_in_group(&"stairs") as Stairs).clear()
 		"sister", "sister_give", "sister_ask", "talk":

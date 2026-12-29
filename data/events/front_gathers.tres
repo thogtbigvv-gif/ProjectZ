@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://world/events/world_event.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"front_gathers"
+kind = &"weather"
+when = Array[String](["day >= 2", "chapter != 2 or flag.storm_over", "not storm", "not flag.front_coming"])
+weight = 3.5
+again_hours = 60.0
+kind_hours = 20.0
+does = Array[String](["remark front_signs", "flag front_coming", "later 3 7 front_arrives"])

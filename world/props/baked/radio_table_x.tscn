@@ -6,29 +6,29 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/radio_table_x.png" id="4_sdgge"]
 [ext_resource type="Script" path="res://narrative/memento.gd" id="5_1qiuo"]
 
-[node name="RadioTableX" type="StaticBody2D" unique_id=949823881]
+[node name="RadioTableX" type="StaticBody2D" unique_id=579670682 groups=["radios"]]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_ea4kj")
 cover_rect = Rect2(-13, -40, 26, 46)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=470677328]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1370893840]
 z_index = -10
 texture = ExtResource("2_vbo12")
 centered = false
 offset = Vector2(-13, -11)
 
-[node name="Visual" type="Node2D" parent="." unique_id=85706028]
+[node name="Visual" type="Node2D" parent="." unique_id=164848459]
 y_sort_enabled = true
 script = ExtResource("3_tbuff")
 texture = ExtResource("4_sdgge")
 origin = Vector2(13, 40)
 span = Vector2(-7.9195895, 7.9195895)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=730900799]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=108902524]
 polygon = PackedVector2Array(-2.7152896, -6.5619507, 13.123901, 1.3576448, 2.7152896, 6.5619507, -13.123901, -1.3576448)
 
-[node name="Memento" type="Area2D" parent="." unique_id=1378873771]
+[node name="Memento" type="Area2D" parent="." unique_id=87994260]
 position = Vector2(-7.467048, 3.733524)
 collision_layer = 8
 collision_mask = 0
@@ -39,5 +39,5 @@ name_key = "MEMENTO_RADIO"
 prompt_key = "ACTION_LOOK_AT"
 gesture = &"look"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=1015110489]
+[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=2084215927]
 polygon = PackedVector2Array(12.8, 0, 11.085125, 3.2, 6.3999996, 5.542563, -5.595058e-07, 6.4, -6.400001, 5.5425625, -11.085125, 3.2000005, -12.8, -5.595058e-07, -11.085125, -3.1999998, -6.399999, -5.542563, 1.5263848e-07, -6.4, 6.399999, -5.542563, 11.085124, -3.2000012)

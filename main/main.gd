@@ -47,6 +47,7 @@ var _is_over := false
 @onready var story: Story = $Story
 @onready var home_watch: HomeWatch = $HomeWatch
 @onready var population: Population = $Population
+@onready var events: WorldEvents = $Events
 @onready var debug: DebugOverlay = $Debug
 @onready var menu: GameMenu = $GameMenu
 
@@ -165,6 +166,8 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	clock.load_state({})                 # the rooms of the district begin as cold as it is outside
 	weather.load_state({})
 	population.load_state({})
+	events.load_state({})
+	events.is_paused = not has_story
 	EntityId.next_number = 1
 	district = district_scene.instantiate() as District
 	district.process_mode = Node.PROCESS_MODE_PAUSABLE

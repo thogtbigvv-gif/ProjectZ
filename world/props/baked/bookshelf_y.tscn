@@ -7,19 +7,19 @@
 [ext_resource type="Script" path="res://loot/loot_container.gd" id="5_t5e7h"]
 [ext_resource type="Resource" path="res://data/containers/bookshelf.tres" id="6_prste"]
 
-[node name="BookshelfY" type="StaticBody2D" unique_id=281653200]
+[node name="BookshelfY" type="StaticBody2D" unique_id=2029597523]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_bqjkl")
 cover_rect = Rect2(-14, -46, 28, 53)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1683823514]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=838624753]
 z_index = -10
 texture = ExtResource("2_i8v15")
 centered = false
 offset = Vector2(-14, -16)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1088996178]
+[node name="Visual" type="Node2D" parent="." unique_id=1349794768]
 y_sort_enabled = true
 script = ExtResource("3_8s8tm")
 texture = ExtResource("4_l8now")
@@ -27,10 +27,10 @@ origin = Vector2(14, 46)
 slope = -0.5
 span = Vector2(-10.408604, 10.408604)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1219097008]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1453615813]
 polygon = PackedVector2Array(6.7882257, -7.0144997, 14.028999, -3.3941128, -6.7882257, 7.0144997, -14.028999, 3.3941128)
 
-[node name="Container" type="Area2D" parent="." unique_id=452559471]
+[node name="Container" type="Area2D" parent="." unique_id=1175799137]
 position = Vector2(6.3356767, 3.1678383)
 collision_layer = 8
 collision_mask = 0
@@ -38,5 +38,5 @@ monitoring = false
 script = ExtResource("5_t5e7h")
 type = ExtResource("6_prste")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=169987127]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=771343577]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

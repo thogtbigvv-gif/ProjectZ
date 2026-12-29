@@ -6,35 +6,35 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/items/raw_hare.png" id="4_7s3mh"]
 [ext_resource type="Script" path="res://home/snare.gd" id="5_0ux4h"]
 
-[node name="Snare" type="StaticBody2D" unique_id=916147855]
+[node name="Snare" type="StaticBody2D" unique_id=35694176]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_jngs2")
 cover_rect = Rect2(-8, -18, 17, 21)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1470132031]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=603389021]
 z_index = -10
 texture = ExtResource("2_nd7jt")
 centered = false
 offset = Vector2(-8, -6)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1879145062]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1301446721]
 texture = ExtResource("3_xihpn")
 centered = false
 offset = Vector2(-8, -18)
 
-[node name="Catch" type="Sprite2D" parent="." unique_id=176739464]
+[node name="Catch" type="Sprite2D" parent="." unique_id=1478097687]
 visible = false
 texture = ExtResource("4_7s3mh")
 centered = false
 offset = Vector2(-16, -14)
 
-[node name="Snare" type="Area2D" parent="." unique_id=967335298]
+[node name="Snare" type="Area2D" parent="." unique_id=562261405]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 script = ExtResource("5_0ux4h")
 gesture = &"take"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Snare" unique_id=869209242]
+[node name="Shape" type="CollisionPolygon2D" parent="Snare" unique_id=95962156]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

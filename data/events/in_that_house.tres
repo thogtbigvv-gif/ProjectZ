@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://world/events/world_event.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"in_that_house"
+kind = &"unrest"
+when = Array[String](["outdoors"])
+weight = 5.0
+again_hours = 10.0
+kind_hours = 4.0
+does = Array[String](["indoors"])

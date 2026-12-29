@@ -8,19 +8,19 @@
 [ext_resource type="Script" path="res://world/props/breakable.gd" id="6_wdng0"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/debris_wood.png" id="7_5j6ad"]
 
-[node name="BedY" type="StaticBody2D" unique_id=1287874008]
+[node name="BedY" type="StaticBody2D" unique_id=689157182]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_uafja")
 cover_rect = Rect2(-34, -40, 68, 57)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=2034203921]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1378281049]
 z_index = -10
 texture = ExtResource("2_eoobh")
 centered = false
 offset = Vector2(-34, -22)
 
-[node name="Visual" type="Node2D" parent="." unique_id=906171245]
+[node name="Visual" type="Node2D" parent="." unique_id=1776208101]
 y_sort_enabled = true
 script = ExtResource("3_7xh87")
 texture = ExtResource("4_xdox2")
@@ -28,10 +28,10 @@ origin = Vector2(34, 40)
 slope = -0.5
 span = Vector2(-22.6274, 22.6274)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1156066202]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1430303609]
 polygon = PackedVector2Array(11.879394, -16.68772, 33.37544, -5.939697, -11.879394, 16.68772, -33.37544, 5.939697)
 
-[node name="Rest" type="Area2D" parent="." unique_id=2093638608]
+[node name="Rest" type="Area2D" parent="." unique_id=388747319]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
@@ -42,10 +42,10 @@ lift_px = 16.0
 gesture = &""
 arm_m = 0.5
 
-[node name="Shape" type="CollisionPolygon2D" parent="Rest" unique_id=213387427]
+[node name="Shape" type="CollisionPolygon2D" parent="Rest" unique_id=1875639953]
 polygon = PackedVector2Array(16, 0, 13.856406, 4, 7.9999995, 6.9282036, -6.993822e-07, 8, -8.000001, 6.928203, -13.856406, 4.0000005, -16, -6.993822e-07, -13.856406, -3.9999998, -7.9999986, -6.9282036, 1.9079809e-07, -8, 7.9999986, -6.9282036, 13.856405, -4.0000014)
 
-[node name="Breakable" type="Node" parent="." unique_id=352131762]
+[node name="Breakable" type="Node" parent="." unique_id=1190533315]
 script = ExtResource("6_wdng0")
 toughness = 90.0
 yields = Dictionary[StringName, int]({
@@ -53,7 +53,7 @@ yields = Dictionary[StringName, int]({
 &"rag": 1
 })
 
-[node name="Debris" type="Sprite2D" parent="." unique_id=61135217]
+[node name="Debris" type="Sprite2D" parent="." unique_id=1251182699]
 visible = false
 z_index = -8
 texture = ExtResource("7_5j6ad")

@@ -156,6 +156,42 @@ one thing into another (`TransformProperties`, such as snow into water at a fire
 - **Saved** in `world.population`: where somebody fell and when, and the spawn points of that version. A point the save does not know is new in the settlement, and its zombie stands there after loading,
   unless that would be close to the player. A `Corpse` saves when it fell; the snow covers it after `lie_hours`, unless somebody left something in it.
 
+## Floors
+
+The world is flat: collision, paths, sorting, sight, light, noise and saved positions are points on one plane. So a floor above another is not drawn higher, it **is somewhere else**.
+
+```
+settlement (0,0) ...            200 tiles away            400 tiles away
+  apartment_block  ──Stairs──>  apartment_floor_2  ──>  apartment_floor_3 ...
+  part of the district          Building scenes, only the one he is on exists
+```
+
+- Every upper floor is a `Building` like any other, baked from a plan in `tools/bake/block_floors.gd`. Doors, rooms, cold, containers, loot places, zombies and sight work there without knowing about floors.
+  `StoreyPlan` (written into the district scene by the baker) holds what has to be known about a floor while nobody is there: who was left behind, which doors are open, where the stairs lead.
+- `Storeys.climb()` moves the player to the same spot of the block on the next floor. The `Curtain` closes, the old floor is written down **with the same functions as a saved game** and freed, the new one is
+  instantiated, restored, caught up with the time that went by (rooms, fires), and the curtain opens. `Storeys.level_at(point)` tells the floor of a point, `fold()` the same spot on another one.
+- **`StairTraffic`** carries zombies between floors. Whoever hunts the player follows after the time it takes to walk there, as data, not as a node. A closed door between them and the stairs keeps them where they are. It also
+  carries noise through ceilings: `THROUGH_CEILING` is left of it per floor, and those who hear it there may set out. At most `MOST` are under way.
+- **`Veil`** keeps rooms dark to which there is no open way, and whoever is in them unseen.
+- **`SettlementView`** is the settlement below: a second viewport that looks at the same world, one pixel per art pixel. It exists only upstairs, and the district is not processed twice because of it.
+- **Saved** in `storeys`: the floor he is on, and the state of each floor he has been to. A save without it is a block whose stairs are still blocked.
+
+## World events
+
+```
+WorldEvent (data/events/*.tres) ──> WorldEvents ──────────> EventWork ──> NoiseBus, Weather, Footprints, Door, ItemDrops,
+  when, weight, again, does          when, and which one       what it does      Zombie, StairTraffic, StreetLamp, Story
+```
+
+- **When:** `WorldEvents` (a child of `Main`) draws at uneven intervals, 40 to 190 game minutes apart, on `GameClock.ticked`. It costs nothing in between. A new world has some hours of peace first.
+- **Which:** an event fits if its conditions hold (the same words as in the story, `Facts` and `Conditions`), and if neither it (`again_hours`) nor one of its kind (`kind_hours`) was there lately. `weight` is its number of lots out of
+  `LOTS`. The rest are blanks, so a rare event does not become frequent because nothing else fits. Every repetition makes it less likely.
+- **Not now:** events with `wants_attention` wait while he is hunted, asleep, on the stairs or busy with his hands, and while a panel or a talk is open.
+- **What follows:** `later 5 16 rifleman` lets another event happen after 5 to 16 hours. If there is no place for it then, it is tried again.
+- **What it does** are words, too. `EventWork.WORDS` has them all; every other word goes to `Story.run()`. Each returns `false` and changes nothing if there is no place for it. The rules: nobody comes out of nothing, nothing appears within
+  `UNSEEN_M` or on the screen, locked doors stay locked, the house of the two is left alone, and what somebody has lost can be picked up. No more than `MOST_LOST` such things wait to be found.
+- **Saved** in `world.events`: when what happened, what is to come, and what he has not noticed yet. A street lamp saves how long it still burns.
+
 ## Sound
 
 ```
@@ -167,7 +203,7 @@ Sounds.play(id, where, source) ──┬─> a free voice, if the player can hea
   one call does both, they cannot drift apart. The noise does not depend on volume, free voices or a sound card.
 - `Sounds` measures distance in ground metres, so it sets the position of every voice itself. Walls between the sound and the player
   move it to a muffled bus.
-- `Ambience` mixes wind and room loops and plays distant events. Volumes belong to the device (`DeviceSettings`), not to a save.
+- `Ambience` mixes wind and room loops and plays distant sounds nobody but the player hears: dogs, ravens, metal. Shots and blasts are not among them; they are world events, and the zombies hear them. Volumes belong to the device (`DeviceSettings`), not to a save.
 
 ## Time, weather and light
 
@@ -397,6 +433,7 @@ save_state() / load_state()   each entity describes itself
   real saves of every version that all later ones must load. Version 2 added windows, world, rooms and fires, version 3 tiredness, broken furniture and locked doors.
 - **A new optional field needs no new version:** read it with a default. `player.notes`, the notes that were read, is one. The sister, the home, the
   story, traps and snares are optional sections in the same file: a game from before 0.6 loads, and the story begins where it stands.
+  So are the floors of the block (`storeys`), the world events and burning street lamps (`world.events`, `world.lamps`) of 0.7.2.
 - A save is written to a temporary file and then renamed; the previous one stays as a backup. Damaged files and files from a newer version
   are moved aside, never overwritten.
 - After loading a save from another version, whoever stands inside new furniture is moved to the nearest free spot (`SessionState.free_the_stuck`).
@@ -482,6 +519,9 @@ Re-baking **overwrites** the baked scenes. Before editing one by hand, move it o
 | Something that can be wrong with the survivor | A line in `Condition._get_troubles()`, and `STATE_...` and `EFFECT_...` in `locale/ui.csv` |
 | Something she does | An entry in `data/sister/activities.json`, a pose if it needs a new one, an `ActivitySpot` in the blueprint, `DOING_...` in `locale/story.csv` |
 | Something she says | A line in `data/story/lines.json` with a topic and conditions, its text in both languages |
+| Something that happens by itself | New `WorldEvent` `.tres` in `data/events/`. The tests read its conditions, words, places, loot tables and topics. A new word is one function in `EventWork` |
+| A place events can name | A point in `marks` of the district's blueprint |
+| A floor or a flat | A plan in `tools/bake/block_floors.gd`: walls, doors, furniture, notes, who is there |
 | A chapter, a thought, an event | An entry in `data/story/story.json` |
 | Something the story can ask about | A name in `Facts` |
 | A recipe | New `.tres` in `data/home/recipes/` |

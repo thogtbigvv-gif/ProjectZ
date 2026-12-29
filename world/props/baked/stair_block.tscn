@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://world/storeys/stairs.gd" id="5_wvfcq"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/stairs_up.png" id="6_6ji75"]
 
-[node name="StairBlock" type="StaticBody2D" unique_id=202318744]
+[node name="StairBlock" type="StaticBody2D" unique_id=1460759591]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -15,13 +15,13 @@ script = ExtResource("1_qbes4")
 fades = true
 cover_rect = Rect2(-44, -70, 81, 91)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=898063307]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1101948816]
 z_index = -10
 texture = ExtResource("2_kl1qe")
 centered = false
 offset = Vector2(-42, -28)
 
-[node name="Visual" type="Node2D" parent="." unique_id=372634782]
+[node name="Visual" type="Node2D" parent="." unique_id=1219270998]
 y_sort_enabled = true
 script = ExtResource("3_lt3k2")
 texture = ExtResource("4_vsclt")
@@ -29,10 +29,10 @@ origin = Vector2(44, 70)
 slope = -0.5
 span = Vector2(-29.641891, 29.641891)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=523354183]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=273304360]
 polygon = PackedVector2Array(15.612917, -21.835457, 43.670914, -7.8064585, -15.612917, 21.835457, -43.670914, 7.8064585)
 
-[node name="Stairs" type="Area2D" parent="." unique_id=2067834009]
+[node name="Stairs" type="Area2D" parent="." unique_id=2116035141]
 position = Vector2(-31.904657, 15.952329)
 collision_layer = 8
 collision_mask = 0
@@ -43,10 +43,10 @@ label_height = 40.0
 gesture = &""
 arm_m = 0.95
 
-[node name="Shape" type="CollisionPolygon2D" parent="Stairs" unique_id=1698184093]
+[node name="Shape" type="CollisionPolygon2D" parent="Stairs" unique_id=1080862388]
 polygon = PackedVector2Array(16, 0, 13.856406, 4, 7.9999995, 6.9282036, -6.993822e-07, 8, -8.000001, 6.928203, -13.856406, 4.0000005, -16, -6.993822e-07, -13.856406, -3.9999998, -7.9999986, -6.9282036, 1.9079809e-07, -8, 7.9999986, -6.9282036, 13.856405, -4.0000014)
 
-[node name="Clear" type="Node2D" parent="." unique_id=1670300611]
+[node name="Clear" type="Node2D" parent="." unique_id=236430852]
 visible = false
 y_sort_enabled = true
 script = ExtResource("3_lt3k2")

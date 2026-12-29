@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://home/home_watch.gd" id="25"]
 [ext_resource type="Script" path="res://world/population.gd" id="population"]
 [ext_resource type="Resource" path="res://data/population/settlement.tres" id="settlement"]
+[ext_resource type="Script" path="res://world/events/world_events.gd" id="events"]
 [ext_resource type="PackedScene" path="res://ui/sister/sister_panel.tscn" id="26"]
 [ext_resource type="PackedScene" path="res://ui/home/stove_panel.tscn" id="27"]
 [ext_resource type="PackedScene" path="res://ui/home/work_panel.tscn" id="28"]
@@ -81,6 +82,10 @@ script = ExtResource("25")
 process_mode = 1
 script = ExtResource("population")
 config = ExtResource("settlement")
+
+[node name="Events" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("events")
 
 [node name="Camera" type="Camera2D" parent="."]
 process_mode = 1

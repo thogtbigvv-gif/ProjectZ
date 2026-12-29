@@ -61,6 +61,7 @@ const MEMENTOS := {
 ## Flights of stairs, see Stairs: [1 up or -1 down, blocked by furniture].
 const STAIRS := {stair_block = [1, true], stairs_up = [1, false], stairs_down = [-1, false]}
 ## Vehicles whose battery may have survived the frost, see CarAlarm.
+const RADIOS := ["radio_table_x", "radio_table_y", "ham_desk"]
 const ALARMS := ["car_blue_x", "car_blue_y", "car_white_x", "car_white_y", "car_red_y", "van_x", "van_y"]
 ## Parts of buildings, see BuildingBaker.bake_ger().
 const PARTS := ["house_roof", "ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
@@ -164,6 +165,10 @@ func _solid(prop_name: String, info: Dictionary, props_origin := Vector2.ZERO) -
 		_touchable(root, Snare.new(), "Snare", 0.45)
 	if prop_name == "oil_lamp":
 		_lamp(root)
+	if prop_name == "street_lamp":
+		_street_lamp(root)
+	if prop_name in RADIOS:
+		root.add_to_group(&"radios", true)
 	if prop_name == "basket":
 		BakeUtil.add(root, Neighbour.new(), "Neighbour")
 	if FIRES.has(prop_name):
@@ -329,6 +334,41 @@ func _lamp(root: Node2D) -> void:
 	flame.material = material
 	flame.visible = false
 	BakeUtil.add(lamp, flame, "Flame")
+
+
+## It hangs over the street, half a metre in front of its pole.
+func _street_lamp(root: Node2D) -> void:
+	const HEAD_M := Vector2(0.68, 0.68)
+	const UP_M := 4.55
+	const HALO_SCALE := 0.32
+	var lamp := StreetLamp.new()
+	lamp.texture = load(BakeUtil.ART + "fx/light_pool.png") as Texture2D
+	lamp.position = Iso.tile_to_screen(HEAD_M / Iso.TILE_SIDE_M).round()
+	lamp.color = Color("fff0c4")
+	lamp.radius_m = 7.5
+	lamp.strength = 1.0
+	lamp.flicker = 0.06
+	lamp.is_lit = false
+	lamp.enabled = false
+	BakeUtil.add(root, lamp, "Light")
+	var glow := Polygon2D.new()
+	glow.polygon = PackedVector2Array([Vector2(-4, -1), Vector2(4, -1), Vector2(3, 1), Vector2(-3, 1)])
+	glow.position = Vector2(0, -roundf(UP_M * Iso.PX_PER_M_UP))
+	glow.color = Color("f4f6da")
+	var material := CanvasItemMaterial.new()
+	material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	glow.material = material
+	glow.visible = false
+	BakeUtil.add(lamp, glow, "Glow")
+	var halo := Sprite2D.new()
+	halo.texture = lamp.texture
+	halo.scale = Vector2(HALO_SCALE, HALO_SCALE * 1.7)
+	halo.modulate = Color(lamp.color, 0.35)
+	var haze := CanvasItemMaterial.new()
+	haze.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	haze.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	halo.material = haze
+	BakeUtil.add(glow, halo, "Halo")
 
 
 ## Signs, canopies, balconies: no collision, sorted by the edge they hang on.

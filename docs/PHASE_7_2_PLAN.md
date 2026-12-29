@@ -50,6 +50,14 @@ without anybody pressing a button. What the code did before, what was decided, a
 5. **No power outage as such**: there has been no power in the settlement since before the first day. What can happen is the
    opposite, for some minutes: a street lamp that comes on, and goes out again.
 
+### What became of it
+
+- **19 events** in seven kinds. By itself, in a simulation of 60 days, 3.6 of them happen a day; no more than a fifth are the same one, and there were three blasts.
+- **What somebody has lost is limited.** The first version left a bag at the end of every trail, 32 in 20 days if one did not look for them. Now three wait at most, and then nobody loses more.
+- **A trail always leads somewhere:** to something lost, or to one of them, who then stands there. A door that was shut stands open because one of them went in, or because somebody was there.
+- **The radio lets itself be answered:** Nomin and Temuulen speak after it, not over it.
+- **Shots in the background are gone.** They sounded the same and meant nothing.
+
 ## What does not change
 
 Combat, inventory, movement, what Nomin does and needs, the zombies in the streets and how they come back, the loot of

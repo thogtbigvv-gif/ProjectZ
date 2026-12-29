@@ -136,6 +136,7 @@ func start_story() -> Main:
 	var main := await start_game(true)
 	await wait_for(func() -> bool: return main.card.visible, 1.0)
 	main.card.close()
+	main.events.is_paused = true                   # test_events is about those
 	await remove_zombies(main)
 	return main
 

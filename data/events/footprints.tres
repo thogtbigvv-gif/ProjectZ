@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://world/events/world_event.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"footprints"
+kind = &"traces"
+when = Array[String](["outdoors", "not storm"])
+weight = 8.0
+again_hours = 9.0
+kind_hours = 4.0
+does = Array[String](["trail lost footprints"])

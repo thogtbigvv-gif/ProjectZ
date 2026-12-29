@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/stairs_up.png" id="4_yesja"]
 [ext_resource type="Script" path="res://world/storeys/stairs.gd" id="5_nd1mj"]
 
-[node name="StairsUp" type="StaticBody2D" unique_id=365245737]
+[node name="StairsUp" type="StaticBody2D" unique_id=496756502]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -14,13 +14,13 @@ script = ExtResource("1_pndtq")
 fades = true
 cover_rect = Rect2(-43, -70, 80, 91)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=472089714]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=564435025]
 z_index = -10
 texture = ExtResource("2_k4shi")
 centered = false
 offset = Vector2(-42, -28)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1741033070]
+[node name="Visual" type="Node2D" parent="." unique_id=1717494000]
 y_sort_enabled = true
 script = ExtResource("3_qtra2")
 texture = ExtResource("4_yesja")
@@ -28,10 +28,10 @@ origin = Vector2(43, 70)
 slope = -0.5
 span = Vector2(-29.641891, 29.641891)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1518130782]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=573195738]
 polygon = PackedVector2Array(15.612917, -21.835457, 43.670914, -7.8064585, -15.612917, 21.835457, -43.670914, 7.8064585)
 
-[node name="Stairs" type="Area2D" parent="." unique_id=1366898623]
+[node name="Stairs" type="Area2D" parent="." unique_id=1333811926]
 position = Vector2(-31.904657, 15.952329)
 collision_layer = 8
 collision_mask = 0
@@ -41,5 +41,5 @@ label_height = 40.0
 gesture = &""
 arm_m = 0.95
 
-[node name="Shape" type="CollisionPolygon2D" parent="Stairs" unique_id=399675054]
+[node name="Shape" type="CollisionPolygon2D" parent="Stairs" unique_id=994764476]
 polygon = PackedVector2Array(16, 0, 13.856406, 4, 7.9999995, 6.9282036, -6.993822e-07, 8, -8.000001, 6.928203, -13.856406, 4.0000005, -16, -6.993822e-07, -13.856406, -3.9999998, -7.9999986, -6.9282036, 1.9079809e-07, -8, 7.9999986, -6.9282036, 13.856405, -4.0000014)

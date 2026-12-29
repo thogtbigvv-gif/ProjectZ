@@ -13,6 +13,8 @@ var _main: Main
 var _sister: Sister
 var _home: Home
 var _new_objective: StoryBook.Objective
+## The one that talked last. Nobody interrupts it.
+var _radio: Node2D
 ## The last day that was told how it begins.
 var _told_day := 1
 
@@ -113,9 +115,24 @@ func _remark(topic: StringName) -> void:
 
 func _on_remarked(who: StringName, text_key: String) -> void:
 	if who == &"him":
-		_main.speech.say(_main.player, _main.tr(text_key))
+		_main.speech.say(_main.player, _main.tr(text_key), _get_radio())
+	elif who == &"radio":
+		_say_on_the_radio(text_key)
 	elif Iso.distance(_sister.global_position, _main.player.global_position) < HEARD_M:
-		_main.speech.say(_sister, _main.tr(text_key))
+		_main.speech.say(_sister, _main.tr(text_key), _get_radio())
+
+
+func _get_radio() -> Node2D:
+	return _radio if is_instance_valid(_radio) else null
+
+
+## From the one that he can hear: father's at home, or that of the man on the fifth floor.
+func _say_on_the_radio(text_key: String) -> void:
+	for radio: Node2D in _main.get_tree().get_nodes_in_group(&"radios"):
+		if Iso.distance(radio.global_position, _main.player.global_position) < HEARD_M:
+			_radio = radio
+			_main.speech.say(radio, _main.tr(text_key))
+			return
 
 
 func _on_startled(reason: StringName) -> void:

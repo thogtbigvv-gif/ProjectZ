@@ -240,6 +240,17 @@ func send(at: int, id: StringName) -> bool:
 	return true
 
 
+## One of those above or below sets out, whoever has an open way. Returns the floor and where on
+## it that is, or nothing.
+func send_somebody() -> Array:
+	var ready_ones := _get_ready_ones(storeys.level)
+	if ready_ones.is_empty() or _climbers.size() >= MOST:
+		return []
+	var chosen: Array = ready_ones[rng.randi() % ready_ones.size()]
+	var from := SaveFile.unpack_point(storeys.get_state(chosen[0]).zombies[chosen[1]].position)
+	return [chosen[0], from] if send(chosen[0], StringName(chosen[1])) else []
+
+
 ## Those on the floors above and below who would find an open way to `level`.
 func count_ready(level: int) -> int:
 	return _get_ready_ones(level).size()

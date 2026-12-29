@@ -13,29 +13,29 @@
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_48lr2"]
 light_mode = 1
 
-[node name="Fireplace" type="StaticBody2D" unique_id=204121601]
+[node name="Fireplace" type="StaticBody2D" unique_id=1802291761]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_e81bv")
 cover_rect = Rect2(-23, -76, 46, 86)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=800069005]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=88422192]
 z_index = -10
 texture = ExtResource("2_xnbhg")
 centered = false
 offset = Vector2(-20, -21)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1160293913]
+[node name="Visual" type="Node2D" parent="." unique_id=1372112617]
 y_sort_enabled = true
 script = ExtResource("3_047qg")
 texture = ExtResource("4_nqep1")
 origin = Vector2(23, 76)
 span = Vector2(-13.57644, 13.57644)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=2120500720]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1790586369]
 polygon = PackedVector2Array(-6.7882257, -10.182339, 20.364677, 3.3941128, 6.7882257, 10.182339, -20.364677, -3.3941128)
 
-[node name="Heat" type="Area2D" parent="." unique_id=1926819590]
+[node name="Heat" type="Area2D" parent="." unique_id=1086635326]
 position = Vector2(-9.503515, 4.7517576)
 collision_layer = 8
 collision_mask = 0
@@ -44,17 +44,17 @@ script = ExtResource("5_x4vsq")
 type = ExtResource("6_rngpx")
 gesture = &"take"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Heat" unique_id=1821455550]
+[node name="Shape" type="CollisionPolygon2D" parent="Heat" unique_id=273031763]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
 
-[node name="Flame" type="AnimatedSprite2D" parent="Heat" unique_id=1683915760]
+[node name="Flame" type="AnimatedSprite2D" parent="Heat" unique_id=1763217232]
 visible = false
 material = SubResource("CanvasItemMaterial_48lr2")
 position = Vector2(4, -7)
 sprite_frames = ExtResource("7_0qbap")
 offset = Vector2(0, -6)
 
-[node name="Light" type="PointLight2D" parent="Heat" unique_id=206272263]
+[node name="Light" type="PointLight2D" parent="Heat" unique_id=561707757]
 texture = ExtResource("8_3yblg")
 script = ExtResource("9_rmgdq")
 is_lit = false

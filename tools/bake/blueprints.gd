@@ -336,6 +336,9 @@ static func test_district() -> Dictionary:
 			["steps_y", 52, 27], ["steps_y", 52, 29], ["steps_y", 51, 30], ["steps_x", 40, 35], ["steps_x", 43, 35], ["steps_y", 48, 14], ["litter", 50, 22],
 		],
 		player = Vector2(4.35 + 43.0, 4.4 + 27.0),
+		## Places that events know by name, see EventWork. The first four are where the roads end.
+		marks = {east = Vector2(53.6, 22.6), west = Vector2(2.4, 21.0), south = Vector2(25.0, 37.8), north = Vector2(20.6, 9.6),
+			behind_the_kiosk = Vector2(31.8, 16.7), bus_stop = Vector2(14.8, 18.2), swings = Vector2(6.4, 13.4), garages = Vector2(31.0, 7.4), clinic = Vector2(41.6, 21.8)},
 		# Needed zombie_amount -> places. Each level adds to the ones before it. Do not move them.
 		zombies = {
 			0.25: [Vector2(14.5, 20.6), Vector2(33.5, 7.8), Vector2(8.2, 34.6), Vector2(24.6, 33.0), Vector2(31.8, 32.6)],

@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/bandage.tres" id="bandage"]
+[ext_resource type="Resource" path="res://data/items/battery.tres" id="battery"]
+[ext_resource type="Resource" path="res://data/items/lighter.tres" id="lighter"]
+[ext_resource type="Resource" path="res://data/items/canned_peas.tres" id="canned_peas"]
+[ext_resource type="Resource" path="res://data/items/aaruul.tres" id="aaruul"]
+[ext_resource type="Resource" path="res://data/items/boortsog.tres" id="boortsog"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/chocolate.tres" id="chocolate"]
+[ext_resource type="Resource" path="res://data/items/painkillers.tres" id="painkillers"]
+[ext_resource type="Resource" path="res://data/items/fur_hat.tres" id="fur_hat"]
+[ext_resource type="Resource" path="res://data/items/flashlight.tres" id="flashlight"]
+
+[sub_resource type="Resource" id="entry_bandage"]
+script = ExtResource("entry")
+item = ExtResource("bandage")
+
+[sub_resource type="Resource" id="entry_battery"]
+script = ExtResource("entry")
+item = ExtResource("battery")
+
+[sub_resource type="Resource" id="entry_lighter"]
+script = ExtResource("entry")
+item = ExtResource("lighter")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_canned_peas"]
+script = ExtResource("entry")
+item = ExtResource("canned_peas")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_aaruul"]
+script = ExtResource("entry")
+item = ExtResource("aaruul")
+weight = 1.2
+count_max = 3
+
+[sub_resource type="Resource" id="entry_boortsog"]
+script = ExtResource("entry")
+item = ExtResource("boortsog")
+weight = 1.2
+count_max = 3
+
+[sub_resource type="Resource" id="entry_water_bottle"]
+script = ExtResource("entry")
+item = ExtResource("water_bottle")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+count_max = 2
+
+[sub_resource type="Resource" id="entry_chocolate"]
+script = ExtResource("entry")
+item = ExtResource("chocolate")
+weight = 0.5
+
+[sub_resource type="Resource" id="entry_painkillers"]
+script = ExtResource("entry")
+item = ExtResource("painkillers")
+weight = 0.5
+
+[sub_resource type="Resource" id="entry_fur_hat"]
+script = ExtResource("entry")
+item = ExtResource("fur_hat")
+weight = 0.3
+
+[sub_resource type="Resource" id="entry_flashlight"]
+script = ExtResource("entry")
+item = ExtResource("flashlight")
+weight = 0.3
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.0
+rolls_min = 1
+rolls_max = 2
+entries = Array[ExtResource("entry")]([SubResource("entry_bandage"), SubResource("entry_battery"), SubResource("entry_lighter"), SubResource("entry_canned_peas"), SubResource("entry_aaruul"), SubResource("entry_boortsog"), SubResource("entry_water_bottle"), SubResource("entry_rag"), SubResource("entry_chocolate"), SubResource("entry_painkillers"), SubResource("entry_fur_hat"), SubResource("entry_flashlight")])

@@ -541,3 +541,73 @@ HIM_HATCH_1,Chained from the inside. Nobody up here got out over the roof.,До�
 HIM_HATCH_2,"One way up, and the same way down. I had better remember that.","Гарах ганц зам, буух ч мөн тэр зам. Үүнийг мартаж болохгүй."
 HIM_METERS_1,All the discs stand still.,Бүх дугуй нь зогсчээ.
 HIM_METERS_2,Somebody wrote the readings on the wall until the ninth. Out of habit.,Есний өдрийг хүртэл хэн нэгэн заалтыг нь ханан дээр бичсээр байжээ. Зуршлаараа.
+HIM_SHOTS_1,"Shots. Far away, but the cold carries them.","Буудлага. Хол байна, гэхдээ хүйтэнд дуу хол сонсогддог."
+HIM_SHOTS_2,Somebody still has bullets. And now all of them know where.,Хэн нэгэнд сум үлджээ. Одоо тэд бүгд хаана байгааг нь мэдлээ.
+HIM_SHOTS_3,They will all go there now. So for a while they are not here.,Одоо тэд бүгд тийшээ явна. Тэгэхээр хэсэг хугацаанд энд байхгүй.
+HER_SHOTS_1,That was a hunter. Say that it was a hunter.,Анчин байсан. Анчин байсан гэж хэлээч.
+HER_SHOTS_2,"Again. Far away. It is far away, isn’t it?",Дахиад л. Хол байна. Хол байгаа биз дээ?
+HIM_SIGNAL_SHOTS_1,Three. A pause. Three again. That is not fear. That is a sign.,Гурав. Завсар. Дахиад гурав. Энэ айдас биш. Энэ дохио.
+HIM_SIGNAL_SHOTS_2,"Three, a pause, three. As it stands in his log up there. They are still counting.","Гурав, завсар, гурав. Дээрх тэмдэглэлд нь яг ингэж бичсэн. Тэд тоолсоор байна."
+HER_SIGNAL_SHOTS,"Three and three! Somebody is knocking, only very loudly.","Гурав, гурав! Хэн нэгэн тогшиж байна, дэндүү чанга л байна."
+HIM_BLAST_1,I felt it in my feet before I heard it.,Сонсохоосоо өмнө хөлөөрөө мэдэрлээ.
+HIM_BLAST_2,"That was no thunder. Something big, behind the hills.",Энэ аянга биш. Толгодын цаана ямар нэг том юм.
+HER_BLAST,"The cups have jumped! All the cups, all at once.","Аяганууд үсэрчихлээ! Бүх аяга, зэрэг."
+HIM_RIFLEMAN,Empty cartridges. A bag. And nobody.,Хоосон хонгио. Цүнх. Хүн алга.
+HIM_FRONT_1,The mountains are gone. Something is coming from the north-west.,Уулс харагдахаа болилоо. Баруун хойноос ямар нэг юм ирж байна.
+HIM_FRONT_2,The wind has turned. I should not be out too long today.,Салхины чиг өөрчлөгдлөө. Өнөөдөр гадаа удаж болохгүй.
+HER_FRONT,The smoke goes down instead of up. Father says then one has to fetch wood.,Утаа дээшээ биш доошоо явж байна. Аав тэгвэл түлээ оруулах хэрэгтэй гэдэг.
+HIM_FRONT_HERE,There it is. I can no longer see the end of the street.,Ирчихлээ. Гудамжны үзүүр харагдахаа болилоо.
+HER_FRONT_HERE,Now it is howling. Is the door shut?,Одоо улиад эхэллээ. Хаалга хаалттай юу?
+HIM_SQUALL_1,"Where does that come from, all of a sudden? I can’t see my own hand.",Гэнэт хаанаас ирэв? Гараа ч харахаа байлаа.
+HIM_SQUALL_2,A squall. It will pass. Keep to the walls.,Цасан шуурхай. Удахгүй өнгөрнө. Хана дагаад яв.
+HER_SQUALL,Everything outside has gone white!,Гадаа бүх юм цагаан болчихлоо!
+HIM_PRINTS_1,Footprints. Not mine. They are fresh.,Мөр. Минийх биш. Шинэхэн байна.
+HIM_PRINTS_2,Somebody came through here. Not an hour ago.,Хэн нэгэн эндүүр өнгөрчээ. Нэг цаг ч болоогүй.
+HIM_PRINTS_3,"Good boots, a straight line. Somebody who knew where to go.","Сайн гутал, шулуун мөр. Хаашаа явахаа мэддэг хүн байжээ."
+HIM_ONE_1,They walk here now. Yesterday there was nothing here.,Одоо тэд эндүүр явдаг болж. Өчигдөр энд юу ч байгаагүй.
+HIM_ONE_2,Fresh. I am not sure that I want to know where these go.,"Шинэхэн байна. Хаашаа явсныг нь мэдмээр ч байна, үгүй ч байна."
+HIM_LOST_1,Somebody put this down and has not come back for it.,Хэн нэгэн үүнийг тавиад буцаж ирээгүй.
+HIM_LOST_2,There is hardly any snow on it. It has not been here for long.,Дээр нь цас бараг алга. Удаагүй байна.
+HIM_OPEN_1,That door was shut.,Тэр хаалга хаалттай байсан.
+HIM_OPEN_2,Open. An open door I would have remembered.,Онгорхой байна. Онгорхой хаалгыг би санах байсан.
+HIM_ABOVE_1,Steps. Above me.,Алхаа. Миний дээр.
+HIM_ABOVE_2,Something has fallen over up there. And now it walks.,Дээр ямар нэг юм уналаа. Одоо алхаж байна.
+HIM_BELOW_1,"Something is coming up. One step, and then the next.","Ямар нэг юм өгсөж байна. Нэг гишгүүр, дараа нь дараагийнх."
+HIM_BELOW_2,That was below. On my way back.,Доороос сонсогдлоо. Миний буцах замд.
+HIM_WALL_1,There is somebody behind that wall. They have heard me.,Тэр ханын цаана хэн нэгэн байна. Намайг сонсчихож.
+HIM_WALL_2,That was not the wind. That was in here.,"Тэр салхи биш. Энд, дотор байлаа."
+HIM_HOUSE_1,Something has moved in that house.,Тэр байшинд ямар нэг юм хөдөллөө.
+HIM_HOUSE_2,"A tin, in there. Tins do not fall over by themselves.","Лааз, тэнд дотор. Лааз өөрөө унадаггүй."
+HIM_PANE_1,The storm has pushed in a window. Now it is as cold in here as it is outside.,Шуурга цонх хагалчихлаа. Одоо энд гадаа шиг хүйтэн болно.
+HIM_PANE_2,Glass. Whoever lives here now has heard that.,"Шил. Энд одоо хэн байна, бүгд сонслоо."
+HIM_LAMP_1,The lamp is on. It can’t be on.,Дэнлүү асчихаж. Асах ёсгүй.
+HIM_LAMP_2,"Light, after all this time. And they come to it like moths.",Ийм удсаны дараа гэрэл. Тэд түүн рүү эрвээхэй шиг цугларч байна.
+HIM_LAMP_3,"A light, down in the street. Who are you shining for?",Доор гудамжинд гэрэл. Чи хэнд зориулж гэрэлтээд байгаа юм бэ?
+HER_LAMP,The lamp in the street is on! Is the power back? May I watch television?,Гудамжны дэнлүү асчихлаа! Тог ирсэн үү? Зурагт үзэж болох уу?
+HIM_FOUND_BAG,Here it is. They kept their word.,Энд байна. Тэд үгэндээ хүрчээ.
+RADIO_VOICE_1,“… is there anybody on this …”,«… энэ долгион дээр хэн нэгэн байна …»
+RADIO_VOICE_2,“… do not go down to the … they are in the …”,«… тийшээ бүү буу … тэд дотор нь …»
+RADIO_VOICE_3,“… still here. We are still …”,«… энд байсаар байна. Бид одоо ч …»
+RADIO_VOICE_4,(Three clicks. A pause. Three clicks.),(Гурван товшилт. Завсар. Гурван товшилт.)
+HER_VOICE_1,"It talked, all by itself!","Өөрөө, зүгээр л ярьчихлаа!"
+HER_VOICE_2,Say something back! Quick!,Хариу хэлээч! Хурдан!
+HIM_VOICE_1,I switched it off. I am sure that I switched it off.,Би унтраасан. Унтраасан гэдэгтээ итгэлтэй байна.
+HIM_VOICE_2,That was not for us. Or was it?,Энэ бидэнд хэлсэн юм биш. Эсвэл бидэнд юм уу?
+RADIO_HAM_1,"“… fifth floor, come in. Fifth floor. We have not heard you since the sixteenth …”","«… тавдугаар давхар, хариул. Тавдугаар давхар. Арван зургаанаас хойш сонссонгүй …»"
+RADIO_HAM_2,“… whoever is up there now: we see you at the window. Do not …”,«… одоо тэнд дээр байгаа хүн: цонхонд чинь харж байна. Битгий …»
+RADIO_HAM_3,(Breathing. Then a chair is pushed back.),(Амьсгал. Дараа нь сандал хойш түлхэгдэв.)
+HIM_HAM_1,They mean him. Nobody has told them.,Тэд түүнийг хэлж байна. Хэн ч тэдэнд хэлээгүй юм байна.
+HIM_HAM_2,From where?,Хаанаас?
+HIM_HAM_3,And now the whole floor knows that I am here.,Одоо намайг энд байгааг бүх давхар мэдлээ.
+RADIO_EVAC_1,"“… buses leave from the school at six and at … children under twelve without … bring papers, water, and nothing that …” (The rest drowns.)","«… автобус сургуулиас зургаад болон … арван хоёроос доош насны хүүхдийг … бичиг баримт, ус авч, харин … битгий …» (Үлдсэн нь шуугианд дарагдав.)"
+RADIO_EVAC_2,“… the way out to the east is open until the … and after that it is not. I repeat: until the …”,"«… зүүн тийш гарах зам … хүртэл нээлттэй, түүнээс хойш хаалттай. Давтан хэлье: … хүртэл …»"
+RADIO_FRONT,"“… a front from the north-west, within hours. Snow, wind of up to … Whoever is outside then should not …”","«… баруун хойноос, хэдхэн цагийн дотор. Цас, салхи … хүртэл. Тэр үед гадаа байгаа хүн …»"
+RADIO_OLD,“… and now the greetings for the New Year: the workers of the power station wish all families light and warmth in the coming …” (An old tape. It goes round and round.),"«… одоо шинэ жилийн мэндчилгээ: цахилгаан станцын ажилчид бүх айл өрхөд ирэх онд гэрэл, дулааныг …» (Хуучин бичлэг. Дахин дахин эргэнэ.)"
+RADIO_DISTORTED,“… zone fo… do not drink from the … if the fev… longer than three da… never alone with …” (Then only the whistle.),«… дөр… бүс … худгаас бүү уу… халуу… гурван хоногоос удаа… хэзээ ч ганцаар …» (Дараа нь зөвхөн исгэрээ.)
+RADIO_NAMES,"(A child reads out names, slowly, as if from a list. The last one is its own.)",(Нэг хүүхэд жагсаалтаас уншиж байгаа мэт нэрсийг удаан хэлнэ. Хамгийн сүүлд өөрийнхөө нэрийг.)
+RADIO_SHOTS,“… whoever is shooting on the eastern road: three are enough. We have heard you. Every one of them brings more of them to …”,«… зүүн зам дээр буудаж байгаа хүн: гурав хангалттай. Бид сонссон. Сум болгон тэднийг улам олноор …»
+RADIO_BLAST,“… the western bridge. I repeat: there is no western bridge. Whoever is on the way there should …”,«… баруун гүүр. Давтан хэлье: баруун гүүр гэж байхгүй болсон. Тийшээ явж байгаа хүн …»
+RADIO_LAMP,"“… there was a light. In the street, for some minutes. I saw it from my window. Somebody else must have …”","«… гэрэл асаад байсан. Гудамжинд, хэдэн минут. Би цонхоороо харсан. Өөр хүн ч бас …»"
+RADIO_KIOSK,"“… could not carry it all. There is a bag behind the kiosk, by the crossing. For whoever comes after us. It is not much …”","«… бүгдийг авч явж чадсангүй. Уулзварын дэргэд, ТҮЦ-ний ард нэг цүнх бий. Араас ирэх хүнд. Их зүйл биш …»"
+RADIO_CASE,"“… the doctor’s case is still at the clinic, on the other side of the road. She ran. Where she is now she does not need …”","«… эмчийн цүнх эмнэлгийн тэнд, замын нөгөө талд байгаа. Тэр гүйсэн. Одоо байгаа газарт нь түүнд хэрэггүй …»"
+RADIO_FLOORS,"“… the grey block, fifth floor. He had the only good aerial in the settlement and answered every night. Since the sixteenth nobody …”","«… саарал байр, тавдугаар давхар. Суурингийн ганц сайн антен түүнд байсан, шөнө бүр хариулдаг байсан. Арван зургаанаас хойш хэн ч …»"

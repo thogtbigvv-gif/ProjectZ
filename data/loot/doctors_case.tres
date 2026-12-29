@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/antiseptic.tres" id="antiseptic"]
+[ext_resource type="Resource" path="res://data/items/painkillers.tres" id="painkillers"]
+[ext_resource type="Resource" path="res://data/items/bandage.tres" id="bandage"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/first_aid_kit.tres" id="first_aid_kit"]
+
+[sub_resource type="Resource" id="entry_antiseptic"]
+script = ExtResource("entry")
+item = ExtResource("antiseptic")
+weight = 1.6
+
+[sub_resource type="Resource" id="entry_painkillers"]
+script = ExtResource("entry")
+item = ExtResource("painkillers")
+weight = 1.6
+
+[sub_resource type="Resource" id="entry_bandage"]
+script = ExtResource("entry")
+item = ExtResource("bandage")
+weight = 1.6
+count_max = 2
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+count_max = 2
+
+[sub_resource type="Resource" id="certain_first_aid_kit"]
+script = ExtResource("entry")
+item = ExtResource("first_aid_kit")
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.0
+rolls_min = 2
+rolls_max = 3
+entries = Array[ExtResource("entry")]([SubResource("entry_antiseptic"), SubResource("entry_painkillers"), SubResource("entry_bandage"), SubResource("entry_rag")])
+certain = Array[ExtResource("entry")]([SubResource("certain_first_aid_kit")])

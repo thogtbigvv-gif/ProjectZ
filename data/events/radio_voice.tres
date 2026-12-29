@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://world/events/world_event.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"radio_voice"
+kind = &"radio"
+when = Array[String](["home", "not asleep", "count.radio_power > 0"])
+weight = 8.0
+again_hours = 14.0
+kind_hours = 10.0
+does = Array[String](["voice radio_voice 3"])

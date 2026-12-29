@@ -5,10 +5,11 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.7.1, "The Beginning".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.7.2, "The Abandoned Floors".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, a clinic, a warehouse, gers and garages, some of them looted before you, past zombies that hear you,
-search for you and call each other. What you clear stays quiet for a while, not for ever. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
+search for you and call each other. The five-storey block can be explored up to the fifth floor, and things happen in the settlement
+whether you are there or not. What you clear stays quiet for a while, not for ever. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
 ordinary house into one that holds. The winter kills without a fire, and it does not only kill you.
 
 There is a story in it, told by the house, the radio and Nomin herself, up to the fourth chapter. Nothing is locked behind it: it stays a
@@ -25,6 +26,14 @@ sandbox. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
 | ![Stove](docs/screenshots/stove.png) | ![Work](docs/screenshots/work.png) |
 
 ![Courtyard](docs/screenshots/courtyard.png)
+
+The block, floor by floor:
+
+![Floors](docs/screenshots/floors.png)
+
+A lamp that has not burned for months, voices on the radio, somebody's bag, a squall out of a clear sky:
+
+![Events](docs/screenshots/events.png)
 
 | Medicine is in the clinic | Planks, felt and metal are in the warehouse |
 | --- | --- |
@@ -128,6 +137,22 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
   in your bag and in the cupboards of the house. It also tells what is damaged and whether the house can be made out from the street.
 - **Smoke, light and noise draw visitors.** The more often you are away and the worse the house holds, the more it matters.
 
+## The abandoned floors
+
+- **The stairs of the block are blocked** with wardrobes. Clearing them takes a while, and everybody nearby hears it.
+- **Every floor is a real one:** a corridor and flats with doors that are open, closed, locked, nailed up or broken. A crowbar opens what is locked, so does force, and somewhere there is a key.
+- **You do not see into a room before there is an open way to it.** Neither do you see who is in it.
+- **They use the stairs as well.** Whoever hunts you comes after you, and noise goes through the ceilings. Close a door behind you.
+- The higher, the less there is and the worse it is, but what the last ones had is at the top. On the third floor somebody has left another way out. It leads down only.
+- It is as cold as outside where the windows are broken.
+
+## Things that happen
+
+- **Shots** come from somewhere, and those who walk the streets go there. That can be your chance, or your problem. Somebody has fired them.
+- **A front** can be seen and heard on the radio hours before it is there. A **squall** cannot; it is over within the hour.
+- **The radio** says something by itself as long as it has power. Not everything is meant for you, but a few things can be checked.
+- **Tracks, an open door, a light:** something has changed, and one can go and look. What was cleared yesterday need not be empty today.
+
 ## Surviving the winter
 
 - The bar with the thermometer is your body's warmth. Something hot to eat or drink warms from inside.
@@ -194,7 +219,7 @@ pictures of the survivor in motion.
 | `audio/` | Sound events, the `Sounds` autoload, ambience |
 | `components/` | Health, stamina, hunger and thirst, body temperature, held light, item use, animation, and what makes a thing usable (`Interactable`) |
 | `items/`, `inventory/` | What an item is, and the grids and equipment that hold them |
-| `data/` | Items, containers, loot tables, kinds of places, the zombie population, sounds, floors, weather, stoves, recipes and upgrades as `.tres` files; the story as JSON |
+| `data/` | Items, containers, loot tables, kinds of places, the zombie population, world events, sounds, floors, weather, stoves, recipes and upgrades as `.tres` files; the story as JSON |
 | `loot/` | Containers, the places they belong to, and how they are filled |
 | `combat/` | Damage formulas and melee blows |
 | `save/`, `game/` | The save file, the session snapshot, sandbox settings, stable IDs |
@@ -202,7 +227,7 @@ pictures of the survivor in motion.
 | `home/` | The family house: stores, stove, work, upgrades, traps, visitors |
 | `narrative/` | Facts, conditions, dialogue, chapters and events; what is said and when is in `data/story/` |
 | `camera/` | Follow camera with zoom and bounds |
-| `world/` | Tilesets, props, buildings, the test district, who comes after those who fell (`Population`); `climate/` time, weather and rooms, `lights/`, `heat/` stoves and fires, `footprints/` |
+| `world/` | Tilesets, props, buildings, the test district, who comes after those who fell (`Population`); `storeys/` the floors of the block and the way between them, `events/` what happens by itself, `climate/` time, weather and rooms, `lights/`, `heat/` stoves and fires, `footprints/` |
 | `ui/` | HUD, inventory, menu, panels for sister, stove and work, conversations, touch controls, debug overlay, theme |
 | `locale/` | Texts: `ui.csv`, `items.csv` and `story.csv` |
 | `assets/prototype/` | Generated temporary art and sounds |

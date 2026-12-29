@@ -5,11 +5,13 @@ extends TestSuite
 const WINDOWS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(2400, 1080)]
 ## What Story.run() and StoryTeller understand, with the number of words that have to follow.
 const EFFECTS := {"flag": 1, "unflag": 1, "count": 1, "mark": 1, "joy": 1, "fear": 1, "bond": 1, "energy": 1, "illness": 1, "moment": 1, "remark": 1,
-	"note": 1, "card": 1, "notice": 1, "storm": 1, "give": 1, "nightmare": 0}
+	"note": 1, "card": 1, "notice": 1, "storm": 1, "give": 1, "nightmare": 0,
+	"shots": 2, "blast": 1, "weather": 3, "voice": 2, "trail": 2, "door": 1, "leave": 3, "herd": 1, "steps": 0, "behind_the_wall": 0, "indoors": 0, "pane": 0, "lamp": 2, "later": 3}
 ## Topics that the code asks for by name; those it puts together are tested below.
 const TOPICS: Array[StringName] = [&"talk", &"tale", &"tale_end", &"do_wrap_up", &"ask_yes", &"ask_no", &"comfort", &"comfort_calm", &"together", &"fed", &"fed_warm", &"fed_full", &"gift",
 	&"medicine", &"left", &"greet", &"greet_late", &"harmed", &"built", &"drawing_done", &"visitor", &"tins", &"fire_low", &"nightmare", &"scared_noise", &"scared_intruder", &"neighbour",
-	&"radio", &"radio_dead", &"hare"]
+	&"radio", &"radio_dead", &"hare",
+	&"shots", &"shots_signal", &"blast", &"steps_above", &"steps_below", &"behind_the_wall", &"in_that_house", &"pane", &"lamp", &"lost_things"]
 
 
 func before_each() -> void:
@@ -44,7 +46,7 @@ func test_every_condition_can_be_answered() -> void:
 		for part: Array in Conditions.parse(condition):
 			check(Facts.is_known(part[0]), "nobody knows '%s' in '%s'" % [part[0], condition])
 			var value: Variant = facts.get_value(part[0])
-			check(value != null and (value is String) == (part[0] in ["part", "doing"]), "%s is %s" % [part[0], value])
+			check(value != null and (value is String) == (part[0] in ["part", "doing", "weather"]), "%s is %s" % [part[0], value])
 		Conditions.is_met(condition, facts)
 	var words := _all_words("flag.")
 	var is_set := _all_effects().filter(func(effect: String) -> bool: return effect.begins_with("flag ")).map(func(effect: String) -> String: return effect.trim_prefix("flag "))
@@ -92,6 +94,10 @@ func test_there_is_something_to_say_about_everything() -> void:
 	for effect in _all_effects():
 		if effect.begins_with("remark "):
 			needed.append(StringName(effect.trim_prefix("remark ")))
+		elif effect.begins_with("voice "):
+			needed.append(StringName(effect.get_slice(" ", 1)))
+		elif effect.get_slice(" ", 0) in ["trail", "door", "leave"]:       # the last word is what is said about it
+			needed.append(StringName(effect.get_slice(" ", effect.get_slice_count(" ") - 1)))
 	for topic in topics:
 		check(topic in needed, "nobody ever talks about %s" % topic)
 	for topic in topics:
@@ -510,6 +516,8 @@ func _all_conditions() -> Array[String]:
 		result.append_array(objective.done)
 	for event in StoryBook.get_events():
 		result.append_array(event.when)
+	for event in WorldEvent.get_all():
+		result.append_array(event.when)
 	return result
 
 
@@ -524,6 +532,8 @@ func _all_effects() -> Array[String]:
 	for objective in StoryBook.get_objectives():
 		result.append_array(objective.does)
 	for event in StoryBook.get_events():
+		result.append_array(event.does)
+	for event in WorldEvent.get_all():
 		result.append_array(event.does)
 	return result
 

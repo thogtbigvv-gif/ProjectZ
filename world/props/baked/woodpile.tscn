@@ -7,29 +7,29 @@
 [ext_resource type="Script" path="res://loot/loot_container.gd" id="5_1ghod"]
 [ext_resource type="Resource" path="res://data/containers/woodpile.tres" id="6_bba1n"]
 
-[node name="Woodpile" type="StaticBody2D" unique_id=502101126]
+[node name="Woodpile" type="StaticBody2D" unique_id=938299394]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_8cg8l")
 cover_rect = Rect2(-33, -36, 60, 48)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=210167402]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1143425415]
 z_index = -10
 texture = ExtResource("2_vimmb")
 centered = false
 offset = Vector2(-31, -18)
 
-[node name="Visual" type="Node2D" parent="." unique_id=846062495]
+[node name="Visual" type="Node2D" parent="." unique_id=1829154844]
 y_sort_enabled = true
 script = ExtResource("3_6o8kr")
 texture = ExtResource("4_8ber0")
 origin = Vector2(33, 36)
 span = Vector2(-22.061714, 22.061714)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1064639185]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=539440436]
 polygon = PackedVector2Array(-12.445081, -15.839193, 31.678387, 6.2225404, 12.445081, 15.839193, -31.678387, -6.2225404)
 
-[node name="Container" type="Area2D" parent="." unique_id=1947504426]
+[node name="Container" type="Area2D" parent="." unique_id=958311234]
 position = Vector2(-12.331943, 6.1659713)
 collision_layer = 8
 collision_mask = 0
@@ -37,5 +37,5 @@ monitoring = false
 script = ExtResource("5_1ghod")
 type = ExtResource("6_bba1n")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1556163529]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1496559305]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

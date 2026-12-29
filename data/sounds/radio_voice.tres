@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SoundEvent" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_event.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/radio_voice_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/radio_voice_2.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/radio_voice_3.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://assets/prototype/audio/radio_voice_4.wav" id="s4"]
+
+[resource]
+script = ExtResource("1")
+id = &"radio_voice"
+streams = Array[AudioStream]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4")])
+volume_db = -13.0
+pitch_spread = 0.05
+range_m = 11.0
+max_voices = 1
+priority = 2

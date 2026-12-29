@@ -335,6 +335,32 @@ def radio_noise(rng):
     return mix(s, (0, 1.0, hiss), (0, 0.35, whistle), (0, 0.6, grains(rng, s, 30 * np.ones(1), 900, 4500, (0.001, 0.005))))
 
 
+def radio_voice(rng):
+    """Somebody talks between two stations. One hears that it is a voice, and not what it says."""
+    s = 2.6
+    n = span(s)
+    slow = np.interp(np.arange(n), np.linspace(0, n, 15), rng.uniform(0.75, 1.25, 15))
+    pitch = 128 * slow * curve([(0, 1.06), (0.45, 1.0), (1, 0.84)], s)
+    first = np.interp(np.arange(n), np.linspace(0, n, 13), rng.uniform(330, 760, 13))
+    second = np.interp(np.arange(n), np.linspace(0, n, 13), rng.uniform(950, 2100, 13))
+    words = np.clip(np.interp(np.arange(n), np.linspace(0, n, 27), rng.choice([0.0, 0.35, 1.0, 1.0], 27)), 0, 1)
+    speech = voice(rng, pitch, [(first, 90, 1.0), (second, 140, 0.55), (2600, 250, 0.2)], 0.25, 0.12) * words
+    speech = band(soften(speech, 3.0), 420, 2700) * (0.55 + 0.45 * np.sin(2 * np.pi * (0.7 * times(s) + rng.random())))       # it fades in and out
+    return mix(s, (0, 0.95, speech * curve([(0, 0), (0.05, 1), (0.9, 1), (1, 0)], s)), (0, 0.5, radio_noise(rng)), (0.95, 0.5, radio_noise(rng)))
+
+
+def steps_above(rng):
+    """Somebody heavy crosses the floor above, in no hurry. Something falls over first."""
+    s = 4.2
+    layers = [(0.0, 1.0, _wood_thud(rng, 1.5))]
+    at = 1.3
+    for number in range(5):
+        layers.append((at, rng.uniform(0.45, 0.7), _wood_thud(rng, 1.25)))
+        layers.append((at + 0.16, 0.18, _creak(rng, 0.35, 14, 30, 200, 900)))
+        at += rng.uniform(0.5, 0.68)
+    return band(mix(s, *layers), 35, 620)
+
+
 def ui_click(rng):
     return mix(0.05, (0, 1.0, ring(rng, 0.03, [(880, 0.022, 1), (1760, 0.012, 0.3)])), (0, 0.3, noise(rng, 0.01, 2000, 8000) * hit(0.01, 0.0005, 0.008)))
 
@@ -437,12 +463,19 @@ def far_metal(rng):
     return band(echo(rng, mix(2.8, *knocks), 1.8, 0.45, 100, 1500), 90, 1500)
 
 
-def far_shots(rng):
-    shots, at = [], 0.0
-    for _ in range(rng.integers(1, 5)):
-        shots.append((at, rng.uniform(0.8, 1.0), noise(rng, 0.25, 60, 1100) * hit(0.25, 0.001, 0.2)))
-        at += rng.uniform(0.25, 0.9)
-    return band(echo(rng, mix(at + 0.3, *shots), 2.8, 0.6, 50, 700), 50, 1000)
+def far_shot(rng):
+    """One round, so far away that only the valley answers."""
+    crack = noise(rng, 0.25, 60, 1100) * hit(0.25, 0.001, 0.2)
+    return band(echo(rng, mix(0.4, (0, 1.0, crack)), 2.8, 0.6, 50, 700), 50, 1000)
+
+
+def far_blast(rng):
+    """Something big, beyond the hills. First the ground, then the air, then all that rolls back."""
+    s = 1.6
+    push = sweep(curve([(0, 62), (0.3, 38), (1, 26)], s)) * hit(s, 0.012, 0.75)
+    air = noise(rng, s, 25, 210) * hit(s, 0.03, 0.55)
+    late = noise(rng, s, 30, 120) * swell(s, 0.55, 2.0)
+    return band(echo(rng, mix(s, (0, 1.0, push), (0.02, 0.9, air), (0.3, 0.5, late)), 5.5, 0.55, 25, 260), 24, 420)
 
 
 def far_groan(rng):
@@ -510,22 +543,36 @@ def fire_loop(rng):
     return roar + band(pops, 700, 7000, LOOP_RATE, 2) * 2.2
 
 
+def hum_loop(rng):
+    """A tube that has not been lit for weeks."""
+    s = 4.0
+    t = times(s, LOOP_RATE)
+    hum = sum(level * np.sin(2 * np.pi * 50 * part * t) for part, level in [(1, 0.25), (2, 1.0), (4, 0.45), (6, 0.22), (10, 0.12)])
+    crackle = np.zeros(span(s, LOOP_RATE))
+    n = len(crackle)
+    for _ in range(26):
+        size = span(rng.uniform(0.002, 0.008), LOOP_RATE)
+        at = (rng.integers(0, n) + np.arange(size)) % n
+        crackle[at] += rng.standard_normal(size) * np.exp(-5 * np.arange(size) / size)
+    return hum * 0.5 + band(crackle, 1200, 7000, LOOP_RATE, 2) * 1.2
+
+
 # name -> (function, number of variants)
 SOUNDS = {
     "step_snow": (step_snow, 5), "step_hard": (step_hard, 4), "step_wood": (step_wood, 4), "step_soft": (step_soft, 3),
     "door_wood_open": (door_wood_open, 2), "door_wood_close": (door_wood_close, 2), "door_steel_open": (door_steel_open, 1), "door_steel_close": (door_steel_close, 1),
     "door_hit_wood": (door_hit_wood, 3), "door_hit_steel": (door_hit_steel, 3), "door_break_wood": (door_break_wood, 1), "door_break_steel": (door_break_steel, 1),
     "glass_break": (glass_break, 3), "door_locked": (door_locked, 1), "door_bolt": (door_bolt, 1), "body_fall": (body_fall, 2), "pry": (pry, 2), "paper": (paper, 2), "door_knock": (door_knock, 2), "build": (build, 2), "cook": (cook, 2),
-    "trap_nails": (trap_nails, 2), "trap_tins": (trap_tins, 2), "radio_noise": (radio_noise, 2), "car_alarm": (car_alarm, 1),
+    "trap_nails": (trap_nails, 2), "trap_tins": (trap_tins, 2), "radio_noise": (radio_noise, 2), "radio_voice": (radio_voice, 4), "steps_above": (steps_above, 2), "car_alarm": (car_alarm, 1),
     "swing": (swing, 3), "hit_blunt": (hit_blunt, 3), "punch": (punch, 3), "hit_blade": (hit_blade, 3), "shove": (shove, 2), "weapon_break": (weapon_break, 1),
     "zombie_groan": (zombie_groan, 5), "zombie_growl": (zombie_growl, 3), "zombie_attack": (zombie_attack, 3), "zombie_hurt": (zombie_hurt, 3), "zombie_death": (zombie_death, 2),
     "player_hurt": (player_hurt, 3), "player_death": (player_death, 1), "shiver": (shiver, 2), "pant": (pant, 2),
     "rustle": (rustle, 3), "equip": (equip, 2), "pickup": (pickup, 2), "drop": (drop, 2), "container_wood": (container_wood, 2), "container_metal": (container_metal, 2),
     "eat": (eat, 2), "drink": (drink, 1), "bandage": (bandage, 1), "repair": (repair, 1), "switch": (switch, 1), "ui_click": (ui_click, 1), "ui_refuse": (ui_refuse, 1),
     "fire_light": (fire_light, 1), "fire_feed": (fire_feed, 2), "fire_out": (fire_out, 1),
-    "far_dog": (far_dog, 3), "far_howl": (far_howl, 2), "far_raven": (far_raven, 2), "far_metal": (far_metal, 2), "far_shots": (far_shots, 2), "far_groan": (far_groan, 2),
+    "far_dog": (far_dog, 3), "far_howl": (far_howl, 2), "far_raven": (far_raven, 2), "far_metal": (far_metal, 2), "far_shot": (far_shot, 3), "far_blast": (far_blast, 1), "far_groan": (far_groan, 2),
     "house_creak": (house_creak, 2), "house_pipes": (house_pipes, 2), "wind_gust": (wind_gust, 2),
-    "wind_loop": (wind_loop, 1), "storm_loop": (storm_loop, 1), "room_loop": (room_loop, 1), "fire_loop": (fire_loop, 1),
+    "wind_loop": (wind_loop, 1), "storm_loop": (storm_loop, 1), "room_loop": (room_loop, 1), "fire_loop": (fire_loop, 1), "hum_loop": (hum_loop, 1),
 }
 
 

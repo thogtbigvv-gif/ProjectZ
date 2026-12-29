@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_qxpw5"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/wall_felt_n.png" id="2_r0xo2"]
 
-[node name="WallFeltN" type="Node2D" unique_id=324474666]
+[node name="WallFeltN" type="Node2D" unique_id=1913044603]
 y_sort_enabled = true
 script = ExtResource("1_qxpw5")
 base_offset = Vector2(-1, -71)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1052623532]
+[node name="Visual" type="Sprite2D" parent="." unique_id=117232466]
 position = Vector2(0, 9)
 texture = ExtResource("2_r0xo2")
 centered = false

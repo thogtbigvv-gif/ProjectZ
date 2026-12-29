@@ -181,7 +181,25 @@ Only how the game looks, reads and answers. [What was found and what was decided
 - **Settings:** language, full screen, sound.
 - **Phone:** new icons, words at the buttons for the first seconds, and a page that explains them.
 
+## 0.7.2, the abandoned floors: done
+
+After a [plan](PHASE_7_2_PLAN.md). Two systems. Combat, bag, movement, Nomin and the streets are as they were, and the save format is the same.
+
+- **Four floors above the ground** in the five-storey block, with corridors, eleven flats, balconies, stairs and a view of the settlement. Each has a story: those who left within the hour, those who barricaded themselves,
+  what became of them, and somebody with a radio.
+- **Doors** that are open, closed, locked, nailed up or broken in; a key; a way down over knotted sheets.
+- **Zombies upstairs** and on the stairs: hunters follow, noise goes through ceilings, closed doors hold them.
+- **Rooms are dark until one can look in,** cold where the windows are gone, and everything stays as one left it.
+- **19 world events** as data, drawn at uneven times: shots, a blast, fronts and squalls, voices on two radios, tracks, opened doors, moving herds, steps overhead, a street lamp.
+- **All of them do something:** they move zombies, change the weather, lead somewhere or leave something to be found.
+
+**Not in it:** a power outage, because there is no power that could fail; a street lamp that comes on for some minutes takes its place. Nobody is met face to face.
+
 ## Known gaps
+
+- Only the block has floors above the ground. The far side of a floor cannot be looked at from behind: the camera does not turn.
+- Zombies follow over the stairs as somebody who arrives. They are not seen climbing.
+- Those who shoot, call and lose their things are never seen.
 
 - The letters have one size on a PC and another on a phone. Neither can be chosen.
 - Keys cannot be changed, and there is no support for a controller.

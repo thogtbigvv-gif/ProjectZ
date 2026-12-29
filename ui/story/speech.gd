@@ -21,6 +21,8 @@ var keep_free: Array[Control] = []
 var _bubbles: Dictionary[Node2D, PanelContainer] = {}
 var _waiting: Dictionary[Node2D, Array] = {}
 var _left: Dictionary[Node2D, float] = {}
+## Whom somebody lets finish -> [[who, text], ...]
+var _answers: Dictionary[Node2D, Array] = {}
 
 @onready var _safe: Control = $Safe
 
@@ -30,7 +32,11 @@ func _ready() -> void:
 	_fit()
 
 
-func say(who: Node2D, text: String) -> void:
+## An answer to what `after` is saying, if anything, comes when that is over.
+func say(who: Node2D, text: String, after: Node2D = null) -> void:
+	if after != null and _bubbles.has(after):
+		(_answers.get_or_add(after, []) as Array).append([who, text])
+		return
 	if _bubbles.has(who):
 		var waiting := _waiting.get_or_add(who, []) as Array
 		if waiting.size() < MOST_WAITING and text not in waiting and _get_text(who) != text:
@@ -49,6 +55,8 @@ func say(who: Node2D, text: String) -> void:
 		label.custom_minimum_size.x = width
 	bubble.add_child(label)
 	_safe.add_child(bubble)
+	if not who.tree_exiting.is_connected(_forget):
+		who.tree_exiting.connect(_forget.bind(who))
 	_bubbles[who] = bubble
 	_left[who] = SECONDS + text.length() * SECONDS_PER_LETTER
 	_place(who)
@@ -69,13 +77,11 @@ func clear() -> void:
 	_bubbles.clear()
 	_waiting.clear()
 	_left.clear()
+	_answers.clear()
 
 
 func _process(delta: float) -> void:
 	for who: Node2D in _bubbles.keys():
-		if not is_instance_valid(who):
-			clear()
-			return
 		_left[who] -= delta
 		if _left[who] <= 0.0:
 			_bubbles[who].queue_free()
@@ -83,8 +89,28 @@ func _process(delta: float) -> void:
 			var waiting := _waiting.get(who, []) as Array
 			if not waiting.is_empty():
 				say(who, waiting.pop_front())
+			else:
+				_answer(who)
 		else:
 			_place(who)
+
+
+func _answer(whom: Node2D) -> void:
+	var answers := _answers.get(whom, []) as Array
+	_answers.erase(whom)
+	for answer: Array in answers:
+		if is_instance_valid(answer[0]):
+			say(answer[0], answer[1])
+
+
+## Whoever is gone, like the radio of a floor that he has left, says no more.
+func _forget(who: Node2D) -> void:
+	if _bubbles.has(who):
+		_bubbles[who].queue_free()
+	_bubbles.erase(who)
+	_waiting.erase(who)
+	_left.erase(who)
+	_answers.erase(who)
 
 
 func _place(who: Node2D) -> void:
