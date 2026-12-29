@@ -326,7 +326,7 @@ ACTION_TAKE_HARE,Take the hare,Туулайг авах
 ACTION_TALK_TO_HER,Nomin,Номин
 ACTION_STEP_BACK,Step back,Холдох
 ACTION_COOK,Cook,Хоол хийх
-ACTION_BUILD,Do it,Хийх
+ACTION_BUILD,Build,Хийх
 MEMENTO_PHOTOS,Family photographs,Гэр бүлийн зургууд
 MEMENTO_TELEPHONE,Telephone,Утас
 MEMENTO_COATS,Our parents' coats,"Аав, ээжийн хувцас"
@@ -339,7 +339,7 @@ DOOR_BACK_GATE,Back gate,Арын хаалга
 SNARE_FULL,Snare: a hare,Урхи: туулай
 SNARE_EMPTY,Snare: empty,Урхи: хоосон
 STOVE_OUT,out,унтарсан
-STOVE_NEEDS_FIRE,The stove has to be burning.,Зуух асаж байх ёстой.
+STOVE_NEEDS_FIRE,Needs a fire,Гал хэрэгтэй
 STOVE_BURNS,"The fire burns for another %s, until %s.","Гал дахиад %s, %s хүртэл асна."
 STOVE_IS_OUT,The stove is out and empty.,"Зуух унтарсан, хоосон байна."
 STOVE_IS_LAID,"There is wood in it, but it does not burn.",Дотор нь түлээтэй ч асаагүй байна.
@@ -358,6 +358,15 @@ NOTICE_DOOR_BROKEN,%s: broken down!,%s: эвдэрлээ!
 WORK_TITLE,The house,Байшин
 WORK_THERE_IS,At hand:,Байгаа нь:
 WORK_DONE,Done,Хийгдсэн
+LIST_POSSIBLE,Possible now,Одоо боломжтой
+LIST_MISSING,Something is missing,Материал дутуу
+LIST_DONE,Done,Хийгдсэн
+LIST_FIRE,Fire,Гал
+COST_THERE,%d at hand,%d байна
+COST_MISSING,Missing: %s,Дутуу: %s
+COST_FIRE,Takes %d minutes from the fire.,Галаас %d минут зарцуулна.
+RECIPE_PORTIONS,%d portions. Each one:,%d порц. Нэг нь:
+NOTICE_WORK_NO_MATERIAL,The material is gone,Материал алга болжээ
 WORK_REPAIRS,repairs,засвар
 WORK_BROKEN,%s: broken.,%s: эвдэрсэн.
 WORK_DAMAGED,"%s: damaged, %d %% left.","%s: гэмтсэн, %d %% үлдсэн."

@@ -33,6 +33,7 @@ ITEM_WASTED,Not needed right now,Одоо хэрэггүй
 NOTICE_NO_ROOM,No room for that,Багтахгүй байна
 NOTICE_TOO_HEAVY,Too heavy,Хэтэрхий хүнд
 ITEM_GOOD_FOR,Good for: %s,Үүнд хэрэгтэй: %s
+NOTICE_AT_YOUR_FEET,No room. At your feet: %s,Багтсангүй. Хөл доор чинь: %s
 NOTICE_NOT_EVERYTHING,Not everything fits,Бүгд багтахгүй байна
 NOTICE_NOTHING_TO_REPAIR,There is nothing in your hand to repair,Гарт чинь засах зүйл алга
 NOTICE_NOT_DAMAGED,It is not damaged,Эвдрээгүй байна

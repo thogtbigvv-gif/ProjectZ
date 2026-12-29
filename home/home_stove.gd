@@ -78,8 +78,10 @@ func get_cooking(player: Player) -> Array[Work]:
 		var dish := ItemDatabase.get_item(recipe.makes)
 		work.id = "cook_" + recipe.id
 		work.title = tr(recipe.name_key) + ("  x%d" % recipe.count if recipe.count > 1 else "")
-		work.text = "  ".join(dish.find(ConsumableProperties).describe())
+		work.text = (tr("RECIPE_PORTIONS") % recipe.count + "\n" if recipe.count > 1 else "") + "  ".join(dish.find(ConsumableProperties).describe())
+		work.fuel_minutes = recipe.fuel_minutes
 		work.icon = dish.icon
+		work.action_key = "ACTION_COOK"
 		work.costs = recipe.costs
 		work.seconds = recipe.seconds
 		work.sound = &"cook"
@@ -117,7 +119,9 @@ func get_heating(player: Player) -> Array[Work]:
 		work.id = "heat_" + stack.item.id
 		work.title = tr(made.name_key)
 		work.text = change.describe()[0]
+		work.fuel_minutes = change.fuel_minutes
 		work.icon = made.icon
+		work.action_key = change.action_key
 		work.costs = {stack.item.id: 1}
 		work.seconds = change.use_seconds
 		work.sound = change.use_sound

@@ -18,10 +18,15 @@ const FIRE_NEAR_M := 8.0
 class Line:
 	var text: String
 	var level: Level
+	## A Mark in front of it, and a few characters at the right. Both may be empty.
+	var icon: StringName
+	var aside := ""
 
-	func _init(new_text: String, new_level := Level.FINE) -> void:
+	func _init(new_text: String, new_level := Level.FINE, new_icon := &"", new_aside := "") -> void:
 		text = new_text
 		level = new_level
+		icon = new_icon
+		aside = new_aside
 
 
 # --- levels -----------------------------------------------------------------------------------

@@ -30,6 +30,8 @@ const OFF_MAP_M := 0.05
 const DEEPEST_GAP_M := 1.6
 ## A blow or a dodge asked for this shortly before the last one is over follows it at once.
 const BUFFER_SECONDS := 0.22
+## So long after a panel has closed, a click is still taken for the second one on its button.
+const SECOND_CLICK_SECONDS := 0.4
 ## The dodge: the push takes this share of it, and this much of the speed is left at the end.
 const DODGE_PUSH := 0.12
 const DODGE_COAST := 0.5
@@ -57,6 +59,7 @@ var _state_time := 0.0
 ## What was asked for a moment too early, and how long that still counts.
 var _next_action := Callable()
 var _next_action_left := 0.0
+var _second_click_left := 0.0
 ## Until then the arms are still on their way back, though the legs may walk.
 var _recovery_left := 0.0
 var _guard_left := 0.0
@@ -113,6 +116,7 @@ func _physics_process(delta: float) -> void:
 	_dodge_ready_in = maxf(_dodge_ready_in - delta, 0.0)
 	_guard_left = maxf(_guard_left - delta, 0.0)
 	_next_action_left -= delta
+	_second_click_left -= delta
 	_footing_left -= delta
 	if _footing_left <= 0.0:
 		_footing_left = FOOTING_SECONDS
@@ -456,7 +460,15 @@ func _go(velocity_m: Vector2, wanted: Vector2, delta: float) -> void:
 	facing = Facing.from_ground(motion.heading, facing)
 
 
+## A panel was closed by a click. The second click of a double click is no blow: it would stop the
+## work the first one has begun. Unless somebody is there who has to be fought.
+func ignore_second_click() -> void:
+	_second_click_left = SECOND_CLICK_SECONDS if Condition.get_threat(self) != Shelter.Threat.HUNTED else 0.0
+
+
 func _try_strike(kind: PlayerStrikes.Kind, aim: Vector2, again: Callable) -> bool:
+	if _second_click_left > 0.0:
+		return false
 	sleep.wake()
 	if _is_too_early(again) or not is_free() or not strikes.begin(kind, aim, motion.heading):
 		return false

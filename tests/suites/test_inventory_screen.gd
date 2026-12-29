@@ -446,7 +446,7 @@ func test_the_gauges_say_what_an_item_would_do() -> void:
 	await _click(_own(), get_centre(&"kitchen_knife"))
 	check(satiety.preview < 0.0, "a knife is no meal")
 	await _click(_own(), Vector2(250, 50))
-	var lines := _part("Summary").get_children().filter(func(label: Label) -> bool: return label.visible).map(func(label: Label) -> String: return label.text)
+	var lines := _part("Summary").get_children().filter(func(row: ReportLine) -> bool: return row.visible).map(func(row: ReportLine) -> String: return row.text)
 	check(_part("Summary").visible and lines.size() == 4, "with nothing selected it says how things stand: %s" % [lines])
 	check(not main.hud.get_node(^"Safe").visible, "the HUD does not show it a second time")
 	screen.close()

@@ -21,6 +21,8 @@ var first_settings: SandboxSettings
 var has_story := true
 
 var _touch_mode := false
+## Something lay over the world a moment ago.
+var _had_screen := false
 ## Who dealt the last blow, or null if it was hunger or cold.
 var _last_blow_by: Node2D
 ## The sister is gone. There is nothing left to save.
@@ -279,6 +281,10 @@ func set_touch_mode(enabled: bool) -> void:
 ## Whatever is open has the screen to itself: no controls below it, no prompts beside it.
 func _make_room() -> void:
 	var is_busy := card.visible or inventory_screen.visible or note_panel.visible or player.sleep.is_active() or _get_panels().any(func(panel: WorldPanel) -> bool: return panel.is_open())
+	var has_screen := is_busy or menu.visible
+	if _had_screen and not has_screen:
+		player.ignore_second_click()
+	_had_screen = has_screen
 	touch_controls.visible = _touch_mode and _is_playing() and not get_tree().paused and not is_busy
 	hud.visible = not menu.visible and not card.visible
 	speech.visible = hud.visible
@@ -316,7 +322,9 @@ func _spawn_player() -> void:
 	player.crouch_changed.connect(touch_controls.set_crouching)
 	player.sleep.started.connect(func(_is_asleep: bool) -> void: _make_room())
 	player.sleep.ended.connect(func(_reason: String) -> void: _make_room())
-	player.item_use.left_over.connect(_put_down)
+	player.item_use.left_over.connect(func(stack: ItemStack) -> void:
+		_put_down(stack)
+		notices.show_toast(tr("NOTICE_AT_YOUR_FEET") % tr(stack.item.name_key)))
 	player.melee.weapon_broke.connect(func(item: ItemDefinition) -> void:
 		notices.show_toast(tr("NOTICE_BROKE") % tr(item.name_key), Condition.Level.DANGER))
 	player.melee.weapon_worn.connect(func(item: ItemDefinition) -> void:

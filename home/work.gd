@@ -9,8 +9,12 @@ var title: String
 ## The same without numbers, for while it goes on and when it is finished. Empty = the title.
 var short_title := ""
 var text: String
+## Translation key of what is on the button.
+var action_key := "ACTION_BUILD"
 ## Item ID -> number.
 var costs: Dictionary[StringName, int] = {}
+## Minutes that it takes from the fire. Only to be told: whoever sets it draws them in `finish`.
+var fuel_minutes := 0.0
 var seconds := 4.0
 var sound: StringName = &""
 ## What he looks like meanwhile, see PlayerAnimation.
@@ -44,4 +48,6 @@ func begin(player: Player, verb_key: String) -> bool:
 		if stores.can_pay(costs):
 			stores.pay(costs)
 			finish.call()
-			player.worked.emit(self), sound, 1.1, posture)
+			player.worked.emit(self)
+		else:                                # somebody else has eaten it, or it has been put away
+			player.noticed.emit.call_deferred("NOTICE_WORK_NO_MATERIAL"), sound, 1.1, posture)

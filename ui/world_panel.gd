@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 		close()
 		return
 	_refresh_left -= delta
-	if _refresh_left <= 0.0:                 # things go on while one is thinking
+	if _refresh_left <= 0.0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):    # things go on while one is thinking, but not under the finger
 		_refresh_left = REFRESH_SECONDS
 		_refresh()
 

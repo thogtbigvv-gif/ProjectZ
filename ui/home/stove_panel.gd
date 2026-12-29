@@ -56,28 +56,28 @@ func _get_entries() -> Array[Entry]:
 	var stores := Stores.around(_player)
 	var result: Array[Entry] = []
 	if not stove.is_burning and stove.fuel_minutes > 0.0:
-		result.append(Entry.new("light", tr("ACTION_LIGHT"), func() -> void:
+		var light := Entry.new("light", tr("ACTION_LIGHT"), func() -> void:
 			if not stove.light(Stores.around(_player), _player):
 				Sounds.play_interface(&"ui_refuse")
-				_player.noticed.emit("HEAT_NO_LIGHTER")))
+				_player.noticed.emit("HEAT_NO_LIGHTER"))
+		light.section = tr("LIST_FIRE")
+		result.append(light)
 	for stack in HomeStove.get_fuels(stores):
 		var item := stack.item
 		var hours := (item.find(FuelProperties) as FuelProperties).minutes / stove.type.burn_rate / 60.0
-		var entry := Entry.new("fuel_" + item.id, "%s (%d)  +%s" % [tr("ACTION_ADD_FUEL") % tr(item.name_key), stores.count(item.id), Condition.get_time_text(hours)], func() -> void:
+		var entry := Entry.new("fuel_" + item.id, tr("ACTION_ADD_FUEL") % tr(item.name_key), func() -> void:
 			if not stove.feed(item, Stores.around(_player), _player):
 				Sounds.play_interface(&"ui_refuse")
 				_player.noticed.emit("STOVE_FULL"))
 		entry.is_dim = not stove.has_room()
+		entry.aside = "+" + Condition.get_time_text(hours)
+		entry.note = tr("STOVE_FULL") if entry.is_dim else tr("COST_THERE") % stores.count(item.id)
+		entry.section = tr("LIST_FIRE")
 		if item.id == &"firewood" or item.find(WeaponProperties) == null:      # nobody burns planks by mistake
 			result.append(entry)
+	var dishes: Array[Entry] = []
 	for work in stove.get_heating(_player) + stove.get_cooking(_player):
-		var entry := Entry.new(work.id, work.title, _begin.bind(work, "TASK_COOK"))
-		entry.icon = work.icon
-		entry.is_dim = not work.is_possible(stores)
-		entry.action = tr("ACTION_COOK")
-		entry.lines = [Condition.Line.new(work.text)] as Array[Condition.Line] + get_cost_lines(work.costs, stores)
-		if not work.problem.is_empty():
-			entry.lines.append(Condition.Line.new(work.problem, Condition.Level.WARN))
-		result.append(entry)
+		dishes.append(_make_entry(work, stores, "TASK_COOK"))
+	result.append_array(_in_sections(dishes))
 	result.append(Entry.new("close", tr("ACTION_STEP_BACK"), close))
 	return result

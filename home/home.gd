@@ -283,6 +283,7 @@ func _repair_door(door: Door) -> Work:
 	work.title = tr("WORK_REPAIR") % tr(get_door_name(door))
 	work.short_title = tr(get_door_name(door))
 	work.text = tr("WORK_REPAIR_BROKEN" if door.is_broken else "WORK_REPAIR_DAMAGED")
+	work.action_key = "ACTION_REPAIR"
 	work.costs = {&"wooden_plank": 2 if door.is_broken else 1, &"nails": 1}
 	work.seconds = 5.0
 	work.sound = &"build"
@@ -313,6 +314,7 @@ func _mend_trap(trap: Trap) -> Work:
 	work.title = tr("WORK_REPAIR") % tr("UPGRADE_NAILS")
 	work.short_title = tr("UPGRADE_NAILS")
 	work.text = tr("WORK_REPAIR_TRAP")
+	work.action_key = "ACTION_REPAIR"
 	work.costs = {&"nails": 1}
 	work.seconds = 4.0
 	work.sound = &"build"

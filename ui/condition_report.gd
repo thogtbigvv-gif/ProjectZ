@@ -17,21 +17,10 @@ func show_summary(player: Player) -> void:
 
 func show_lines(lines: Array[Condition.Line]) -> void:
 	while get_child_count() < lines.size():
-		var label := Label.new()
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		add_child(label)
+		add_child(ReportLine.new())
 	var left := most_rows
 	for i in get_child_count():
-		var label := get_child(i) as Label
-		label.visible = i < lines.size()
-		if label.visible:
-			label.size.x = maxf(size.x, custom_minimum_size.x)      # or it breaks after every letter at first
-			label.text = lines[i].text
-			label.modulate = UiStyle.DIM if lines[i].level == Condition.Level.FINE else UiStyle.color_of(lines[i].level)
-			label.max_lines_visible = -1
-			if most_rows > 0:
-				label.visible = left > 0
-				label.max_lines_visible = clampi(label.get_line_count(), 1, maxi(left, 1))
-				label.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
-				label.custom_minimum_size.y = label.max_lines_visible * label.get_line_height() + (label.max_lines_visible - 1) * label.get_theme_constant(&"line_spacing")
-				left -= label.max_lines_visible
+		var row := get_child(i) as ReportLine
+		row.visible = i < lines.size() and (most_rows == 0 or left > 0)
+		if row.visible:
+			left -= row.show_line(lines[i], maxf(size.x, custom_minimum_size.x), left)

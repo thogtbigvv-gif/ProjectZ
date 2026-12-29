@@ -46,17 +46,9 @@ func _get_state(home: Home) -> Array[Condition.Line]:
 
 func _get_entries() -> Array[Entry]:
 	var stores := Stores.around(_player)
-	var result: Array[Entry] = []
+	var things: Array[Entry] = []
 	for work in Home.find(self).get_work():
-		var entry := Entry.new(work.id, work.title, _begin.bind(work, "TASK_BUILD"))
-		entry.is_dim = not work.is_possible(stores)
-		entry.action = tr("ACTION_BUILD")
-		entry.lines = [Condition.Line.new(work.text)]
-		if work.is_done:
-			entry.lines.append(Condition.Line.new(tr("WORK_DONE")))
-			entry.action = tr("WORK_DONE")
-		else:
-			entry.lines.append_array(get_cost_lines(work.costs, stores))
-		result.append(entry)
+		things.append(_make_entry(work, stores, "TASK_BUILD"))
+	var result := _in_sections(things)
 	result.append(Entry.new("close", tr("ACTION_STEP_BACK"), close))
 	return result

@@ -171,6 +171,121 @@ func test_every_recipe() -> void:
 		check(stove.get_minutes_left() < fuel - recipe.fuel_minutes + 1.0, "%s: it takes fire" % recipe.id)
 
 
+## What can be done stands first, and what cannot says why: in the list, beside it and on the button.
+func test_what_can_be_made_and_what_is_missing() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.building.find_children("*", "HomeStove", true, false)[0] as HomeStove
+	_stand_at(main, stove)
+	_empty_stores(main)
+	stove.load_state({fuel = 200.0})
+	stove.ignite(main.player)
+	_fill_stores(main, {&"borts": 1, &"water_bottle": 2, &"firewood": 1})
+	stove.interact(main.player)
+	var panel := main.stove_panel
+	var ids := panel.get_entry_ids()
+	check(ids.find("cook_soup_borts") < ids.find("cook_soup_beef"), "possible before impossible: %s" % [ids])
+	var soup := panel._find("cook_soup_borts")
+	var beef := panel._find("cook_soup_beef")
+	check(not soup.is_dim and soup.note.is_empty() and soup.section == tr("LIST_POSSIBLE") + "  1", "one dish: " + soup.section)
+	check(beef.is_dim and beef.note == tr("COST_MISSING") % tr("ITEM_CANNED_BEEF"), "the other says what is missing: " + beef.note)
+	panel.choose("cook_soup_beef")
+	var button := panel.get_node(^"%Action") as Button
+	check(button.disabled and button.text == tr("LIST_MISSING"), "and so does the button: " + button.text)
+	var lines := beef.lines.filter(func(line: Condition.Line) -> bool: return not line.icon.is_empty())
+	check(lines.size() == 2 and lines[0].icon == &"missing" and lines[0].aside == tr("COST_THERE") % 0 and lines[1].icon == &"check" and lines[1].aside == tr("COST_THERE") % 2, "one of the two is there")
+	panel.choose("cook_soup_borts")
+	check(not button.disabled and button.text == tr("ACTION_COOK"), "this one can be cooked")
+	check(soup.lines[0].text.contains(tr("RECIPE_PORTIONS") % 2), "for how many: " + soup.lines[0].text)
+	check(soup.lines.any(func(line: Condition.Line) -> bool: return line.text == tr("COST_FIRE") % 20), "and what it takes from the fire")
+	# Somebody else is quicker. The panel notices by itself.
+	Stores.around(main.player).take(&"borts")
+	panel._action.pressed.emit()
+	check(not main.player.task.is_busy(), "nothing begins without material")
+	await wait_for(func() -> bool: return button.disabled, 2.0)
+	check(button.disabled and panel._find("cook_soup_borts").is_dim, "and it says so")
+	stove.load_state({fuel = 0.0})
+	panel._refresh()
+	check(panel._find("cook_boortsog").note == tr("COST_MISSING") % tr("ITEM_FLOUR"), "what is missing is said before that there is no fire")
+	_fill_stores(main, {&"borts": 1})
+	panel._refresh()
+	check(panel._find("cook_soup_borts").note == tr("STOVE_NEEDS_FIRE"), "everything there but the fire")
+
+
+## A click too many on "Cook" must not stop the cooking and swing a weapon through the kitchen.
+func test_a_double_click_cooks_once() -> void:
+	var main := await start_story()
+	await remove_zombies(main)
+	var stove := main.sister.home.building.find_children("*", "HomeStove", true, false)[0] as HomeStove
+	_stand_at(main, stove)
+	await seconds(0.1)
+	for is_touch: bool in [false, true]:
+		main.set_touch_mode(is_touch)
+		_empty_stores(main)
+		_fill_stores(main, {&"borts": 2, &"water_bottle": 2})
+		stove.load_state({fuel = 200.0})
+		stove.ignite(main.player)
+		await get_tree().process_frame
+		stove.interact(main.player)
+		main.stove_panel.choose("cook_soup_borts")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var button := main.stove_panel.get_node(^"%Action") as Button
+		var at := button.get_global_rect().get_center()
+		for i in 3:
+			if is_touch:
+				touch(0, at, true)
+				touch(0, at, false)
+				if i > 0:                    # where the thumb is just now
+					main.player.try_attack()
+			else:
+				_mouse(get_viewport().get_stretch_transform() * at, true, i == 1)
+				_mouse(get_viewport().get_stretch_transform() * at, false, false)
+			await seconds(0.1)
+		check(main.player.task.is_busy() and main.player.state == Player.State.MOVE, "touch %s: still cooking" % is_touch)
+		await wait_for(func() -> bool: return not main.player.task.is_busy(), 8.0)
+		check(Stores.around(main.player).count(&"hot_soup") == 2, "one pot: %d" % Stores.around(main.player).count(&"hot_soup"))
+		check(Stores.around(main.player).count(&"borts") == 1 and Stores.around(main.player).count(&"water_bottle") == 1 and Stores.around(main.player).count(&"empty_bottle") == 1, "paid for once")
+		main.stove_panel.close()
+		await seconds(0.5)
+		check(main.player.try_attack(), "afterwards he can strike again")
+		await wait_for(func() -> bool: return main.player.state == Player.State.MOVE, 3.0)
+		await seconds(0.3)
+	main.set_touch_mode(false)
+
+
+## Unless somebody is after him: then every click counts.
+func test_a_second_click_in_danger_is_a_blow() -> void:
+	var main := await start_story()
+	await remove_zombies(main)
+	main.player.ignore_second_click()
+	check(not main.player.try_attack(), "no danger, no blow")
+	await seconds(0.5)
+	var zombie := main.spawn_zombie(main.player.global_position + Vector2(60, 0), ZombieConfig.find(&"walker"))
+	zombie.set_physics_process(false)
+	zombie.change_state(&"chase")
+	main.player.ignore_second_click()
+	check(main.player.try_attack(), "hunted, he strikes")
+
+
+func test_what_is_gone_when_the_work_is_done() -> void:
+	var main := await start_story()
+	await remove_zombies(main)
+	var stove := main.sister.home.building.find_children("*", "HomeStove", true, false)[0] as HomeStove
+	_stand_at(main, stove)
+	_empty_stores(main)
+	_fill_stores(main, {&"borts": 1, &"water_bottle": 1})
+	stove.load_state({fuel = 200.0})
+	stove.ignite(main.player)
+	stove.interact(main.player)
+	_do(main.stove_panel, "cook_soup_borts")
+	await seconds(0.3)
+	Stores.around(main.player).take(&"borts")
+	main.notices.clear()
+	await wait_for(func() -> bool: return not main.player.task.is_busy(), 8.0)
+	check(main.notices.get_toast() == tr("NOTICE_WORK_NO_MATERIAL"), "he says so: " + main.notices.get_toast())
+	check(Stores.around(main.player).count(&"water_bottle") == 1 and Stores.around(main.player).count(&"hot_soup") == 0, "nothing taken, nothing made")
+
+
 func test_whoever_is_interrupted_has_lost_nothing() -> void:
 	var main := await start_story()
 	var stove := main.sister.home.get_stove()
@@ -460,6 +575,22 @@ func test_nobody_haunts_an_empty_street() -> void:
 
 
 # --- words and screens ------------------------------------------------------------------------------
+
+func _empty_stores(main: Main) -> void:
+	for grid in Stores.around(main.player).grids:
+		grid.load_array([])
+
+
+func _mouse(at: Vector2, down: bool, is_double: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = at
+	event.global_position = at
+	event.pressed = down
+	event.double_click = is_double
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
 
 func _fill_stores(main: Main, what: Dictionary) -> void:
 	for id: StringName in what:
