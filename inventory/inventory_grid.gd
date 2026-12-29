@@ -191,6 +191,18 @@ func transfer_all(target: InventoryGrid) -> bool:
 	return is_empty()
 
 
+## Stacks of which `target` already holds some.
+func get_known_to(target: InventoryGrid) -> Array[ItemStack]:
+	return stacks.filter(func(stack: ItemStack) -> bool: return target.count_of(stack.item.id) > 0)
+
+
+## Puts everything with its kind. Returns true if all of that found room.
+func transfer_known(target: InventoryGrid) -> bool:
+	for stack in get_known_to(target):
+		transfer(stack, target)
+	return get_known_to(target).is_empty()
+
+
 ## Halves a stack into a free place of the same grid.
 func split(stack: ItemStack) -> bool:
 	if stack not in stacks or stack.count < 2:

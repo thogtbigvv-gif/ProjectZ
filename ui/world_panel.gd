@@ -28,7 +28,9 @@ func _ready() -> void:
 func bind(player: Player) -> void:
 	close()
 	_player = player
-	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: close())
+	player.health.damaged.connect(func(_amount: float, source: Node2D) -> void:
+		if source != null:                   # hunger and cold hurt too, and food and fire are what helps
+			close())
 
 
 func set_touch(enabled: bool) -> void:
@@ -75,7 +77,7 @@ func _process(delta: float) -> void:
 		close()
 		return
 	_refresh_left -= delta
-	if _refresh_left <= 0.0:                 # things go on while one is thinking
+	if _refresh_left <= 0.0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):    # things go on while one is thinking, but not under the finger
 		_refresh_left = REFRESH_SECONDS
 		_refresh()
 

@@ -8,8 +8,8 @@
 [ext_resource type="Script" path="res://ui/inventory/drop_area.gd" id="5"]
 [ext_resource type="PackedScene" path="res://ui/hud/need_gauges.tscn" id="gauges"]
 [ext_resource type="Script" path="res://ui/condition_report.gd" id="6"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_shield.png" id="shield"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_warmth.png" id="warmth"]
+[ext_resource type="Script" path="res://ui/mark.gd" id="mark"]
+[ext_resource type="Script" path="res://ui/inventory/item_details.gd" id="details"]
 
 [node name="InventoryScreen" type="CanvasLayer"]
 layer = 12
@@ -68,23 +68,56 @@ size_flags_horizontal = 6
 theme_override_constants/separation = 6
 shows_health = true
 
-[node name="Weight" type="Label" parent="Safe/Panels/Own/Box/Header"]
+[node name="LoadBox" type="VBoxContainer" parent="Safe/Panels/Own/Box/Header"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Weight" type="Label" parent="Safe/Panels/Own/Box/Header/LoadBox"]
 unique_name_in_owner = true
 layout_mode = 2
+horizontal_alignment = 2
+
+[node name="Load" type="Control" parent="Safe/Panels/Own/Box/Header/LoadBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4")
 
 [node name="Sort" type="Button" parent="Safe/Panels/Own/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
+tooltip_text = "ACTION_SORT"
 focus_mode = 0
 theme_type_variation = &"SmallButton"
-text = "ACTION_SORT"
+
+[node name="Mark" type="Control" parent="Safe/Panels/Own/Box/Header/Sort"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("mark")
+icon = &"sort"
+color = Color(0.886, 0.878, 0.839, 1)
 
 [node name="Close" type="Button" parent="Safe/Panels/Own/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"SmallButton"
-text = "X"
+
+[node name="Mark" type="Control" parent="Safe/Panels/Own/Box/Header/Close"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("mark")
+icon = &"close"
+color = Color(0.886, 0.878, 0.839, 1)
 
 [node name="Middle" type="HBoxContainer" parent="Safe/Panels/Own/Box"]
 layout_mode = 2
@@ -92,6 +125,7 @@ mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="Left" type="VBoxContainer" parent="Safe/Panels/Own/Box/Middle"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
@@ -120,29 +154,23 @@ theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 0
 columns = 2
 
-[node name="ProtectionIcon" type="TextureRect" parent="Safe/Panels/Own/Box/Middle/Left/Clothes"]
-unique_name_in_owner = true
-expand_mode = 1
-size_flags_vertical = 4
+[node name="ProtectionIcon" type="Control" parent="Safe/Panels/Own/Box/Middle/Left/Clothes"]
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
-modulate = Color(0.616, 0.627, 0.639, 1)
-texture = ExtResource("shield")
-stretch_mode = 0
+script = ExtResource("mark")
+icon = &"shield"
 
 [node name="Protection" type="Label" parent="Safe/Panels/Own/Box/Middle/Left/Clothes"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="InsulationIcon" type="TextureRect" parent="Safe/Panels/Own/Box/Middle/Left/Clothes"]
-unique_name_in_owner = true
-expand_mode = 1
-size_flags_vertical = 4
+[node name="InsulationIcon" type="Control" parent="Safe/Panels/Own/Box/Middle/Left/Clothes"]
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
-modulate = Color(0.616, 0.627, 0.639, 1)
-texture = ExtResource("warmth")
-stretch_mode = 0
+script = ExtResource("mark")
+icon = &"warmth"
 
 [node name="Insulation" type="Label" parent="Safe/Panels/Own/Box/Middle/Left/Clothes"]
 unique_name_in_owner = true
@@ -179,11 +207,12 @@ unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 84)
 mouse_filter = 2
+script = ExtResource("details")
 
 [node name="Text" type="VBoxContainer" parent="Safe/Panels/Own/Box/Details"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
 theme_override_constants/separation = 1
 
 [node name="Summary" type="VBoxContainer" parent="Safe/Panels/Own/Box/Details/Text"]
@@ -193,10 +222,30 @@ mouse_filter = 2
 theme_override_constants/separation = 1
 script = ExtResource("6")
 
-[node name="ItemName" type="Label" parent="Safe/Panels/Own/Box/Details/Text"]
+[node name="NameRow" type="HBoxContainer" parent="Safe/Panels/Own/Box/Details/Text"]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="CategoryMark" type="Control" parent="Safe/Panels/Own/Box/Details/Text/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("mark")
+
+[node name="ItemName" type="Label" parent="Safe/Panels/Own/Box/Details/Text/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 clip_text = true
+
+[node name="Obstacle" type="Label" parent="Safe/Panels/Own/Box/Details/Text"]
+unique_name_in_owner = true
+modulate = Color(0.851, 0.663, 0.31, 1)
+layout_mode = 2
+autowrap_mode = 3
 
 [node name="ItemFacts" type="Label" parent="Safe/Panels/Own/Box/Details/Text"]
 unique_name_in_owner = true
@@ -209,21 +258,15 @@ unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="Obstacle" type="Label" parent="Safe/Panels/Own/Box/Details/Text"]
-unique_name_in_owner = true
-modulate = Color(0.851, 0.663, 0.31, 1)
-layout_mode = 2
-autowrap_mode = 3
-
 [node name="Progress" type="Control" parent="Safe/Panels/Own/Box/Details/Text"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 5)
 layout_mode = 2
-size_flags_horizontal = 0
 mouse_filter = 2
 script = ExtResource("4")
 
 [node name="Actions" type="GridContainer" parent="Safe/Panels/Own/Box/Details"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 columns = 2
@@ -231,26 +274,42 @@ theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 size_flags_vertical = 0
 
-[node name="Use" type="Button" parent="Safe/Panels/Own/Box/Details/Actions"]
+[node name="UsePlace" type="MarginContainer" parent="Safe/Panels/Own/Box/Details/Actions"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Use" type="Button" parent="Safe/Panels/Own/Box/Details/Actions/UsePlace"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"SmallButton"
 
-[node name="Transfer" type="Button" parent="Safe/Panels/Own/Box/Details/Actions"]
+[node name="TransferPlace" type="MarginContainer" parent="Safe/Panels/Own/Box/Details/Actions"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Transfer" type="Button" parent="Safe/Panels/Own/Box/Details/Actions/TransferPlace"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"SmallButton"
 
-[node name="Split" type="Button" parent="Safe/Panels/Own/Box/Details/Actions"]
+[node name="SplitPlace" type="MarginContainer" parent="Safe/Panels/Own/Box/Details/Actions"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Split" type="Button" parent="Safe/Panels/Own/Box/Details/Actions/SplitPlace"]
 text = "ACTION_SPLIT"
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"SmallButton"
 
-[node name="Drop" type="Button" parent="Safe/Panels/Own/Box/Details/Actions"]
+[node name="DropPlace" type="MarginContainer" parent="Safe/Panels/Own/Box/Details/Actions"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Drop" type="Button" parent="Safe/Panels/Own/Box/Details/Actions/DropPlace"]
 text = "ACTION_DROP"
 unique_name_in_owner = true
 layout_mode = 2
@@ -267,10 +326,33 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="OtherTitle" type="Label" parent="Safe/Panels/Other/Box"]
+[node name="OtherHeader" type="HBoxContainer" parent="Safe/Panels/Other/Box"]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 2
+
+[node name="OtherTitle" type="Label" parent="Safe/Panels/Other/Box/OtherHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 vertical_alignment = 1
+
+[node name="OtherSort" type="Button" parent="Safe/Panels/Other/Box/OtherHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "ACTION_SORT"
+focus_mode = 0
+theme_type_variation = &"SmallButton"
+
+[node name="Mark" type="Control" parent="Safe/Panels/Other/Box/OtherHeader/OtherSort"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("mark")
+icon = &"sort"
+color = Color(0.886, 0.878, 0.839, 1)
 
 [node name="OtherGrid" type="Control" parent="Safe/Panels/Other/Box"]
 unique_name_in_owner = true
@@ -291,9 +373,28 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="TakeAll" type="Button" parent="Safe/Panels/Other/Box"]
+[node name="OtherWeight" type="Label" parent="Safe/Panels/Other/Box"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"Dim"
+
+[node name="OtherActions" type="HBoxContainer" parent="Safe/Panels/Other/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="TakeAll" type="Button" parent="Safe/Panels/Other/Box/OtherActions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"SmallButton"
 text = "ACTION_TAKE_ALL"
+
+[node name="StackSame" type="Button" parent="Safe/Panels/Other/Box/OtherActions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"SmallButton"
+text = "ACTION_STACK_SAME"

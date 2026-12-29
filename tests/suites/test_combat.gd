@@ -139,6 +139,18 @@ func test_auto_aim_picks_the_closest_threat() -> void:
 	check(zombie.health.current < 100.0, "the space bar turns towards it")
 
 
+## Whoever plays with a finger or the space bar relies on this in every fight.
+func test_auto_aim_leaves_walls_alone() -> void:
+	var player := _armed_player(&"hammer")
+	add_wall(PackedVector2Array([Vector2(0.35, -0.8), Vector2(0.45, -0.8), Vector2(0.45, 0.8), Vector2(0.35, 0.8)].map(Iso.to_screen)))
+	var hidden := _dummy(Vector2(0.6, 0.0))
+	var free := _dummy(Vector2(-0.9, 0.0))
+	await seconds(0.1)
+	player.try_attack()
+	await seconds(0.9)
+	check(free.health.current < 100.0 and hidden.health.current == 100.0, "not the closer one behind the wall")
+
+
 func test_empty_hands_punch_and_everybody_can_shove() -> void:
 	var player := add_player()
 	await seconds(0.1)

@@ -46,7 +46,7 @@ ITEM_CROWBAR_DESC,Hardly breaks and opens almost any door.,"Бараг хуга�
 ITEM_WOODEN_PLANK,Wooden plank,Банз
 ITEM_WOODEN_PLANK_DESC,Splinters after a few good blows.,Хэдэн сайн цохилтын дараа хуваагдана.
 ITEM_AXE,Axe,Сүх
-ITEM_AXE_DESC,"Made for firewood. Turns any furniture into it. Slow, heavy, final.","Түлээнд зориулсан. Ямар ч тавилгыг түлээ болгоно. Удаан, хүнд, шийдэмгий."
+ITEM_AXE_DESC,"Made for firewood. Turns any furniture into it. Slow, heavy, final.","Түлээнийх. Ямар ч тавилгыг түлээ болгоно. Удаан, хүнд, шийдэмгий."
 ITEM_DUCT_TAPE,Duct tape,Скоч
 ITEM_DUCT_TAPE_DESC,"Mends the weapon in your hand, for a while.",Гарт байгаа зэвсгийг түр засна.
 ITEM_FUR_HAT,Fur hat,Үслэг малгай
@@ -61,6 +61,7 @@ ITEM_RUCKSACK,Rucksack,Үүргэвч
 ITEM_RUCKSACK_DESC,"Old, patched, reliable.","Хуучин, нөхөөстэй, найдвартай."
 ITEM_HIKING_PACK,Hiking pack,Аяллын үүргэвч
 ITEM_HIKING_PACK_DESC,For tourists who came to see the steppe.,Тал нутгийг үзэхээр ирсэн жуулчдынх.
+STAT_EACH,%s each,тус бүр %s
 STAT_SATIETY,Food,Цатгалан
 STAT_HYDRATION,Water,Ус
 STAT_HEALTH,Health,Эрүүл мэнд

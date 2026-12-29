@@ -708,3 +708,22 @@ func _find_window(main: Main, from_inside: bool) -> WindowView:
 			if main.player.interactor.focus == view:
 				return view
 	return null
+
+
+## Eating, drinking and tying on a bandage can be seen, also by somebody who stays down.
+func test_he_eats_and_drinks() -> void:
+	var main := await _start()
+	var player := main.player
+	for pair: Array in [[&"canned_beef", &"eat", &"use_low"], [&"water_bottle", &"drink", &"use_low"], [&"bandage", &"treat", &"kneel"]]:
+		for is_low: bool in [false, true]:
+			player.inventory.load_dict({})
+			player.inventory.grid.add(ItemDatabase.make(pair[0]))
+			player.set_crouching(is_low)
+			await seconds(0.4)
+			check(player.item_use.start(player.inventory.grid.stacks[0], player.inventory.grid), "%s" % pair[0])
+			await seconds(0.7)
+			check(player.animator.action == pair[2 if is_low else 1], "%s, low %s: %s" % [pair[0], is_low, player.animator.action])
+			check(player.is_crouching == is_low, "stays as he is")
+			await wait_for(func() -> bool: return not player.item_use.is_busy(), 6.0)
+			await seconds(0.6)
+			check(player.animator.action in [&"idle", &"crouch_idle"], "and done: %s" % player.animator.action)

@@ -96,6 +96,48 @@ def kneel(t):
     return replace(k, hand_l=reach(k, 0.38, -0.13, -0.16 + 0.015 * sin(t)), hand_r=reach(k, 0.38, 0.13, -0.16 - 0.015 * sin(t)))
 
 
+# --- food, drink and bandages ------------------------------------------------------------------------
+def _to_mouth(t):
+    """0 at the belt, 1 at the mouth. It stays there for a while."""
+    w = 0.5 - 0.5 * cos(t)
+    return w * w * (3 - 2 * w)
+
+
+_BITE = _at(STAND, lean=0.10, twist=0.10, head=(0.12, 0, 0), foot_l=(0.07, -0.11, 0), foot_r=(-0.07, 0.12, 0), elbow_l=(-0.1, -0.75, -0.65), uses="food")
+
+
+def eat(t):
+    w = _to_mouth(t)
+    k = breathe(_BITE, t, 0.6, 0.8)
+    k = replace(k, head=(0.20 - 0.16 * w, 0.02 * sin(2 * t), 0))
+    return replace(k, hand_l=reach(k, 0.27 - 0.09 * w, -0.10 + 0.05 * w, -0.17 + 0.33 * w))
+
+
+def drink(t):
+    """The head goes back as the bottle comes up."""
+    w = _to_mouth(t)
+    k = breathe(_at(_BITE, uses="bottle"), t, 0.6, 0.6)
+    k = replace(k, lean=0.08 - 0.10 * w, head=(0.10 - 0.42 * w, 0, 0))
+    return replace(k, hand_l=reach(k, 0.27 - 0.02 * w, -0.10 + 0.05 * w, -0.16 + 0.38 * w))
+
+
+_ARM = _at(STAND, hip=(0.02, 0.0, 0.850), lean=0.18, twist=-0.06, head=(0.30, 0, -0.16), foot_l=(0.09, -0.12, 0), foot_r=(-0.08, 0.13, 0), elbow_l=(-0.4, -0.9, -0.3), elbow_r=(-0.3, 0.8, -0.6), uses="bandage")
+
+
+def treat(t):
+    """The left arm is held out, the right hand goes round and round it."""
+    k = breathe(_ARM, t, 0.6, 0.6)
+    return replace(k, hand_l=reach(k, 0.32, 0.02, -0.17 + 0.01 * sin(t)), hand_r=reach(k, 0.27 + 0.05 * cos(t), 0.03 + 0.07 * cos(t), -0.15 + 0.11 * sin(t)))
+
+
+def use_low(t):
+    """The same for somebody who stays down, whatever it is."""
+    w = _to_mouth(t)
+    k = breathe(_at(_KNEE, lean=0.30, elbow_l=(-0.1, -0.75, -0.65), uses="food"), t, 0.6, 0.6)
+    k = replace(k, head=(0.18 - 0.16 * w, 0, 0))
+    return replace(k, hand_l=reach(k, 0.27 - 0.08 * w, -0.10 + 0.05 * w, -0.17 + 0.33 * w))
+
+
 # --- with a tool ----------------------------------------------------------------------------------------
 _BAR = _at(BRACE, hip=(0.0, 0.0, 0.770), turn=0.30, twist=0.10, lean=0.24, head=(0.08, 0, 0))
 
@@ -144,13 +186,16 @@ HANDS = {
     "to_look": (_into(look, 0.40, 0.80), 2, 14, False, 0, {}), "look": (look, 4, 3, True, 0, {}),
     "to_peer": (_into(peer, 0.40, 0.80), 2, 14, False, 0, {}), "peer": (peer, 8, 3.5, True, 0, {}),
     "to_kneel": (_into(kneel, 0.32, 0.64, 0.90), 3, 16, False, 0, {}), "search_low": (search_low, 8, 9, True, 0, {}), "kneel": (kneel, 4, 3, True, 0, {}),
+    "to_eat": (_into(eat, 0.40, 0.80), 2, 14, False, 0, {}), "eat": (eat, 8, 7, True, 0, {}),
+    "to_drink": (_into(drink, 0.40, 0.80), 2, 14, False, 0, {}), "drink": (drink, 8, 5, True, 0, {}),
+    "to_treat": (_into(treat, 0.40, 0.80), 2, 14, False, 0, {}), "treat": (treat, 6, 8, True, 0, {}), "use_low": (use_low, 8, 7, True, 0, {}),
     "to_pry": (_into(pry, 0.40, 0.80), 2, 14, False, 0, {}), "pry": (pry, 8, 9, True, 0, {}),
     "to_work": (_into(work, 0.40, 0.80), 2, 14, False, 0, {}), "work": (work, 8, 11, True, 0, {}),
     "to_sit": (_into(sit, 0.30, 0.62, 0.90), 3, 12, False, 0, {}), "sit": (sit, 4, 2.5, True, 0, {}),
     "to_lie": (_through(sit(0.0), (sit(0.0), _FLAT, 0.45), (sit(0.0), _FLAT, 0.85)), 3, 8, False, 0, {}), "lie": (lie, 4, 1.5, True, 0, {}),
 }
 # What can be seen of a thing in the right hand meanwhile. For work, arms and beds it is put away.
-_WITH_ANYTHING = ["push", "pull", "low_reach", "take", "to_search", "search", "to_look", "look", "to_peer", "peer", "to_kneel", "search_low"]
+_WITH_ANYTHING = ["push", "pull", "low_reach", "take", "to_search", "search", "to_look", "look", "to_peer", "peer", "to_kneel", "search_low", "to_eat", "eat", "to_drink", "drink", "use_low"]
 HELD_HANDS = {look_: list(_WITH_ANYTHING) for look_ in ("flashlight", "blade", "hammer", "club", "axe")}
 HELD_HANDS["club"] += ["to_pry", "pry"]
 HELD_HANDS["hammer"] += ["to_work", "work"]

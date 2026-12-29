@@ -1,5 +1,115 @@
 # Development log
 
+## 2026-12-29 · Bag, stove, bench and HUD
+
+Version 0.6.5. No new features. The [audit](CHAPTER_1_POLISH_2.md) holds what was wrong with the inventory, the crafting panels and the HUD, and what became of it.
+
+![Before and after: the bag beside a chest, the stove, the work bench, the HUD when everything is wrong](screenshots/polish_2.png)
+
+### Decisions
+
+- **Suspicions were tried out first.** A throwaway test played every suspected fault on 0.6.4. Seven were real. Two were not (empty piles on the ground, a wrong gauge after loading), and nothing was changed for them.
+- **One language for "how is it".** `Mark` (a small tinted icon) stands before a kind of thing, a price, a trouble and at the gauge, always the same one for the same thing. A colour never stands alone.
+- **What can be done comes first.** Lists are sorted by it, and everything that cannot be done says why: in the list, beside it, on the button.
+- **Nothing moves under a finger.** Fixed heights and places cost some empty room, and in return the third tap lands where the first one did.
+- **A click that belongs to a panel is not a blow.** The second click of a double click used to reach the world, because the panel was gone by then.
+- **Warn, do not forbid.** A bandage without a wound can still be used. The game says that it is wasted.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Icons became white squares | A texture that is only loaded while drawing is freed before it is drawn | `Mark` holds on to it |
+| The pause menu was wider than the screen, only the first time | A report without a size yet passed a width of 0, and 0 had been given the meaning "do not wrap" | An explicit `ReportLine.ONE_ROW` |
+| A new suite reported 0 checks and no failure | Suites are listed by name in two files, and it was in neither | It is in both, and the number of checks was read before it was believed |
+| The test for a full house passed without testing it | The flour that was used up made the room that should have been missing | It now insists that something lies on the floor |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| Shared | `ui/mark.gd`, `report_line.gd` (new), `condition_report.gd`, `ui_style.gd`, `game/condition.gd` | One icon and one row for everything that is said about a state; tints of the kinds of things; order of the troubles |
+| Bag | `ui/inventory/inventory_screen.gd`, `.tscn`, `item_grid_view.gd`, `equipment_slot_view.gd`, `item_details.gd` (new, taken out of the screen) | I1 to I8, I11 |
+| | `components/item_use_component.gd`, `main/main.gd` | Eating from afar, waste, dropping what is gone |
+| Crafting | `ui/list_panel.gd`, `list_row.gd` (new), `world_panel.gd`, `ui/home/stove_panel.gd`, `work_panel.gd`, `home/work.gd`, `home.gd`, `home_stove.gd` | C2 to C8 |
+| | `entities/player/player.gd`, `main/main.gd` | C1, and what lands on the floor |
+| HUD | `ui/hud/hud.gd`, `stat_bar.gd`, `entities/sister/sister_report.gd` | H1, H3, H4 |
+| Art | `tools/art/ui.py`, `items.py`, `assets/prototype/ui/stat_*.png`, `assets/prototype/items/nails.png` | H2, icons for the kinds of things |
+| Texts | `locale/ui.csv`, `items.csv`, `story.csv` | 12 new ones and three reworded, in both languages |
+| Tests | `tests/suites/test_consistency.gd` (new), `test_inventory_screen.gd`, `test_home.gd`, `test_condition.gd`, `run_tests.gd`, `run.sh` | See below |
+
+### Testing
+
+All 28 suites pass on Godot 4.8 and on 4.7.2, about 59,500 checks on each. New are, among others: every item in both languages with mouse and finger, alone and beside a chest, without the bag changing its height; real double clicks and double taps on "Cook"; every food against what it promises; every dish and building against
+its price, with nothing else changed in the whole house; a kitchen without room; saving in the middle of cooking; all troubles at once on four screen sizes.
+
+**Saves.** The kept saves of all versions load. A game was started with the *exported* 0.6.4, saved, and continued with the exported 0.6.5: same place, same bag, same story, no section lost.
+
+**Performance.** 0.6.4 and 0.6.5 were measured in turns on the same machine, three times each: both between 2.4 and 3.4 ms per frame with 200 zombies. No difference that can be told from chance.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 11) were exported. The game data of both was started on Linux, saved, closed and started again.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. Touch was tested with simulated fingers at phone sizes. The new Mongolian lines need a native speaker.
+
+## 2026-12-29 · Chapter 1, polished
+
+Version 0.6.4. Nothing new to do, but what there is hangs together better. The [audit](CHAPTER_1_POLISH.md) holds every finding, what became of it, and what is left to decide.
+
+![Before and after: stove, work bench, bag beside a cupboard on the phone](screenshots/polish.png)
+
+### Decisions
+
+- **Bugs before comfort.** The worst one could not be seen in any single play: in ten worlds the whole settlement held 0 to 8 pieces of felt and 0 to 3 sheets of metal, and all upgrades together need 6 and 4. The story asks for felt on the walls,
+  and in most worlds that was impossible. More weight in the tables would only have made it rarer. So a table may now hold something certain, beside chance.
+- **The game says what it already knows.** How long the fire lasts, for how many hours there is food, how well the house can be seen: all of it was calculated and nobody was told. Most of this version is words in the right place.
+- **Only who is there notices.** The fire, the door that gives way, the storm that ends: messages come to somebody who is at home and awake. A warning on the other side of the settlement would be magic.
+- **A trap is nobody.** A zombie on the nail board used to know where the brother was, because every wound counted as his. Now it gets up and goes on.
+- **Nothing was added to the numbers of combat.** An idea (strike at those who stand first) was measured in simulated fights and dropped, because it changed nothing.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| The stove closed itself every few seconds when he was freezing | A panel closes on any loss of health, and cold is one | Only blows by somebody count |
+| Whoever waited at home was found twice as often | `HomeWatch` left only the sleeping to `SleepComponent`, but that sends visitors while waiting as well | It asks whether time flies, not why |
+| The bag did not fit beside the big chest | The layout tests knew containers up to 6 wide, the chest has 8 | They know 8 now; what is worn steps aside |
+| On the phone he struck the wall | The nearest zombie was chosen by distance only | It has to be one he can hit |
+| "It lasts until morning", and the stove was out when he got up | Calculated to the minute: it went out in the minute of getting up | A quarter of an hour in reserve. Found by a test that lets the night pass |
+| Reading every note failed in one run out of twelve | Nomin had sat down at the table with the letter, and E rightly spoke to her | The test keeps her in her room |
+| Nomin's test for the morning failed after she had learnt to stay under the blankets | Its stove was full of wood, but nobody had lit it | The test lights it |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| Daily survival | `components/body_temperature_component.gd`, `item_use_component.gd`, `items/properties/*.gd`, 12 files in `data/items/` | Hot food warms; items name their movement |
+| | `game/condition.gd`, `ui/hud/hud.gd`, `need_gauges.gd`, `ui/world_panel.gd` | Supplies at home, the morning, only blows flash and close panels |
+| | `world/climate/weather.gd`, `weather_type.gd`, `data/weather/snowstorm.tres`, `world/heat/heat_source.gd`, `home/home_watch.gd` | The end of a storm, a fire that burns low, weather saved as it is, visitors counted once |
+| | `entities/player/player.gd`, `player.tscn`, `player_animation.gd`, `tools/art/characters.py`, `survivor_hands.py`, `survivor_moves.py`, `assets/prototype/characters/` | Movements for eating, drinking, bandaging |
+| The house | `loot/loot_table.gd`, 7 tables in `data/loot/` | What the house cannot do without is certain |
+| | `home/home.gd`, `home_stove.gd`, `work.gd`, `trap.gd`, `data/heat/home_stove_better.tres` | What is good for what, heating on the stove, traps in game time, the better stove holds more |
+| | `ui/list_panel.gd`, `ui/home/stove_panel.gd`, `work_panel.gd`, `world/props/door.gd`, `door_handle.gd` | Until morning, the state of the house, back after the work, battered doors |
+| The bag | `ui/inventory/inventory_screen.gd`, `.tscn`, `item_grid_view.gd`, `inventory/inventory_grid.gd` | Stack same, sorting, weight, reasons, room on the screen |
+| Combat | `combat/melee_component.gd`, `entities/player/player_strikes.gd`, `entities/zombie/zombie.gd`, two of its states | No blows at walls, traps betray nobody |
+| Nomin | `entities/sister/sister.gd`, `sister_mind.gd`, `sister_activity.gd`, `data/sister/activities.json`, `data/story/lines.json` | Flight, looking at him, blankets, the bottle goes back |
+| Interface | `main/main.gd`, `main/story_teller.gd`, `narrative/story.gd`, `ui/story/talk_panel.gd`, `ui/notices/notices.gd`, `locale/ui.csv`, `story.csv` | Who is told what and when, one thing at a time, tapping through talks |
+| Tests | `tests/run.sh`, `capture.gd`, `film.gd`, 11 suites | See below. The runner starts the longest suites first |
+| Baked again | `world/districts/test_district.tscn` | Same district; only the internal numbers of its parts differ |
+
+### Testing
+
+All 27 suites pass on Godot 4.8 and on 4.7.2, about 57,000 checks on each, 900 more than before. New are, among others: what every world must hold, every upgrade built from it, the stove's forecast checked by letting the night pass, with the wood it asked for and with one piece less, panels while freezing,
+visitors while waiting, a zombie on nails, "stack same" with a cupboard that gets full, layouts with the biggest chest on 8 devices, a danger in the middle of a conversation, every thought in both languages above the open bag.
+
+**Saves.** The kept saves of all versions load. A game was started with the *exported* 0.6.3, saved, and continued with the exported 0.6.4: same place, same bag, same story, no section lost.
+
+**Performance.** 200 zombies: 2.4 ms per frame calm, 2.9 ms all hunting. Unchanged.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 10) were exported. The game data of both was started on Linux, saved, closed and started again.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. Touch was tested with simulated fingers at phone sizes. Nobody has listened to the game or played it for a week of its days. The new Mongolian lines need a native speaker.
+
+
 ## 2026-12-29 · Using things
 
 Version 0.6.3. Whatever the survivor uses, he now uses with his hands: he turns to it, takes the step that is missing, reaches out, and it happens when the hand is there.

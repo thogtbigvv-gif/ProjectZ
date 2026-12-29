@@ -150,6 +150,7 @@ func test_every_recipe() -> void:
 		main.player.inventory.grid.restore([])
 		for grid in main.sister.home.get_stores().grids:
 			grid.restore([])
+		main.stove_panel.close()                 # it came back after the last dish
 		stove.interact(main.player)
 		_do(main.stove_panel, "cook_" + recipe.id)
 		check(not main.player.task.is_busy(), "%s out of nothing" % recipe.id)
@@ -168,6 +169,121 @@ func test_every_recipe() -> void:
 		if not recipe.leaves.is_empty():
 			check(there.count(recipe.leaves) == 1, "%s leaves something" % recipe.id)
 		check(stove.get_minutes_left() < fuel - recipe.fuel_minutes + 1.0, "%s: it takes fire" % recipe.id)
+
+
+## What can be done stands first, and what cannot says why: in the list, beside it and on the button.
+func test_what_can_be_made_and_what_is_missing() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.building.find_children("*", "HomeStove", true, false)[0] as HomeStove
+	_stand_at(main, stove)
+	_empty_stores(main)
+	stove.load_state({fuel = 200.0})
+	stove.ignite(main.player)
+	_fill_stores(main, {&"borts": 1, &"water_bottle": 2, &"firewood": 1})
+	stove.interact(main.player)
+	var panel := main.stove_panel
+	var ids := panel.get_entry_ids()
+	check(ids.find("cook_soup_borts") < ids.find("cook_soup_beef"), "possible before impossible: %s" % [ids])
+	var soup := panel._find("cook_soup_borts")
+	var beef := panel._find("cook_soup_beef")
+	check(not soup.is_dim and soup.note.is_empty() and soup.section == tr("LIST_POSSIBLE") + "  1", "one dish: " + soup.section)
+	check(beef.is_dim and beef.note == tr("COST_MISSING") % tr("ITEM_CANNED_BEEF"), "the other says what is missing: " + beef.note)
+	panel.choose("cook_soup_beef")
+	var button := panel.get_node(^"%Action") as Button
+	check(button.disabled and button.text == tr("LIST_MISSING"), "and so does the button: " + button.text)
+	var lines := beef.lines.filter(func(line: Condition.Line) -> bool: return not line.icon.is_empty())
+	check(lines.size() == 2 and lines[0].icon == &"missing" and lines[0].aside == tr("COST_THERE") % 0 and lines[1].icon == &"check" and lines[1].aside == tr("COST_THERE") % 2, "one of the two is there")
+	panel.choose("cook_soup_borts")
+	check(not button.disabled and button.text == tr("ACTION_COOK"), "this one can be cooked")
+	check(soup.lines[0].text.contains(tr("RECIPE_PORTIONS") % 2), "for how many: " + soup.lines[0].text)
+	check(soup.lines.any(func(line: Condition.Line) -> bool: return line.text == tr("COST_FIRE") % 20), "and what it takes from the fire")
+	# Somebody else is quicker. The panel notices by itself.
+	Stores.around(main.player).take(&"borts")
+	panel._action.pressed.emit()
+	check(not main.player.task.is_busy(), "nothing begins without material")
+	await wait_for(func() -> bool: return button.disabled, 2.0)
+	check(button.disabled and panel._find("cook_soup_borts").is_dim, "and it says so")
+	stove.load_state({fuel = 0.0})
+	panel._refresh()
+	check(panel._find("cook_boortsog").note == tr("COST_MISSING") % tr("ITEM_FLOUR"), "what is missing is said before that there is no fire")
+	_fill_stores(main, {&"borts": 1})
+	panel._refresh()
+	check(panel._find("cook_soup_borts").note == tr("STOVE_NEEDS_FIRE"), "everything there but the fire")
+
+
+## A click too many on "Cook" must not stop the cooking and swing a weapon through the kitchen.
+func test_a_double_click_cooks_once() -> void:
+	var main := await start_story()
+	await remove_zombies(main)
+	var stove := main.sister.home.building.find_children("*", "HomeStove", true, false)[0] as HomeStove
+	_stand_at(main, stove)
+	await seconds(0.1)
+	for is_touch: bool in [false, true]:
+		main.set_touch_mode(is_touch)
+		_empty_stores(main)
+		_fill_stores(main, {&"borts": 2, &"water_bottle": 2})
+		stove.load_state({fuel = 200.0})
+		stove.ignite(main.player)
+		await get_tree().process_frame
+		stove.interact(main.player)
+		main.stove_panel.choose("cook_soup_borts")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var button := main.stove_panel.get_node(^"%Action") as Button
+		var at := button.get_global_rect().get_center()
+		for i in 3:
+			if is_touch:
+				touch(0, at, true)
+				touch(0, at, false)
+				if i > 0:                    # where the thumb is just now
+					main.player.try_attack()
+			else:
+				_mouse(get_viewport().get_stretch_transform() * at, true, i == 1)
+				_mouse(get_viewport().get_stretch_transform() * at, false, false)
+			await seconds(0.1)
+		check(main.player.task.is_busy() and main.player.state == Player.State.MOVE, "touch %s: still cooking" % is_touch)
+		await wait_for(func() -> bool: return not main.player.task.is_busy(), 8.0)
+		check(Stores.around(main.player).count(&"hot_soup") == 2, "one pot: %d" % Stores.around(main.player).count(&"hot_soup"))
+		check(Stores.around(main.player).count(&"borts") == 1 and Stores.around(main.player).count(&"water_bottle") == 1 and Stores.around(main.player).count(&"empty_bottle") == 1, "paid for once")
+		main.stove_panel.close()
+		await seconds(0.5)
+		check(main.player.try_attack(), "afterwards he can strike again")
+		await wait_for(func() -> bool: return main.player.state == Player.State.MOVE, 3.0)
+		await seconds(0.3)
+	main.set_touch_mode(false)
+
+
+## Unless somebody is after him: then every click counts.
+func test_a_second_click_in_danger_is_a_blow() -> void:
+	var main := await start_story()
+	await remove_zombies(main)
+	main.player.ignore_second_click()
+	check(not main.player.try_attack(), "no danger, no blow")
+	await seconds(0.5)
+	var zombie := main.spawn_zombie(main.player.global_position + Vector2(60, 0), ZombieConfig.find(&"walker"))
+	zombie.set_physics_process(false)
+	zombie.change_state(&"chase")
+	main.player.ignore_second_click()
+	check(main.player.try_attack(), "hunted, he strikes")
+
+
+func test_what_is_gone_when_the_work_is_done() -> void:
+	var main := await start_story()
+	await remove_zombies(main)
+	var stove := main.sister.home.building.find_children("*", "HomeStove", true, false)[0] as HomeStove
+	_stand_at(main, stove)
+	_empty_stores(main)
+	_fill_stores(main, {&"borts": 1, &"water_bottle": 1})
+	stove.load_state({fuel = 200.0})
+	stove.ignite(main.player)
+	stove.interact(main.player)
+	_do(main.stove_panel, "cook_soup_borts")
+	await seconds(0.3)
+	Stores.around(main.player).take(&"borts")
+	main.notices.clear()
+	await wait_for(func() -> bool: return not main.player.task.is_busy(), 8.0)
+	check(main.notices.get_toast() == tr("NOTICE_WORK_NO_MATERIAL"), "he says so: " + main.notices.get_toast())
+	check(Stores.around(main.player).count(&"water_bottle") == 1 and Stores.around(main.player).count(&"hot_soup") == 0, "nothing taken, nothing made")
 
 
 func test_whoever_is_interrupted_has_lost_nothing() -> void:
@@ -224,6 +340,7 @@ func test_everything_can_be_built() -> void:
 			for id in upgrade.costs:
 				check(Stores.around(main.player).count(id) == 0, "%s: %s is used up" % [upgrade.id, id])
 			main.player.health.current = 100.0
+	main.work_panel.close()
 	toolbox.interact(main.player)
 	_do(main.work_panel, "build_door")
 	check(not main.player.task.is_busy(), "once is enough")
@@ -458,6 +575,211 @@ func test_nobody_haunts_an_empty_street() -> void:
 
 
 # --- words and screens ------------------------------------------------------------------------------
+
+func _empty_stores(main: Main) -> void:
+	for grid in Stores.around(main.player).grids:
+		grid.load_array([])
+
+
+func _mouse(at: Vector2, down: bool, is_double: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = at
+	event.global_position = at
+	event.pressed = down
+	event.double_click = is_double
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _fill_stores(main: Main, what: Dictionary) -> void:
+	for id: StringName in what:
+		for _i in what[id]:
+			check(Stores.around(main.player).put(ItemDatabase.make(id)), "room for %s" % id)
+
+
+## Three broken windows: one walk to the bench, three times the same button.
+func test_work_goes_on_until_it_is_done() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	var toolbox := home.building.find_children("*", "Toolbox", true, false)[0] as Toolbox
+	_stand_at(main, toolbox)
+	_fill_stores(main, {&"wooden_plank": 3, &"nails": 3})
+	for i in 3:
+		home.get_windows()[i].receive_hit(100.0, main.player)
+	toolbox.interact(main.player)
+	check(main.work_panel.get_state_text().contains(tr("WORK_WINDOWS") % [home.get_windows().size(), 0, 3]), "how the house holds: " + main.work_panel.get_state_text())
+	for left: int in [2, 1, 0]:
+		_do(main.work_panel, "window")
+		check(not main.work_panel.is_open() and main.player.task.is_busy(), "he works")
+		await seconds(4.3)
+		check(home.get_windows().filter(func(window: WindowPane) -> bool: return window.is_broken).size() == left, "%d to go" % left)
+		check(main.work_panel.is_open(), "and is back at the bench")
+		check(main.notices.get_toast() == tr("NOTICE_WORK_DONE") % tr("WORK_BOARD_WINDOW"), "he is told: " + main.notices.get_toast())
+	check(not main.work_panel.get_entry_ids().has("window"), "nothing left of it")
+	_fill_stores(main, {&"wooden_plank": 1, &"nails": 1})
+	home.get_front_door().receive_hit(20.0, main.player)
+	main.work_panel._refresh()
+	_do(main.work_panel, main.work_panel.get_entry_ids()[0])
+	await seconds(1.0)
+	main.player.receive_hit(1.0, null)
+	await seconds(6.0)
+	check(not main.work_panel.is_open(), "whoever is interrupted is not dragged back")
+
+
+func test_what_things_are_good_for() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	check(home.get_uses(&"felt").has(tr("UPGRADE_BEDS")) and home.get_uses(&"felt").has(tr("UPGRADE_INSULATION")), "felt: %s" % home.get_uses(&"felt"))
+	_build(home, &"insulation")
+	check(not home.get_uses(&"felt").has(tr("UPGRADE_INSULATION")), "that is done")
+	check(not home.get_uses(&"flour").is_empty() and home.get_uses(&"wooden_plank").has(tr("WORK_REPAIRS")), "food and planks too")
+	check(home.get_uses(&"hammer").is_empty(), "nothing is made from a hammer")
+	main.player.inventory.load_dict({})
+	main.player.inventory.grid.add(ItemDatabase.make(&"felt"))
+	main.inventory_screen.open()
+	main.inventory_screen.call(&"_select", main.player.inventory.grid.stacks[0], main.player.inventory.grid)
+	var text := (main.inventory_screen.get_node(^"%ItemText") as Label).text
+	check(text.contains(tr("ITEM_GOOD_FOR") % tr("UPGRADE_BEDS")), "one can read it: " + text)
+
+
+func test_the_stove_says_whether_it_lasts() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	_stand_at(main, stove)
+	main.clock.minutes = 20.0 * 60.0
+	stove.fuel_minutes = 5.0 * 60.0
+	stove.interact(main.player)
+	check(main.stove_panel.get_state_text().contains(tr("STOVE_NOT_UNTIL_MORNING") % 5), "seven hours and a bit, five logs of ninety minutes: " + main.stove_panel.get_state_text())
+	stove.fuel_minutes = 12.4 * 60.0
+	main.stove_panel._refresh()
+	check(main.stove_panel.get_state_text().contains(tr("STOVE_UNTIL_MORNING")), "now it does")
+	main.clock.minutes = 36.0 * 60.0
+	main.stove_panel._refresh()
+	check(not main.stove_panel.get_state_text().contains(tr("STOVE_UNTIL_MORNING")), "at noon nobody asks")
+	stove.type = load(Home.BETTER_STOVE)
+	check(stove.type.capacity_minutes > (load("res://data/heat/home_stove.tres") as HeatSourceType).capacity_minutes, "the better one has the room it promises")
+
+
+## It names the pieces that are missing. With them it burns in the morning, with one less it does not.
+func test_the_stove_keeps_its_word() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	var piece := (ItemDatabase.get_item(&"firewood").find(FuelProperties) as FuelProperties).minutes
+	_stand_at(main, stove)
+	for less: int in [0, 1]:
+		main.clock.minutes = 21.0 * 60.0
+		stove.fuel_minutes = 5.0 * 60.0
+		stove.ignite()
+		stove.interact(main.player)
+		var missing := range(1, 9).filter(func(number: int) -> bool: return main.stove_panel.get_state_text().contains(tr("STOVE_NOT_UNTIL_MORNING") % number))
+		check(missing.size() == 1, "it names a number: " + main.stove_panel.get_state_text())
+		main.stove_panel.close()
+		stove.fuel_minutes += piece * (missing[0] - less)
+		main.clock.advance(main.player.sleep.get_minutes_until_morning())
+		check(stove.is_burning == (less == 0), "%d of %d pieces: burning in the morning: %s" % [missing[0] - less, missing[0], stove.is_burning])
+
+
+func test_snow_and_frozen_food_on_the_stove() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	_stand_at(main, stove)
+	stove.add_fuel(200.0)
+	main.player.inventory.load_dict({})
+	for grid in main.sister.home.get_stores().grids:
+		grid.restore([])
+	stove.interact(main.player)
+	check(not main.stove_panel.get_entry_ids().any(func(id: String) -> bool: return id.begins_with("heat_")), "nothing to melt")
+	_fill_stores(main, {&"snow_bottle": 2, &"frozen_buuz": 1})
+	main.stove_panel._refresh()
+	for pair: Array in [["heat_snow_bottle", &"water_bottle"], ["heat_snow_bottle", &"water_bottle"], ["heat_frozen_buuz", &"buuz"]]:
+		var before := Stores.around(main.player).count(pair[1])
+		var fuel := stove.fuel_minutes
+		_do(main.stove_panel, pair[0])
+		await wait_for(func() -> bool: return not main.player.task.is_busy(), 15.0)
+		await seconds(0.1)
+		check(Stores.around(main.player).count(pair[1]) == before + 1, "%s: done" % pair[0])
+		check(stove.fuel_minutes < fuel - 5.0, "it takes fire")
+	check(Stores.around(main.player).count(&"snow_bottle") == 0, "all melted")
+
+
+## Nails in the snow say nothing about who put them there, and stand still with the world.
+func test_nails_give_nobody_away() -> void:
+	var main := await start_story()
+	_build(main.sister.home, &"nails")
+	await seconds(0.1)
+	var trap := get_tree().get_first_node_in_group(&"traps") as Trap
+	put(main.player, Vector2(6.6, 11.0))
+	var zombie := main.spawn_zombie(trap.global_position, load(WALKER))
+	await seconds(0.3)
+	check(zombie.health.current < zombie.health.maximum, "it stepped on them")
+	check(not zombie.perception.is_sure and not zombie.perception.has_lead, "and knows nothing of him")
+	await wait_for(func() -> bool: return zombie.state_id not in [&"down", &"stagger"], 8.0)
+	check(zombie.state_id in [&"idle", &"roam"], "it goes on as before: %s" % zombie.state_id)
+	zombie.receive_hit(1.0, Vector2.ZERO, 0.2, main.player)
+	check(zombie.perception.is_sure and zombie.state_id not in [&"idle", &"roam"], "a blow is something else")
+
+
+func test_a_door_that_gives_way() -> void:
+	var main := await start_story()
+	var door := main.sister.home.get_front_door()
+	door.set_open(false)
+	check(door._interactable.get_subject().is_empty(), "nothing to say about a whole door")
+	var zombie := main.spawn_zombie(Iso.tile_to_screen(Vector2(30.0, 20.5)), load(WALKER))
+	main.notices.clear()
+	door.receive_hit(door.health.maximum * 0.5, zombie)
+	check(door._interactable.get_subject() == tr("DOOR_BATTERED") and main.notices.get_toast().is_empty(), "battered")
+	door.receive_hit(door.health.maximum * 0.3, zombie)
+	check(main.notices.get_toast() == tr("NOTICE_DOOR_FAILING") % tr("DOOR_FRONT"), "a warning in time: " + main.notices.get_toast())
+	door.receive_hit(1000.0, zombie)
+	check(main.notices.get_toast() == tr("NOTICE_DOOR_BROKEN") % tr("DOOR_FRONT"), "and when it is too late")
+	door.repair()
+	main.notices.clear()
+	put(main.player, Vector2(20.0, 20.5))
+	door.receive_hit(1000.0, zombie)
+	check(main.notices.get_toast().is_empty(), "far away nobody hears it")
+
+
+func test_the_fire_is_missed() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	var said: Array[String] = []
+	main.story.remarked.connect(func(_who: StringName, key: String) -> void: said.append(key))
+	stove.fuel_minutes = (HeatSource.LOW_MINUTES + 0.6) * stove.type.burn_rate
+	await wait_for(func() -> bool: return stove.get_minutes_left() < HeatSource.LOW_MINUTES - 2.0, 20.0)
+	check(said.filter(func(key: String) -> bool: return key.begins_with("HER_FIRE_LOW")).size() == 1, "she says it, once: %s" % [said])
+	stove.fuel_minutes = 0.3
+	await wait_for(func() -> bool: return not stove.is_burning, 5.0)
+	check(main.notices.get_toast() == tr("NOTICE_FIRE_OUT"), "it is out")
+	main.notices.clear()
+	put(main.player, Vector2(20.0, 20.5))
+	stove.add_fuel(5.0)
+	stove.ignite()
+	stove.fuel_minutes = 0.3
+	await wait_for(func() -> bool: return not stove.is_burning, 5.0)
+	check(main.notices.get_toast() != tr("NOTICE_FIRE_OUT"), "far away nobody knows")
+
+
+## SleepComponent lets them come while he sleeps or waits: nobody comes twice.
+func test_waiting_at_home_draws_no_more_visitors() -> void:
+	var main := await start_story()
+	for i in 8:
+		main.spawn_zombie(Iso.tile_to_screen(Vector2(30.0 + i, 20.5)), load(WALKER), StringName("far%d" % i))
+	main.clock.minutes = 22.0 * 60.0
+	var visits := [0]
+	main.home_watch.visited.connect(func(_zombie: Zombie) -> void: visits[0] += 1)
+	main.player.sleep.mode = SleepComponent.Mode.WAIT
+	main.player.sleep.set_physics_process(false)
+	for _i in 20000:
+		main.home_watch._on_ticked()
+	check(visits[0] == 0, "not while he waits: %d" % visits[0])
+	main.player.sleep.mode = SleepComponent.Mode.NONE
+	for _i in 20000:
+		if visits[0] == 0:
+			main.home_watch._on_ticked()
+	check(visits[0] > 0, "but otherwise: %d" % visits[0])
+	main.player.sleep.set_physics_process(true)
+
 
 func test_everything_has_words() -> void:
 	for locale: String in ["en", "mn"]:

@@ -13,7 +13,9 @@ const HURT_FROM := 45.0
 const HURT_TO := 8.0
 const HURT_MOST := 0.7
 const HIT_SECONDS := 0.7
-## So many troubles are named at most.
+## How much of that hunger and cold show, which hurt from inside.
+const PANG := 0.35
+## So many troubles are named at most. The last row says how many more there are.
 const MOST_ALERTS := 4
 const ALERT_SECONDS := 0.25
 ## A hunter closer than this means a fight.
@@ -55,7 +57,7 @@ var _alert_left := 0.0
 
 func _ready() -> void:
 	for _i in MOST_ALERTS:
-		_alert_rows.add_child(Label.new())
+		_alert_rows.add_child(ReportLine.new())
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
@@ -67,7 +69,7 @@ func bind(player: Player) -> void:
 	_stamina.reset(player.stamina.current / player.stamina.maximum)
 	_needs.reset(player)
 	player.health.changed.connect(_health.set_value)
-	player.health.damaged.connect(func(_amount: float, _source: Node2D) -> void: _hit = 1.0)
+	player.health.damaged.connect(func(_amount: float, source: Node2D) -> void: _hit = maxf(_hit, 1.0 if source != null else PANG))
 	player.stamina.changed.connect(_stamina.set_value)
 	player.stamina.refused.connect(_stamina.blink)
 	player.inventory.equipment_changed.connect(func(slot: ItemDefinition.Slot) -> void:
@@ -173,11 +175,12 @@ func _show_alerts() -> void:
 		lines.insert(1 if not lines.is_empty() and lines[0].level == Condition.Level.DANGER else 0, about_her)
 	_alerts.visible = not lines.is_empty() and _player.is_alive()
 	for i in MOST_ALERTS:
-		var label := _alert_rows.get_child(i) as Label
-		label.visible = i < lines.size()
-		if label.visible:
-			label.text = lines[i].text
-			label.modulate = UiStyle.color_of(lines[i].level)
+		var row := _alert_rows.get_child(i) as ReportLine
+		row.visible = i < lines.size()
+		if row.visible:
+			if i == MOST_ALERTS - 1 and lines.size() > MOST_ALERTS:
+				lines[i].aside = "+%d" % (lines.size() - MOST_ALERTS)
+			row.show_line(lines[i], ReportLine.ONE_ROW)
 
 
 ## On a phone a panel may need the place where words stand. Half a word helps nobody.

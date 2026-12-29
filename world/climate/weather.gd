@@ -7,6 +7,8 @@ extends Node
 ## of `type`.
 
 signal changed(type: WeatherType)
+## Something else begins, and this is over.
+signal passed(type: WeatherType)
 
 ## Game minutes until a new spell has fully arrived.
 const BLEND_MINUTES := 25.0
@@ -54,6 +56,8 @@ static func find(node: Node) -> Weather:
 
 
 func set_type(new_type: WeatherType, hours: float, at_once := false) -> void:
+	if new_type != type:
+		passed.emit(type)
 	type = new_type
 	minutes_left = hours * 60.0
 	_blend(1.0 if at_once else 0.0)
@@ -61,7 +65,8 @@ func set_type(new_type: WeatherType, hours: float, at_once := false) -> void:
 
 
 func save_state() -> Dictionary:
-	return {type = String(type.id), minutes_left = snappedf(minutes_left, 0.01), spell = _spell}
+	return {type = String(type.id), minutes_left = snappedf(minutes_left, 0.01), spell = _spell,
+		now = [wind, snowfall, sight, noise_carry, _offset].map(func(value: float) -> float: return snappedf(value, 0.001)), tint = tint.to_html(false)}
 
 
 ## An empty state is the start of a new game.
@@ -70,6 +75,15 @@ func load_state(state: Dictionary) -> void:
 	type = WeatherType.find(StringName(state.get("type", first_type.id)))
 	minutes_left = state.get("minutes_left", first_hours * 60.0)
 	_blend(1.0)
+	var now: Array = state.get("now", [])                # not in saves from before 0.6.4
+	if now.size() == 5:
+		wind = now[0]
+		snowfall = now[1]
+		sight = now[2]
+		noise_carry = now[3]
+		_offset = now[4]
+		tint = Color.from_string(state.get("tint", ""), type.tint)
+		_blend(0.0)
 
 
 func _on_ticked() -> void:

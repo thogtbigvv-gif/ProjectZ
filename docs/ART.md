@@ -61,12 +61,15 @@ python3 tools/art/characters.py assets/prototype/characters --pack survivor
 | to_peer, peer | 2, 8 | close to a window |
 | to_pry, pry | 2, 8 | the crowbar in a door |
 | to_work, work | 2, 8 | building and repairing |
+| to_eat, eat; to_drink, drink; to_treat, treat | 2, 8; 2, 8; 2, 6 | food, drink, a wound on the forearm. What he holds is not drawn |
+| use_low | 8 | eating and drinking while crouched; `to_kneel` leads into it |
 | to_sit, sit; to_lie, lie | 3, 4; 3, 4 | resting. The code moves the picture onto the seat (`RestSpot`) |
 
 - **Steps:** a foot comes down in the first frame of a cycle (right) and in the middle (left). `stride` in `sheet.json` says how many metres one cycle covers. If yours covers more
   or less, change the number, or the feet will slide.
 - **Blows:** `hit` in `sheet.json` says which frame lands. The game shows it in the moment of the hit.
 - **Gestures:** `hit` also says in which frame of a gesture the hand is there; the door moves in that moment. `to_*` leads into a pose, and backwards out of it.
+- **Items choose their movement:** `posture` in `UsableProperties` names it (`eat`, `drink`, `treat`, `kneel`, `work` ...).
 - `tools/art/survivor_moves.py` holds the poses: where hips, hands and feet are, and `survivor_hands.py` those for using things. Knees and elbows follow.
   `tests/film.tscn` films them in the game.
 
@@ -98,6 +101,11 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 - `audio/*.wav`: `<event>_<number>.wav`. A `.tres` in `data/sounds/` lists the variants of an event.
 
 - `items/*.png`: 32x32 px per grid cell, so a 1x3 weapon is 32x96. The file name is the item ID.
+
+## Interface icons
+
+`ui/stat_*.png`: white, 7x7, transparent around. The game tints them (`Mark`) and doubles them on the phone, so a replacement has to stay white and of whole pixels.
+One icon stands for one thing everywhere: gauges and troubles (`health stamina food water warmth rest bag shield eye child`), kinds of items (`food medical weapon tool clothing bag material toy`), and `check missing sort close`.
 
 ## Commands
 

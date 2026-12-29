@@ -14,6 +14,7 @@ var inventory: InventoryComponent
 var is_selected := false
 
 var _hover := false
+var _dragged: ItemStack
 
 
 func _ready() -> void:
@@ -39,6 +40,8 @@ func _get_drag_data(at: Vector2) -> Variant:
 	var stack := get_worn()
 	if stack == null:
 		return null
+	_dragged = stack
+	queue_redraw()
 	var size_px := ItemPainter.cells_to_px(stack.item.grid_size)
 	return ItemDrag.begin(self, stack, null, (at - _place(stack)).clamp(Vector2.ZERO, size_px))
 
@@ -57,10 +60,14 @@ func _drop_data(_at: Vector2, data: Variant) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END:
 		_set_hover(false)
+		_dragged = null
+		queue_redraw()
 
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), UiStyle.WELL)
+	if is_selected:
+		draw_rect(Rect2(Vector2.ZERO, size), ItemGridView.CHOSEN)
 	draw_rect(Rect2(Vector2(0.5, 0.5), size - Vector2.ONE), UiStyle.TEXT if is_selected else UiStyle.LINE, false, 1.0)
 	if _hover:
 		draw_rect(Rect2(Vector2.ZERO, size), ItemGridView.GOOD)
@@ -68,7 +75,7 @@ func _draw() -> void:
 	if stack != null:
 		var was := stack.rotated
 		stack.rotated = false           # worn things are always shown upright
-		ItemPainter.draw_stack(self, stack, _place(stack))
+		ItemPainter.draw_stack(self, stack, _place(stack), Color(1, 1, 1, ItemGridView.TAKEN if stack == _dragged else 1.0))
 		stack.rotated = was
 		return
 	var font := get_theme_font(&"font", &"Label")

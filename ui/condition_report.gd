@@ -2,6 +2,9 @@ class_name ConditionReport
 extends VBoxContainer
 ## The state of the survivor in whole sentences, the most urgent first. See Condition.
 
+## So many rows of text at most, or 0 for as many as it takes. The last statements go first.
+var most_rows := 0
+
 
 func show_state(player: Player) -> void:
 	show_lines(Condition.get_report(player))
@@ -14,13 +17,10 @@ func show_summary(player: Player) -> void:
 
 func show_lines(lines: Array[Condition.Line]) -> void:
 	while get_child_count() < lines.size():
-		var label := Label.new()
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		add_child(label)
+		add_child(ReportLine.new())
+	var left := most_rows
 	for i in get_child_count():
-		var label := get_child(i) as Label
-		label.visible = i < lines.size()
-		if label.visible:
-			label.size.x = maxf(size.x, custom_minimum_size.x)      # or it breaks after every letter at first
-			label.text = lines[i].text
-			label.modulate = UiStyle.DIM if lines[i].level == Condition.Level.FINE else UiStyle.color_of(lines[i].level)
+		var row := get_child(i) as ReportLine
+		row.visible = i < lines.size() and (most_rows == 0 or left > 0)
+		if row.visible:
+			left -= row.show_line(lines[i], maxf(size.x, custom_minimum_size.x), left)

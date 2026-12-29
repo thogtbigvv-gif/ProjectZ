@@ -37,7 +37,7 @@ func physics(delta: float) -> void:
 	push = push.move_toward(Vector2.ZERO, 7.0 * delta)
 	zombie.move_on_ground(push, delta)
 	if time >= zombie.config.down_time:
-		zombie.change_state(&"chase" if zombie.perception.has_lead else &"idle")
+		zombie.recover()
 	elif time >= zombie.config.down_time - GET_UP_SECONDS:
 		if not _is_rising:
 			_is_rising = true

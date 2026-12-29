@@ -13,6 +13,7 @@ health = 14.0
 use_seconds = 2.0
 action_key = "ACTION_APPLY"
 use_sound = &"bandage"
+posture = &"treat"
 
 [resource]
 script = ExtResource("1")

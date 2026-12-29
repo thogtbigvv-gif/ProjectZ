@@ -59,6 +59,8 @@ const SHOTS := {
 	downed = {tile = Vector2(12.0, 13.4), stage = "downed"},
 	trouble = {tile = Vector2(20.0, 20.5), hour = 16.4, stage = "trouble"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
+	unpack = {tile = Vector2(50.2, 31.0), stage = "unpack"},
+	unpack_kit = {tile = Vector2(50.2, 31.0), stage = "unpack_kit"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	summary = {tile = Vector2(20.0, 20.0), hour = 15.2, stage = "summary"},
 	title = {tile = Vector2(20.0, 20.0), stage = "title"},
@@ -86,9 +88,12 @@ const SHOTS := {
 	home_stove = {tile = Vector2(46.9, 31.2), stage = "home_stove"},
 	stove_cook = {tile = Vector2(46.9, 31.2), stage = "stove_cook"},
 	work = {tile = Vector2(50.2, 31.0), stage = "work"},
+	house = {tile = Vector2(50.2, 31.0), stage = "house"},
+	working = {tile = Vector2(50.2, 31.0), stage = "working"},
 	built = {tile = Vector2(52.6, 32.6), stage = "built"},
 	improved = {tile = Vector2(46.6, 31.6), stage = "built"},
 	card = {tile = Vector2(46.6, 31.6), stage = "card"},
+	morning = {tile = Vector2(46.6, 31.6), hour = 32.6, stage = "morning"},
 	mind = {tile = Vector2(46.6, 31.6), stage = "mind"},
 	searching = {tile = Vector2(3.4, 5.0), look = Vector2(1, -1), stage = "use"},
 	looking_out = {tile = Vector2(10.5, 4.7), look = Vector2(1, -1), stage = "use"},
@@ -208,11 +213,17 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.stove_opened.emit(main.sister.home.get_stove())
 			if stage == "stove_cook":
 				main.stove_panel.press("cook_soup_borts")
-		"work":
+		"work", "house", "working":
 			for id: StringName in [&"wooden_plank", &"nails", &"felt", &"sheet_metal"]:
 				main.player.inventory.grid.add(ItemDatabase.make(id))
 			main.player.toolbox_opened.emit(main.sister.home.building.find_children("*", "Toolbox", true, false)[0])
-			main.work_panel.press("build_door")
+			if stage != "house":
+				main.work_panel.press("build_door" if stage == "work" else "build_insulation")
+			if stage == "working":
+				for _i in 3:
+					main.player.inventory.grid.add(ItemDatabase.make(&"felt"))
+				main.work_panel._refresh()
+				main.work_panel._act()
 		"built":
 			for upgrade in Home.get_upgrades():
 				for _level in upgrade.levels:
@@ -220,6 +231,9 @@ func _stage(main: Main, stage: String) -> void:
 		"card":
 			main.story.card_wanted.emit("CHAPTER_2", StoryBook.find_chapter(2).pages)
 			await get_tree().create_timer(1.0).timeout
+		"morning":
+			main.speech.clear()
+			await _frames(20)
 		"mind":
 			main.story.look(5.0)
 			main.set_paused(true)
@@ -319,6 +333,16 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(30)
 		"freezing":
 			main.player.body_temperature.set_value(32.4)
+			await _frames(30)
+		"unpack", "unpack_kit":
+			main.player.inventory.load_dict({})
+			_fill_bag(main.player.inventory)
+			var chest := InventoryGrid.new(8, 6, 120.0)
+			for id: StringName in [&"nails", &"wooden_plank", &"canned_beef", &"firewood", &"rag"]:
+				chest.add(ItemDatabase.make(id, 3))
+			main.player.inventory.grid.add(ItemDatabase.make(&"nails" if stage == "unpack" else &"first_aid_kit", 3))
+			main.inventory_screen.open(chest, "CONTAINER_BIG_CHEST")
+			main.inventory_screen.call(&"_select", main.player.inventory.grid.stacks[-1], main.player.inventory.grid)
 			await _frames(30)
 		"inventory", "container":
 			_fill_bag(main.player.inventory)

@@ -125,10 +125,35 @@ Another small one: what the survivor uses, he uses with his hands.
 - Doors swing in the moment the hand arrives. Signs fade in, say why something cannot be used now, and the thing brightens.
 - Rules, loot, saves and controls are as they were.
 
+## 0.6.4, chapter 1 polished: done
+
+After the [audit](CHAPTER_1_POLISH.md). No new mechanics, items, places, enemies or story. The save format is the same.
+
+- **The day hangs together:** hot food warms, the morning tells how things stand, the stove how long it lasts, Nomin that it goes out, and supplies at home count for two.
+- **The house can really be built:** felt and metal are to be found in every world. The bench tells what is damaged and how visible the house is, comes back after each piece of work, and doors tell before they give way.
+- **The bag:** what material is good for, put away with its kind, sorted cupboards, a reason when something does not fit, and nothing sticks out of the screen.
+- **Eating, drinking and bandaging** have movements.
+- **Fighting:** nails do not betray him any more, and without a cursor he does not strike at somebody behind a wall.
+- **Nomin** runs from danger in the middle of a sentence, looks at her brother, and goes under the blankets when the fire is out.
+- **Interface:** finished thoughts are told, a tap anywhere reads on, one thing at a time.
+
+**Not in it, and to be decided:** a limit of seven days and an approaching horde. See the questions at the end of the [audit](CHAPTER_1_POLISH.md#questions).
+
+## 0.6.5, bag, crafting and HUD polished: done
+
+After a second [audit](CHAPTER_1_POLISH_2.md). No new mechanics, items, recipes or numbers. The save format is the same.
+
+- **The bag:** kinds of things can be told apart, the load has a bar, texts can be read on the phone, nothing moves under the finger, and what would be wasted is said beforehand.
+- **Cooking and building:** what is possible stands first, what is missing is named, the price says how much is at hand, and a double click cooks once.
+- **The HUD:** words and gauges share their icons, the cold is never hidden by being out of breath, and what is deadly glows.
+- **One truth:** a new suite holds bag, body, screens and saves together.
+
 ## Known gaps
 
 - **Cupboards and fridges do not open.** The hands move, the doors of the furniture do not: that needs a second picture of each of them.
-- Eating, drinking and bandaging have no movement yet. He holds nothing in his hand while he picks something up, reads or bandages.
+- He holds nothing in his hand while he eats, drinks, bandages, reads or picks something up: that needs a picture of every item in 8 directions.
+- Zombies break doors and never windows, boarded or not. Boards are against light, cold and being found.
+- The upgrades that need most metal still depend on luck: in about one world out of eight not everything can be built.
 - Beside Nomin he kneels, for comforting as well as for tucking her in. There is no picture of the two in each other's arms.
 - A door seen from the edge shows its half open leaf as a thin strip. Drawn doors have one picture on the way, no more.
 - Windows show what is there in one short remark. There is no view of its own behind the glass.
@@ -153,7 +178,6 @@ Another small one: what the survivor uses, he uses with his hands.
 - The flashlight needs no batteries. Lights cast no shadows and shine through the walls between rooms.
 - Nobody can climb through a broken window. Only the windows and doors of the family house can be repaired or boarded up.
 - Cold does nothing to zombies. A fire attracts them only at the family house.
-- A game saved while the weather is changing continues with the new weather fully there.
 - Quitting in the middle of a sound, such as a burning stove, writes a "resources still in use" line to the log. It has no effect.
 - Zombies and loot do not come back. Zombies drift through the district, but a cleared one stays empty, and then every night is safe.
 - Worn clothes and bags are not drawn on the survivor. Weapons and the flashlight are.
@@ -166,6 +190,7 @@ Another small one: what the survivor uses, he uses with his hands.
 
 ## Recommended next
 
+0. **Decide what chapter 1 is:** as it stands, or seven days that end with a horde. That would be the next larger step, and everything that prepares for it exists.
 1. **Play it on two or three real Android phones and a Windows PC,** with sound. Tune volumes, button sizes, fight timing, the weight of walking (`PlayerConfig`), the speed of the cold
    and the frame rate, above all in a snowstorm. Watch somebody who has never seen the game: do they find Nomin, the stove and the bench without help, and do they care?
 2. **Have the Mongolian read by a native speaker,** now that there is a story in it: how a brother and a sister really talk.

@@ -7,3 +7,5 @@ extends ItemProperties
 ## Translation key of the button and the progress text.
 @export var action_key := "ACTION_USE"
 @export var use_sound: StringName = &"rustle"
+## What the body does meanwhile: one of PlayerAnimation.LEADS.
+@export var posture: StringName = &"work"

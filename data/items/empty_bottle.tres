@@ -9,6 +9,7 @@
 script = ExtResource("5")
 use_seconds = 2.5
 action_key = "ACTION_FILL_SNOW"
+posture = &"search_low"
 becomes = &"snow_bottle"
 place = 0
 

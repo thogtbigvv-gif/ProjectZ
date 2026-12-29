@@ -191,6 +191,7 @@ func test_she_sleeps_at_night() -> void:
 	await _until_doing(sister, &"sleep")
 	check(sister.needs.is_asleep and sister.get_pose() == &"sleep", "in bed")
 	sister.home.get_stove().add_fuel(600.0)
+	sister.home.get_stove().ignite()                 # in a cold house she would stay in bed
 	await _pass(main, 6.0 * 60.0)
 	sister.needs.satiety = 90.0
 	check(sister.needs.is_asleep and sister.needs.energy > 90.0, "still asleep at four, rested: %.0f" % sister.needs.energy)
@@ -277,6 +278,73 @@ func test_talking_to_her() -> void:
 	await seconds(0.2)
 	check(sister.mind.phase != SisterMind.Phase.HELD, "she goes on")
 	check(sister.mind.activity != null and sister.mind.activity.id == &"read", "with what she was doing")
+
+
+## While somebody spoke to her she stood where she was, whatever came through the door.
+func test_danger_ends_a_talk() -> void:
+	var main := await start_story()
+	var sister := main.sister
+	for is_talking: bool in [false, true]:
+		sister.needs.fear = 20.0
+		sister.mind.begin(&"sit", 60.0)
+		await _until_doing(sister, &"sit")
+		await _face(main, sister)
+		main.sister_panel.open(sister)
+		if is_talking:
+			main.sister_panel.press("talk")
+		var panel: WorldPanel = main.talk_panel if is_talking else main.sister_panel
+		check(panel.is_open() and sister.mind.phase == SisterMind.Phase.HELD, "they talk")
+		sister.senses.set("_until_startled", 0.0)
+		sister.senses.has_intruder = false
+		var intruder := main.spawn_zombie(sister.home.get_front_door().get_centre() + Iso.to_screen(Vector2(-1.2, 0)), load("res://entities/zombie/walker.tres"))
+		intruder.set_physics_process(false)
+		check(sister.home.is_inside(intruder.global_position), "it is in the house")
+		sister.senses.look_around(0.5)
+		check(not panel.is_open(), "nobody goes on talking")
+		await _until_doing(sister, &"hide")
+		check(sister.get_pose() == &"hide", "she hides")
+		intruder.free()
+
+
+func test_she_turns_to_him() -> void:
+	var main := await start_story()
+	var sister := main.sister
+	sister.needs.is_paused = true
+	sister.mind.call(&"_begin_at", &"wander", 60.0, ActivitySpot.find_all(sister.home.building, &"rug")[0])      # in the middle of the room
+	await _until_doing(sister, &"wander")
+	for side: Vector2 in [Vector2(1.0, 0.2), Vector2(-1.0, -0.3), Vector2(0.3, 1.0)]:
+		main.player.global_position = sister.global_position + Iso.to_screen(side)
+		main.player.reset_physics_interpolation()
+		await seconds(SisterMind.THINK_SECONDS + 0.2)
+		var towards := Facing.from_ground(Iso.direction(sister.global_position, main.player.global_position), sister.facing)
+		check(sister.facing == towards and sister.animator.animation.ends_with("_" + Facing.SUFFIXES[towards]), "she looks at him: %s" % sister.animator.animation)
+	var before := sister.facing
+	main.player.global_position = sister.global_position + Iso.to_screen(Vector2(-6.0, 6.0))
+	await seconds(SisterMind.THINK_SECONDS + 0.2)
+	check(sister.facing == before, "not through half the house")
+	sister.mind.begin(&"look_out", 60.0)
+	await _until_doing(sister, &"look_out")
+	main.player.global_position = sister.global_position + Iso.to_screen(Vector2(-0.8, 0.8))
+	await seconds(SisterMind.THINK_SECONDS + 0.2)
+	check(sister.facing == sister.mind.spot.facing, "whoever looks out of the window goes on doing so")
+
+
+func test_a_cold_stove_sends_her_under_the_blankets() -> void:
+	var main := await start_story()
+	var sister := main.sister
+	var stove := sister.home.get_stove()
+	main.clock.minutes = 14.0 * 60.0
+	stove.load_state({fuel = 0.0})
+	sister.needs.warmth = 40.0
+	await _until_doing(sister, &"wrap_up")
+	check(sister.get_pose() == &"sleep" and sister.needs.is_asleep, "she creeps into bed")
+	sister.needs.air = 5.0
+	sister.needs.advance(1.0, 0.4)
+	check(sister.needs.warmth >= 40.0, "where it is warmer: %.1f" % sister.needs.warmth)
+	stove.add_fuel(100.0)
+	stove.ignite()
+	await _until_doing(sister, &"warm_up")
+	check(not sister.needs.is_asleep, "and gets up when there is a fire again")
 
 
 func test_walking_away_ends_it() -> void:

@@ -106,6 +106,19 @@ func zombies_in_front(direction: Vector2, reach_m: float, half_angle_deg: float)
 	return found
 
 
+## Whom to strike when nobody takes aim: the closest, but never somebody behind a wall. Null
+## if there is nobody.
+func find_threat(radius_m: float) -> Zombie:
+	var best: Zombie = null
+	var least := INF
+	for zombie in zombies_within(radius_m):
+		var distance := Iso.distance(_body.global_position, zombie.global_position)
+		if distance < least and distance > 0.01 and _is_clear(zombie.global_position):
+			least = distance
+			best = zombie
+	return best
+
+
 func zombies_within(radius_m: float) -> Array[Zombie]:
 	var shape := ConvexPolygonShape2D.new()
 	shape.points = Iso.ground_circle(radius_m)

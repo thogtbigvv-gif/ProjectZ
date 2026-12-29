@@ -32,6 +32,10 @@ const FILMS := {
 	tend_stove = {tile = Vector2(46.05, 31.2), steps = [[0, KEY_W, true], [0, KEY_D, true], [4, KEY_W, false], [0, KEY_D, false], [20, KEY_E, true]], from = 20, ticks = 60, every = 4},
 	sleep = {tile = Vector2(4.6, 8.7), steps = [[4, &"rest", true], [70, KEY_S, true]], ticks = 110, every = 4},
 	sit = {tile = Vector2(8.0, 12.1), steps = [[4, &"rest", false], [60, KEY_S, true]], ticks = 100, every = 4},
+	eat = {steps = [[10, &"use", &"canned_beef"]], ticks = 170, every = 6},
+	drink = {steps = [[10, &"use", &"water_bottle"]], ticks = 130, every = 5},
+	treat = {weapon = &"crowbar", steps = [[10, &"use", &"bandage"]], ticks = 150, every = 5},
+	eat_low = {steps = [[0, KEY_C, true], [30, &"use", &"chocolate"]], from = 20, ticks = 150, every = 5},
 	death = {steps = [[4, &"receive_hit", 200.0]], enemy = Vector2(0.8, 0), ticks = 90, every = 5},
 }
 const TILE := Vector2(20.0, 20.0)
@@ -106,6 +110,9 @@ func _shoot(main: Main, film: Dictionary, path: String) -> void:
 				player.receive_hit(step[2], enemy)
 			elif step[1] == &"drop":
 				main.item_drops.drop(ItemDatabase.make(step[2]), player.global_position + Iso.to_screen(Vector2(0.9, 0.2)))
+			elif step[1] == &"use":
+				player.inventory.grid.add(ItemDatabase.make(step[2]))
+				player.item_use.start(player.inventory.grid.stacks[-1], player.inventory.grid)
 			elif step[1] == &"rest":
 				_rest(player, step[2])
 			else:

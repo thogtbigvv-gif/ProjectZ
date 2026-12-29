@@ -29,6 +29,13 @@ static func get_doing(sister: Sister) -> String:
 ## The one thing about her he has to know now, or null. At home he sees it; away from home he
 ## can only know what he left behind: how long she has been alone, and how long the fire lasts.
 static func get_alert(sister: Sister) -> Condition.Line:
+	var line := _find_alert(sister)
+	if line != null:
+		line.icon = &"child"
+	return line
+
+
+static func _find_alert(sister: Sister) -> Condition.Line:
 	if sister.home == null or sister.needs.is_paused:
 		return null
 	if sister.senses.is_with_brother:

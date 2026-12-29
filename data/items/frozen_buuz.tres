@@ -10,6 +10,7 @@ script = ExtResource("5")
 use_seconds = 9.0
 action_key = "ACTION_HEAT"
 use_sound = &"fire_feed"
+posture = &"kneel"
 becomes = &"buuz"
 place = 1
 

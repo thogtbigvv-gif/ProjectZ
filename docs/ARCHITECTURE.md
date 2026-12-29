@@ -114,6 +114,7 @@ Each `LootContainerType` points to a `LootTable`; tables are data files.
   differ and a builder's wardrobe holds other clothes than a family's.
 - **How often** is a matter of the item: `ItemDefinition.rarity` scales its weight in every table (`LootTable.RARITY`).
 - **How much is left** is `stock`: 1 is untouched, 0.5 means that others were here first.
+- **What cannot be left to chance** is `certain`: added whatever the dice and the stock say. Felt and sheet metal are, in four tables, because the story asks for them. Chance goes first, so the rest of a world stays as it was.
 
 **Doors** can be locked or boarded up (`["steel", "n", 5, 0, "locked", 1]` in a blueprint; the last number is the side with the bolt).
 From there a hand is enough. From the other side it takes a tool with `WeaponProperties.pries`, or blows that everybody hears.
@@ -123,7 +124,7 @@ Work that takes a moment runs through `TaskComponent`: it shows progress and end
 that tell what happened somewhere and where something might be left; they save nothing.
 
 `UsableProperties` is the common base of everything that is done with an item and takes a moment: eating, repairing, and turning
-one thing into another (`TransformProperties`, such as snow into water at a fire).
+one thing into another (`TransformProperties`, such as snow into water at a fire). Its `posture` says what the body does meanwhile.
 
 ## Sound
 
@@ -147,7 +148,7 @@ Sounds.play(id, where, source) ──┬─> a free voice, if the player can hea
   light the snow in front of it.
 - `ExposureComponent` answers how well the survivor can be seen: light, and falling snow. Zombies multiply their range with it.
 - `Weather` decides the next spell from the world seed and its number. Its values glide; use `weather.wind`, not `weather.type.wind`.
-  In a storm `NoiseBus.carry` shrinks the radius of every noise.
+  In a storm `NoiseBus.carry` shrinks the radius of every noise. The gliding values are saved, so a storm that is just rising goes on rising.
 
 ### Footprints
 
@@ -216,9 +217,11 @@ SisterCare: what he can do for her     SisterReport: how she is, in words
   go to is an `ActivitySpot` that the blueprint puts into it.
 - `SisterNeeds` knows numbers and nothing else, so it can be tested alone. **Hunger, warmth and illness run in real time like the survivor's,
   sleep and moods by the clock,** so short days do not double the food one has to find. While he sleeps, both run fast together.
-- `SisterMind` first asks what cannot wait (hiding, sleeping, eating, getting warm). Otherwise every activity in
+- `SisterMind` first asks what cannot wait (hiding, sleeping, eating, getting warm at the fire, or under the blankets without one). Otherwise every activity in
   `data/sister/activities.json` has a weight: hours of the day, mood, toys, and *interest*, which drops when she has just done it. The
   rest is chance. So a day has a shape and yet no two are the same.
+- **Talking holds her** (`SisterMind.hold()`), until the panels are closed. Only a scare is stronger: `StoryTeller` then closes them (`Main.break_off_talk()`), and that releases her as always.
+- Activities with `faces_him` leave her eyes free: she turns to her brother when he is near.
 - She eats from the cupboards of the house (`Stores`), the same items he eats, with the same `ConsumableProperties`.
 - `SisterCare` holds the rules for everything he can do for her. Doing the same again within some hours counts for much less.
 - **Danger:** zombies still know only one prey. They come for the house, `SisterSenses` notices them, she hides. Someone inside, close to her for too long,
@@ -230,12 +233,15 @@ SisterCare: what he can do for her     SisterReport: how she is, in words
 - `Home` is a child of the family house. It counts what is in the cupboards, knows the doors, windows and the stove, and keeps the level of every upgrade.
 - `Stores.around(player)` is the bag and all cupboards of the house as one. Cooking, building and her meals take from it.
 - `Work` is one entry in a list of things to do with one's hands: title, costs, seconds, what happens in the end. Repairs, upgrades and
-  recipes are all of this kind, so `WorkPanel` and `StovePanel` share `ListPanel` and the `TaskComponent` of bandaging and searching.
+  recipes are all of this kind, and so is what only has to be put on the stove (`HomeStove.get_heating()` reads it from the `TransformProperties` of the items). So `WorkPanel` and `StovePanel` share `ListPanel` and
+  the `TaskComponent` of bandaging and searching. `Player.worked` tells when one is finished, and the panel comes back for the next.
+- The house speaks through signals of its things (`HeatSource.burned_low`, `went_out`, `Door.failing`, `broken`); `StoryTeller` decides whether somebody is there to notice.
 - `HomeUpgrade` files say what an upgrade costs. `UpgradePart` nodes in the house show it, `Home.apply()` does what it does.
 - **The stove stands in a wall:** `HeatSourceType.wall_share` is what the rooms behind it get. Only the family's stove has it.
 - `HomeWatch` sends visitors: as in `SleepComponent`, one of the zombies that really are nearby comes and searches. How likely that is depends on smoke,
   light, the hour, the weather and `Home.get_exposure()`. Nothing is spawned.
-- `Trap` (nail boards, a line with bottles) and `Snare` are things in the yard with a state of their own.
+- `Trap` (nail boards, a line with bottles) and `Snare` are things in the yard with a state of their own. A trap has no owner: who steps into it learns nothing (`Zombie.receive_hit()` with `source` null), and
+  `Zombie.recover()` sends it back to what it was doing.
 
 ## The story
 
@@ -249,7 +255,7 @@ Facts (what is true now, by name) ─> Conditions ("her_food < 40", "part == eve
 - `DialogueBook.pick()` chooses among all lines of a topic whose conditions hold: urgent ones first (`must`), those not heard for long before others,
   one-time lines once. That is why she does not repeat herself.
 - `Story` remembers flags, counts, marks and what was said, begins chapters, and offers **thoughts** (objectives) instead of missions: they come up when they make
-  sense, tick themselves off when the world is as it should be, and nothing waits for them.
+  sense, tick themselves off when the world is as it should be, and nothing waits for them. Both are told; what was already done when it came up is not.
 - Effects are words as well: `"does": ["bond 4", "flag promised"]`. All of them are in `Story.run()`. The tests read every condition and every effect of
   every line, so a typing error cannot hide.
 
@@ -267,7 +273,7 @@ a zombie left the map so that it finds back.
 
 - `Damage` holds every formula as a pure function without dice, so each number can be tested.
 - `MeleeComponent` finds out who is hit: in reach, inside the arc, nothing in between, closest first.
-  If there is no zombie, the blow lands on a closed door.
+  If there is no zombie, the blow lands on a closed door. Without a cursor to aim with, `find_threat()` turns him to the nearest one with nothing in between.
 - **Fists** are two `WeaponProperties` without an item, `data/combat/jab.tres` and `cross.tres`. The second follows if asked for soon after the first. They
   do little, tire quickly, do not stop a lunge and break nothing: a way out with empty hands, not a way to fight.
 - **A blow is a step.** The body goes 0.9 metres per second into it until it lands. Shoving stands firm, because its point is to gain room.
@@ -382,10 +388,15 @@ Player components ──> Condition (reads, puts into levels and words) ──> 
 - **Colours mean something:** bone grey is fine, amber soon a problem, red a problem, pale blue cold. A colour never appears without a word or a number.
 - `NeedGauges` is the block of bars in the HUD and in the bag. `StatBar` also shows what was just lost or gained, what is out of reach
   (tiredness limits stamina) and what an item would bring.
+- `Mark` is one of the small icons, tinted. `Condition.ICONS` and `UiStyle.CATEGORIES` say which one belongs to a trouble or to a kind of item, so that a word, a gauge and an item share it.
+- `Condition.Line` is a statement with a level, and may have an icon and a number at the right. `ReportLine` draws one, `ConditionReport` several.
+- `ListPanel` shows `Entry`s as `ListRow`s, in sections. For a `Work` it makes them itself (`_make_entry`): possible or not, and why not. `ItemDetails` is the same for the item chosen in the bag.
+- **A panel that closes keeps its second click:** `Main._make_room` tells the player (`Player.ignore_second_click`), or a double click on a button would end in a blow.
 - `Interactable` answers the questions of the prompt: `get_action()` (what happens now, empty if nothing does), `get_subject()` (what it is), `is_spent()`
   (nothing left to find) and `get_refusal()` (why not now). The button on the phone is bright or pale by the same answers.
-- `Notices` stacks up to three messages, never the same twice; one at a time and at the top while the bag or a panel needs the space.
-- `WorldPanel` is a panel about something in the world (bed, stove, bench, sister, conversation): the world goes on, and walking away or being hit closes it.
+- `Notices` stacks up to three messages, never the same twice; one at a time and at the top while the bag or a panel needs the space. Above the bag there is room for one line, so it may be as wide as the screen.
+- **One thing at a time:** the bag, a note and the panels close each other (`Main._on_panel_toggled`). Nothing is said across the pause menu.
+- `WorldPanel` is a panel about something in the world (bed, stove, bench, sister, conversation): the world goes on, and walking away or a blow closes it. Hunger and cold do not.
   What stands behind an open panel in the HUD gives way (`HUD.covers`), so that no half words stick out.
 - Effects on people (`fx/`: swing arc, breath, moonlit edges) listen to signals and read state. Removing them changes nothing in the rules.
 

@@ -27,6 +27,12 @@ var _story: Story
 func _ready() -> void:
 	super()
 	_next.pressed.connect(go_on)
+	_panel.gui_input.connect(func(event: InputEvent) -> void:        # the whole panel is the button
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and _next.visible:
+			_panel.accept_event()
+			Sounds.play_interface(&"ui_click")
+			go_on())
 
 
 func bind_story(story: Story) -> void:

@@ -355,3 +355,23 @@ func test_no_signs_over_a_fight() -> void:
 	zombie.queue_free()
 	await seconds(0.5)
 	check(prompt.visible, "but afterwards")
+
+
+## Luck decides what one finds first, never whether the house can be made to hold.
+func test_every_world_has_what_the_house_needs() -> void:
+	var tables: Array[LootTable] = []
+	var main := await start_game()
+	for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
+		tables.append(container.get_loot())
+	const WORLDS := 60
+	var all := 0
+	for world in WORLDS:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 100 + world
+		var there: Dictionary[StringName, int] = {}
+		for table in tables:
+			for stack in table.roll(rng):
+				there[stack.item.id] = there.get(stack.item.id, 0) + stack.count
+		check(there.get(&"felt", 0) >= 4 and there.get(&"sheet_metal", 0) >= 2, "world %d: %s felt, %s metal" % [world, there.get(&"felt", 0), there.get(&"sheet_metal", 0)])
+		all += int(there.get(&"felt", 0) >= 6 and there.get(&"sheet_metal", 0) >= 4)
+	check(all > WORLDS * 0.65 and all < WORLDS, "everything in most of them, not in all: %d of %d" % [all, WORLDS])

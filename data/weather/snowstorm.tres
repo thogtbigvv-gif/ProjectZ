@@ -15,3 +15,4 @@ sight = 0.45
 noise_carry = 0.5
 tint = Color(0.72, 0.77, 0.85, 1)
 notice_key = "NOTICE_STORM"
+over_key = "NOTICE_STORM_OVER"

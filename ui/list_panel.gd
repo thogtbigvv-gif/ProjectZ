@@ -11,10 +11,18 @@ class Entry:
 	var icon: Texture2D
 	## Grey, because it cannot be done now. One can still look at why.
 	var is_dim := false
+	## Below the text: what stands in its way, for example. And a number at the right.
+	var note := ""
+	var note_level := Condition.Level.FINE
+	var aside := ""
+	## The heading it stands under. Entries of one section follow each other.
+	var section := ""
 	## Shown when it is chosen.
 	var lines: Array[Condition.Line] = []
 	## On the button below the lines. Without one, choosing the entry does it at once.
 	var action := ""
+	## On the button instead, if it is dim: why it cannot be pressed.
+	var refusal := ""
 	var does: Callable
 
 	func _init(new_id: String, new_text: String, new_does := Callable()) -> void:
@@ -32,6 +40,8 @@ const MOST_PC := 210.0
 const MOST_TOUCH := 232.0
 
 var _entries: Array[Entry] = []
+var _rows: Array[ListRow] = []
+var _headings: Array[Label] = []
 var _chosen := ""
 
 @onready var _title: Label = %Title
@@ -68,6 +78,26 @@ func close() -> void:
 func choose(id: String) -> void:
 	_chosen = id
 	_refresh()
+	var place := _entries.find(_find(id))
+	if place >= 0 and is_open():
+		_scroll.ensure_control_visible.call_deferred(_rows[place])
+
+
+## Starts `work` and steps aside. Afterwards one is back, with the same thing chosen if there
+## is more of it to do: four windows are not four walks to the bench.
+func _begin(work: Work, verb_key: String) -> void:
+	var thing := _thing
+	if not work.begin(_player, verb_key):    # something has been used up a moment ago, or the hands are busy
+		Sounds.play_interface(&"ui_refuse")
+		return
+	close()
+	_player.task.ended.connect(func(is_completed: bool) -> void:
+		if not is_completed or not is_instance_valid(thing) or is_open() or Condition.get_threat(_player) == Shelter.Threat.HUNTED:
+			return
+		_open_at(thing)
+		var again := _find(work.id)
+		if again != null and not again.is_dim:
+			choose(work.id), CONNECT_ONE_SHOT)
 
 
 ## As if somebody had pressed the entry.
@@ -79,6 +109,11 @@ func press(id: String) -> void:
 
 func get_entry_ids() -> Array:
 	return _entries.map(func(entry: Entry) -> String: return entry.id)
+
+
+## What stands beside the list. For the tests.
+func get_state_text() -> String:
+	return "\n".join(PackedStringArray(_get_summary().map(func(line: Condition.Line) -> String: return line.text)))
 
 
 func _get_title() -> String:
@@ -99,17 +134,15 @@ func _refresh() -> void:
 		return
 	_title.text = _get_title()
 	_entries = _get_entries()
-	while _list.get_child_count() < _entries.size():
-		_add_button()
-	for i in _list.get_child_count():
-		var button := _list.get_child(i) as Button
-		button.visible = i < _entries.size()
-		if button.visible:
-			var entry := _entries[i]
-			button.text = entry.text
-			button.icon = entry.icon
-			button.modulate = Color(1, 1, 1, 0.55) if entry.is_dim else Color.WHITE
-			button.set_pressed_no_signal(entry.id == _chosen)
+	while _rows.size() < _entries.size():
+		_add_row()
+	for i in _rows.size():
+		_rows[i].visible = i < _entries.size()
+		_headings[i].visible = _rows[i].visible and not _entries[i].section.is_empty() and (i == 0 or _entries[i - 1].section != _entries[i].section)
+		if _rows[i].visible:
+			_headings[i].text = _entries[i].section
+			_rows[i].show_entry(_entries[i])
+			_rows[i].set_pressed_no_signal(_entries[i].id == _chosen)
 	_show_side()
 	_shrink()
 
@@ -124,7 +157,7 @@ func _show_side() -> void:
 		return
 	_name.text = entry.text
 	_lines.show_lines(entry.lines)
-	_action.text = entry.action
+	_action.text = entry.refusal if entry.is_dim and not entry.refusal.is_empty() else entry.action
 	_action.disabled = entry.is_dim
 
 
@@ -135,23 +168,22 @@ func _find(id: String) -> Entry:
 	return null
 
 
-func _add_button() -> void:
-	var button := Button.new()
-	button.theme_type_variation = &"ListButton"
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.focus_mode = Control.FOCUS_NONE
-	button.toggle_mode = true
-	button.expand_icon = false
-	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	button.mouse_filter = Control.MOUSE_FILTER_PASS           # a finger may scroll the list from here
-	_list.add_child(button)
-	button.pressed.connect(_on_pressed.bind(button.get_index()))
-	button.pressed.connect(Sounds.play_interface.bind(&"ui_click"))
+func _add_row() -> void:
+	var heading := Label.new()
+	heading.theme_type_variation = &"Dim"
+	_list.add_child(heading)
+	_headings.append(heading)
+	var row := ListRow.new()
+	_list.add_child(row)
+	row.pressed.connect(_on_pressed.bind(_rows.size()))
+	row.pressed.connect(Sounds.play_interface.bind(&"ui_click"))
+	_rows.append(row)
 
 
 func _on_pressed(index: int) -> void:
 	var entry := _entries[index]
 	if entry.action.is_empty():
+		_chosen = ""                         # what it changes stands beside the list
 		entry.does.call()
 		if is_open():
 			_refresh()
@@ -182,6 +214,55 @@ static func get_cost_lines(costs: Dictionary[StringName, int], stores: Stores) -
 	var lines: Array[Condition.Line] = []
 	for id in costs:
 		var there := stores.count(id)
-		var item_name := TranslationServer.translate(ItemDatabase.get_item(id).name_key)
-		lines.append(Condition.Line.new("%s  %d / %d" % [item_name, there, costs[id]], Condition.Level.FINE if there >= costs[id] else Condition.Level.WARN))
+		var is_enough := there >= costs[id]
+		lines.append(Condition.Line.new("%d x %s" % [costs[id], _get_item_name(id)], Condition.Level.FINE if is_enough else Condition.Level.WARN,
+				&"check" if is_enough else &"missing", TranslationServer.translate("COST_THERE") % there))
 	return lines
+
+
+## What there is too little of, in one line. Empty if there is enough of everything.
+static func get_missing(costs: Dictionary[StringName, int], stores: Stores) -> String:
+	var names := PackedStringArray()
+	for id in costs:
+		if stores.count(id) < costs[id]:
+			names.append(_get_item_name(id))
+	return TranslationServer.translate("COST_MISSING") % ", ".join(names) if not names.is_empty() else ""
+
+
+## An entry for `work`: what can be done now stands first and bright, and what cannot says why.
+func _make_entry(work: Work, stores: Stores, verb_key: String) -> Entry:
+	var entry := Entry.new(work.id, work.title, _begin.bind(work, verb_key))
+	entry.icon = work.icon
+	entry.is_dim = not work.is_possible(stores)
+	entry.action = tr(work.action_key)
+	entry.lines = [Condition.Line.new(work.text)]
+	if work.is_done:
+		entry.action = tr("WORK_DONE")
+		entry.section = tr("LIST_DONE")
+		return entry
+	var missing := get_missing(work.costs, stores)
+	entry.lines.append_array(get_cost_lines(work.costs, stores))
+	if work.fuel_minutes > 0.0:
+		entry.lines.append(Condition.Line.new(tr("COST_FIRE") % roundi(work.fuel_minutes)))
+	if not work.problem.is_empty():
+		entry.lines.append(Condition.Line.new(work.problem, Condition.Level.WARN, &"missing"))
+	entry.section = tr("LIST_MISSING" if entry.is_dim else "LIST_POSSIBLE")
+	entry.note = missing if not missing.is_empty() else work.problem
+	entry.note_level = Condition.Level.WARN
+	entry.refusal = tr("LIST_MISSING") if not missing.is_empty() else work.problem
+	return entry
+
+
+## What is possible first, then the rest, each in the order it came in.
+static func _in_sections(entries: Array[Entry]) -> Array[Entry]:
+	var result := entries.filter(func(entry: Entry) -> bool: return not entry.is_dim) + entries.filter(func(entry: Entry) -> bool: return entry.is_dim)
+	var numbers := {}
+	for entry in result:
+		numbers[entry.section] = numbers.get(entry.section, 0) + 1
+	for entry in result:
+		entry.section += "  %d" % numbers[entry.section]
+	return result
+
+
+static func _get_item_name(id: StringName) -> String:
+	return TranslationServer.translate(ItemDatabase.get_item(id).name_key)

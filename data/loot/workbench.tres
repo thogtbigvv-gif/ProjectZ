@@ -82,7 +82,8 @@ weight = 3.0
 [sub_resource type="Resource" id="entry_sheet_metal"]
 script = ExtResource("entry")
 item = ExtResource("sheet_metal")
-weight = 2.0
+weight = 4.0
+count_max = 2
 
 [resource]
 script = ExtResource("table")

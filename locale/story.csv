@@ -111,6 +111,8 @@ HER_LEFT_2,I'll shut the door behind you.,Хойноос чинь хаалгаа
 HER_LEFT_3,But it's dark …,Гэтэл харанхуй байна шүү дээ …
 HER_LEFT_4,Not in this wind!,Ийм салхинд уу!
 HER_DO_NAP,Only for a little while …,Ганцхан жоохон …
+HER_DO_WRAP_UP_1,It's warmer under the blankets.,Хөнжил дотор илүү дулаахан.
+HER_DO_WRAP_UP_2,Will you light the stove again?,Зуухаа дахиад асаах уу?
 HER_DO_WARM_1,Here it's best.,Энд хамгийн сайхан.
 HER_DO_WARM_2,The fire is telling something.,Гал юм ярьж байна.
 HER_DO_READ_1,I can read this word. And this one.,Энэ үгийг уншиж чадна. Үүнийг ч бас.
@@ -133,6 +135,9 @@ HER_INTRUDER_2,Temuulen!,Тэмүүлэн!
 HER_HARMED,Go away! Go away!,Зайл! Зайл!
 HER_NIGHTMARE_1,Big brother! … I dreamed that the door was open.,Ахаа! … Хаалга онгорхой байна гэж зүүдэллээ.
 HER_NIGHTMARE_2,They were all standing in the yard. And nobody said anything.,Тэд бүгдээрээ хашаанд зогсож байсан. Хэн ч юм хэлээгүй.
+HER_FIRE_LOW_1,The fire is getting small.,Гал жижигхэн болчихлоо.
+HER_FIRE_LOW_2,The stove is hungry. Shall I hand you a log?,Зуух өлсчихөж. Мод аваад өгөх үү?
+HER_FIRE_LOW_3,"That was the last log, wasn't it?","Тэр сүүлчийн мод байсан, тийм үү?"
 HER_TINS,The tins! Somebody's at the tins!,Лаазнууд! Хэн нэгэн лаазан дээр байна!
 HER_VISITOR,Somebody is walking along the fence.,Хэн нэгэн хашаа дагаж явна.
 HER_HUNGRY_1,I'm hungry.,Би өлсөж байна.
@@ -321,7 +326,7 @@ ACTION_TAKE_HARE,Take the hare,Туулайг авах
 ACTION_TALK_TO_HER,Nomin,Номин
 ACTION_STEP_BACK,Step back,Холдох
 ACTION_COOK,Cook,Хоол хийх
-ACTION_BUILD,Do it,Хийх
+ACTION_BUILD,Build,Хийх
 MEMENTO_PHOTOS,Family photographs,Гэр бүлийн зургууд
 MEMENTO_TELEPHONE,Telephone,Утас
 MEMENTO_COATS,Our parents' coats,"Аав, ээжийн хувцас"
@@ -334,7 +339,7 @@ DOOR_BACK_GATE,Back gate,Арын хаалга
 SNARE_FULL,Snare: a hare,Урхи: туулай
 SNARE_EMPTY,Snare: empty,Урхи: хоосон
 STOVE_OUT,out,унтарсан
-STOVE_NEEDS_FIRE,The stove has to be burning.,Зуух асаж байх ёстой.
+STOVE_NEEDS_FIRE,Needs a fire,Гал хэрэгтэй
 STOVE_BURNS,"The fire burns for another %s, until %s.","Гал дахиад %s, %s хүртэл асна."
 STOVE_IS_OUT,The stove is out and empty.,"Зуух унтарсан, хоосон байна."
 STOVE_IS_LAID,"There is wood in it, but it does not burn.",Дотор нь түлээтэй ч асаагүй байна.
@@ -343,14 +348,33 @@ STOVE_ROOM,It is %d °C in here.,Энд %d °C байна.
 STOVE_ROOM_WARM,Warm enough for Nomin.,Номинд хангалттай дулаан.
 STOVE_ROOM_COOL,"Too cool for a child, in the long run.",Хүүхдэд удаан байхад сэрүүн.
 STOVE_ROOM_COLD,Far too cold for a child.,Хүүхдэд хэтэрхий хүйтэн.
-STOVE_WOOD_LEFT,Firewood in the house and in your bag: %d,Байшинд болон цүнхэнд байгаа түлээ: %d
+STOVE_UNTIL_MORNING,It lasts until morning.,Өглөө хүртэл асна.
+STOVE_NOT_UNTIL_MORNING,Not until morning. Pieces of wood still needed: %d,"Өглөө хүртэл хүрэхгүй. Дахиад хэрэгтэй түлээ: %d"
+STOVE_WOOD_LEFT,Firewood here and in your bag: %d. With everything that burns: %s.,"Энд болон цүнхэнд байгаа түлээ: %d. Шатах бүхэнтэй нийлээд: %s."
 NOTICE_COOKED,Ready: %s,Бэлэн боллоо: %s
+NOTICE_WORK_DONE,Done: %s,Болсон: %s
+NOTICE_DOOR_FAILING,%s: it will not hold much longer!,%s: удаан тэсэхгүй нь!
+NOTICE_DOOR_BROKEN,%s: broken down!,%s: эвдэрлээ!
 WORK_TITLE,The house,Байшин
-WORK_INTRO,Father's tools hang here. What is in your bag and in the cupboards gets used.,"Аавын багажууд энд өлгөөтэй. Цүнх, шүүгээн дэх юмыг хэрэглэнэ."
 WORK_THERE_IS,At hand:,Байгаа нь:
 WORK_DONE,Done,Хийгдсэн
+LIST_POSSIBLE,Possible now,Одоо боломжтой
+LIST_MISSING,Something is missing,Материал дутуу
+LIST_DONE,Done,Хийгдсэн
+LIST_FIRE,Fire,Гал
+COST_THERE,%d at hand,%d байна
+COST_MISSING,Missing: %s,Дутуу: %s
+COST_FIRE,Takes %d minutes from the fire.,Галаас %d минут зарцуулна.
+RECIPE_PORTIONS,%d portions. Each one:,%d порц. Нэг нь:
+NOTICE_WORK_NO_MATERIAL,The material is gone,Материал алга болжээ
+WORK_REPAIRS,repairs,засвар
 WORK_BROKEN,%s: broken.,%s: эвдэрсэн.
-WORK_DAMAGED,%s: damaged.,%s: гэмтсэн.
+WORK_DAMAGED,"%s: damaged, %d %% left.","%s: гэмтсэн, %d %% үлдсэн."
+WORK_DOORS_HOLD,The door and the gates are sound.,"Хаалга, хашааны хаалга бүтэн."
+WORK_WINDOWS,"Windows: %d, boarded %d, broken %d.","Цонх: %d, банздсан %d, хагарсан %d."
+WORK_EASY_TO_FIND,"Light, bare windows or an open gate give you away.","Гэрэл, нүцгэн цонх эсвэл онгорхой хашаа та нарыг илчилнэ."
+WORK_LIKE_OTHERS,From the street it looks like any other house.,Гудамжнаас бусад байшингаас ялгарахгүй.
+WORK_HARD_TO_FIND,From the street nobody would think that somebody lives here.,Гудамжнаас харахад хүн амьдардаг гэж хэн ч бодохгүй.
 WORK_REPAIR,Mend: %s,Засах: %s
 WORK_REPAIR_BROKEN,It hangs in splinters. Anybody can walk in.,Хэлтэрсэн байна. Хэн ч орж ирж чадна.
 WORK_REPAIR_DAMAGED,It has taken blows. New boards make it as good as before.,Цохилт авсан. Шинэ банз тавивал хуучин шигээ болно.
@@ -365,7 +389,7 @@ UPGRADE_INSULATION_TEXT,"As in a ger. The house keeps its warmth longer, and the
 UPGRADE_STOVE,Better stove,Сайжруулсан зуух
 UPGRADE_STOVE_TEXT,"New plates, and a flue that no longer leaks. More warmth from the same wood, and room for more of it.","Шинэ хавтан, утаа алддаггүй яндан. Ижил түлээнээс илүү дулаан гарч, илүү их түлээ багтана."
 UPGRADE_BEDS,Warmer beds,Дулаан ор
-UPGRADE_BEDS_TEXT,"Felt below, blankets above. You sleep better, and Nomin gets less cold at night.","Доороо эсгий, дээрээ хөнжил. Чи сайхан унтаж, Номин шөнө бага даарна."
+UPGRADE_BEDS_TEXT,"Felt below, blankets above. At night you both stay warm for longer.","Доороо эсгий, дээрээ хөнжил. Шөнө хоёулаа удаан дулаан байна."
 UPGRADE_CHEST,Big chest,Том авдар
 UPGRADE_CHEST_TEXT,Finally room for everything you carry home.,Гэртээ авчирсан бүхнээ хийх зай эцэст нь гарна.
 UPGRADE_NAILS,Nail boards,Хадаастай банз
@@ -390,6 +414,7 @@ ENDING_2,He had promised it to her. He stays sitting beside her until it gets li
 ENDING_LIVED,Nomin is gone.,Номин алга боллоо.
 MENU_MIND,On your mind,Бодож яваа зүйл
 MENU_STORY,Story so far,Өнөөг хүртэл
+NOTICE_OFF_HIS_MIND,Off your mind: %s,Санаа амарлаа: %s
 NOTICE_ON_HIS_MIND,On your mind: %s,Бодол: %s
 ACTION_LOOK_UNDER_SEAT,Look under the driver's seat,Жолоочийн суудал доогуур харах
 NOTICE_NEW_BATTERY,New batteries: the radio works for a while,Шинэ батарей: радио хэсэг ажиллана
@@ -440,6 +465,7 @@ ASK_HELP,… help in the kitchen,… гал тогоонд туслаарай
 DOING_SLEEP,She is asleep.,Тэр унтаж байна.
 DOING_NAP,She is taking a nap.,Тэр түр зуур унтаж байна.
 DOING_EAT,She is eating.,Тэр хооллож байна.
+DOING_WRAP_UP,She has crept under her blankets because of the cold.,Тэр даараад хөнжилдөө орчихсон байна.
 DOING_WARM_UP,She is warming herself at the stove.,Тэр зууханд дулаацаж байна.
 DOING_READ,She is reading.,Тэр ном уншиж байна.
 DOING_DRAW,She is drawing.,Тэр зураг зурж байна.

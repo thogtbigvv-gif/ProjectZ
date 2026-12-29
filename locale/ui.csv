@@ -16,6 +16,7 @@ SLOT_HAND,Hand,Гар
 SLOT_BACK,Back,Нуруу
 ACTION_SORT,Sort,Цэгцлэх
 ACTION_TAKE_ALL,Take all,Бүгдийг авах
+ACTION_STACK_SAME,Stack same,Адилыг хийх
 ACTION_TAKE,Take,Авах
 ACTION_STORE,Put in,Хийх
 ACTION_SPLIT,Split,Хуваах
@@ -28,8 +29,11 @@ ACTION_DRINK,Drink,Уух
 ACTION_APPLY,Apply,Хэрэглэх
 ACTION_REPAIR,Repair,Засах
 HINT_ITEMS_KEYS,Click an item to look at it. Drag to move it and press R to turn it. A double click uses it or hands it over.,Зүйл дээр дарж үзнэ. Чирж зөөнө; R дарж эргүүлнэ. Хоёр дарвал ашиглана эсвэл шилжүүлнэ.
+ITEM_WASTED,Not needed right now,Одоо хэрэггүй
 NOTICE_NO_ROOM,No room for that,Багтахгүй байна
 NOTICE_TOO_HEAVY,Too heavy,Хэтэрхий хүнд
+ITEM_GOOD_FOR,Good for: %s,Үүнд хэрэгтэй: %s
+NOTICE_AT_YOUR_FEET,No room. At your feet: %s,Багтсангүй. Хөл доор чинь: %s
 NOTICE_NOT_EVERYTHING,Not everything fits,Бүгд багтахгүй байна
 NOTICE_NOTHING_TO_REPAIR,There is nothing in your hand to repair,Гарт чинь засах зүйл алга
 NOTICE_NOT_DAMAGED,It is not damaged,Эвдрээгүй байна
@@ -117,6 +121,9 @@ HEAT_NO_FUEL,needs firewood,түлээ хэрэгтэй
 HEAT_NO_LIGHTER,needs a lighter,асаагуур хэрэгтэй
 CONTAINER_WOODPILE,Woodpile,Хураалттай түлээ
 NOTICE_STORM,A snowstorm is coming,Цасан шуурга дөхөж байна
+NOTICE_STORM_OVER,The storm is letting up,Шуурга намжиж байна
+NOTICE_FIRE_OUT,The stove has gone out,Зууханд гал унтарлаа
+NOTICE_MORNING,"Day %d. %d° outside. Food for %s, wood for %s.","%d дэх өдөр. Гадаа %d°. Хоол %s, түлээ %s хүрнэ."
 NOTICE_CHILLED,You are getting cold,Чи даарч эхэллээ
 NOTICE_COLD,You are shivering with cold,Чи дааран чичирч байна
 NOTICE_FREEZING,You are freezing. Find warmth!,Чи хөлдөж байна. Дулаан газар хай!
@@ -224,7 +231,8 @@ REPORT_WARM_ENOUGH,Warm enough.,Хангалттай дулаан.
 REPORT_COLD_WIND,The wind makes it %d° too cold for you.,Салхинаас болж %d°-аар хэт хүйтэн.
 REPORT_COLD_HUNGER,On an empty stomach it is %d° too cold for you.,Өлөн үед %d°-аар хэт хүйтэн.
 REPORT_COLD_CLOTHES,Your clothes are %d° too thin.,Хувцас чинь %d°-аар нимгэн.
-REPORT_SUPPLIES,"Food for %s, water for %s.","Хоол %s, ус %s хүрнэ."
+REPORT_SUPPLIES,"In the bag: food for %s, water for %s.","Цүнхэнд: хоол %s, ус %s хүрнэ."
+REPORT_SUPPLIES_HOME,"At home: food for you both for %s, water for %s.","Гэрт: хоёуланд чинь хоол %s, ус %s хүрнэ."
 REPORT_TIME,It is %s.,Цаг %s.
 REPORT_DARK_IN,Dark in %s,%s дараа харанхуй болно
 REPORT_LIGHT_IN,Light in %s,%s дараа гэрэл орно
@@ -257,6 +265,8 @@ ACTION_LOOK_INSIDE,Look inside,Дотогш харах
 ACTION_STOP,Stop,Болих
 TASK_SEARCH,Searching,Үзэж байна
 DOOR_BLOCKED,blocked,саадтай
+DOOR_BATTERED,battered,гэмтсэн
+DOOR_GIVES_WAY,about to break,эвдрэх дөхсөн
 NOTICE_DOORWAY,Something is in the doorway,Хаалганы завсар саад байна
 NOTICE_OUT_OF_REACH,No way to reach it from here,Эндээс хүрэх аргагүй байна
 NOTICE_NO_LIGHTER,You need a lighter for that,Үүнд асаагуур хэрэгтэй

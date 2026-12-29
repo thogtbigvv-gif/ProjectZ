@@ -13,16 +13,17 @@ signal drop_requested(stack: ItemStack, grid: InventoryGrid)
 ## Walking further away than this from an opened container closes it.
 const CLOSE_DISTANCE_M := 2.3
 
-## Height of the buttons in the header and beside an item, and of the text below the grids.
+## Height of the buttons in the header, and those beside an item.
 const HEADER_PC := 20.0
 const HEADER_TOUCH := 30.0
+const CLOSE_TOUCH := 36.0
 const ACTION_PC := Vector2(72, 22)
 const ACTION_TOUCH := Vector2(76, 34)
-const DETAILS_PC := 58.0
-const DETAILS_TOUCH := 84.0
-## A name and its number stay on one line, unless the text is a whole sentence.
-const NO_BREAK := "\u00a0"
-const LONGEST_UNBROKEN := 24
+## Between the gauges. A phone needs every pixel beside a wide chest.
+const GAUGES_APART_PC := 6
+const GAUGES_APART_TOUCH := 2
+## More than this holds the ground: there is no point in counting.
+const NO_LIMIT_KG := 1000.0
 
 var player: Player
 ## The other side, or null when only looking into the backpack.
@@ -44,13 +45,9 @@ var _selected_grid: InventoryGrid    ## Null if the selected stack is worn.
 @onready var _protection: Label = %Protection
 @onready var _insulation: Label = %Insulation
 @onready var _gauges: NeedGauges = %Gauges
-@onready var _summary: ConditionReport = %Summary
-@onready var _obstacle: Label = %Obstacle
+@onready var _load: StatBar = %Load
 @onready var _nothing: Label = %Nothing
-@onready var _item_name: Label = %ItemName
-@onready var _item_facts: Label = %ItemFacts
-@onready var _item_text: Label = %ItemText
-@onready var _progress: StatBar = %Progress
+@onready var _details: ItemDetails = %Details
 @onready var _use: Button = %Use
 @onready var _transfer: Button = %Transfer
 @onready var _split: Button = %Split
@@ -65,7 +62,9 @@ func _ready() -> void:
 	UiStyle.add_sounds(self)
 	%Close.pressed.connect(close)
 	%Sort.pressed.connect(func() -> void: player.inventory.grid.sort())
+	%OtherSort.pressed.connect(func() -> void: other.sort())
 	%TakeAll.pressed.connect(_take_all)
+	%StackSame.pressed.connect(_stack_same)
 	_use.pressed.connect(_use_selected)
 	_transfer.pressed.connect(_transfer_selected)
 	_split.pressed.connect(_split_selected)
@@ -99,18 +98,21 @@ func set_touch(enabled: bool) -> void:
 	_touch = enabled
 	(%Title as Control).visible = not enabled
 	(%Header as Control).custom_minimum_size.y = HEADER_TOUCH if enabled else HEADER_PC
-	_other_title.custom_minimum_size.y = HEADER_TOUCH if enabled else HEADER_PC
-	(%Details as Control).custom_minimum_size.y = DETAILS_TOUCH if enabled else DETAILS_PC
-	for button: Button in [_use, _transfer, _split, _drop, %TakeAll]:
+	(%OtherHeader as Control).custom_minimum_size.y = HEADER_TOUCH if enabled else HEADER_PC
+	for button: Control in [%Sort, %OtherSort, %Close]:
+		button.custom_minimum_size.x = CLOSE_TOUCH if enabled else HEADER_PC
+	_gauges.add_theme_constant_override(&"separation", GAUGES_APART_TOUCH if enabled else GAUGES_APART_PC)
+	_details.set_touch(enabled)
+	for button: Button in [%TakeAll, %StackSame]:
 		button.custom_minimum_size = ACTION_TOUCH if enabled else ACTION_PC
-	for icon: Control in [%ProtectionIcon, %InsulationIcon]:
-		icon.custom_minimum_size = Vector2.ONE * (14.0 if enabled else 7.0)
+	# Every button has a place of its own and keeps it, or one would drop what one wants to put in.
+	for button: Button in [_use, _transfer, _split, _drop]:
+		(button.get_parent() as Control).custom_minimum_size = ACTION_TOUCH if enabled else ACTION_PC
 	# With fingers it stands at the lower edge, which leaves room for a message above it.
 	var panels := $Safe/Panels as Control
 	panels.anchor_top = 1.0 if enabled else 0.5
 	panels.anchor_bottom = panels.anchor_top
 	panels.grow_vertical = Control.GROW_DIRECTION_BEGIN if enabled else Control.GROW_DIRECTION_BOTH
-	(%Close as Control).custom_minimum_size.x = 36.0 if enabled else HEADER_PC
 	_fit()
 
 
@@ -164,10 +166,9 @@ func _process(_delta: float) -> void:
 			open()                      # a pile that has been picked up completely
 		elif _has_container and Iso.distance(_container.global_position, player.global_position) > CLOSE_DISTANCE_M:
 			close()
-		_progress.visible = player.item_use.is_busy()
-		_progress.reset(player.item_use.progress)
 		_gauges.show_state(player)
-		_show_surroundings()
+		_details.show_state(player)
+		_insulation.modulate = UiStyle.COLD if player.body_temperature.deficit > 0.0 else Color.WHITE
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -244,17 +245,19 @@ func _take_off(slot: ItemDefinition.Slot) -> void:
 func _transfer_selected() -> void:
 	if _selected == null or other == null:
 		return
-	var own := player.inventory.grid
-	var moved := false
-	if _selected_grid == null:
-		moved = player.inventory.unequip(_selected.item.slot, other)
+	var stack := _selected
+	var from := _selected_grid
+	var to := player.inventory.grid if from == other else other
+	var moved := player.inventory.unequip(stack.item.slot, other) if from == null else from.transfer(stack, to)
+	if not moved:
+		_refuse("NOTICE_TOO_HEAVY" if _is_too_heavy(stack, to) else "NOTICE_NO_ROOM")
+		return
+	_sound(&"pickup")
+	if from != null and stack in from.stacks:           # only a part of it found room
+		_refuse("NOTICE_NOT_EVERYTHING")
+		_select(stack, from)
 	else:
-		moved = _selected_grid.transfer(_selected, own if _selected_grid == other else other)
-	if moved:
-		_sound(&"pickup")
 		_select(null, null)
-	else:
-		_refuse("NOTICE_TOO_HEAVY" if _is_too_heavy(_selected, own if _selected_grid == other else other) else "NOTICE_NO_ROOM")
 
 
 func _take_all() -> void:
@@ -265,6 +268,14 @@ func _take_all() -> void:
 		_refuse("NOTICE_NOT_EVERYTHING")
 
 
+func _stack_same() -> void:
+	if other == null:
+		return
+	_sound(&"pickup")
+	if not player.inventory.grid.transfer_known(other):
+		_refuse("NOTICE_NOT_EVERYTHING")
+
+
 func _split_selected() -> void:
 	if _selected != null and _selected_grid != null and not _selected_grid.split(_selected):
 		_refuse("NOTICE_NO_ROOM")
@@ -272,12 +283,19 @@ func _split_selected() -> void:
 
 func _on_dropped(drag: ItemDrag, cell: Vector2i, onto_own: bool) -> void:
 	var target := player.inventory.grid if onto_own else other
-	if drag.grid == null:
-		if not player.inventory.unequip(drag.stack.item.slot, target, cell, drag.rotated):
-			_refuse("NOTICE_NO_ROOM")
-	else:
-		drag.grid.move(drag.stack, target, cell, drag.rotated)
-	_sound(&"pickup")
+	if drag.stack not in (drag.grid.stacks if drag.grid != null else player.inventory.equipment.values()):
+		return                               # used up, or broken, while it was in the air
+	var is_where_it_was := drag.grid == target and drag.stack.cell == cell and drag.stack.rotated == drag.rotated
+	if drag.grid == null and player.inventory.unequip(drag.stack.item.slot, target, cell, drag.rotated):
+		_sound(&"equip")
+	elif not is_where_it_was and drag.grid != null and drag.grid.move(drag.stack, target, cell, drag.rotated):
+		_sound(&"pickup")
+	elif not is_where_it_was:
+		_refuse("NOTICE_TOO_HEAVY" if drag.grid != target and _is_too_heavy(drag.stack, target) else "NOTICE_NO_ROOM")
+		_select(drag.stack, drag.grid)
+		return
+	if drag.grid != null and drag.grid != target and drag.stack in drag.grid.stacks:
+		_refuse("NOTICE_NOT_EVERYTHING")
 	_select(drag.stack if drag.stack in target.stacks else null, target)
 
 
@@ -316,52 +334,48 @@ func _refresh() -> void:
 	for slot_view in _slots:
 		slot_view.is_selected = _selected != null and slot_view.get_worn() == _selected
 		slot_view.queue_redraw()
-	_weight.text = "%.1f / %d kg" % [inventory.grid.get_weight(), roundi(inventory.grid.capacity_kg)]
-	_weight.modulate = UiStyle.DIM if inventory.get_load_ratio() <= player.config.light_load else UiStyle.WARN
+	_show_load()
 	_protection.text = "%d%%" % roundi(inventory.get_protection() * 100.0)
 	_insulation.text = "+%d°" % roundi(inventory.get_insulation())
 	_nothing.visible = other != null and other.is_empty()
 	(%TakeAll as Button).disabled = _nothing.visible
+	(%OtherSort as Button).disabled = _nothing.visible
+	(%OtherSort.get_node(^"Mark") as Mark).color = UiStyle.FAINT if _nothing.visible else UiStyle.TEXT
+	if other != null:
+		(%StackSame as Button).disabled = inventory.grid.get_known_to(other).is_empty()
+		(%OtherWeight as Label).text = "%.1f kg" % other.get_weight() if other.capacity_kg >= NO_LIMIT_KG else "%.1f / %d kg" % [other.get_weight(), roundi(other.capacity_kg)]
 	_show_details()
+
+
+## What the bag weighs, from where on that slows down, and what taking the selected thing adds.
+func _show_load() -> void:
+	var grid := player.inventory.grid
+	var is_heavy := player.inventory.get_load_ratio() > player.config.light_load
+	_weight.text = "%.1f / %d kg" % [grid.get_weight(), roundi(grid.capacity_kg)]
+	_weight.modulate = UiStyle.WARN if is_heavy else UiStyle.DIM
+	_load.level = Condition.Level.WARN if is_heavy else Condition.Level.FINE
+	_load.mark = player.config.light_load
+	_load.reset(player.inventory.get_load_ratio())
+	var is_offered := _selected != null and other != null and _selected_grid == other
+	_load.preview = minf((grid.get_weight() + _selected.get_weight()) / grid.capacity_kg, 1.0) if is_offered else -1.0
 
 
 ## With nothing selected: how the survivor is doing, and what is left of food and daylight.
 func _show_details() -> void:
 	var stack := _selected
-	_item_name.visible = stack != null
-	_item_facts.visible = stack != null
-	_item_text.visible = stack != null or not _touch
-	_item_text.modulate = Color.WHITE if stack != null else UiStyle.FAINT
-	_item_text.text = tr(stack.item.description_key if stack != null else "HINT_ITEMS_KEYS")
+	_details.show_stack(stack, _selected_grid)
+	_details.show_state(player)
 	_gauges.preview(player, stack.item.find(ConsumableProperties) as ConsumableProperties if stack != null and _selected_grid != null else null)
-	_show_surroundings()
+	(%Actions as Control).visible = stack != null
 	_use.visible = stack != null and (stack.item.slot != ItemDefinition.Slot.NONE or stack.item.find(UsableProperties) != null)
 	_transfer.visible = stack != null and other != null
 	_drop.visible = stack != null
 	_split.visible = stack != null and stack.count > 1 and _selected_grid != null
 	if stack == null:
 		return
-	_item_name.text = tr(stack.item.name_key)
-	_item_facts.text = _facts(stack)
 	_use.disabled = player.item_use.is_busy()
 	_use.text = tr(_use_key(stack))
 	_transfer.text = tr("ACTION_TAKE" if _selected_grid == other else "ACTION_STORE")
-
-
-## What changes while the screen is open: the air, the time, the fire one stands at.
-func _show_surroundings() -> void:
-	_summary.visible = _selected == null
-	if _summary.visible:
-		_summary.show_summary(player)
-	var why := ""
-	if _selected != null and _selected_grid != null and _use.visible and _selected.item.slot == ItemDefinition.Slot.NONE and not player.item_use.is_busy():
-		why = player.item_use.refusal(_selected)
-	var note := tr(why) if not why.is_empty() else ""
-	if _selected != null and _selected.item.find(WeaponProperties) != null and _selected.get_condition() < Damage.WORN_BELOW:
-		note = tr("ITEM_WORN") % roundi((1.0 - Damage.condition_factor(_selected.get_condition())) * 100.0)
-	_obstacle.visible = not note.is_empty()
-	_obstacle.text = note
-	_insulation.modulate = UiStyle.COLD if player.body_temperature.deficit > 0.0 else Color.WHITE
 
 
 func _use_key(stack: ItemStack) -> String:
@@ -371,18 +385,6 @@ func _use_key(stack: ItemStack) -> String:
 		return "ACTION_WIELD" if stack.item.slot == ItemDefinition.Slot.HAND else "ACTION_EQUIP"
 	var usable := stack.item.find(UsableProperties) as UsableProperties
 	return usable.action_key if usable != null else "ACTION_USE"
-
-
-func _facts(stack: ItemStack) -> String:
-	var parts := PackedStringArray([tr("CATEGORY_" + ItemDefinition.Category.find_key(stack.item.category)), "%.2f kg" % stack.get_weight()])
-	if stack.item.rarity >= ItemDefinition.Rarity.RARE:
-		parts.append(tr("RARITY_" + ItemDefinition.Rarity.find_key(stack.item.rarity)))
-	if stack.item.has_durability():
-		parts.append("%s %d%%" % [tr("STAT_CONDITION"), ceili(stack.get_condition() * 100.0)])
-	for block in stack.item.properties:
-		for part in block.describe():
-			parts.append(part.replace(" ", NO_BREAK) if part.length() <= LONGEST_UNBROKEN else part)
-	return "   ".join(parts)
 
 
 func _fit() -> void:
@@ -395,3 +397,13 @@ func _fit() -> void:
 	scale = Vector2.ONE * factor
 	ScreenArea.apply(_safe, factor)
 	_backdrop.size = get_viewport().get_visible_rect().size / factor
+	# As wide as it can get, so that nothing has to make room when the bag fills.
+	_weight.custom_minimum_size.x = _weight.get_theme_font(&"font").get_string_size("88.8 / 88 kg", HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.get_text_size()).x
+	# Beside something wide there is no room for what is worn. It can still be put on.
+	var optional: Array[Control] = [%Left, _gauges]
+	for part in optional:
+		part.show()
+	for part in optional:
+		part.visible = ($Safe/Panels as Control).get_combined_minimum_size().x <= _safe.size.x
+		if part.visible:
+			break

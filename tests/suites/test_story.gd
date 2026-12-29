@@ -7,8 +7,8 @@ const WINDOWS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1024, 768), Vect
 const EFFECTS := {"flag": 1, "unflag": 1, "count": 1, "mark": 1, "joy": 1, "fear": 1, "bond": 1, "energy": 1, "illness": 1, "moment": 1, "remark": 1,
 	"note": 1, "card": 1, "notice": 1, "storm": 1, "give": 1, "nightmare": 0}
 ## Topics that the code asks for by name; those it puts together are tested below.
-const TOPICS: Array[StringName] = [&"talk", &"tale", &"tale_end", &"ask_yes", &"ask_no", &"comfort", &"comfort_calm", &"together", &"fed", &"fed_warm", &"fed_full", &"gift",
-	&"medicine", &"left", &"greet", &"greet_late", &"harmed", &"built", &"drawing_done", &"visitor", &"tins", &"nightmare", &"scared_noise", &"scared_intruder", &"neighbour",
+const TOPICS: Array[StringName] = [&"talk", &"tale", &"tale_end", &"do_wrap_up", &"ask_yes", &"ask_no", &"comfort", &"comfort_calm", &"together", &"fed", &"fed_warm", &"fed_full", &"gift",
+	&"medicine", &"left", &"greet", &"greet_late", &"harmed", &"built", &"drawing_done", &"visitor", &"tins", &"fire_low", &"nightmare", &"scared_noise", &"scared_intruder", &"neighbour",
 	&"radio", &"radio_dead", &"hare"]
 
 
@@ -566,3 +566,81 @@ func _care_for(main: Main) -> void:
 	main.player.rest.set_value(90.0)
 	main.player.body_temperature.value = BodyTemperatureComponent.NORMAL
 	main.sister.home.get_stove().add_fuel(600.0)
+
+
+# --- on the screen ----------------------------------------------------------------------------
+
+func test_a_finished_thought_is_told() -> void:
+	var main := await start_story()
+	var story := main.story
+	story.look(1.0)
+	await get_tree().process_frame
+	var thought := story.get_open_objectives()[0]
+	main.notices.clear()
+	var done := thought.done
+	thought.done = []                                # nothing is missing any more
+	story.look(1.0)
+	thought.done = done
+	var texts := main.notices.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	check(tr("NOTICE_OFF_HIS_MIND") % tr(thought.text) in texts, "one is told: %s" % [texts])
+	check(thought not in story.get_open_objectives(), "and it is gone")
+
+
+## The whole panel is the button, except where there is something to choose.
+func test_a_tap_anywhere_goes_on() -> void:
+	var main := await start_story()
+	var talks: Array = DialogueBook.get_topics().values().reduce(func(all: Array, lines: Array) -> Array: return all + lines, [])
+	var long: DialogueLine = talks.filter(func(it: DialogueLine) -> bool: return it.texts.size() >= 3 and it.choices.is_empty())[0]
+	var question: DialogueLine = talks.filter(func(it: DialogueLine) -> bool: return not it.choices.is_empty())[0]
+	var label := main.talk_panel.get_node(^"%Text") as Label
+	for is_touch: bool in [true, false]:
+		main.set_touch_mode(is_touch)
+		main.talk_panel.show_line(long, "HER_NAME")
+		for i in long.texts.size():
+			check(main.talk_panel.is_open() and label.text == tr(long.texts[i]), "%s: text %d" % [long.id, i])
+			await _tap(label)
+		check(not main.talk_panel.is_open(), "%s: that was all" % long.id)
+		main.talk_panel.show_line(question, "HER_NAME")
+		for _i in question.texts.size() + 2:
+			await _tap(label)
+		check(main.talk_panel.is_open() and label.text == tr(question.texts[-1]), "%s: a question waits for its answer" % question.id)
+		main.talk_panel.close()
+	main.set_touch_mode(false)
+
+
+func _tap(control: Control) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var at := control.get_global_transform_with_canvas() * (control.size * 0.5)
+	touch(0, at, true)
+	touch(0, at, false)
+	await get_tree().process_frame
+
+
+func test_one_thing_at_a_time_on_the_screen() -> void:
+	var main := await start_story()
+	main.inventory_screen.open()
+	main.story.tell(&"talk", "SPEAKER_HER")
+	check(main.talk_panel.is_open() and not main.inventory_screen.visible, "the bag makes room for a voice")
+	main.inventory_screen.open()
+	check(main.inventory_screen.visible and not main.talk_panel.is_open(), "and the other way round")
+
+
+## What comes to his mind while he looks into the bag stands above it, not on its buttons.
+func test_thoughts_do_not_cover_the_bag() -> void:
+	var main := await start_story()
+	main.set_touch_mode(true)
+	main.inventory_screen.open()
+	for locale: String in ["en", "mn"]:
+		TranslationServer.set_locale(locale)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var close_button := main.inventory_screen.get_node(^"%Close") as Control
+		for objective in StoryBook.get_objectives():
+			for key_text: String in ["NOTICE_ON_HIS_MIND", "NOTICE_OFF_HIS_MIND"]:
+				main.notices.clear()
+				main.notices.show_toast(tr(key_text) % tr(objective.text))
+				await get_tree().process_frame
+				check(not main.notices.get_area().intersects(close_button.get_global_rect().grow(-2.0)), "%s: %s covers the button" % [locale, tr(objective.text)])
+	TranslationServer.set_locale("en")
+	main.set_touch_mode(false)

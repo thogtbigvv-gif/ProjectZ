@@ -66,6 +66,103 @@ func test_being_hunted_comes_first() -> void:
 	check(tr("STATE_HUNTED") not in _texts(Condition.get_alerts(main.player)), "nobody knows of one that far away")
 
 
+# --- on the HUD ----------------------------------------------------------------------------------
+
+func _get_alert_rows(main: Main) -> Array:
+	main.hud._alert_left = 0.0
+	main.hud.refresh()
+	return main.hud.get_node(^"%Alerts/Rows").get_children().filter(func(row: ReportLine) -> bool: return row.visible)
+
+
+## Being out of breath passes in seconds. It must not hide that he is freezing.
+func test_what_passes_is_named_last() -> void:
+	var main := await _calm_game()
+	var player := main.player
+	player.set_physics_process(false)
+	player.health.current = 20.0
+	player.needs.set_values(20.0, 20.0)
+	player.stamina.spend(1000.0)
+	player.body_temperature.set_value(35.0)
+	var texts := _texts(Condition.get_alerts(player))
+	check(texts.size() == 5 and texts[-1] == tr("STATE_BREATHLESS"), "out of breath comes last: %s" % [texts])
+	var shown := _get_alert_rows(main).map(func(row: ReportLine) -> String: return row.text)
+	check(shown.size() == Hud.MOST_ALERTS and texts[3] in shown and tr("STATE_BREATHLESS") not in shown, "the cold is on the HUD: %s" % [shown])
+	check((_get_alert_rows(main)[-1] as ReportLine)._aside.text == "+1", "and that there is one more")
+	player.stamina.restore(player.stamina.maximum, false)
+	check(not (_get_alert_rows(main)[-1] as ReportLine)._aside.visible, "four fit")
+
+
+## The word and the gauge have the same icon and the same colour.
+func test_every_word_has_the_icon_of_its_gauge() -> void:
+	var main := await _calm_game()
+	var player := main.player
+	player.set_physics_process(false)
+	var gauges := {&"food": main.hud.get_node(^"%Needs/Satiety"), &"water": main.hud.get_node(^"%Needs/Hydration"), &"warmth": main.hud.get_node(^"%Needs/Warmth"),
+		&"rest": main.hud.get_node(^"%Needs/Rest"), &"health": main.hud.get_node(^"%Health"), &"stamina": main.hud.get_node(^"%Stamina")}
+	for id in Condition.ICONS:
+		check(Mark.get_texture(Condition.ICONS[id]) != null, id)
+	for bad: float in [0.0, 1.0]:
+		player.health.current = lerpf(20.0, 100.0, bad)
+		player.needs.set_values(lerpf(20.0, 3.0, bad), lerpf(3.0, 20.0, bad))
+		player.body_temperature.set_value(lerpf(35.6, 30.0, bad))
+		player.rest.set_value(lerpf(2.0, 20.0, bad))
+		main.hud.refresh()
+		for line in Condition.get_alerts(player):
+			check(not line.icon.is_empty(), "an icon for " + line.text)
+			if line.icon in gauges:
+				var bar := gauges[line.icon] as StatBar
+				check(bar.icon == Mark.get_texture(line.icon), "%s: the icon of the gauge" % line.text)
+				check(bar.level == line.level, "%s: and its colour, %d and %d" % [line.text, bar.level, line.level])
+
+
+## What kills is not told by its colour alone.
+func test_what_is_deadly_moves() -> void:
+	var main := await _calm_game()
+	var player := main.player
+	player.needs.set_values(20.0, 5.0)
+	await seconds(0.3)
+	var water := main.hud.get_node(^"%Needs/Hydration") as StatBar
+	var food := main.hud.get_node(^"%Needs/Satiety") as StatBar
+	check(water.level == Condition.Level.DANGER and water._pulse > 0.0, "nearly dead of thirst: it glows")
+	check(food.level == Condition.Level.WARN and food._pulse == 0.0, "only hungry: it does not")
+
+
+## All troubles at once, in both languages, on small and long phones.
+func test_the_words_fit_beside_everything_else() -> void:
+	var main := await _calm_game()
+	var player := main.player
+	player.set_physics_process(false)
+	player.health.current = 20.0
+	player.needs.set_values(0.0, 0.0)
+	player.stamina.spend(1000.0)
+	player.rest.set_value(1.0)
+	player.body_temperature.set_value(29.0)
+	var before := get_window().size
+	for is_touch: bool in [false, true]:
+		main.set_touch_mode(is_touch)
+		for locale: String in ["en", "mn"]:
+			TranslationServer.set_locale(locale)
+			for window: Vector2i in [Vector2i(1280, 720), Vector2i(800, 480), Vector2i(2400, 1080), Vector2i(1024, 768)]:
+				get_window().size = window
+				await get_tree().process_frame
+				_get_alert_rows(main)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var alerts := (main.hud.get_node(^"%Alerts") as Control).get_global_rect()
+				var screen := (main.hud.get_node(^"Safe") as Control).get_global_rect()
+				var about := "%s, touch %s, %s" % [locale, is_touch, window]
+				check(screen.encloses(alerts), "%s: on the screen, %s in %s" % [about, alerts, screen])
+				check(not alerts.intersects((main.hud.get_node(^"%Time") as Control).get_global_rect()), about + ": not over the time")
+				for row: ReportLine in _get_alert_rows(main):
+					check(row._label.get_line_count() == 1 and row._label.size.x >= row._label.get_minimum_size().x, "%s: whole words: %s" % [about, row.text])
+				if is_touch:
+					for button: Control in main.touch_controls.find_children("*", "TouchActionButton", true, false):
+						check(not button.is_visible_in_tree() or not alerts.intersects(button.get_global_rect()), "%s: not over %s" % [about, button.name])
+	get_window().size = before
+	TranslationServer.set_locale("en")
+	main.set_touch_mode(false)
+
+
 # --- why it is cold ------------------------------------------------------------------------------
 
 func test_what_the_cold_comes_from() -> void:
@@ -182,3 +279,47 @@ func test_touch_mode_changes_every_text_at_once() -> void:
 	main.set_touch_mode(false)
 	await get_tree().process_frame
 	check(not UiStyle.is_touch and label.get_theme_font_size(&"font_size") == 8, "small for a mouse")
+
+
+func test_supplies_at_home_are_for_two() -> void:
+	var main := await _calm_game()
+	var player := main.player
+	var home := main.sister.home
+	player.inventory.load_dict({})
+	check(home.is_inside(player.global_position), "he is at home")
+	var days := Facts.get_food_days(home.get_stores())
+	check(Condition.get_supplies_line(player).text.contains(Condition.get_duration_text(days * 24.0)), "the cupboards count: %s, %.1f days" % [Condition.get_supplies_line(player).text, days])
+	put(player, Vector2(20.0, 20.5))
+	var line := Condition.get_supplies_line(player)
+	check(line.text == tr("REPORT_SUPPLIES") % [Condition.get_duration_text(0.0), Condition.get_duration_text(0.0)] and line.level == Condition.Level.WARN, "outside only the bag: " + line.text)
+
+
+func test_a_day_begins() -> void:
+	var main := await start_story()
+	var daylight := main.get_node(^"Daylight") as Daylight
+	main.notices.clear()
+	main.clock.minutes = 1440.0 + (daylight.dawn - 0.05) * 60.0
+	await seconds(0.2)
+	check(not main.notices.get_toast().contains("2.") and Condition.get_morning_line(main.player, main.sister.home).text != main.notices.get_toast(), "not before it is light")
+	main.clock.minutes = 1440.0 + (daylight.dawn + 0.05) * 60.0
+	var is_told := func() -> bool: return main.notices.get_node(^"%Toasts").get_children().any(func(toast: Control) -> bool: return toast.get_meta(&"text").begins_with((tr("NOTICE_MORNING") % [2, 0, "", ""]).left(6)))
+	check(await wait_for(is_told, 1.5), "the second day is told: " + main.notices.get_toast())
+	await wait_for(func() -> bool: return not is_told.call(), 6.0)
+	await seconds(1.0)
+	check(not is_told.call(), "once")
+
+
+## Hunger and cold hurt again and again. What helps against them stays open.
+func test_hunger_closes_no_panel() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	put(main.player, Iso.screen_to_tile(stand_before(stove)))
+	stove.interact(main.player)
+	check(main.stove_panel.is_open(), "the stove")
+	main.player.health.take_damage(1.0)
+	main.hud.refresh()
+	check(main.stove_panel.is_open(), "still open")
+	check((main.hud.get_node(^"Hurt") as CanvasItem).modulate.a < 0.5, "and the picture does not turn red as from a bite")
+	var zombie := main.spawn_zombie(main.player.global_position + Vector2(20, 0), load("res://entities/zombie/walker.tres"), &"biter")
+	main.player.health.take_damage(1.0, zombie)
+	check(not main.stove_panel.is_open(), "a bite closes it")

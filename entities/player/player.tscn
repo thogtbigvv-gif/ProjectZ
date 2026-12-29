@@ -96,10 +96,11 @@ stamina = NodePath("../Stamina")
 needs = NodePath("../Needs")
 inventory = NodePath("../Inventory")
 
-[node name="ItemUse" type="Node" parent="." node_paths=PackedStringArray("needs", "rest", "inventory")]
+[node name="ItemUse" type="Node" parent="." node_paths=PackedStringArray("needs", "rest", "body_temperature", "inventory")]
 script = ExtResource("12")
 needs = NodePath("../Needs")
 rest = NodePath("../Rest")
+body_temperature = NodePath("../BodyTemperature")
 inventory = NodePath("../Inventory")
 
 [node name="Task" type="Node" parent="."]

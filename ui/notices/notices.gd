@@ -11,6 +11,7 @@ const LOOK_SECONDS := 0.3
 ## Longer texts are broken into lines.
 const TOAST_WIDTH := 300.0
 const TOAST_WIDTH_TOUCH := 380.0
+const RAISED_WIDTH := 0.9
 
 var show_progress := true
 ## What may need the place where messages usually stand.
@@ -138,6 +139,8 @@ func _make_toast(text: String, level: Condition.Level) -> Control:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.modulate = UiStyle.color_of(level)
 	var width := TOAST_WIDTH_TOUCH if UiStyle.is_touch else TOAST_WIDTH
+	if _is_raised:
+		width = maxf(width, _safe.size.x * RAISED_WIDTH)     # there is room for one line only
 	var font := _safe.get_theme_font(&"font", &"Label")
 	if font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.get_text_size()).x > width:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

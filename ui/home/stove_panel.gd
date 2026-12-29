@@ -3,6 +3,8 @@ extends ListPanel
 ## Everything one does at the family's stove: wood, fire and food. Uses what is in the bag
 ## and in the cupboards.
 
+## Minutes: until morning means that there is still a fire when he gets up.
+const STILL_BURNING := 15.0
 const WARM := 14.0
 const COLD := 6.0
 
@@ -30,8 +32,23 @@ func _get_summary() -> Array[Condition.Line]:
 		var degrees := home.get_temperature()
 		lines.append(Condition.Line.new("%s %s" % [tr("STOVE_ROOM") % roundi(degrees), tr("STOVE_ROOM_WARM" if degrees >= WARM else "STOVE_ROOM_COOL" if degrees >= COLD else "STOVE_ROOM_COLD")],
 				Condition.Level.FINE if degrees >= WARM else Condition.Level.COLD))
-	lines.append(Condition.Line.new(tr("STOVE_WOOD_LEFT") % Stores.around(_player).count(&"firewood")))
+	var night := _get_night_line(stove)
+	if night != null:
+		lines.insert(1, night)
+	var stores := Stores.around(_player)
+	lines.append(Condition.Line.new(tr("STOVE_WOOD_LEFT") % [stores.count(&"firewood"), Condition.get_duration_text(stove.get_fuel_hours(stores))]))
 	return lines
+
+
+## In the evening: whether they can sleep until morning, and what is missing. Null by day.
+func _get_night_line(stove: HomeStove) -> Condition.Line:
+	if not _player.sleep.is_night() or stove.fuel_minutes <= 0.0:
+		return null
+	var missing := (_player.sleep.get_minutes_until_morning() + STILL_BURNING - stove.get_minutes_left()) * stove.type.burn_rate
+	if missing <= 0.0:
+		return Condition.Line.new(tr("STOVE_UNTIL_MORNING"))
+	var log_minutes := (ItemDatabase.get_item(&"firewood").find(FuelProperties) as FuelProperties).minutes
+	return Condition.Line.new(tr("STOVE_NOT_UNTIL_MORNING") % ceili(missing / log_minutes), Condition.Level.WARN)
 
 
 func _get_entries() -> Array[Entry]:
@@ -39,29 +56,28 @@ func _get_entries() -> Array[Entry]:
 	var stores := Stores.around(_player)
 	var result: Array[Entry] = []
 	if not stove.is_burning and stove.fuel_minutes > 0.0:
-		result.append(Entry.new("light", tr("ACTION_LIGHT"), func() -> void:
+		var light := Entry.new("light", tr("ACTION_LIGHT"), func() -> void:
 			if not stove.light(Stores.around(_player), _player):
 				Sounds.play_interface(&"ui_refuse")
-				_player.noticed.emit("HEAT_NO_LIGHTER")))
+				_player.noticed.emit("HEAT_NO_LIGHTER"))
+		light.section = tr("LIST_FIRE")
+		result.append(light)
 	for stack in HomeStove.get_fuels(stores):
 		var item := stack.item
-		var entry := Entry.new("fuel_" + item.id, "%s  %d" % [tr("ACTION_ADD_FUEL") % tr(item.name_key), stores.count(item.id)], func() -> void:
+		var hours := (item.find(FuelProperties) as FuelProperties).minutes / stove.type.burn_rate / 60.0
+		var entry := Entry.new("fuel_" + item.id, tr("ACTION_ADD_FUEL") % tr(item.name_key), func() -> void:
 			if not stove.feed(item, Stores.around(_player), _player):
 				Sounds.play_interface(&"ui_refuse")
 				_player.noticed.emit("STOVE_FULL"))
 		entry.is_dim = not stove.has_room()
+		entry.aside = "+" + Condition.get_time_text(hours)
+		entry.note = tr("STOVE_FULL") if entry.is_dim else tr("COST_THERE") % stores.count(item.id)
+		entry.section = tr("LIST_FIRE")
 		if item.id == &"firewood" or item.find(WeaponProperties) == null:      # nobody burns planks by mistake
 			result.append(entry)
-	for work in stove.get_cooking(_player):
-		var entry := Entry.new(work.id, work.title, func() -> void:
-			if work.begin(_player, "TASK_COOK"):
-				close())
-		entry.icon = work.icon
-		entry.is_dim = not work.is_possible(stores)
-		entry.action = tr("ACTION_COOK")
-		entry.lines = [Condition.Line.new(work.text)] as Array[Condition.Line] + get_cost_lines(work.costs, stores)
-		if not work.problem.is_empty():
-			entry.lines.append(Condition.Line.new(work.problem, Condition.Level.WARN))
-		result.append(entry)
+	var dishes: Array[Entry] = []
+	for work in stove.get_heating(_player) + stove.get_cooking(_player):
+		dishes.append(_make_entry(work, stores, "TASK_COOK"))
+	result.append_array(_in_sections(dishes))
 	result.append(Entry.new("close", tr("ACTION_STEP_BACK"), close))
 	return result

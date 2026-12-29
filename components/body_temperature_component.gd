@@ -98,6 +98,12 @@ func set_value(new_value: float) -> void:
 	_apply()
 
 
+## Hot food warms from inside. `percent` is of the whole bar, like the other effects of food.
+func warm_by(percent: float) -> void:
+	if percent > 0.0:
+		set_value(value + percent / 100.0 * (NORMAL - STAGE_BELOW[Stage.DYING]))
+
+
 ## 0 = as cold as it gets before the end, 1 = warm. For the bar on the screen.
 func get_ratio() -> float:
 	return clampf(inverse_lerp(STAGE_BELOW[Stage.DYING], NORMAL, value), 0.0, 1.0)

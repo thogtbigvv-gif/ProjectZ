@@ -173,6 +173,8 @@ func test_a_door_can_be_beaten_down() -> void:
 func test_every_note_can_be_read() -> void:
 	var main := await start_game()
 	await remove_zombies(main)
+	main.sister.mind.set_physics_process(false)      # or she sits down at the table with the letter, and he talks to her
+	put(main.sister, Vector2(44.5, 28.6))
 	var map := main.player.get_world_2d().navigation_map
 	var texts := {}
 	var notes := main.district.find_children("*", "Note", true, false)

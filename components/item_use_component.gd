@@ -8,8 +8,12 @@ signal ended(completed: bool)
 ## Something came out of it that nobody has room for.
 signal left_over(stack: ItemStack)
 
+## Whoever goes further away than this from the cupboard they eat from has stopped eating.
+const REACH_M := 2.4
+
 @export var needs: NeedsComponent
 @export var rest: RestComponent
+@export var body_temperature: BodyTemperatureComponent
 @export var inventory: InventoryComponent
 
 var stack: ItemStack
@@ -18,6 +22,7 @@ var progress := 0.0
 
 var _grid: InventoryGrid
 var _seconds := 0.0
+var _begun_at := Vector2.ZERO
 
 @onready var _body: Node2D = get_parent()
 
@@ -36,8 +41,27 @@ func refusal(candidate: ItemStack) -> String:
 	return "" if usable != null else "NOTICE_NOT_USABLE"
 
 
+## Share of what food or medicine promises that the body has room for: 0 for a bandage without a
+## wound. Always 1 for everything else.
+func get_benefit(candidate: ItemStack) -> float:
+	var food := candidate.item.find(UsableProperties) as ConsumableProperties
+	if food == null:
+		return 1.0
+	var best := 0.0
+	for pair: Array in [[food.satiety, NeedsComponent.MAXIMUM - needs.satiety], [food.hydration, NeedsComponent.MAXIMUM - needs.hydration],
+			[food.health, needs.health.maximum - needs.health.current], [food.rest, RestComponent.MAXIMUM - rest.value], [food.warmth, (1.0 - body_temperature.get_ratio()) * 100.0]]:
+		if pair[0] > 0.0:
+			best = maxf(best, minf(pair[1] / pair[0], 1.0))
+	return best
+
+
 func is_busy() -> bool:
 	return stack != null
+
+
+## What the body does meanwhile, see PlayerAnimation. Empty while the hands are free.
+func get_posture() -> StringName:
+	return (stack.item.find(UsableProperties) as UsableProperties).posture if is_busy() else &""
 
 
 ## `grid` is where the stack lies: one can eat straight out of a fridge.
@@ -47,6 +71,7 @@ func start(candidate: ItemStack, grid: InventoryGrid) -> bool:
 	_seconds = (candidate.item.find(UsableProperties) as UsableProperties).use_seconds
 	stack = candidate
 	_grid = grid
+	_begun_at = _body.global_position
 	progress = 0.0
 	started.emit(stack)
 	return true
@@ -61,7 +86,8 @@ func cancel() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_busy():
 		return
-	if stack not in _grid.stacks or not refusal(stack).is_empty():
+	var is_out_of_reach := _grid != inventory.grid and Iso.distance(_begun_at, _body.global_position) > REACH_M
+	if stack not in _grid.stacks or is_out_of_reach or not refusal(stack).is_empty():
 		cancel()
 		return
 	progress += delta / _seconds
@@ -78,6 +104,7 @@ func _apply(usable: UsableProperties) -> void:
 		var food := usable as ConsumableProperties
 		needs.consume(food)
 		rest.refresh_by(food.rest)
+		body_temperature.warm_by(food.warmth)
 		if not food.leaves.is_empty():
 			_hand_over(food.leaves)
 	elif usable is TransformProperties:

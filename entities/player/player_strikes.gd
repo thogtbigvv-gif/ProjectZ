@@ -117,11 +117,5 @@ func _land() -> void:
 
 
 func _find_threat(reach_m: float, ahead: Vector2) -> Vector2:
-	var best := ahead
-	var best_distance := INF
-	for zombie in melee.zombies_within(reach_m * AIM_REACH):
-		var distance := Iso.distance(_body.global_position, zombie.global_position)
-		if distance < best_distance and distance > 0.01:
-			best_distance = distance
-			best = Iso.direction(_body.global_position, zombie.global_position)
-	return best
+	var threat := melee.find_threat(reach_m * AIM_REACH)
+	return Iso.direction(_body.global_position, threat.global_position) if threat != null else ahead

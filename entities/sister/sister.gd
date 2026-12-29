@@ -21,6 +21,8 @@ const DOOR_REACH_M := 1.0
 const FACE_SECONDS := 0.4
 ## Harm is told once and then only every so many points.
 const HARM_STEP := 10.0
+## She looks at her brother when he is this close and she has nothing else to look at.
+const GLANCE_M := 3.0
 
 var home: Home
 var facing: int = Facing.S
@@ -102,8 +104,20 @@ func stand() -> void:
 	look_at_brother()
 
 
-## Puts down what she has in her hands, but stays where she sits.
+## The same for somebody who is busy, if he is near.
+func turn_to_brother() -> void:
+	var brother := get_brother()
+	if brother == null or home == null or Iso.distance(global_position, brother.global_position) > GLANCE_M or not home.is_inside(brother.global_position):
+		return
+	facing = Facing.from_ground(Iso.direction(global_position, brother.global_position), facing)
+	if _is_seated:
+		animator.show_action(_pose, facing)
+
+
+## Puts down what she has in her hands, but stays where she sits. On the floor she turns to him.
 func look_up() -> void:
+	if _target != null and _target.lift_px <= 0.0 and _pose != &"hide":
+		turn_to_brother()
 	show_pose(&"perch" if _pose in [&"perch", &"eat"] else _pose if _pose == &"hide" else &"sit")
 
 

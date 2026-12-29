@@ -21,6 +21,8 @@ var first_settings: SandboxSettings
 var has_story := true
 
 var _touch_mode := false
+## Something lay over the world a moment ago.
+var _had_screen := false
 ## Who dealt the last blow, or null if it was hunger or cold.
 var _last_blow_by: Node2D
 ## The sister is gone. There is nothing left to save.
@@ -83,6 +85,9 @@ func _ready() -> void:
 	weather.changed.connect(func(type: WeatherType) -> void:
 		if not type.notice_key.is_empty():
 			notices.show_toast(tr(type.notice_key)))
+	weather.passed.connect(func(type: WeatherType) -> void:
+		if not type.over_key.is_empty():
+			notices.show_toast(tr(type.over_key)))
 	_touch_mode = _wants_touch()
 	if load_game():
 		set_paused(true, GameMenu.Mode.START)
@@ -276,8 +281,13 @@ func set_touch_mode(enabled: bool) -> void:
 ## Whatever is open has the screen to itself: no controls below it, no prompts beside it.
 func _make_room() -> void:
 	var is_busy := card.visible or inventory_screen.visible or note_panel.visible or player.sleep.is_active() or _get_panels().any(func(panel: WorldPanel) -> bool: return panel.is_open())
+	var has_screen := is_busy or menu.visible
+	if _had_screen and not has_screen:
+		player.ignore_second_click()
+	_had_screen = has_screen
 	touch_controls.visible = _touch_mode and _is_playing() and not get_tree().paused and not is_busy
 	hud.visible = not menu.visible and not card.visible
+	speech.visible = hud.visible
 	hud.set_covered(inventory_screen.visible)
 	hud.hold_prompt(is_busy or not _is_playing())
 
@@ -300,8 +310,8 @@ func _spawn_player() -> void:
 	player.container_opened.connect(inventory_screen.open_container)
 	player.spoke.connect(func(text: String) -> void: speech.say(player, text))
 	player.note_opened.connect(func(_note: Note) -> void: _close_panels())
-	player.cooked.connect(func(recipe: Recipe) -> void:
-		notices.show_toast(tr("NOTICE_COOKED") % tr(ItemDatabase.get_item(recipe.makes).name_key)))
+	player.worked.connect(func(work: Work) -> void:
+		notices.show_toast.call_deferred(tr(work.done_key) % work.get_short_title()))      # after the panel is back
 	district.sorted.add_child(player)
 	player.interaction.is_reading = _is_reading
 	player.task.ended.connect(func(_is_completed: bool) -> void: _let_her_go.call_deferred())
@@ -312,7 +322,9 @@ func _spawn_player() -> void:
 	player.crouch_changed.connect(touch_controls.set_crouching)
 	player.sleep.started.connect(func(_is_asleep: bool) -> void: _make_room())
 	player.sleep.ended.connect(func(_reason: String) -> void: _make_room())
-	player.item_use.left_over.connect(_put_down)
+	player.item_use.left_over.connect(func(stack: ItemStack) -> void:
+		_put_down(stack)
+		notices.show_toast(tr("NOTICE_AT_YOUR_FEET") % tr(stack.item.name_key)))
 	player.melee.weapon_broke.connect(func(item: ItemDefinition) -> void:
 		notices.show_toast(tr("NOTICE_BROKE") % tr(item.name_key), Condition.Level.DANGER))
 	player.melee.weapon_worn.connect(func(item: ItemDefinition) -> void:
@@ -358,12 +370,20 @@ func _close_panels() -> bool:
 
 func _on_panel_toggled(is_open: bool, panel: WorldPanel) -> void:
 	if is_open:
+		inventory_screen.close()
+		note_panel.close()
 		notices.clear()
 		for other in _get_panels():
 			if other != panel:
 				other.close()
 	_let_her_go.call_deferred()
 	_make_room()
+
+
+## Something is more urgent than talking to her.
+func break_off_talk() -> void:
+	for panel: WorldPanel in [sister_panel, talk_panel]:
+		panel.close()
 
 
 ## Nobody is talking to her any more: she goes on with her day.
@@ -429,6 +449,8 @@ func _give_starting_kit() -> void:
 
 ## Puts something the player carries, or that lies in an open container, at their feet.
 func drop_item(stack: ItemStack, from: InventoryGrid) -> void:
+	if stack not in (from.stacks if from != null else player.inventory.equipment.values()):
+		return                               # used up, or broken, while it was being dragged
 	if from != null:
 		from.remove(stack)
 		_put_down(stack)

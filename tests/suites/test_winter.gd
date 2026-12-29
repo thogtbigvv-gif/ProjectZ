@@ -642,3 +642,44 @@ func test_every_stage_and_fire_has_words() -> void:
 			var type := load("res://data/heat/" + file) as HeatSourceType
 			check(tr(type.name_key) != type.name_key, "%s in %s" % [type.id, locale])
 	TranslationServer.set_locale("en")
+
+
+func test_a_storm_goes_on_where_it_was_saved() -> void:
+	var main := await _start_outside(&"clear")
+	var said: Array[String] = []
+	main.weather.passed.connect(func(type: WeatherType) -> void: said.append(String(type.id)))
+	main.weather.set_type(WeatherType.find(&"snowstorm"), 5.0)
+	check(said == ["clear"], "the clear sky is over: %s" % [said])
+	for _i in 8:
+		main.clock.advance(GameClock.TICK_MINUTES)
+	var before := [main.weather.wind, main.weather.sight, main.weather.outdoor_temperature]
+	check(before[0] > 0.2 and before[0] < 0.9, "half way there: %s" % [before])
+	var state: Dictionary = JSON.parse_string(JSON.stringify(main.weather.save_state()))
+	main.weather.load_state({})
+	main.weather.load_state(state)
+	check_near(main.weather.wind, before[0], 0.01, "the wind")
+	check_near(main.weather.sight, before[1], 0.01, "what one sees")
+	check_near(main.weather.outdoor_temperature, before[2], 0.05, "the cold")
+	state.erase("now")
+	main.weather.load_state(state)
+	check(main.weather.wind == 1.0, "a save from before 0.6.4 has all of the storm")
+	main.weather.set_type(WeatherType.find(&"clear"), 5.0)
+	check(main.notices.get_toast() == tr("NOTICE_STORM_OVER") and said[-1] == "snowstorm", "one is told when it is over")
+
+
+func test_hot_food_warms_him_too() -> void:
+	var main := await _start_outside(&"overcast")
+	var player := main.player
+	var body := player.body_temperature
+	for id: StringName in [&"hot_soup", &"buuz", &"roast_hare", &"canned_beef"]:
+		var food := ItemDatabase.get_item(id).find(ConsumableProperties) as ConsumableProperties
+		player.inventory.load_dict({})
+		player.inventory.grid.add(ItemDatabase.make(id))
+		body.set_value(34.0)
+		body.set_physics_process(false)
+		var before := body.get_ratio()
+		check(player.item_use.start(player.inventory.grid.stacks[0], player.inventory.grid), "he eats %s" % id)
+		await wait_for(func() -> bool: return not player.item_use.is_busy(), 6.0)
+		check_near(body.get_ratio() - before, food.warmth / 100.0, 0.001, "%s: as much as it says" % id)
+	body.warm_by(100.0)
+	check(body.value == BodyTemperatureComponent.NORMAL, "nobody gets a fever from soup")

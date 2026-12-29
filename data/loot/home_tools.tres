@@ -41,9 +41,14 @@ script = ExtResource("entry")
 item = ExtResource("battery")
 weight = 3.0
 
+[sub_resource type="Resource" id="certain_sheet_metal"]
+script = ExtResource("entry")
+item = ExtResource("sheet_metal")
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.0
 rolls_min = 4
 rolls_max = 5
 entries = Array[ExtResource("entry")]([SubResource("entry_hammer"), SubResource("entry_nails"), SubResource("entry_wire"), SubResource("entry_duct_tape"), SubResource("entry_sheet_metal"), SubResource("entry_battery")])
+certain = Array[ExtResource("entry")]([SubResource("certain_sheet_metal")])

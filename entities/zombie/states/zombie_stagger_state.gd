@@ -24,4 +24,4 @@ func physics(delta: float) -> void:
 	push = push.move_toward(Vector2.ZERO, 7.0 * delta)
 	zombie.move_on_ground(push, delta)
 	if time >= duration:
-		zombie.change_state(&"chase" if zombie.perception.has_lead else &"idle")
+		zombie.recover()
