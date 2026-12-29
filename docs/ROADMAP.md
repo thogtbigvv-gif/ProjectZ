@@ -139,6 +139,15 @@ After the [audit](CHAPTER_1_POLISH.md). No new mechanics, items, places, enemies
 
 **Not in it, and to be decided:** a limit of seven days and an approaching horde. See the questions at the end of the [audit](CHAPTER_1_POLISH.md#questions).
 
+## 0.6.5, bag, crafting and HUD polished: done
+
+After a second [audit](CHAPTER_1_POLISH_2.md). No new mechanics, items, recipes or numbers. The save format is the same.
+
+- **The bag:** kinds of things can be told apart, the load has a bar, texts can be read on the phone, nothing moves under the finger, and what would be wasted is said beforehand.
+- **Cooking and building:** what is possible stands first, what is missing is named, the price says how much is at hand, and a double click cooks once.
+- **The HUD:** words and gauges share their icons, the cold is never hidden by being out of breath, and what is deadly glows.
+- **One truth:** a new suite holds bag, body, screens and saves together.
+
 ## Known gaps
 
 - **Cupboards and fridges do not open.** The hands move, the doors of the furniture do not: that needs a second picture of each of them.

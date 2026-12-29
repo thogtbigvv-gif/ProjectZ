@@ -1,5 +1,56 @@
 # Development log
 
+## 2026-12-29 · Bag, stove, bench and HUD
+
+Version 0.6.5. No new features. The [audit](CHAPTER_1_POLISH_2.md) holds what was wrong with the inventory, the crafting panels and the HUD, and what became of it.
+
+![Before and after: the bag beside a chest, the stove, the work bench, the HUD when everything is wrong](screenshots/polish_2.png)
+
+### Decisions
+
+- **Suspicions were tried out first.** A throwaway test played every suspected fault on 0.6.4. Seven were real. Two were not (empty piles on the ground, a wrong gauge after loading), and nothing was changed for them.
+- **One language for "how is it".** `Mark` (a small tinted icon) stands before a kind of thing, a price, a trouble and at the gauge, always the same one for the same thing. A colour never stands alone.
+- **What can be done comes first.** Lists are sorted by it, and everything that cannot be done says why: in the list, beside it, on the button.
+- **Nothing moves under a finger.** Fixed heights and places cost some empty room, and in return the third tap lands where the first one did.
+- **A click that belongs to a panel is not a blow.** The second click of a double click used to reach the world, because the panel was gone by then.
+- **Warn, do not forbid.** A bandage without a wound can still be used. The game says that it is wasted.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Icons became white squares | A texture that is only loaded while drawing is freed before it is drawn | `Mark` holds on to it |
+| The pause menu was wider than the screen, only the first time | A report without a size yet passed a width of 0, and 0 had been given the meaning "do not wrap" | An explicit `ReportLine.ONE_ROW` |
+| A new suite reported 0 checks and no failure | Suites are listed by name in two files, and it was in neither | It is in both, and the number of checks was read before it was believed |
+| The test for a full house passed without testing it | The flour that was used up made the room that should have been missing | It now insists that something lies on the floor |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| Shared | `ui/mark.gd`, `report_line.gd` (new), `condition_report.gd`, `ui_style.gd`, `game/condition.gd` | One icon and one row for everything that is said about a state; tints of the kinds of things; order of the troubles |
+| Bag | `ui/inventory/inventory_screen.gd`, `.tscn`, `item_grid_view.gd`, `equipment_slot_view.gd`, `item_details.gd` (new, taken out of the screen) | I1 to I8, I11 |
+| | `components/item_use_component.gd`, `main/main.gd` | Eating from afar, waste, dropping what is gone |
+| Crafting | `ui/list_panel.gd`, `list_row.gd` (new), `world_panel.gd`, `ui/home/stove_panel.gd`, `work_panel.gd`, `home/work.gd`, `home.gd`, `home_stove.gd` | C2 to C8 |
+| | `entities/player/player.gd`, `main/main.gd` | C1, and what lands on the floor |
+| HUD | `ui/hud/hud.gd`, `stat_bar.gd`, `entities/sister/sister_report.gd` | H1, H3, H4 |
+| Art | `tools/art/ui.py`, `items.py`, `assets/prototype/ui/stat_*.png`, `assets/prototype/items/nails.png` | H2, icons for the kinds of things |
+| Texts | `locale/ui.csv`, `items.csv`, `story.csv` | 12 new ones and three reworded, in both languages |
+| Tests | `tests/suites/test_consistency.gd` (new), `test_inventory_screen.gd`, `test_home.gd`, `test_condition.gd`, `run_tests.gd`, `run.sh` | See below |
+
+### Testing
+
+All 28 suites pass on Godot 4.8 and on 4.7.2, about 59,500 checks on each. New are, among others: every item in both languages with mouse and finger, alone and beside a chest, without the bag changing its height; real double clicks and double taps on "Cook"; every food against what it promises; every dish and building against
+its price, with nothing else changed in the whole house; a kitchen without room; saving in the middle of cooking; all troubles at once on four screen sizes.
+
+**Saves.** The kept saves of all versions load. A game was started with the *exported* 0.6.4, saved, and continued with the exported 0.6.5: same place, same bag, same story, no section lost.
+
+**Performance.** 0.6.4 and 0.6.5 were measured in turns on the same machine, three times each: both between 2.4 and 3.4 ms per frame with 200 zombies. No difference that can be told from chance.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 11) were exported. The game data of both was started on Linux, saved, closed and started again.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. Touch was tested with simulated fingers at phone sizes. The new Mongolian lines need a native speaker.
+
 ## 2026-12-29 · Chapter 1, polished
 
 Version 0.6.4. Nothing new to do, but what there is hangs together better. The [audit](CHAPTER_1_POLISH.md) holds every finding, what became of it, and what is left to decide.

@@ -102,6 +102,11 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 
 - `items/*.png`: 32x32 px per grid cell, so a 1x3 weapon is 32x96. The file name is the item ID.
 
+## Interface icons
+
+`ui/stat_*.png`: white, 7x7, transparent around. The game tints them (`Mark`) and doubles them on the phone, so a replacement has to stay white and of whole pixels.
+One icon stands for one thing everywhere: gauges and troubles (`health stamina food water warmth rest bag shield eye child`), kinds of items (`food medical weapon tool clothing bag material toy`), and `check missing sort close`.
+
 ## Commands
 
 ```sh

@@ -388,6 +388,10 @@ Player components ──> Condition (reads, puts into levels and words) ──> 
 - **Colours mean something:** bone grey is fine, amber soon a problem, red a problem, pale blue cold. A colour never appears without a word or a number.
 - `NeedGauges` is the block of bars in the HUD and in the bag. `StatBar` also shows what was just lost or gained, what is out of reach
   (tiredness limits stamina) and what an item would bring.
+- `Mark` is one of the small icons, tinted. `Condition.ICONS` and `UiStyle.CATEGORIES` say which one belongs to a trouble or to a kind of item, so that a word, a gauge and an item share it.
+- `Condition.Line` is a statement with a level, and may have an icon and a number at the right. `ReportLine` draws one, `ConditionReport` several.
+- `ListPanel` shows `Entry`s as `ListRow`s, in sections. For a `Work` it makes them itself (`_make_entry`): possible or not, and why not. `ItemDetails` is the same for the item chosen in the bag.
+- **A panel that closes keeps its second click:** `Main._make_room` tells the player (`Player.ignore_second_click`), or a double click on a button would end in a blow.
 - `Interactable` answers the questions of the prompt: `get_action()` (what happens now, empty if nothing does), `get_subject()` (what it is), `is_spent()`
   (nothing left to find) and `get_refusal()` (why not now). The button on the phone is bright or pale by the same answers.
 - `Notices` stacks up to three messages, never the same twice; one at a time and at the top while the bag or a panel needs the space. Above the bag there is room for one line, so it may be as wide as the screen.
