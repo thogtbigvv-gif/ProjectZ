@@ -1,5 +1,63 @@
 # Development log
 
+## 2026-12-29 · What is there, better
+
+Version 0.7.3. No new system: six things that were only half there, taken from the list of known gaps. The [plan](PHASE_7_3_PLAN.md) holds what was found and what was decided.
+
+![Better](screenshots/better.png)
+
+### Decisions
+
+- **One sheet for the world.** What stands in a street is sorted by depth, so a wall is followed by a balcony, a car and another wall. With a picture for each that was a draw call for each. Now it is the same texture, and
+  the same picture, pixel by pixel.
+- **Open furniture says where he has been.** That it was searched has always been saved. Now it can be seen, also in games that were saved before.
+- **Glass had to stop being a wall.** A house in which only the door counts can be defended by standing behind the door. But a window must not be a trap either: three blows and two seconds across the sill are heard and seen,
+  and a shove ends them.
+- **Boards are worth their nails.** They used to be against light, cold and being found. One zombie loses patience before they give way. Two do not.
+- **On the stairs nobody is faster than before.** One sees them earlier; they arrive at the same moment.
+- **Their trail is told apart by one foot,** not by colour or size. It drags.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| It smashed the glass and then walked back to the door | Through the broken window it saw its prey, and seeing means chasing | Whoever is at a window and has its prey behind it stays there |
+| A third one at a crowded door went on hammering | It had asked for a window two seconds before, and may not ask all the time | The pause holds for whoever has another way, not for whoever has none |
+| Furniture jumped by some pixels when it opened | Another picture has another anchor, and the two were exchanged one after the other | Both versions are kept, and both values are set together |
+| The chosen work was half below the edge of the list | The list scrolled to it before the rows knew how high they are | One frame later |
+| With a whole crowd around the house single frames took up to 20 ms | Looking for a window costs as much as six ordinary ways, and any number of them could look at once. The old test did not notice: its player stands outdoors | One look per frame, whoever has to wait asks again at its next decision. A test of its own |
+| A zombie coming up was drawn over the corridor | It is sorted by where it stands, and that is on the floor below | The shader cuts off what is below the edge of the stairwell |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| One sheet | `tools/art/sheet.py` (new), `assets/prototype/world.png` (new), `props/pictures/`, `tiles/pictures/`, all bakers and baked scenes, `world/buildings/veil.gd` | Fewer draw calls |
+| Furniture | `tools/art/prop_kit.py`, the props, `world/props/prop.gd`, `components/interactable.gd`, `loot/loot_container.gd` | Open pictures, and when they are shown |
+| Windows | `states/zombie_climb_state.gd`, `entities/zombie/window_way.gd` (new), `states/zombie_bash_state.gd`, `zombie.gd`, `path_follower.gd`, `world/props/window_pane.gd`, `data/sounds/window_hit.tres` (new) | The way in, the blows, the climb |
+| Stairs | `states/zombie_stairs_state.gd` (new), `world/storeys/stair_traffic.gd`, `stairs.gd`, `fx/moonlit.gdshader` | The last two metres |
+| Footprints | `world/footprints/`, `tools/art/footprints.py`, `entities/zombie/zombie_voice.gd` | A second node, a dragged foot |
+| Works | `tools/art/works.py` (new), `assets/prototype/ui/works/` (new), `home/home_upgrade.gd`, `home/home.gd`, `ui/list_panel.gd`, `ui/list_row.gd` | Pictures |
+| Texts | `locale/` | Two calls, two descriptions, in both languages |
+| Tests | `test_windows.gd` (new); `test_floors.gd`, `test_footprints.gd`, `test_home.gd`, `test_interaction.gd`, `test_performance.gd`, `capture.gd` | See below |
+
+### Testing
+
+All 35 suites pass on Godot 4.8 (84,567 checks) and on Godot 4.7.2 (84,564 checks).
+
+**The new suite `windows`** has them choose between door and window, smash the glass, climb, be shoved back out, meet boards alone and in twos, stay out of closed houses, and be saved in the middle of it.
+
+**Performance.** 0.7.2 and 0.7.3 were measured in turns, four times each, with 200 zombies, in milliseconds per frame:
+
+| | 0.7.2 | 0.7.3 |
+| --- | --- | --- |
+| calm | 2.7 to 3.0 | 2.7 to 3.0 |
+| after a blast that all of them hear | 3.3 to 3.5 | 3.6 to 4.0 |
+| all alerted at once | 3.4 to 5.0 | 3.7 to 4.2 |
+| all around the house, and all want to get in | 3.7 to 5.2 | 4.0 to 4.6 |
+
+The worst single frame was 11 ms before and 13 ms now. Draw calls: courtyard 332 before, 77 now; at home 301 and 184; the upper floors 260 to 449 and 94 to 104. What that means for a phone has not been measured on one.
+
 ## 2026-12-29 · The abandoned floors
 
 Version 0.7.2. Two systems: the five-storey block can be explored from the bottom to the top, and things happen in the settlement by themselves. The [plan](PHASE_7_2_PLAN.md) holds what was there and what was decided.

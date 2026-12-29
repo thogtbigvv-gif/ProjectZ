@@ -400,7 +400,7 @@ What keeps large groups cheap:
 - A zombie decides 8 times a second, or twice a second when it is more than 24 m away.
   Decisions are staggered. Only movement runs every physics frame, and far away and off the screen only every fourth.
 - Path queries share one queue: 6 per frame for everybody. Before that, 200 zombies hearing
-  the same noise froze the game for 194 ms.
+  the same noise froze the game for 194 ms. Looking for a way through a window needs several of them at once, so only one zombie per frame may do it.
 
 ## Walls and depth sorting
 

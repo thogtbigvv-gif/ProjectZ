@@ -62,6 +62,8 @@ var _is_far := false
 var _waited := 0.0
 var _since_blow := INF
 var _no_window_for := 0.0
+## The physics frame in which somebody last looked for a way through a window.
+static var _window_asked_at := -1
 var _is_left_foot := false
 var _step_offset := randi() % FAR_STEP
 var _velocity := Vector2.ZERO
@@ -294,6 +296,10 @@ func try_window(in_any_case := false) -> bool:
 	var way := INF if in_any_case else path.get_length() - WINDOW_WORTH_M
 	if way <= 0.0:
 		return false
+	if not in_any_case:                      # one at a time: it costs as much as six ordinary ways
+		if _window_asked_at == Engine.get_physics_frames():
+			return false
+		_window_asked_at = Engine.get_physics_frames()
 	_no_window_for = WINDOW_GAP_SECONDS
 	var found := WindowWay.find(self, perception.lead, minf(way, WINDOW_WAY_M))
 	if found == null:
