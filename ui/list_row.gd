@@ -5,6 +5,8 @@ extends Button
 
 ## Around what is in it, left and right, above and below.
 const PADDING := Vector2(9, 4)
+## Above and below a picture, which has a rim of its own.
+const PADDING_PICTURE := 2.0
 ## No lower than this, for a finger.
 const LEAST_TOUCH := 40.0
 const LEAST_PC := 20.0
@@ -62,4 +64,4 @@ func show_entry(entry: ListPanel.Entry) -> void:
 
 
 func _measure() -> void:
-	custom_minimum_size.y = maxf(_box.get_combined_minimum_size().y + PADDING.y * 2.0, LEAST_TOUCH if UiStyle.is_touch else LEAST_PC)
+	custom_minimum_size.y = maxf(_box.get_combined_minimum_size().y + (PADDING_PICTURE if _picture.visible else PADDING.y) * 2.0, LEAST_TOUCH if UiStyle.is_touch else LEAST_PC)

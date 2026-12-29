@@ -8,6 +8,8 @@ extends Resource
 @export var name_key := ""
 ## What it is good for.
 @export var text_key := ""
+## In the list, 24 x 24.
+@export var icon: Texture2D
 ## Position in the list, by urgency.
 @export var order := 0
 ## How often it can be built, e.g. two snares.

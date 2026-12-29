@@ -94,8 +94,8 @@ func tread(point: Vector2, velocity: Vector2, is_left: bool, is_running: bool) -
 
 
 ## Somebody has gone along `way`, a list of points. Only where nobody `is_watched(point)`, and
-## where there is snow. Returns how many footprints there are of it now, at the most `most`.
-func lay(way: PackedVector2Array, most: int, is_watched: Callable) -> int:
+## where there is snow. Returns how many footprints there are of it now, at the most `at_most`.
+func lay(way: PackedVector2Array, at_most: int, is_watched: Callable) -> int:
 	const STEP_M := 0.7
 	const PACE := 1.3
 	var made := 0
@@ -104,7 +104,7 @@ func lay(way: PackedVector2Array, most: int, is_watched: Callable) -> int:
 	for i in way.size() - 1:
 		var length := Iso.distance(way[i], way[i + 1])
 		var direction := Iso.direction(way[i], way[i + 1])
-		while along < length and made < most:
+		while along < length and made < at_most:
 			var at := way[i].lerp(way[i + 1], along / length)
 			if not is_watched.call(at) and tread(at, direction * PACE, is_left, false):
 				made += 1

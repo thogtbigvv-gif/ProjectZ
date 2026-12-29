@@ -5,7 +5,7 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.7.2, "The Abandoned Floors".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.7.3.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, a clinic, a warehouse, gers and garages, some of them looted before you, past zombies that hear you,
 search for you and call each other. The five-storey block can be explored up to the fifth floor, and things happen in the settlement
@@ -142,7 +142,7 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
 - **The stairs of the block are blocked** with wardrobes. Clearing them takes a while, and everybody nearby hears it.
 - **Every floor is a real one:** a corridor and flats with doors that are open, closed, locked, nailed up or broken. A crowbar opens what is locked, so does force, and somewhere there is a key.
 - **You do not see into a room before there is an open way to it.** Neither do you see who is in it.
-- **They use the stairs as well.** Whoever hunts you comes after you, and noise goes through the ceilings. Close a door behind you.
+- **They use the stairs as well.** Whoever hunts you comes after you, and you see them come up. Noise goes through the ceilings. Close a door behind you.
 - The higher, the less there is and the worse it is, but what the last ones had is at the top. On the third floor somebody has left another way out. It leads down only.
 - It is as cold as outside where the windows are broken.
 
@@ -167,6 +167,7 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
 - **Snowstorms** are cold and hard to see through, for zombies as well. They also swallow noise.
 - **You leave footprints in the snow,** deeper ones when you run. A zombie that comes across fresh ones may follow them a few steps.
   They fade within an hour and a half of game time, much sooner when it snows, and a storm wipes them out in minutes. Paving and asphalt show none.
+  They leave some as well: one foot steps, the other drags. A trail tells where one went, and how long ago.
 - How hard the cold bites, and how long a day lasts, are settings of a new game.
 
 ## Getting through the night
@@ -176,6 +177,8 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
 - **Sleep needs closed doors** and nobody around who knows about you. The panel at the bed tells what speaks against it.
   Time flies, but nothing stops: the fire burns down, you get hungry and thirsty. Cold, thirst and noises wake you.
 - **How safe a night is** depends on the zombies left nearby. Clear the surroundings, keep the windows whole, do not lead anybody home.
+- **Glass is no wall.** Who knows that you are inside smashes a window if the door takes too long or is crowded, and climbs in. That takes some seconds
+  and can be heard; a blow or a shove throws it back out. Boards hold one of them off, not two. Shutters are boards in front of all windows.
 - In thin clothes and without a fire the cold wakes you after some hours. Five or six pieces of firewood, or a deel and a fur hat, last until morning.
 - Carrying more than 60 % of what you can makes you slow and running expensive.
 

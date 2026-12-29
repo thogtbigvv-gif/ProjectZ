@@ -23,6 +23,7 @@ E, SE, S, SW, W, NW, N, NE. The feet stand on pixel (32, 54) of every cell.
 | attack | 6 | 9 |
 | stagger | 4 | 8 |
 | death | 6 | 10 |
+| climb | 6 | played along the way over the sill |
 
 ### The survivor
 
@@ -106,22 +107,27 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 - `tiles/ground.png`, `snow_overlay.png`, `decals.png`: 64x32 cells.
 - `tiles/snow_mask.png`: white where the ground atlas and, below it, the snow overlay show snow. Footprints appear only there. `build.py tiles` writes it along with the
   other two; **whoever paints new ground has to paint a new mask.** Godot imports it as a `BitMap`.
-- `tiles/walls.png`: the layout is in `tiles.json`.
-- `props/*.png`: `props.json` holds each anchor and footprint; `*_shadow.png` is drawn on the ground below.
-- `props/door_*_half.png`: the leaf on its way, shown for a moment between open and closed. `door_*_w_half` is seen edge-on.
+- **`world.png` is what the game shows of walls and props.** It is put together from the single pictures in `tiles/pictures/` and `props/pictures/`. Replace one of those, keep its size,
+  then run `python3 tools/art/build.py sheet` and import. Godot does not see the single ones (`.gdignore`).
+- `tiles/pictures/walls.png`: the layout is in `tiles.json`.
+- `props/pictures/*.png`: `props.json` holds each anchor, footprint and place on the sheet; `*_shadow.png` is drawn on the ground below.
+- `props/pictures/*_open.png`: the same thing with its doors, lid or drawers open, from the same model (`with_open` in `prop_kit.py`). It has no shadow of its own. A new one needs no code: the baker finds it by its name.
+- `props/pictures/door_*_half.png`: the leaf on its way, shown for a moment between open and closed. `door_*_w_half` is seen edge-on.
 
 - `tools/art/prop_kit.py` holds the shared parts; the props themselves are in `props.py`, `props_homes.py` and `props_street.py`.
   `["id", x, y]` in `tools/bake/blueprints.gd` places one, `CONTAINERS` in `tools/bake/prop_baker.gd` makes it searchable.
 - `tools/art/props_block.py`: what belongs to the block and its flats: stairs, mailboxes, radiators, balconies with things on them, sheets, prams, suitcases, the radio of the fifth floor. The facade with its concrete panels is in `tiles.py`.
-- `props/ger_*.png`: a ger consists of the closed tent (`ger_a`, `ger_b`), the far wall from inside, the near wall cut low, and the floor.
+- `props/pictures/ger_*.png`: a ger consists of the closed tent (`ger_a`, `ger_b`), the far wall from inside, the near wall cut low, and the floor.
 - `fx/flame_*.png`, `embers.png`: frames side by side; the widths are in `FLAMES` in `tools/bake/art_baker.gd`.
 - `fx/snow_*.png`: tiles whose edges match. `fx/frost.png` covers the screen when the survivor freezes.
-- `fx/footprints.png`: 16x16 px cells. Columns are 16 directions clockwise from east, rows are shallow, deep and deepest. Half transparent, so that they darken whatever snow they are in.
+- `fx/footprints.png`: 24x24 px cells. Columns are 16 directions clockwise from east, rows are shallow, deep, deepest and the foot a zombie drags. Half transparent, so that they darken whatever snow they are in.
 - `fx/light_*.png`: white with stepped alpha, the shape of a light.
 - The light of a street lamp is `fx/light_pool.png` on the ground, and the same picture small and faint as a halo at the top. See `_street_lamp()` in `tools/bake/prop_baker.gd`.
 - `audio/*.wav`: `<event>_<number>.wav`. A `.tres` in `data/sounds/` lists the variants of an event.
 
 - `items/*.png`: 32x32 px per grid cell, so a 1x3 weapon is 32x96. The file name is the item ID.
+
+- `ui/works/*.png`: 24x24, the works at the bench and the repairs (`mend_*`), from `tools/art/works.py`. A `HomeUpgrade` names its own.
 
 ## Interface icons
 

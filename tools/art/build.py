@@ -19,6 +19,7 @@ import props
 import sheet
 import tiles
 import ui
+import works
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/prototype"
@@ -36,6 +37,7 @@ if __name__ == "__main__":
         tiles.build_all(OUT / "tiles")
         footprints.sheet().save(OUT / "fx/footprints.png", optimize=True)
     if "ui" in parts:
+        works.build_all(OUT / "ui/works")
         ui.build_all(OUT / "ui", ROOT / "assets/icon", OUT / "fx")
     if parts & {"props", "tiles", "sheet"}:
         sheet.build(OUT)

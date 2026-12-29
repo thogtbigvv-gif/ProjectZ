@@ -195,29 +195,39 @@ After a [plan](PHASE_7_2_PLAN.md). Two systems. Combat, bag, movement, Nomin and
 
 **Not in it:** a power outage, because there is no power that could fail; a street lamp that comes on for some minutes takes its place. Nobody is met face to face.
 
+## 0.7.3, what is there, better: done
+
+After a [plan](PHASE_7_3_PLAN.md) made from the list of known gaps below. No new system, no new place, and the save format is the same.
+
+- **A third of the draw calls:** walls and props share one sheet. The upper floors need about 100 instead of up to 449.
+- **Furniture opens** when it is searched and stays ajar afterwards.
+- **Zombies smash windows and climb in,** if that is a good deal shorter, if the door is crowded, or if it holds too long. Boards hold off one, not two.
+- **They are seen on the stairs,** coming up out of the stairwell or down the flight.
+- **They leave footprints,** with one foot that drags.
+- **Every work at the bench has a picture.**
+
 ## Known gaps
 
 - Only the block has floors above the ground. The far side of a floor cannot be looked at from behind: the camera does not turn.
-- Zombies follow over the stairs as somebody who arrives. They are not seen climbing.
+- Zombies are seen on the last two metres of the stairs. The survivor himself takes them behind a dark curtain.
 - Those who shoot, call and lose their things are never seen.
 
 - The letters have one size on a PC and another on a phone. Neither can be chosen.
 - Keys cannot be changed, and there is no support for a controller.
-- The works on the house have no pictures.
 
 - Clothes and bags look the same new or worn, empty or full. Snow and dirt do not stick to anybody.
 - Shivering and hunger have no posture. Nomin and the zombies have no layers: what they wear is painted on.
 - Putting clothes on is a click, not a movement.
 
-- **Cupboards and fridges do not open.** The hands move, the doors of the furniture do not: that needs a second picture of each of them.
+- Furniture has two pictures, open and closed, with nothing in between. What is in it cannot be seen in the picture.
 - Whatever he eats, drinks or ties on looks the same: a bite, a bottle, a bandage. Reading or picking something up, his hand is empty. More needs a picture of every item in 8 directions.
-- Zombies break doors and never windows, boarded or not. Boards are against light, cold and being found.
+- Zombies climb in, never out: once inside, they need a door again. They do not climb through the windows of closed buildings or of the upper floors.
 - The upgrades that need most metal still depend on luck: in about one world out of eight not everything can be built.
 - Beside Nomin he kneels, for comforting as well as for tucking her in. There is no picture of the two in each other's arms.
 - A door seen from the edge shows its half open leaf as a thin strip. Drawn doors have one picture on the way, no more.
 - Windows show what is there in one short remark. There is no view of its own behind the glass.
 
-- **Only the survivor leaves footprints.** Zombies walk over the snow without a trace, and Nomin never goes out.
+- Zombies that are far away leave no footprints, so a trail may begin in the middle of a street. All walkers have the same feet.
 - Footprints are not saved: after loading, the snow is untouched. They lie on the ground only, not on snowy roofs or cars, and wheels and doors leave no marks.
 - **Nobody has held the controls yet.** How walking feels was tuned by numbers and by looking at films of the game, not by hand on a keyboard or a phone.
 - Sneaking is quiet, but not harder to see: that would be a change to the zombies.
@@ -235,7 +245,7 @@ After a [plan](PHASE_7_2_PLAN.md). Two systems. Combat, bag, movement, Nomin and
 - Broken furniture leaves a hole in the walkable map. Zombies that do not hunt walk around it.
 - Only the deel, the leather jacket and the fur hat keep warm. There are no gloves, boots or wet clothes.
 - The flashlight needs no batteries. Lights cast no shadows and shine through the walls between rooms.
-- Nobody can climb through a broken window. Only the windows and doors of the family house can be repaired or boarded up.
+- The survivor cannot climb through a window. Only the windows and doors of the family house can be repaired or boarded up.
 - Cold does nothing to zombies. A fire attracts them only at the family house.
 - Quitting in the middle of a sound, such as a burning stove, writes a "resources still in use" line to the log. It has no effect.
 - Loot does not come back, on purpose. A settlement that has been searched to the last drawer holds no more food.
