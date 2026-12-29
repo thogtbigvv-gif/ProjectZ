@@ -42,7 +42,7 @@ Version 0.6.4. Nothing new to do, but what there is hangs together better. The [
 | Combat | `combat/melee_component.gd`, `entities/player/player_strikes.gd`, `entities/zombie/zombie.gd`, two of its states | No blows at walls, traps betray nobody |
 | Nomin | `entities/sister/sister.gd`, `sister_mind.gd`, `sister_activity.gd`, `data/sister/activities.json`, `data/story/lines.json` | Flight, looking at him, blankets, the bottle goes back |
 | Interface | `main/main.gd`, `main/story_teller.gd`, `narrative/story.gd`, `ui/story/talk_panel.gd`, `ui/notices/notices.gd`, `locale/ui.csv`, `story.csv` | Who is told what and when, one thing at a time, tapping through talks |
-| Tests | `tests/run.sh`, `capture.gd`, `film.gd`, 10 suites | See below. The runner starts the longest suites first |
+| Tests | `tests/run.sh`, `capture.gd`, `film.gd`, 11 suites | See below. The runner starts the longest suites first |
 | Baked again | `world/districts/test_district.tscn` | Same district; only the internal numbers of its parts differ |
 
 ### Testing
