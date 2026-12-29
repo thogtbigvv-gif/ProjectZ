@@ -35,6 +35,8 @@ const SWING_SECONDS := 0.12
 ## The side from which a hand is enough to unlock it: -1 beyond the edge, 1 on this side of
 ## it, 0 neither.
 @export_range(-1, 1) var bolt_side := 0
+## The item that opens it, or nothing if nobody has the key any more.
+@export var key: StringName
 ## Picture of the planks.
 @export var boards: PackedScene
 ## Picture of the iron on a reinforced door.
@@ -224,11 +226,21 @@ func _try_lock(by: Node2D) -> void:
 		unlock()
 		Sounds.play(&"door_bolt", get_centre(), by)
 		return
+	if by is Player and has_key(by as Player):
+		unlock()
+		Sounds.play(&"door_bolt", get_centre(), by)
+		(by as Player).noticed.emit("NOTICE_KEY_FITS")
+		set_open(true)
+		return
 	_was_tried = true
 	_apply()
 	Sounds.play(&"door_locked", get_centre(), by)
 	if by is Player:
 		(by as Player).pry(self)
+
+
+func has_key(who: Player) -> bool:
+	return not key.is_empty() and not is_boarded and who.inventory.grid.count_of(key) > 0
 
 
 func is_on_bolt_side(point: Vector2) -> bool:

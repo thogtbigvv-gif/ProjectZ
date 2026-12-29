@@ -7,29 +7,29 @@
 [ext_resource type="Script" path="res://loot/loot_container.gd" id="5_xa4c6"]
 [ext_resource type="Resource" path="res://data/containers/car.tres" id="6_hv1vr"]
 
-[node name="CarWreckX" type="StaticBody2D" unique_id=379884610]
+[node name="CarWreckX" type="StaticBody2D" unique_id=555637721]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_nj53p")
 cover_rect = Rect2(-63, -65, 126, 91)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1023400710]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=724422033]
 z_index = -10
 texture = ExtResource("2_6i77i")
 centered = false
 offset = Vector2(-55, -36)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1085619042]
+[node name="Visual" type="Node2D" parent="." unique_id=1665894202]
 y_sort_enabled = true
 script = ExtResource("3_j53bb")
 texture = ExtResource("4_2lbpn")
 origin = Vector2(63, 65)
 span = Vector2(-45.820484, 45.820484)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1178809699]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1749862613]
 polygon = PackedVector2Array(-26.813492, -32.413776, 64.82755, 13.406746, 26.813492, 32.413776, -64.82755, -13.406746)
 
-[node name="Container" type="Area2D" parent="." unique_id=964150399]
+[node name="Container" type="Area2D" parent="." unique_id=1934770881]
 position = Vector2(-21.72232, 10.86116)
 collision_layer = 8
 collision_mask = 0
@@ -37,5 +37,5 @@ monitoring = false
 script = ExtResource("5_xa4c6")
 type = ExtResource("6_hv1vr")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=214328818]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1448424211]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

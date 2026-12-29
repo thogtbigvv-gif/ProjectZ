@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_0a7wl"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/sheet_rope_n.png" id="2_kslfo"]
+
+[node name="SheetRopeN" type="Node2D" unique_id=1606272968]
+y_sort_enabled = true
+script = ExtResource("1_0a7wl")
+base_offset = Vector2(-5, -196)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=1162970950]
+position = Vector2(0, 9)
+texture = ExtResource("2_kslfo")
+centered = false
+offset = Vector2(-5, -196)

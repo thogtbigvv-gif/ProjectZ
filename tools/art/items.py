@@ -423,6 +423,15 @@ def story_book():
     return [part(cover, m, basis=yaw_basis(20)), part(box((0.57, 0.09, up(0.67))), paint("white", 0.3, 0.8), (0.03, -0.01, 0.02), yaw_basis(20))]
 
 
+def flat_key():
+    """A flat key on a wire ring, with a tag cut from a tin lid."""
+    ring = union(*[limb((0.17 * np.cos(a), 0, 0.20 + up(0.17) * np.sin(a)), (0.17 * np.cos(a + np.pi / 5), 0, 0.20 + up(0.17) * np.sin(a + np.pi / 5)), 0.028) for a in np.arange(10) * np.pi / 5])
+    blade = union(limb((0.10, 0, 0.06), (-0.20, 0, up(-0.34)), 0.042), limb((-0.20, 0, up(-0.34)), (-0.29, 0, up(-0.26)), 0.034), limb((-0.12, 0, up(-0.24)), (-0.20, 0, up(-0.17)), 0.030), moved(ellipsoid((0.10, 0.03, up(0.10))), (0.08, 0, 0.04)))
+    tag = box((0.26, 0.035, up(0.24)), 0.02)
+    m = paint("red", 0.5, 1.0, 3, [(lambda q, n: np.abs(np.abs(q[:, 0]) - 0.045) < 0.022, "white", 1.2)])
+    return [part(ring, paint("metal", 0.3, 0.9)), part(blade, paint("sash", 0.4, 0.8, 4)), part(tag, m, (0.24, -0.02, up(-0.12)), yaw_basis(14))]
+
+
 # id: (columns, rows, model)
 CATALOGUE = {
     "canned_beef": (1, 1, lambda: can("red", "sash")), "canned_peas": (1, 1, lambda: can("green", "white")), "instant_noodles": (1, 1, noodles),
@@ -440,6 +449,7 @@ CATALOGUE = {
     "nails": (1, 1, nails), "felt": (2, 1, felt_roll), "sheet_metal": (2, 2, sheet_metal), "wire": (1, 1, wire), "battery": (1, 1, battery),
     "flour": (1, 2, flour), "raw_hare": (2, 1, hare), "roast_hare": (1, 1, lambda: hare(True)), "hot_soup": (1, 1, soup),
     "shagai": (1, 1, shagai), "crayons": (1, 1, crayons), "rag_doll": (1, 2, rag_doll), "toy_horse": (1, 1, toy_horse), "story_book": (1, 1, story_book),
+    "flat_key": (1, 1, flat_key),
 }
 
 

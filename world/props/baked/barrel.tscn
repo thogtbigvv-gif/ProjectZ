@@ -4,22 +4,22 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/barrel_shadow.png" id="2_nc2ty"]
 [ext_resource type="Texture2D" path="res://assets/prototype/props/barrel.png" id="3_nhgau"]
 
-[node name="Barrel" type="StaticBody2D" unique_id=1579958632]
+[node name="Barrel" type="StaticBody2D" unique_id=1734130398]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_asn5k")
 cover_rect = Rect2(-9, -29, 18, 34)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=126981165]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=98459741]
 z_index = -10
 texture = ExtResource("2_nc2ty")
 centered = false
 offset = Vector2(-9, -10)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=587197074]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1651668288]
 texture = ExtResource("3_nhgau")
 centered = false
 offset = Vector2(-9, -29)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=576950600]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1025163383]
 polygon = PackedVector2Array(9.92, 0, 8.590972, 2.48, 4.9599996, 4.2954865, -4.3361698e-07, 4.96, -4.9600005, 4.295486, -8.590972, 2.4800003, -9.92, -4.3361698e-07, -8.590972, -2.4799998, -4.959999, -4.2954865, 1.18294814e-07, -4.96, 4.959999, -4.2954865, 8.590971, -2.480001)

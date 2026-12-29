@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_lvbyu"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/suitcase_shadow.png" id="2_0cvei"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/suitcase.png" id="3_02kd1"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_1dus8"]
+[ext_resource type="Resource" path="res://data/containers/suitcase.tres" id="5_opp6y"]
+
+[node name="Suitcase" type="StaticBody2D" unique_id=1366440456]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_lvbyu")
+cover_rect = Rect2(-19, -25, 36, 32)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=905544620]
+z_index = -10
+texture = ExtResource("2_0cvei")
+centered = false
+offset = Vector2(-19, -12)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=1978244306]
+texture = ExtResource("3_02kd1")
+centered = false
+offset = Vector2(-19, -25)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1663174019]
+polygon = PackedVector2Array(-2.7152905, -7.693322, 15.386644, 1.3576453, 2.7152905, 7.693322, -15.386644, -1.3576453)
+
+[node name="Container" type="Area2D" parent="." unique_id=1108864349]
+position = Vector2(-9.050967, 4.5254836)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_1dus8")
+type = ExtResource("5_opp6y")
+
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=21342915]
+polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

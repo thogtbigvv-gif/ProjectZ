@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/battery.tres" id="battery"]
+[ext_resource type="Resource" path="res://data/items/crayons.tres" id="crayons"]
+[ext_resource type="Resource" path="res://data/items/lighter.tres" id="lighter"]
+[ext_resource type="Resource" path="res://data/items/shagai.tres" id="shagai"]
+[ext_resource type="Resource" path="res://data/items/chocolate.tres" id="chocolate"]
+[ext_resource type="Resource" path="res://data/items/flat_key.tres" id="flat_key"]
+
+[sub_resource type="Resource" id="entry_rag"]
+script = ExtResource("entry")
+item = ExtResource("rag")
+weight = 1.2
+count_max = 2
+
+[sub_resource type="Resource" id="entry_battery"]
+script = ExtResource("entry")
+item = ExtResource("battery")
+weight = 0.5
+
+[sub_resource type="Resource" id="entry_crayons"]
+script = ExtResource("entry")
+item = ExtResource("crayons")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_lighter"]
+script = ExtResource("entry")
+item = ExtResource("lighter")
+weight = 0.5
+
+[sub_resource type="Resource" id="entry_shagai"]
+script = ExtResource("entry")
+item = ExtResource("shagai")
+weight = 0.6
+
+[sub_resource type="Resource" id="entry_chocolate"]
+script = ExtResource("entry")
+item = ExtResource("chocolate")
+weight = 0.4
+
+[sub_resource type="Resource" id="certain_flat_key"]
+script = ExtResource("entry")
+item = ExtResource("flat_key")
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.35
+rolls_min = 1
+rolls_max = 2
+entries = Array[ExtResource("entry")]([SubResource("entry_rag"), SubResource("entry_battery"), SubResource("entry_crayons"), SubResource("entry_lighter"), SubResource("entry_shagai"), SubResource("entry_chocolate")])
+certain = Array[ExtResource("entry")]([SubResource("certain_flat_key")])

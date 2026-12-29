@@ -8,18 +8,18 @@
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_agbkg"]
 light_mode = 1
 
-[node name="OilLamp" type="StaticBody2D" unique_id=617170538]
+[node name="OilLamp" type="StaticBody2D" unique_id=2086612567]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_gqcg0")
 cover_rect = Rect2(-2, -28, 4, 8)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=710388669]
+[node name="Visual" type="Sprite2D" parent="." unique_id=350478332]
 texture = ExtResource("2_tqr4u")
 centered = false
 offset = Vector2(-2, -28)
 
-[node name="Lamp" type="PointLight2D" parent="." unique_id=1933694888]
+[node name="Lamp" type="PointLight2D" parent="." unique_id=1025568238]
 color = Color(1, 0.8352941, 0.6039216, 1)
 texture = ExtResource("3_rfv3h")
 texture_scale = 1.4
@@ -29,7 +29,7 @@ radius_m = 5.6
 strength = 0.72
 flicker = 0.05
 
-[node name="Flame" type="Polygon2D" parent="Lamp" unique_id=1811027509]
+[node name="Flame" type="Polygon2D" parent="Lamp" unique_id=1044590122]
 visible = false
 material = SubResource("CanvasItemMaterial_agbkg")
 position = Vector2(0, -25)

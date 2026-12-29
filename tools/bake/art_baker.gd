@@ -173,7 +173,7 @@ func _walls(physics: bool) -> bool:
 		Vector2i(20 - centre.x, 16 - centre.y + base), Vector2i(20 - centre.x, 8 - centre.y + base)]
 	for wall: Dictionary in (meta.rows as Dictionary).values():
 		for column in 4:
-			var at := Vector2i(column, int(wall.row))
+			var at := Building.wall_tile(column, int(wall.row))
 			source.create_tile(at)
 			var data := source.get_tile_data(at, 0)
 			data.texture_origin = origins[column]

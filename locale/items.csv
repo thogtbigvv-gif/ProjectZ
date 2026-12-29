@@ -109,3 +109,5 @@ RARITY_RARE,Rare,Ховор
 RARITY_EXCEPTIONAL,Exceptional find,Маш ховор олдвор
 NOTICE_NEEDS_SNOW,There is snow outside,Цас гадаа бий
 NOTICE_NEEDS_FIRE,You need a burning fire close by,Дэргэд асаж буй гал хэрэгтэй
+ITEM_FLAT_KEY,Key with a tag,Шошготой түлхүүр
+ITEM_FLAT_KEY_DESC,The tag says 17. Its owner put it into his own letterbox.,Шошгонд 17 гэж бичжээ. Эзэн нь шуудангийн хайрцагтаа хийжээ.

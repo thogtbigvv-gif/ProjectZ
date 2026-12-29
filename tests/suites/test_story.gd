@@ -77,7 +77,13 @@ func test_there_is_something_to_say_about_everything() -> void:
 			needed.append(SisterActivity.find(id).says)
 	for trouble: String in ["hungry", "cold", "weak", "ill", "afraid", "tired", "sad"]:
 		needed.append(StringName("trouble_" + trouble))
-	for memento: Memento in get_tree().get_nodes_in_group(&"mementos"):
+	var mementos: Array[Node] = []
+	mementos.assign(get_tree().get_nodes_in_group(&"mementos"))
+	for plan in main.district.storeys.plans.slice(1):
+		var storey := (load(plan.scene) as PackedScene).instantiate()
+		add_child(storey)
+		mementos.append_array(storey.find_children("*", "Memento", true, false))
+	for memento: Memento in mementos:
 		if memento.id != &"radio":
 			needed.append(StringName("look_" + memento.id))
 		check(tr(memento.name_key) != memento.name_key, "%s has a name" % memento.id)

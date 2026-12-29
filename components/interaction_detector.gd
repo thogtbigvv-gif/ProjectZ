@@ -35,6 +35,12 @@ func _physics_process(delta: float) -> void:
 		refresh()
 
 
+## What was in reach a moment ago does not exist any more.
+func let_go() -> void:
+	focus = null
+	focus_changed.emit(null)
+
+
 func refresh() -> void:
 	var best: Interactable = null
 	var best_score := INF

@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_lm5kp"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/stairs_down_shadow.png" id="2_73bw6"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_4ehif"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/stairs_down.png" id="4_t3dgk"]
+[ext_resource type="Script" path="res://world/storeys/stairs.gd" id="5_vo5ao"]
+
+[node name="StairsDown" type="StaticBody2D" unique_id=1254540602]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_lm5kp")
+cover_rect = Rect2(-42, -47, 84, 68)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1524282468]
+z_index = -10
+texture = ExtResource("2_73bw6")
+centered = false
+offset = Vector2(-15, -27)
+
+[node name="Visual" type="Node2D" parent="." unique_id=101570345]
+y_sort_enabled = true
+script = ExtResource("3_4ehif")
+texture = ExtResource("4_t3dgk")
+origin = Vector2(42, 47)
+slope = -0.5
+span = Vector2(-29.641891, 29.641891)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=214216419]
+polygon = PackedVector2Array(15.612917, -21.835457, 43.670914, -7.8064585, -15.612917, 21.835457, -43.670914, 7.8064585)
+
+[node name="Stairs" type="Area2D" parent="." unique_id=1893411855]
+position = Vector2(-31.904657, 15.952329)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("5_vo5ao")
+leads = -1
+label_height = 40.0
+gesture = &""
+arm_m = 0.95
+
+[node name="Shape" type="CollisionPolygon2D" parent="Stairs" unique_id=497607236]
+polygon = PackedVector2Array(16, 0, 13.856406, 4, 7.9999995, 6.9282036, -6.993822e-07, 8, -8.000001, 6.928203, -13.856406, 4.0000005, -16, -6.993822e-07, -13.856406, -3.9999998, -7.9999986, -6.9282036, 1.9079809e-07, -8, 7.9999986, -6.9282036, 13.856405, -4.0000014)

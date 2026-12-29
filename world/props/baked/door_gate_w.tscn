@@ -12,14 +12,14 @@
 [ext_resource type="Script" path="res://components/health_component.gd" id="10_o6saj"]
 [ext_resource type="Script" path="res://world/props/door_handle.gd" id="11_yx660"]
 
-[node name="Door" type="Node2D" unique_id=1755400124]
+[node name="Door" type="Node2D" unique_id=424402806]
 y_sort_enabled = true
 script = ExtResource("1_p01if")
 axis = "w"
 boards = ExtResource("2_3a683")
 braces = ExtResource("3_kchbt")
 
-[node name="Closed" type="Node2D" parent="." unique_id=931911702]
+[node name="Closed" type="Node2D" parent="." unique_id=1568126083]
 y_sort_enabled = true
 script = ExtResource("4_vvgxb")
 texture = ExtResource("5_1viie")
@@ -27,7 +27,7 @@ origin = Vector2(29, 38)
 slope = -0.5
 span = Vector2(-32, 0)
 
-[node name="Open" type="Node2D" parent="." unique_id=1899127392]
+[node name="Open" type="Node2D" parent="." unique_id=795331782]
 visible = false
 y_sort_enabled = true
 script = ExtResource("4_vvgxb")
@@ -36,7 +36,7 @@ origin = Vector2(49, 39)
 span = Vector2(-47.2, -26.4)
 base_y = 26.4
 
-[node name="Half" type="Node2D" parent="." unique_id=1226669318]
+[node name="Half" type="Node2D" parent="." unique_id=1996875794]
 visible = false
 y_sort_enabled = true
 script = ExtResource("4_vvgxb")
@@ -46,7 +46,7 @@ slope = 0.0
 span = Vector2(-29, -24)
 base_y = 8.0
 
-[node name="Damaged" type="Node2D" parent="." unique_id=2011408700]
+[node name="Damaged" type="Node2D" parent="." unique_id=10405268]
 visible = false
 y_sort_enabled = true
 script = ExtResource("4_vvgxb")
@@ -55,29 +55,29 @@ origin = Vector2(29, 38)
 slope = -0.5
 span = Vector2(-32, 0)
 
-[node name="Broken" type="Sprite2D" parent="." unique_id=1508323993]
+[node name="Broken" type="Sprite2D" parent="." unique_id=1163297430]
 visible = false
 z_index = -8
 texture = ExtResource("9_r6khw")
 centered = false
 offset = Vector2(-37, -7)
 
-[node name="Health" type="Node" parent="." unique_id=1610303917]
+[node name="Health" type="Node" parent="." unique_id=1379403794]
 script = ExtResource("10_o6saj")
 
-[node name="Leaf" type="StaticBody2D" parent="." unique_id=217607445]
+[node name="Leaf" type="StaticBody2D" parent="." unique_id=1272972770]
 collision_layer = 48
 collision_mask = 0
 
-[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=677033661]
+[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=2099814691]
 polygon = PackedVector2Array(-27.84, 13.92, -4.16, 2.08, -7.3599997, 0.4799999, -31.04, 12.32)
 
-[node name="Interactable" type="Area2D" parent="." unique_id=818952868]
+[node name="Interactable" type="Area2D" parent="." unique_id=1281656304]
 position = Vector2(-16, 8)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 script = ExtResource("11_yx660")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=1646646239]
+[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=1678196910]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

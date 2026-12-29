@@ -18,6 +18,8 @@ const MUFFLED_BUS := &"Muffled"
 const FALLOFF := 1.7
 const EXIT_MS := 120
 const MUFFLE_CHECK_SECONDS := 0.25
+## A ceiling counts as so many metres.
+const FLOOR_M := 5.0
 ## A closed door must not muffle the knocking on itself.
 const WALL_TOLERANCE_M := 0.6
 
@@ -156,7 +158,7 @@ func has_loop(owner_node: Node2D) -> bool:
 
 
 func is_audible(at: Vector2, range_m: float) -> bool:
-	return is_instance_valid(listener) and Iso.distance(listener.global_position, at) < range_m
+	return is_instance_valid(listener) and Iso.distance(listener.global_position, _hear_at(at)) < range_m
 
 
 ## Silence, e.g. before another game is loaded.
@@ -199,9 +201,24 @@ func _place(voice: Voice, check_walls: bool) -> void:
 		return
 	if is_instance_valid(voice.follow):
 		voice.at = voice.follow.global_position
-	voice.position = Iso.to_ground(voice.at - listener.global_position) * Iso.PX_PER_M
+	var at := _hear_at(voice.at)
+	voice.position = Iso.to_ground(at - listener.global_position) * Iso.PX_PER_M
 	if check_walls:
-		voice.bus = MUFFLED_BUS if _is_behind_wall(voice.at) else voice.event.bus
+		voice.bus = MUFFLED_BUS if at != voice.at or _is_behind_wall(at) else voice.event.bus
+
+
+## Where a sound comes from as far as the ears are concerned. What happens on another floor of the
+## block, or below it in the street, is further away by some metres of concrete.
+func _hear_at(at: Vector2) -> Vector2:
+	var storeys := Storeys.find(self)
+	if storeys == null:
+		return at
+	var floors := absi(storeys.level_at(at) - storeys.level_at(listener.global_position))
+	if floors == 0:
+		return at
+	var here := storeys.fold(at, storeys.level_at(listener.global_position))
+	var away := Iso.to_ground(here - listener.global_position)
+	return listener.global_position + Iso.to_screen(away + (away.normalized() if away.length() > 0.1 else Vector2.DOWN) * FLOOR_M * floors)
 
 
 func _is_behind_wall(at: Vector2) -> bool:

@@ -48,6 +48,7 @@ class Opening:
 		return THROUGH_DOOR
 
 
+var _is_collected := false
 var _openings: Array[Opening] = []
 var _fires: Array[Array] = []
 ## Stoves on the other side of a wall of the room.
@@ -124,8 +125,32 @@ func _get_unheated() -> float:
 	return _get_outside() + (SHELTER_DEGREES if _weather != null else 0.0)
 
 
+## Nobody was there for so long. The fires burn down meanwhile, and the rooms get as cold, or as
+## warm, as they would have. What was longer ago than LONG_AGO minutes makes no difference to them.
+func pass_time(minutes: float) -> void:
+	const LONG_AGO := 720.0
+	const STEP := 2.0
+	_collect()
+	_burn(maxf(minutes - LONG_AGO, 0.0))
+	minutes = minf(minutes, LONG_AGO)
+	while minutes > 0.0:
+		var passed := minf(STEP, minutes)
+		minutes -= passed
+		_advance(passed)
+		_burn(passed)
+
+
+func _burn(minutes: float) -> void:
+	for fires in _fires:
+		for fire: HeatSource in fires:
+			fire.pass_time(minutes)
+
+
 ## Finds out which rooms each door and window lies between, and which room each fire is in.
 func _collect() -> void:
+	if _is_collected:
+		return
+	_is_collected = true
 	var building := get_parent()
 	for child in building.find_children("*", "Node2D", true, false):
 		if child is Door:
@@ -165,6 +190,10 @@ func _add_opening(centre: Vector2, node: Node2D) -> void:
 
 
 func _on_ticked() -> void:
+	_advance(GameClock.TICK_MINUTES)
+
+
+func _advance(minutes: float) -> void:
 	var change := PackedFloat32Array()
 	change.resize(rooms.size())
 	var outside := _get_outside()
@@ -186,7 +215,7 @@ func _on_ticked() -> void:
 		if opening.b != OUTSIDE:
 			change[opening.b] += (at_a - at_b) * flow * _get_reaction(opening.b)
 	for i in rooms.size():
-		temperatures[i] += change[i] * GameClock.TICK_MINUTES
+		temperatures[i] += change[i] * minutes
 
 
 func _get_reaction(room: int) -> float:

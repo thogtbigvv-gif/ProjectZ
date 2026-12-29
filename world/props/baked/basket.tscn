@@ -7,27 +7,27 @@
 [ext_resource type="Resource" path="res://data/containers/basket.tres" id="5_hpcbc"]
 [ext_resource type="Script" path="res://narrative/neighbour.gd" id="6_sc10q"]
 
-[node name="Basket" type="StaticBody2D" unique_id=1712353399]
+[node name="Basket" type="StaticBody2D" unique_id=1422431799]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_me7ha")
 cover_rect = Rect2(-8, -14, 16, 18)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=512516950]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1080117418]
 z_index = -10
 texture = ExtResource("2_evk21")
 centered = false
 offset = Vector2(-8, -5)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=66443032]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1298710089]
 texture = ExtResource("3_wt2g6")
 centered = false
 offset = Vector2(-8, -14)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1756318770]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1664943637]
 polygon = PackedVector2Array(0, -5.43058, 10.86116, 0, 0, 5.43058, -10.86116, 0)
 
-[node name="Container" type="Area2D" parent="." unique_id=1060726427]
+[node name="Container" type="Area2D" parent="." unique_id=1102938587]
 position = Vector2(-8.14587, 4.072935)
 collision_layer = 8
 collision_mask = 0
@@ -35,8 +35,8 @@ monitoring = false
 script = ExtResource("4_fwmi3")
 type = ExtResource("5_hpcbc")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=306745085]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1834670384]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
 
-[node name="Neighbour" type="Node" parent="." unique_id=1200833903]
+[node name="Neighbour" type="Node" parent="." unique_id=85757606]
 script = ExtResource("6_sc10q")

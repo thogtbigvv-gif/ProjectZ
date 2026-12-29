@@ -268,7 +268,7 @@ func test_every_window_breaks_from_both_sides() -> void:
 		check(pane.is_broken, "%s did not break" % EntityId.of(pane))
 		check(_radii().has(15.0), "%s broke in silence: %s" % [EntityId.of(pane), _radii()])
 		var now := layer.get_cell_atlas_coords(pane.cell * 2) if pane.axis == "n" else (layer.get_node(^"West") as TileMapLayer).get_cell_atlas_coords(pane.cell * 2)
-		check(whole.y >= 0 and now.y == pane.broken_row and now.y != whole.y, "%s looks the same: %s -> %s" % [EntityId.of(pane), whole, now])
+		check(whole.y >= 0 and now == Building.wall_tile(whole.x % 4, pane.broken_row) and now != whole, "%s looks the same: %s -> %s" % [EntityId.of(pane), whole, now])
 		_noises.clear()
 		await _swing_at(main, pane.get_centre(), from)
 		check(not _radii().has(15.0), "%s breaks twice" % EntityId.of(pane))

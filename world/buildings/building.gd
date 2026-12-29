@@ -12,6 +12,8 @@ extends Node2D
 ##   Climate     the temperature of every room
 ##   Hangings    what hangs on the far walls, seen only from inside
 ##   Spots       where people can do something, see ActivitySpot
+##   Stains      what lies on the floor and is part of it;  Ledges  balconies seen from above
+##   Veil        keeps closed rooms dark, on the upper floors
 
 signal view_changed(view: View)
 
@@ -21,6 +23,8 @@ const CHECK_SECONDS := 0.1
 const FADE_SECONDS := 0.22
 const BEHIND_BACK_WALL_ALPHA := 0.35
 const CLOSED_ALPHA := 0.45
+## See tools/art/tiles.py.
+const WALLS_PER_BLOCK := 39
 
 ## Stable ID, written by the bakers. See EntityId.
 @export var entity_id: StringName
@@ -74,10 +78,30 @@ func contains(point: Vector2) -> bool:
 	return get_tile_rect().has_point(Iso.screen_to_tile(point - global_position))
 
 
-## True if somebody inside cannot be seen from where the player is, and sorting by position
-## would draw them anyway.
-func hides_inside() -> bool:
-	return false
+## One of the upper floors of the block, see Storeys.
+func is_storey() -> bool:
+	return has_node(^"Veil")
+
+
+## True if somebody at `point`, inside, cannot be seen from where the player is, and sorting by
+## position would draw them anyway.
+func hides(point: Vector2) -> bool:
+	var veil := get_node_or_null(^"Veil") as Veil
+	return veil != null and veil.hides(point)
+
+
+## Takes off everything from storey `from` on, as if one stood on it and looked down. 0 = nothing.
+func set_cut(from: int) -> void:
+	for part in $Upper.get_children():
+		var storey := storeys
+		if part is MountedProp:
+			storey = roundi((part as MountedProp).lift_px / float(Iso.STOREY_PX))
+		elif part.name.begins_with("Storey"):
+			storey = int(String(part.name).trim_prefix("Storey"))
+		(part as CanvasItem).visible = from == 0 or storey < from
+	for part in $Fixtures.get_children():
+		if part is MountedProp:
+			(part as MountedProp).visible = from == 0 or (part as MountedProp).lift_px <= from * Iso.STOREY_PX
 
 
 ## What one walks on at `point`, or null where there is no floor.
@@ -90,13 +114,19 @@ func get_floor(point: Vector2) -> FloorType:
 static func put_wall(layer: TileMapLayer, axis: String, cell: Vector2i, row: int) -> void:
 	var sub := cell * 2
 	if axis == "n":
-		layer.set_cell(sub, 0, Vector2i(0, row))
-		layer.set_cell(sub + Vector2i(1, 0), 0, Vector2i(1, row))
+		layer.set_cell(sub, 0, wall_tile(0, row))
+		layer.set_cell(sub + Vector2i(1, 0), 0, wall_tile(1, row))
 	else:
 		# The two axes share the corner cell, so west walls live in a sibling layer.
 		var west := layer.get_node(^"West") as TileMapLayer
-		west.set_cell(sub + Vector2i(0, 1), 0, Vector2i(2, row))
-		west.set_cell(sub, 0, Vector2i(3, row))
+		west.set_cell(sub + Vector2i(0, 1), 0, wall_tile(2, row))
+		west.set_cell(sub, 0, wall_tile(3, row))
+
+
+## Where half a wall is in the atlas, which is folded so that it is not too high for any phone.
+static func wall_tile(column: int, row: int) -> Vector2i:
+	@warning_ignore("integer_division")
+	return Vector2i(column + 4 * (row / WALLS_PER_BLOCK), row % WALLS_PER_BLOCK)
 
 
 ## How the building should be shown when the player stands at `point`.
@@ -115,7 +145,7 @@ func view_for(point: Vector2) -> View:
 	return View.OUTSIDE
 
 
-func set_view(new_view: View) -> void:
+func set_view(new_view: View, at_once := false) -> void:
 	if new_view == view:
 		return
 	view = new_view
@@ -133,6 +163,8 @@ func set_view(new_view: View) -> void:
 	for path: NodePath in [^"BackWalls", ^"Hangings"]:
 		_fade(path, [0.0, 1.0, BEHIND_BACK_WALL_ALPHA][view])
 	view_changed.emit(view)
+	if at_once:
+		_tween.custom_step(FADE_SECONDS * 2.0)
 
 
 func _fade(path: NodePath, alpha: float) -> void:

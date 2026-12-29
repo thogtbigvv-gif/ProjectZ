@@ -35,6 +35,12 @@ func _needed_somewhere() -> Array[StringName]:
 		result.append_array(upgrade.costs.keys())
 	for file in ResourceLoader.list_directory(HomeStove.RECIPES):
 		result.append_array((load(HomeStove.RECIPES + file) as Recipe).costs.keys())
+	for number in range(2, 6):                                # behind some doors of the block
+		var storey := (load("res://world/buildings/baked/apartment_floor_%d.tscn" % number) as PackedScene).instantiate()
+		for door: Door in storey.find_children("*", "Door", true, false):
+			if not door.key.is_empty():
+				result.append(door.key)
+		storey.free()
 	return result
 
 

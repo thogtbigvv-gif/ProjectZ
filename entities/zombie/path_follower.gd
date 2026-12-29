@@ -16,6 +16,8 @@ const ON_MAP_M := 0.1
 
 static var _queue: Array[PathFollower] = []
 static var _served_frame := -1
+## Those of the last map that was found to be ready.
+static var _known_regions: Array[RID] = []
 
 var destination := Vector2.ZERO
 var is_active := false
@@ -91,9 +93,20 @@ static func nearest_walkable(body: Node2D, point: Vector2) -> Vector2:
 	return NavigationServer2D.map_get_closest_point(map, point) if is_map_ready(map) else point
 
 
+## True once every region is part of the map. They get into it one by one, the small ones first, and
+## until then the closest point to a place in the settlement may be one on an upper floor.
 static func is_map_ready(map: RID) -> bool:
-	return NavigationServer2D.map_get_iteration_id(map) > 0 \
-			and NavigationServer2D.map_get_closest_point_owner(map, Vector2.ZERO).is_valid()
+	var regions := NavigationServer2D.map_get_regions(map)
+	if regions.is_empty() or NavigationServer2D.map_get_iteration_id(map) == 0:
+		return false
+	if regions == _known_regions:
+		return true
+	for region in regions:
+		var middle := NavigationServer2D.region_get_bounds(region).get_center()
+		if NavigationServer2D.map_get_closest_point_owner(map, middle) != region:
+			return false
+	_known_regions = regions
+	return true
 
 
 static func _serve_queue() -> void:

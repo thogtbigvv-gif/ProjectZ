@@ -513,3 +513,31 @@ RECIPE_SOUP_NOODLES,Noodle soup,Гоймонтой шөл
 RECIPE_BOORTSOG,Boortsog,Боорцог
 RECIPE_ROAST_HARE,Roast hare,Шарсан туулай
 WORK_REPAIR_TRAP,The nails are bent and trodden flat. With new ones it bites again.,"Хадаас нь мурийж, хавтгайрсан. Шинээр сольвол дахин үйлчилнэ."
+NOTE_TWINS,"Blue bag: papers, money, medicine. Red bag: the twins' winter things. Count the children at the door, and once more at the car. Leave the table as it is. They said one bag each, and four minutes.","Хөх цүнх: бичиг баримт, мөнгө, эм. Улаан цүнх: ихрүүдийн өвлийн хувцас. Хаалган дээр хүүхдүүдээ тоол, машины дэргэд дахин тоол. Ширээг тэр чигт нь орхи. Нэг хүн нэг цүнх, дөрвөн минут гэсэн."
+NOTE_TEACHER,"The exercise books of 2B are corrected and stand in the bookcase. I have gone up to the third floor. We are nine there now, and one stove is better than nine. Whoever comes in here: take the food, but please do not burn the books. Oyun, teacher","2б ангийн дэвтрүүдийг шалгаад номын тавиурт тавьсан. Би гурван давхарт гарлаа. Тэнд бид есүүлээ болсон, есөн зуухнаас нэг зуух дээр. Энд орж ирсэн хүн хоолыг нь ав, харин номыг минь битгий түлээрэй. Багш Оюун"
+NOTE_WATER_LIST,"Nine people, two barrels. One cup in the morning, one in the evening. Snow only from the balcony, and only boiled. Dorj carries the wood. Oyun reads to the children. Whoever has a fever says so at once. Nobody touches the planks alone.","Есөн хүн, хоёр торх ус. Өглөө нэг аяга, орой нэг аяга. Цасыг зөвхөн тагтнаас авч, заавал буцалгана. Дорж түлээ зөөнө. Оюун хүүхдүүдэд ном уншина. Халуурсан хүн тэр дороо хэлнэ. Хэн ч ганцаараа банзанд хүрэхгүй."
+NOTE_ROPE,"Five of us have gone down on the sheets, the children first. They hold. The other four have the fever, and we could not lower them. Sarnai took them up to thirteen and stays with them. If you read this: the knots are good for one more.","Бид тавуул даавуугаар буулаа, хүүхдүүд эхэлж. Даана. Нөгөө дөрөв нь халуурсан, тэднийг буулгаж чадсангүй. Сарнай тэднийг арван гуравт гаргаад хамт үлдсэн. Үүнийг уншиж байгаа бол: зангилаа ахиад нэг хүнийг даана."
+NOTE_NURSE,"Day 9. Four in thirteen. I bring them water and read to them through the door. Day 10. I have turned the bolt. They asked me to. All the medicine is in there with them, and I cannot bring myself to fetch it. Day 11. My own forehead is hot. I will not go near the others. Sarnai","9 дэх өдөр. Арван гуравт дөрвөн хүн. Ус зөөж, хаалганы цаанаас ном уншиж өгч байна. 10 дахь өдөр. Түгжээг нь эргүүлсэн. Тэд өөрсдөө гуйсан. Эм бүгд дотор, тэдэнтэй хамт байгаа, би орж авч зүрхлэхгүй байна. 11 дэх өдөр. Миний дух ч халуун болжээ. Бусад руугаа ойртохгүй. Сарнай"
+NOTE_LOG,"After eleven at night: the school beyond the pass, weak, but every night. A woman with numbers, nobody answers her. In storms: a voice that breathes and says nothing. From the east, three shots, a pause, three shots. Somebody over there is still counting. When the batteries are gone I will go and look. Until then I listen.","Шөнийн арван нэгээс хойш: давааны цаадах сургууль, сул боловч шөнө бүр. Тоо уншдаг эмэгтэй, хэн ч хариулдаггүй. Шуурганд: амьсгалаад юу ч хэлдэггүй дуу хоолой. Зүүн зүгээс гурван буудлага, завсар, гурван буудлага. Тэнд хэн нэгэн тоолсоор байна. Батарей дуусахаар би очиж үзнэ. Тэр болтол сонсоно."
+NOTE_SIGN,"We put a word into the window so that they can read it from the air. The helicopter came on the fourteenth and did not turn. The two of us are walking now, over the pass, to the school he hears on his radio. The key to seventeen is in his letterbox downstairs. He says whoever comes all the way up here may have it.","Агаараас уншигтугай гэж цонхон дээр нэг үг тавьсан. Нисдэг тэрэг арван дөрвөнд ирээд эргэсэнгүй. Бид хоёр одоо явганаар даваа давж, түүний радиогоор сонсдог сургууль руу явлаа. Арван долоогийн түлхүүр доор шуудангийн хайрцагт нь бий. Энд хүртэл гарч ирсэн хүн авч болно гэсэн."
+MEMENTO_OTHERS_PHOTOS,Another family's photographs,Өөр айлын зургууд
+MEMENTO_CALENDAR,Calendar,Календарь
+MEMENTO_OTHERS_TOYS,Somebody's toys,Хэн нэгний тоглоомууд
+MEMENTO_TINS,Empty tins,Хоосон лаазнууд
+MEMENTO_SLED,Sled,Чарга
+MEMENTO_HATCH,Hatch to the roof,Дээврийн нүх
+MEMENTO_METERS,Electricity meters,Цахилгааны тоолуур
+HIM_OTHERS_PHOTOS_1,A wedding. A boy on a horse. An old man who did not want to be photographed.,Хурим. Морь унасан хүү. Зургаа авахуулахыг хүсээгүй өвгөн.
+HIM_OTHERS_PHOTOS_2,They took one out of its frame. Only one.,Нэгийг нь жаазнаас нь аваад явжээ. Ганцхан нэгийг.
+HIM_OTHERS_PHOTOS_3,I know her. She always let me go ahead at the shop.,Би энэ эгчийг танина. Дэлгүүрт намайг үргэлж урдуураа оруулдаг байсан.
+HIM_CALENDAR_1,Crossed out until the twenty-sixth of November. After that nobody counted any more.,Арваннэгдүгээр сарын хорин зургааныг хүртэл дарж тэмдэглэжээ. Түүнээс хойш хэн ч тоолоогүй.
+HIM_CALENDAR_2,"There is a circle around a day in December. A birthday, perhaps.",Арванхоёрдугаар сарын нэг өдрийг дугуйлжээ. Төрсөн өдөр байх.
+HIM_OTHERS_TOYS_1,Nomin would never leave without her horse. These children had no time to ask.,Номин морьгүйгээ хэзээ ч явахгүй. Эдгээр хүүхдэд асуух ч зав байсангүй.
+HIM_OTHERS_TOYS_2,Somebody tidied them into a row. In the middle of everything.,Хэн нэгэн эгнүүлээд цэгцэлжээ. Энэ бүхний дунд.
+HIM_TINS_1,"Licked clean, all of them. They shared to the end.",Бүгдийг нь долоож цэвэрлэжээ. Тэд эцсээ хүртэл хувааж иджээ.
+HIM_TINS_2,"One spoon, many tins. I should not let it get this far at home.","Нэг халбага, олон лааз. Гэртээ ийм болтол нь байлгаж болохгүй."
+HIM_SLED_1,"Two fit on it. Nomin would ask where I found it, so I will not tell her.","Хоёр хүн багтана. Номин хаанаас олсныг минь асууна, тэгэхээр хэлэхгүй ээ."
+HIM_HATCH_1,Chained from the inside. Nobody up here got out over the roof.,Дотроос нь гинжилжээ. Энэ давхраас дээврээр хэн ч гараагүй.
+HIM_HATCH_2,"One way up, and the same way down. I had better remember that.","Гарах ганц зам, буух ч мөн тэр зам. Үүнийг мартаж болохгүй."
+HIM_METERS_1,All the discs stand still.,Бүх дугуй нь зогсчээ.
+HIM_METERS_2,Somebody wrote the readings on the wall until the ninth. Out of habit.,Есний өдрийг хүртэл хэн нэгэн заалтыг нь ханан дээр бичсээр байжээ. Зуршлаараа.

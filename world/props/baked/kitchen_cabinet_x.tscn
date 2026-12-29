@@ -7,29 +7,29 @@
 [ext_resource type="Script" path="res://loot/loot_container.gd" id="5_daa7n"]
 [ext_resource type="Resource" path="res://data/containers/kitchen_cabinet.tres" id="6_5x4r2"]
 
-[node name="KitchenCabinetX" type="StaticBody2D" unique_id=1117117940]
+[node name="KitchenCabinetX" type="StaticBody2D" unique_id=2118602342]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_7y6rh")
 cover_rect = Rect2(-21, -36, 42, 46)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=429338982]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1993263413]
 z_index = -10
 texture = ExtResource("2_cen2t")
 centered = false
 offset = Vector2(-19, -16)
 
-[node name="Visual" type="Node2D" parent="." unique_id=977705968]
+[node name="Visual" type="Node2D" parent="." unique_id=1302590267]
 y_sort_enabled = true
 script = ExtResource("3_bp0f8")
 texture = ExtResource("4_scxuh")
 origin = Vector2(21, 36)
 span = Vector2(-13.802714, 13.802714)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1061611484]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=267802857]
 polygon = PackedVector2Array(-7.6933217, -9.956064, 19.912128, 3.8466609, 7.6933217, 9.956064, -19.912128, -3.8466609)
 
-[node name="Container" type="Area2D" parent="." unique_id=920976930]
+[node name="Container" type="Area2D" parent="." unique_id=927402924]
 position = Vector2(-8.824693, 4.4123464)
 collision_layer = 8
 collision_mask = 0
@@ -37,5 +37,5 @@ monitoring = false
 script = ExtResource("5_daa7n")
 type = ExtResource("6_5x4r2")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1958756523]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=2047590898]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

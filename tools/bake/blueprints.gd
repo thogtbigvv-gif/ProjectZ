@@ -51,8 +51,12 @@ static func apartment_block() -> Dictionary:
 		upper_w = ["solid", "window", "solid", "solid", "balcony", "solid"],
 		doors = [["steel", "n", 6, 6], ["wood", "w", 6, 4], ["wood", "w", 8, 4], ["wood", "n", 1, 3], ["wood", "n", 9, 3],
 			["wood", "n", 5, 5], ["wood", "n", 11, 4], ["wood", "n", 6, 2, "boarded"]],
-		fixtures = [["canopy_n", 6, 6], ["sign_block", 14, 3]],
-		places = [["west", "house", [Rect2i(0, 0, 6, 6)]], ["east", "house", [Rect2i(8, 0, 6, 6)]], ["caretaker", "cache", [Rect2i(6, 0, 2, 2)]]],
+		# The panels around the stairs and behind the balconies were cast in another year.
+		upper_skins = {"n 6": "grey", "n 7": "grey", "n 3": "green", "n 9": "green", "w 4": "green", "n 0": "grey", "n 13": "grey"},
+		upper_broken = ["n 10 2", "n 1 3", "n 10 3", "n 12 3", "w 1 3", "n 4 4"],
+		# Somebody left by the balcony of the third floor, and somebody on the fifth wanted to be found.
+		fixtures = [["canopy_n", 6, 6], ["sign_block", 14, 3], ["sheet_rope_n", 3, 6, 2], ["window_sign_n", 12, 6, 4]],
+		places = [["west", "house", [Rect2i(0, 0, 6, 6)]], ["east", "house", [Rect2i(8, 0, 6, 6)]], ["caretaker", "cache", [Rect2i(6, 0, 2, 2)]], ["entrance", "flat_poor", [Rect2i(6, 2, 2, 4)]]],
 		furniture = [
 			# West: a family that left in a hurry. The door stood open, so others have been here.
 			["bed_y", 5.45, 1.05], ["cabinet_x", 3.75, 0.3, "sideboard", 0.8], ["fridge", 0.35, 0.35, "", 0.8], ["kitchen_cabinet_x", 1.4, 0.32, "", 0.8], ["wardrobe_y", 3.27, 1.75], ["table", 1.6, 1.75], ["stove", 2.55, 0.4],
@@ -66,6 +70,7 @@ static func apartment_block() -> Dictionary:
 			# The stairs are blocked. What the caretaker saved for the winter is behind the planks.
 			["stair_block", 7.5, 3.02], ["note", 6.4, 3.0, "NOTE_CARETAKER"],
 			["woodpile", 6.75, 0.38], ["crates", 7.55, 1.12, "yard_box", 1.5],
+			["mailboxes_y", 6.13, 3.45, "mailboxes"],
 		],
 	}
 

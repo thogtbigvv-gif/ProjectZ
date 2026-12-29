@@ -317,7 +317,7 @@ func test_changing_games_leaves_nothing_behind() -> void:
 		await seconds(0.2)
 		check(get_tree().get_node_count_in_group(&"player") == 1, "one player")
 		check(get_tree().get_node_count_in_group(&"zombies") == ZOMBIES, "as many zombies as in a new world, not %d" % get_tree().get_node_count_in_group(&"zombies"))
-		check(NoiseBus.noise_made.get_connections().size() == ZOMBIES + 1, "only they and the sister listen")
+		check(NoiseBus.noise_made.get_connections().size() == ZOMBIES + 2, "only they, the sister and those over the stairs listen")
 	key(KEY_D, true)
 	var from := main.player.global_position
 	await seconds(0.5)

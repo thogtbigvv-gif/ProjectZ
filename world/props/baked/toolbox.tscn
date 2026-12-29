@@ -5,27 +5,27 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/toolbox.png" id="3_um03g"]
 [ext_resource type="Script" path="res://home/toolbox.gd" id="4_h3v4w"]
 
-[node name="Toolbox" type="StaticBody2D" unique_id=204282159]
+[node name="Toolbox" type="StaticBody2D" unique_id=39850672]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_i2q1s")
 cover_rect = Rect2(-9, -15, 18, 19)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=873130893]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1356636644]
 z_index = -10
 texture = ExtResource("2_r4cgo")
 centered = false
 offset = Vector2(-9, -6)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=400083522]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1633209243]
 texture = ExtResource("3_um03g")
 centered = false
 offset = Vector2(-9, -15)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=326564140]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1377878923]
 polygon = PackedVector2Array(-3.1678383, -4.7517576, 9.503515, 1.5839192, 3.1678383, 4.7517576, -9.503515, -1.5839192)
 
-[node name="Tools" type="Area2D" parent="." unique_id=2037118818]
+[node name="Tools" type="Area2D" parent="." unique_id=725421478]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
@@ -33,5 +33,5 @@ script = ExtResource("4_h3v4w")
 prompt_key = "ACTION_WORK_ON_HOUSE"
 gesture = &"search_low"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Tools" unique_id=928819090]
+[node name="Shape" type="CollisionPolygon2D" parent="Tools" unique_id=593525944]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

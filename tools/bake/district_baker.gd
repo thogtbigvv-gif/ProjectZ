@@ -24,6 +24,8 @@ func run(tree: SceneTree) -> bool:
 	ok = _builder.bake(Blueprints.clinic(), BUILDINGS + "clinic.tscn") and ok
 	ok = _builder.bake(Blueprints.warehouse(), BUILDINGS + "warehouse.tscn") and ok
 	ok = _builder.bake(Blueprints.family_house(), BUILDINGS + "family_house.tscn") and ok
+	for plan in BlockFloors.all():
+		ok = _builder.bake(plan, BUILDINGS + BlockFloors.get_id(plan) + ".tscn") and ok
 	var gers := Blueprints.gers()
 	for ger: String in gers:
 		ok = _builder.bake_ger(gers[ger], BUILDINGS + ger + ".tscn") and ok
@@ -88,10 +90,31 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 	nav.navigation_polygon = _bake_navigation(root, size)
 	tree.root.remove_child(root)
 	BakeUtil.add(root.get_node(^"Decals"), Footprints.new(), "Footprints")
+	await _storeys(tree, root)
 	# Saved without playing: _ready() may have switched states meanwhile.
 	var ok := BakeUtil.save_scene(root, DISTRICT)
 	root.free()
 	return ok
+
+
+## What the district knows about the floors of the block, and where one can walk on them. The
+## walkable maps are always there, so that ways can be looked up on floors nobody is on.
+func _storeys(tree: SceneTree, root: Node) -> void:
+	var storeys := Storeys.new()
+	BakeUtil.add(root, storeys, "Storeys")
+	storeys.plans.append(BlockFloors.get_ground_plan())
+	for floor_plan in BlockFloors.all():
+		var plan := BlockFloors.get_storey_plan(floor_plan, BUILDINGS)
+		storeys.plans.append(plan)
+		var building := (load(plan.scene) as PackedScene).instantiate() as Building
+		building.position = Iso.tile_to_screen(plan.origin).round()
+		tree.root.add_child(building)
+		await tree.physics_frame
+		var region := BakeUtil.add(storeys, NavigationRegion2D.new(), "Navigation%d" % plan.level) as NavigationRegion2D
+		region.position = building.position
+		region.navigation_polygon = _bake_navigation(building, building.footprint)
+		tree.root.remove_child(building)
+		building.free()
 
 
 # --- ground ------------------------------------------------------------------------

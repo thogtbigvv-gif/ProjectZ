@@ -4,6 +4,10 @@ extends RefCounted
 ## rectangles, so a floor plan only lists rooms and openings.
 
 const PROPS := "res://world/props/baked/"
+## On an upper floor, from below to above: floor (-17), stains, far walls, veil, shadows.
+const STAIN_Z := -16
+const FAR_WALL_Z := -15
+const VEIL_Z := -14
 
 var _walls: TileSet
 var _walls_visual: TileSet
@@ -41,6 +45,12 @@ func bake(plan: Dictionary, path: String) -> bool:
 	hangings.hide()
 	for item: Array in plan.get("hangings", []):
 		_place(hangings, item[0], Iso.tile_to_screen(Vector2(item[1], item[2])))
+	if plan.get("is_storey", false):
+		back.z_index = FAR_WALL_Z            # nobody is ever behind the walls of an upper floor
+		_stain(root, plan.get("stains", []))
+		var ledges := _group(root, "Ledges")
+		for item: Array in plan.get("ledges", []):
+			_place(ledges, item[0], Iso.tile_to_screen(Vector2(item[1], item[2])))
 	var windows := _group(root, "Windows")
 	var openings: Dictionary = plan.openings
 	for y in size.y:
@@ -63,7 +73,9 @@ func bake(plan: Dictionary, path: String) -> bool:
 	_facade(front, stubs, "w", size, plan.front_w, plan.skin, windows)
 	var fixtures := _group(root, "Fixtures")
 	for item: Array in plan.get("fixtures", []):
-		_place(fixtures, item[0], Iso.tile_to_screen(Vector2(item[1], item[2])))
+		var fixture := _place(fixtures, item[0], Iso.tile_to_screen(Vector2(item[1], item[2])))
+		if item.size() > 3:                  # on which storey
+			(fixture as MountedProp).lift_px = int(item[3]) * Iso.STOREY_PX
 	_furnish(root, plan)
 	add_places(root, plan)
 	_add_upgrades(root, plan)
@@ -76,9 +88,15 @@ func bake(plan: Dictionary, path: String) -> bool:
 			_lock(door, item[4], item[5] if item.size() > 5 else 0)
 	if plan.has("roof"):
 		_pitched_roof(root, plan)
-	else:
+	elif not plan.get("is_storey", false):
 		_upper(root, plan)
 	_climate(root, plan)
+	if plan.get("is_storey", false):
+		var veil := Veil.new()
+		veil.z_index = VEIL_Z
+		BakeUtil.add(root, veil, "Veil")
+	for pane: WindowPane in windows.get_children():
+		pane.starts_broken = "%s %d %d" % [pane.axis, pane.cell.x, pane.cell.y] in plan.get("broken", [])
 	if plan.get("is_home", false):
 		_glow(root, plan)
 		BakeUtil.add(root, Home.new(), "Home")
@@ -241,6 +259,20 @@ func _floor(root: Node, plan: Dictionary) -> void:
 		_fill(layer, rug, "rug")
 
 
+## What lies on the floor and is part of it: [decal, x, y].
+func _stain(root: Node, stains: Array) -> void:
+	var layer := TileMapLayer.new()
+	layer.tile_set = _ground
+	layer.collision_enabled = false
+	layer.navigation_enabled = false
+	layer.position = Vector2(-32, 0)
+	layer.z_index = STAIN_Z
+	BakeUtil.add(root, layer, "Stains")
+	var decals: Array = BakeUtil.read_json(BakeUtil.ART + "tiles/tiles.json").decals
+	for item: Array in stains:
+		layer.set_cell(Vector2i(item[1], item[2]), 2, Vector2i(decals.find(item[0]), 0))
+
+
 func _fill(layer: TileMapLayer, rect: Rect2i, material: String) -> void:
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
@@ -266,7 +298,11 @@ func _upper(root: Node, plan: Dictionary) -> void:
 				if feature == "window" and (i * 7 + storey * 5 + size.x) % 13 == 0:
 					feature = "boarded"
 				var is_balcony := feature.begins_with("balcony")
-				put(layer, axis, cell, "%s_%s" % [plan.skin, "window" if is_balcony else feature])
+				var skin: String = plan.get("upper_skins", {}).get("%s %d" % [axis, i], plan.skin)
+				if "%s %d %d" % [axis, i, storey] in plan.get("upper_broken", []):
+					feature = "window_broken"
+					skin = plan.skin
+				put(layer, axis, cell, "%s_%s" % [skin, "window" if is_balcony else feature])
 				if is_balcony:
 					var glazed := (i * 3 + storey * 5) % 7 < 4
 					var node := _place(upper, "balcony_%s_%s" % ["glazed" if glazed else "open", axis], Iso.tile_to_screen(Vector2(cell))) as MountedProp
@@ -393,10 +429,14 @@ static func add_places(root: Node, plan: Dictionary) -> void:
 		BakeUtil.add(root, place, "Place" + (item[0] as String).to_pascal_case())
 
 
-## `how` is "locked" or "boarded"; for `bolt_side` see Door.
+## `how` is "locked", "keyed" (there is a key somewhere), "boarded", "open" or "broken"; for
+## `bolt_side` see Door.
 func _lock(door: Door, how: String, bolt_side: int) -> void:
-	door.is_locked = true
+	door.is_open = how == "open"
+	door.starts_broken = how == "broken"
+	door.is_locked = how in ["locked", "keyed", "boarded"]
 	door.is_boarded = how == "boarded"
+	door.key = &"flat_key" if how == "keyed" else &""
 	door.bolt_side = bolt_side
 
 

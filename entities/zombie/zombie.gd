@@ -321,7 +321,7 @@ func _think(elapsed: float) -> void:
 	if _since_blow > config.balance_delay:
 		balance = minf(balance + config.balance_per_second * elapsed, config.balance)
 	update_footing()
-	visible = building == null or not building.hides_inside()
+	visible = building == null or not building.hides(global_position)
 	_update_separation()
 	state.think(elapsed)
 	_is_far = target == null or Iso.distance(global_position, target.global_position) > config.far_distance

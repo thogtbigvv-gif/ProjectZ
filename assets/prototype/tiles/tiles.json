@@ -42,6 +42,7 @@
       "w_left",
       "w_right"
     ],
+    "per_block": 39,
     "rows": {
       "panel_solid": {
         "row": 0,
@@ -393,6 +394,180 @@
       },
       "store_window_boarded": {
         "row": 58,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "grey_solid": {
+        "row": 59,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "grey_window": {
+        "row": 60,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "grey_boarded": {
+        "row": 61,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "green_solid": {
+        "row": 62,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "green_window": {
+        "row": 63,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "green_boarded": {
+        "row": 64,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "olive_solid": {
+        "row": 65,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "olive_window": {
+        "row": 66,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "olive_door": {
+        "row": 67,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "olive_stub": {
+        "row": 68,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "olive_stub_door": {
+        "row": 69,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "olive_window_broken": {
+        "row": 70,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "olive_window_boarded": {
+        "row": 71,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "blue_solid": {
+        "row": 72,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "blue_window": {
+        "row": 73,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "blue_door": {
+        "row": 74,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "blue_stub": {
+        "row": 75,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "blue_stub_door": {
+        "row": 76,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "blue_window_broken": {
+        "row": 77,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "blue_window_boarded": {
+        "row": 78,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "sooty_solid": {
+        "row": 79,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "sooty_window": {
+        "row": 80,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "sooty_door": {
+        "row": 81,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "sooty_stub": {
+        "row": 82,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "sooty_stub_door": {
+        "row": 83,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "sooty_window_broken": {
+        "row": 84,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "sooty_window_boarded": {
+        "row": 85,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "stair_window_boarded": {
+        "row": 86,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "flat_window_boarded": {
+        "row": 87,
         "solid": true,
         "sight": true,
         "door": false

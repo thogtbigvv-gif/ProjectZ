@@ -6,44 +6,42 @@ extends RefCounted
 ## Everything is stored under its EntityId, so the district can change between versions:
 ## what is missing from the save stays as the district has it.
 
+## Name in the save -> group in the game, for everything that belongs to a place.
+const PLACE: Dictionary[String, StringName] = {
+	zombies = &"zombies", corpses = &"corpses", piles = &"ground_piles", doors = &"doors", rooms = &"room_climates", fires = &"heat_sources",
+	windows = &"windows", containers = &"containers", furniture = &"furniture", traps = &"traps", snares = &"snares",
+}
+
 
 static func capture(main: Main) -> Dictionary:
-	var data := {
+	var data := capture_place(0, main)
+	data.merge({
 		settings = SandboxSettings.active.to_dict(),
 		next_id = EntityId.next_number,
 		player = main.player.save_state(),
-		zombies = _collect(main, &"zombies"),
-		corpses = _collect(main, &"corpses"),
-		piles = _collect(main, &"ground_piles"),
-		doors = _collect(main, &"doors"),
 		world = {clock = main.clock.save_state(), weather = main.weather.save_state(), population = main.population.save_state()},
-		rooms = _collect(main, &"room_climates"),
-		fires = {},
-		windows = {},
-		containers = {},
-		furniture = {},
-		traps = _collect(main, &"traps"),
-		snares = _collect(main, &"snares"),
 		story = main.story.save_state(),
-	}
+	})
 	var home := Home.find(main)
 	if home != null:
 		data.home = home.save_state()
 	if is_instance_valid(main.sister):
 		data.sister = main.sister.save_state()
-	for fire: HeatSource in main.get_tree().get_nodes_in_group(&"heat_sources"):
-		if fire.fuel_minutes > 0.0:
-			data.fires[EntityId.of(fire)] = fire.save_state()
-	for window: WindowPane in main.get_tree().get_nodes_in_group(&"windows"):
-		if window.is_broken or window.is_boarded:
-			data.windows[EntityId.of(window)] = window.save_state()
-	for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
-		if container.is_opened():
-			data.containers[EntityId.of(container)] = container.save_state()
-	for furniture: Breakable in main.get_tree().get_nodes_in_group(&"furniture"):
-		if furniture.damage > 0.0:
-			data.furniture[EntityId.of(furniture)] = furniture.save_state()
+	if main.district.storeys != null:
+		data.storeys = main.district.storeys.save_state()
 	return data
+
+
+## Everything on one floor of the block that can change. 0 is the ground floor with the whole
+## settlement, see Storeys.
+static func capture_place(level: int, main: Main) -> Dictionary:
+	var place := {}
+	for key: String in PLACE:
+		place[key] = {}
+		for thing in _find(main, level, PLACE[key]):
+			if _is_worth_saving(thing):
+				place[key][EntityId.of(thing)] = thing.call(&"save_state")
+	return place
 
 
 ## Fills a freshly loaded district that has a player but nobody else.
@@ -57,54 +55,77 @@ static func restore(main: Main, data: Dictionary) -> void:
 	var home := Home.find(main)
 	if home != null and data.has("home"):
 		home.load_state(data.home)
-	for climate: RoomClimate in main.get_tree().get_nodes_in_group(&"room_climates"):
-		climate.load_state(data.rooms.get(EntityId.of(climate), {}))
-	for fire: HeatSource in main.get_tree().get_nodes_in_group(&"heat_sources"):
-		fire.load_state(data.fires.get(EntityId.of(fire), {}))
-	for id: String in data.piles:
-		main.item_drops.create_pile(SaveFile.unpack_point(data.piles[id].get("position")), StringName(id))
-	for id: String in data.corpses:
-		var corpse := Corpse.create(_config(data.corpses[id]), 0, StringName(id))
-		main.district.sorted.add_child(corpse)
-		corpse.load_state(data.corpses[id])
-		if not data.world.has("population"):     # from before anybody kept count: as if they had just fallen
+	_restore_things(0, data, main)
+	if not data.world.has("population"):         # from before anybody kept count: as if they had just fallen
+		for corpse: Corpse in main.get_tree().get_nodes_in_group(&"corpses"):
 			main.population.remember(corpse)
-	# Containers include those of piles and corpses, so these must exist by now.
-	for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
-		var id := EntityId.of(container)
-		if data.containers.has(id):
-			container.load_state(data.containers[id])
-	LootPlace.decide_all(main.get_tree())
-	for furniture: Breakable in main.get_tree().get_nodes_in_group(&"furniture"):
-		furniture.load_state(data.furniture.get(EntityId.of(furniture), {}))
-	for pile: GroundPile in main.get_tree().get_nodes_in_group(&"ground_piles"):
-		pile.watch()
-	for door: Door in main.get_tree().get_nodes_in_group(&"doors"):
-		var id := EntityId.of(door)
-		if data.doors.has(id):
-			door.load_state(data.doors[id])
-	for window: WindowPane in main.get_tree().get_nodes_in_group(&"windows"):
-		window.load_state(data.windows.get(EntityId.of(window), {}))
-	for group: StringName in [&"traps", &"snares"]:
-		var saved: Dictionary = data.get(String(group), {})
-		for thing: Node in main.get_tree().get_nodes_in_group(group):
-			if saved.has(EntityId.of(thing)):
-				thing.call(&"load_state", saved[EntityId.of(thing)])
+	if main.district.storeys != null:
+		main.district.storeys.load_state(data.get("storeys", {}))
 	for stack in main.player.load_state(data.player):
 		main.item_drops.drop(stack, main.player.global_position)
 	if is_instance_valid(main.sister):
 		main.sister.load_state(data.get("sister", {}))
 	if home != null and not data.has("home"):    # from before there was a home: they have just arrived
 		home.begin()
-	for id: String in data.zombies:
-		var state: Dictionary = data.zombies[id]
-		main.spawn_zombie(SaveFile.unpack_point(state.get("position")), _config(state), StringName(id)).load_state(state)
+	_restore_zombies(data, main)
 	# A spawn point that is neither known nor alive nor dead in the save is new in this version.
 	# Nobody shall wake up beside one: those that would be too close come later, like all others.
 	for point in main.district.get_spawn_points():
 		if point.is_wanted() and main.population.count() < SandboxSettings.active.zombie_maximum and not main.population.knows(point) and not data.zombies.has(String(point.entity_id)) and not data.corpses.has(Corpse.id_for(point.entity_id)) \
 				and Iso.distance(point.position, main.player.position) > main.population.config.keep_away_m:
 			main.spawn_zombie(point.position, point.config, point.entity_id)
+
+
+## Fills a floor that has just been built. An empty `place` leaves it as it was built.
+static func restore_place(level: int, place: Dictionary, main: Main) -> void:
+	_restore_things(level, place, main)
+	_restore_zombies(place, main)
+
+
+static func _restore_things(level: int, place: Dictionary, main: Main) -> void:
+	var rooms: Dictionary = place.get("rooms", {})
+	for climate: RoomClimate in _find(main, level, &"room_climates"):
+		climate.load_state(rooms.get(EntityId.of(climate), {}))
+	var fires: Dictionary = place.get("fires", {})
+	for fire: HeatSource in _find(main, level, &"heat_sources"):
+		fire.load_state(fires.get(EntityId.of(fire), {}))
+	var piles: Dictionary = place.get("piles", {})
+	for id: String in piles:
+		main.item_drops.create_pile(SaveFile.unpack_point(piles[id].get("position")), StringName(id))
+	var corpses: Dictionary = place.get("corpses", {})
+	for id: String in corpses:
+		var corpse := Corpse.create(_config(corpses[id]), 0, StringName(id))
+		main.district.sorted.add_child(corpse)
+		corpse.load_state(corpses[id])
+	# Containers include those of piles and corpses, so these must exist by now.
+	_load_known(main, level, &"containers", place.get("containers", {}))
+	LootPlace.decide_all(main.get_tree())
+	var furniture: Dictionary = place.get("furniture", {})
+	for piece: Breakable in _find(main, level, &"furniture"):
+		piece.load_state(furniture.get(EntityId.of(piece), {}))
+	for pile: GroundPile in _find(main, level, &"ground_piles"):
+		pile.watch()
+	_load_known(main, level, &"doors", place.get("doors", {}))
+	var windows: Dictionary = place.get("windows", {})
+	for window: WindowPane in _find(main, level, &"windows"):
+		window.load_state(windows.get(EntityId.of(window), {}))
+	_load_known(main, level, &"traps", place.get("traps", {}))
+	_load_known(main, level, &"snares", place.get("snares", {}))
+
+
+static func _restore_zombies(place: Dictionary, main: Main) -> void:
+	var zombies: Dictionary = place.get("zombies", {})
+	for id: String in zombies:
+		var state: Dictionary = zombies[id]
+		main.spawn_zombie(SaveFile.unpack_point(state.get("position")), _config(state), StringName(id)).load_state(state)
+
+
+## What the save does not know stays as the blueprints have it.
+static func _load_known(main: Main, level: int, group: StringName, saved: Dictionary) -> void:
+	for thing in _find(main, level, group):
+		var id := EntityId.of(thing)
+		if saved.has(id):
+			thing.call(&"load_state", saved[id])
 
 
 ## The district may have been furnished since the save was written. Nobody shall wake up
@@ -130,12 +151,27 @@ static func free_the_stuck(main: Main) -> void:
 			body.reset_physics_interpolation()
 
 
-static func _collect(main: Main, group: StringName) -> Dictionary:
-	var result := {}
-	for node in main.get_tree().get_nodes_in_group(group):
-		if not node.is_queued_for_deletion():
-			result[EntityId.of(node)] = node.call(&"save_state")
-	return result
+## Members of a group on one floor.
+static func _find(main: Main, level: int, group: StringName) -> Array[Node]:
+	var all := main.get_tree().get_nodes_in_group(group).filter(func(node: Node) -> bool: return not node.is_queued_for_deletion())
+	var storeys := main.district.storeys
+	if storeys == null or storeys.level == 0 and level == 0:
+		return all                               # there is nothing else
+	return all.filter(func(node: Node) -> bool:
+		return storeys.level_at((node if node is Node2D else node.get_parent() as Node2D).global_position) == level)
+
+
+## Of what there is a lot of, only what is not as it was.
+static func _is_worth_saving(thing: Node) -> bool:
+	if thing is HeatSource:
+		return (thing as HeatSource).fuel_minutes > 0.0
+	if thing is WindowPane:
+		return (thing as WindowPane).is_broken or (thing as WindowPane).is_boarded
+	if thing is LootContainer:
+		return (thing as LootContainer).is_opened()
+	if thing is Breakable:
+		return (thing as Breakable).damage > 0.0
+	return true
 
 
 static func _config(state: Dictionary) -> ZombieConfig:

@@ -16,6 +16,21 @@ const SHOTS := {
 	yard_east = {tile = Vector2(32.0, 31.6)},
 	behind_ger = {tile = Vector2(3.5, 30.2)},
 	corner = {tile = Vector2(39.0, 39.0)},
+	# On the upper floors of the block, in tiles from its corner
+	stairs = {tile = Vector2(10.4, 8.6), stage = "stairs"},
+	floor_2 = {level = 1, tile = Vector2(6.6, 3.5)},
+	floor_2_twins = {level = 1, tile = Vector2(4.9, 2.4)},
+	floor_2_door = {level = 1, tile = Vector2(4.6, 3.4)},
+	floor_3 = {level = 2, tile = Vector2(6.4, 3.5)},
+	floor_3_shared = {level = 2, tile = Vector2(2.4, 1.5)},
+	floor_3_rope = {level = 2, tile = Vector2(3.7, 5.3)},
+	floor_4 = {level = 3, tile = Vector2(8.6, 4.8)},
+	floor_4_sick = {level = 3, tile = Vector2(11.3, 1.9)},
+	floor_5 = {level = 4, tile = Vector2(6.8, 2.6)},
+	floor_5_radio = {level = 4, tile = Vector2(2.2, 1.4)},
+	floor_5_sign = {level = 4, tile = Vector2(12.3, 5.3)},
+	floor_5_night = {level = 4, tile = Vector2(2.2, 1.4), hour = 22.0, stage = "flashlight"},
+	floor_4_storm = {level = 3, tile = Vector2(8.6, 4.8), weather = "snowstorm"},
 	overview = {tile = Vector2(20.0, 22.0), zoom_steps = -1},
 	debug = {tile = Vector2(12.0, 18.0), debug = true},
 	chase = {tile = Vector2(20.0, 20.0), stage = "chase"},
@@ -153,7 +168,11 @@ func _ready() -> void:
 		main.weather.set_type(WeatherType.find(StringName(info.get("weather", "overcast"))), 100.0, true)
 		main.player.body_temperature.set_value(37.0)
 		main.player.health.current = 100.0
-		main.player.global_position = Iso.tile_to_screen(info.tile)
+		var storeys := main.district.storeys
+		var level: int = info.get("level", 0)
+		if level != storeys.level:
+			storeys.go_to(main.player, level)
+		main.player.global_position = storeys.get_point(level, info.tile) if level > 0 else Iso.tile_to_screen(info.tile)
 		main.player.reset_physics_interpolation()
 		if info.has("look"):
 			main.player.face((info.look as Vector2).normalized())
@@ -181,6 +200,8 @@ func _stage(main: Main, stage: String) -> void:
 	var at := main.player.global_position
 	var config := load("res://entities/zombie/walker.tres") as ZombieConfig
 	match stage:
+		"stairs":
+			(main.get_tree().get_first_node_in_group(&"stairs") as Stairs).clear()
 		"sister", "sister_give", "sister_ask", "talk":
 			for id: StringName in [&"canned_beef", &"chocolate", &"crayons", &"toy_horse", &"aaruul", &"boortsog", &"hot_soup"]:
 				main.player.inventory.grid.add(ItemDatabase.make(id))

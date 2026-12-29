@@ -51,3 +51,4 @@ sheet_metal
 story_book
 toy_horse
 wire
+flat_key
