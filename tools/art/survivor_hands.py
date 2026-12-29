@@ -156,6 +156,37 @@ def work(t):
     return replace(k, hand_l=reach(k, 0.38, -0.05, -0.24), hand_r=reach(k, 0.37 - 0.10 * up, 0.12 + 0.05 * up, -0.22 + 0.27 * up), axis=(0.95 - 0.75 * up, -0.10, 0.10 + 0.85 * up))
 
 
+# --- how he stands when he is not well ------------------------------------------------------------------
+# Out of breath: hands on the thighs, the whole back heaves.
+_SPENT = _at(STAND, hip=(-0.09, 0.0, 0.775), lean=0.74, head=(-0.20, 0, 0), foot_l=(0.09, -0.14, 0), foot_r=(-0.03, 0.15, 0), elbow_l=(-0.3, -0.8, 0.1), elbow_r=(-0.3, 0.8, 0.1), axis=(0.42, 0.50, -0.76), light=(0.80, 0.0, -0.60))
+
+
+def winded(t):
+    b, c = sin(t), cos(t)
+    k = replace(_SPENT, lean=0.74 - 0.075 * b, hip=(-0.09, 0.0, 0.775 + 0.010 * b), head=(-0.20 - 0.10 * b, 0, 0))
+    return replace(k, hand_l=reach(k, 0.13 + 0.01 * c, -0.155, -0.33), hand_r=reach(k, 0.10 + 0.01 * c, 0.170, -0.33))
+
+
+# Badly hurt: the weight on the left leg, the other foot only touches the ground, an arm pressed to the ribs.
+_SORE = _at(STAND, hip=(-0.02, -0.040, 0.838), turn=-0.06, lean=0.20, roll=-0.05, twist=0.12, head=(0.10, 0.06, 0), foot_l=(0.01, -0.09, 0), foot_r=(0.11, 0.13, 0.012), toes=(0, -0.22),
+            hand_l=(0.185, -0.045, -0.22), elbow_l=(-0.4, -0.9, -0.3), hand_r=(0.11, 0.265, -0.41))
+
+
+def nurse(t):
+    b = sin(t)
+    k = breathe(_SORE, t, 1.3, 0.5)
+    return replace(k, head=(0.10 + 0.05 * b, 0.06, 0), hand_l=(0.185 + 0.008 * b, -0.045, -0.22 + 0.006 * b))
+
+
+# Not slept enough: head and shoulders hang.
+_HEAVY = _at(STAND, hip=(-0.02, 0.0, 0.850), lean=0.19, head=(0.27, 0.05, 0), foot_l=(0.05, -0.12, 0), foot_r=(-0.03, 0.13, 0), hand_l=(0.15, -0.215, -0.43), hand_r=(0.15, 0.215, -0.43))
+
+
+def weary(t):
+    k = breathe(_HEAVY, t, 1.5, 2.0)
+    return replace(k, head=(0.27 + 0.06 * sin(t - 0.5), 0.05 + 0.03 * sin(t + 0.9), 0))
+
+
 # --- resting -------------------------------------------------------------------------------------------------
 # On the edge of a bed or a bench: the seat is behind the feet.
 _SEAT = _at(STAND, hip=(-0.27, 0.0, 0.455), lean=0.20, head=(0.12, 0, 0), foot_l=(0.14, -0.13, 0), foot_r=(0.10, 0.14, 0), hand_l=(0.29, -0.13, -0.28), hand_r=(0.29, 0.13, -0.28), **_DOWN)
@@ -191,11 +222,15 @@ HANDS = {
     "to_treat": (_into(treat, 0.40, 0.80), 2, 14, False, 0, {}), "treat": (treat, 6, 8, True, 0, {}), "use_low": (use_low, 8, 7, True, 0, {}),
     "to_pry": (_into(pry, 0.40, 0.80), 2, 14, False, 0, {}), "pry": (pry, 8, 9, True, 0, {}),
     "to_work": (_into(work, 0.40, 0.80), 2, 14, False, 0, {}), "work": (work, 8, 11, True, 0, {}),
+    "to_winded": (_into(winded, 0.42, 0.82), 2, 11, False, 0, {}), "winded": (winded, 8, 4, True, 0, {}),
+    "to_nurse": (_into(nurse, 0.42, 0.82), 2, 11, False, 0, {}), "nurse": (nurse, 6, 3, True, 0, {}),
+    "to_weary": (_into(weary, 0.42, 0.82), 2, 8, False, 0, {}), "weary": (weary, 8, 2.4, True, 0, {}),
     "to_sit": (_into(sit, 0.30, 0.62, 0.90), 3, 12, False, 0, {}), "sit": (sit, 4, 2.5, True, 0, {}),
     "to_lie": (_through(sit(0.0), (sit(0.0), _FLAT, 0.45), (sit(0.0), _FLAT, 0.85)), 3, 8, False, 0, {}), "lie": (lie, 4, 1.5, True, 0, {}),
 }
 # What can be seen of a thing in the right hand meanwhile. For work, arms and beds it is put away.
-_WITH_ANYTHING = ["push", "pull", "low_reach", "take", "to_search", "search", "to_look", "look", "to_peer", "peer", "to_kneel", "search_low", "to_eat", "eat", "to_drink", "drink", "use_low"]
-HELD_HANDS = {look_: list(_WITH_ANYTHING) for look_ in ("flashlight", "blade", "hammer", "club", "axe")}
-HELD_HANDS["club"] += ["to_pry", "pry"]
+_WITH_ANYTHING = ["push", "pull", "low_reach", "take", "to_search", "search", "to_look", "look", "to_peer", "peer", "to_kneel", "search_low", "to_eat", "eat", "to_drink", "drink", "use_low",
+                  "to_winded", "winded", "to_nurse", "nurse", "to_weary", "weary"]
+HELD_HANDS = {look_: list(_WITH_ANYTHING) for look_ in ("flashlight", "blade", "hammer", "pan", "club", "crowbar", "plank", "axe")}
+HELD_HANDS["crowbar"] += ["to_pry", "pry"]
 HELD_HANDS["hammer"] += ["to_work", "work"]

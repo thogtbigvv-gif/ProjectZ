@@ -8,8 +8,8 @@ const GAP_CALM := 3.2
 const GAP_RUNNING := 1.5
 const GAP_EXHAUSTED := 0.85
 const SECONDS := 1.1
-const HEAD_PX := 41.0
-const MOUTH_PX := 5.0
+## Metres ahead of the feet and above the ground, for movements whose sheet does not say.
+const MOUTH := Vector2(0.17, 1.48)
 const RISE_PX := 7.0
 const DRIFT_PX := 6.0
 ## Where the squares of a cloud are, and how large they are.
@@ -44,8 +44,16 @@ func _process(delta: float) -> void:
 
 func _begin() -> void:
 	_towards = Iso.to_screen(Facing.to_ground(player.facing)).normalized()
-	_from = player.global_position + Vector2(0, -HEAD_PX) + _towards * MOUTH_PX
+	_from = player.global_position + get_mouth()
 	_time = 0.0
+
+
+## Where the mouth is, from the feet, in pixels: lower for somebody who crouches or gasps for air.
+func get_mouth() -> Vector2:
+	var animator := player.animator
+	var mouths: Dictionary = animator.sprite_frames.get_meta(&"mouths", {})
+	var at: Vector2 = mouths.get(animator.action, MOUTH)
+	return animator.position + Iso.to_screen(Facing.to_ground(animator.facing) * at.x) - Vector2(0, at.y * Iso.PX_PER_M_UP)
 
 
 func _draw() -> void:

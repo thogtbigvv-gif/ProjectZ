@@ -45,6 +45,12 @@ PlayerInput ──> Player (what is going on: MOVE, ATTACK, SHOVE, DODGE, HURT, 
   whatever the weapon and however tired the arms. Both tables come with the drawings.
 - **Blending** of pixel art happens in the drawings: poses mixed between standing and crouching, and between a raised and a lowered guard, and four gaits that share
   one step. The code picks among them by two numbers, `_low` and `_guard`.
+- **Bearing:** when he stands at ease and no work asks for a posture, `_get_bearing()` chooses one by his state: `winded` while exhausted, else `nurse` while limping, else `weary` while
+  tired. It only reads. Limping was a lower speed before 0.6.6; now the steps show it, at the same speed.
+- **What lies over the body** are children of its `Animator`, all `OverlaySprite`: same animation, same frame, own sheet. `HeldItemSprite` and `WornItemSprite` follow a slot of the
+  `InventoryComponent`, `InjurySprite` follows `InjuriesComponent`. Order in the tree is order on the body. Only the held thing moves in it: looking W, NW or N the right hand is behind him.
+- **`InjuriesComponent` watches and decides nothing.** It remembers two things that `health` alone cannot tell: whether a blow left a wound (hunger and cold do not), and whether it was looked after.
+- The sheets of wounds are preloaded with the player. Loading one takes 20 to 30 ms, and the moment of a blow is the wrong one for that.
 - Crouching makes slower and quieter. It does not change what zombies see: that is `ExposureComponent`, and zombies were not to change in 0.6.1.
 
 ### Using things
@@ -433,6 +439,7 @@ Re-baking **overwrites** the baked scenes. Before editing one by hand, move it o
 | Something breakable | Add a `HealthComponent` |
 | A sound | New `SoundEvent` `.tres` in `data/sounds/`, then `Sounds.play(id, position, self)`. Zombies hear it if `noise_m` is above 0 |
 | Warm clothes | `insulation` in the item's `WearableProperties` |
+| Something to wear that can be seen | A shape in `BACK`, `HEAD` or `BODY` in `tools/art/survivor_outfit.py`, re-run the art and the bake, then `look` in the item's `WearableProperties`. A test fails for clothes without one |
 | Fuel, a lighter, a lamp | `FuelProperties`, `IgniterProperties`, `LightProperties` on the item |
 | Something melted or cooked | `TransformProperties` on the item: what it becomes, where, and how much fuel it takes |
 | A stove or fire | New `HeatSourceType` in `data/heat/`, then list the prop in `FIRES` in `tools/bake/prop_baker.gd` |

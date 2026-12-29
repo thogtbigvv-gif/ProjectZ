@@ -169,7 +169,7 @@ func test_light_stays_on_its_side_of_the_wall() -> void:
 	await seconds(0.4)
 	check(inside.all(func(node: CanvasItem) -> bool: return node.light_mask & eyes.range_item_cull_mask != 0), "indoors it is the room")
 	check(outside.all(func(node: CanvasItem) -> bool: return node.light_mask & eyes.range_item_cull_mask == 0), "and not the street")
-	for part: String in ["Animator", "HeldItem", "Shadow"]:
+	for part: String in ["Animator", "Animator/HeldItem", "Animator/Coat", "Animator/Bag", "Shadow"]:
 		check((main.player.get_node(NodePath(part)) as CanvasItem).light_mask == WorldLight.ANYWHERE, "%s is lit everywhere" % part)
 
 
@@ -187,7 +187,7 @@ func test_flashlight() -> void:
 	await get_tree().process_frame
 	check(beam.enabled and beam.energy > 0.7, "the flashlight does: %.2f" % beam.energy)
 	check(main.player.exposure.light == 1.0, "and shows where its owner is")
-	check((main.player.get_node(^"HeldItem") as CanvasItem).visible, "it is drawn in the hand")
+	check((main.player.get_node(^"Animator/HeldItem") as CanvasItem).visible, "it is drawn in the hand")
 	check_near(beam.texture.get_width() * beam.texture_scale / Iso.PX_PER_M * 0.5, 9.0, 0.01, "it reaches as far as it says")
 	for facing in Facing.COUNT:
 		main.player.face(Facing.to_ground(facing))

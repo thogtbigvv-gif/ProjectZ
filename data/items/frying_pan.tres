@@ -21,7 +21,7 @@ hit_time = 0.2
 total_time = 0.6
 noise = 9.0
 door_damage = 6.0
-look = &"hammer"
+look = &"pan"
 stance = &"ready"
 blow = &"swing"
 

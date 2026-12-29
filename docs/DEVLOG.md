@@ -1,5 +1,64 @@
 # Development log
 
+## 2026-12-29 · The survivor can be seen for what he is
+
+Version 0.6.6. No new mechanics and no changed numbers. The [audit](CHARACTER_DETAILS.md) holds what was there, what was wrong, what was done and what was left out on purpose.
+
+![Above 0.6.5, below 0.6.6](screenshots/character.png)
+
+### Decisions
+
+- **Layers instead of pictures of every combination.** Three slots, wounds and eight things to hold make thousands of combinations of 72 movements in 8 directions. The thing in the hand was a sheet
+  of its own already, with only the pixels that can be seen. Clothes, bags and wounds are done the same way now, and nothing of the old way is left beside it.
+- **The bag that was painted on is gone.** Without a bag there are only pockets, the rules said so all along.
+- **A state has to stand behind everything.** Snow on the shoulders or dirt would look nice and mean nothing, so they are not there.
+- **`InjuriesComponent` watches.** Health is one number. That a bandage is on, and that hunger bites nobody, had to be remembered by somebody, and it changes nothing about the health.
+- **Limping keeps its speed.** It was slower steps of a healthy man, and it is slow steps of a limping one now.
+- **He is a boy of sixteen, hurt in a cruel world:** a torn sleeve and a dark patch are enough.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Bright lines across the body at night | The shader lights every pixel with nothing above it, and a sleeve on a sheet of its own has nothing above it | Such pixels have an alpha of 254, and the shader leaves them alone |
+| The crowbar lay on top of the rucksack | Looking away, the right hand is behind the body, and so are clothes | The held thing moves below them in three directions. Which three was measured against pictures of everything together |
+| A blow would have made the game wait for 30 ms | The sheet of the wound was loaded in that moment | It comes with the player; frames that look the same share one texture |
+| Drawing one look took 25 seconds | The whole cell was rendered for a small patch on an arm | Only a window around it is |
+| The deel shone yellow from behind | Its border was found by the distance along the thigh, and a bent knee is far away for that | It is found along the shin |
+| `rest` failed once in a while, in 0.6.5 too | Nomin likes the armchair. With her in it he talks to her, as he should, and the test wanted to sit down | The test sends her out of the way |
+| A film of the exhausted survivor showed him at ease | He had little breath left, but was not exhausted by the rules | The film sets the state itself. The picture was looked at before it was believed |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| Layers | `components/overlay_sprite.gd`, `worn_item_sprite.gd`, `injury_sprite.gd` (new), `held_item_sprite.gd` | One way to draw something over the body |
+| Wounds | `components/injuries_component.gd` (new), `entities/player/player.gd`, `player.tscn` | What can be seen of them, and two keys in the save |
+| Bearing | `entities/player/player_animation.gd` | `winded`, `nurse`, `weary`, `limp` |
+| Breath, night | `fx/breath.gd`, `fx/moonlit.gdshader` | From the mouth; edges only where the figure ends |
+| Items | `items/properties/wearable_properties.gd`, `data/items/`: six things to wear, `frying_pan`, `crowbar`, `wooden_plank` | `look` |
+| Drawing | `tools/art/survivor_outfit.py` (new), `characters.py`, `survivor_moves.py`, `survivor_hands.py`, `tools/bake/art_baker.gd` | Figure, clothes, layers, new movements |
+| Drawn | `assets/prototype/characters/survivor/`, `held/`, `worn/` (new) | Written by the scripts |
+| Tests | `tests/suites/test_appearance.gd` (new), `test_combat.gd`, `test_moves.gd`, `test_save.gd`, `test_day_night.gd`, `test_rest.gd`, `run_tests.gd`, `run.sh`, `capture.gd`, `film.gd` | See below |
+
+### Testing
+
+All 29 suites pass on Godot 4.8 and on 4.7.2, 59,781 checks on each. New is `appearance`: everything that can be worn has a drawing for every movement, direction and frame; it is seen as soon as it is put on and gone when it
+is taken off; every layer stays on the body while he walks, limps, crouches, strikes, dodges, is hit and dies; wounds, bandages and what heals them; hunger leaves no marks; saving and loading, also without the new keys;
+which bearing comes when, and what comes before it; the same speed as before while limping.
+
+**Pictures.** Sheets lying on each other were compared with pictures of everything drawn together, 40 random ones per direction: about 10 pixels of a figure differ, 24 at most without anything in the hand. They are shades at the seams.
+Walking, limping, gasping, bandaging and going to bed were filmed in the game and looked at. All drawings were made again from nothing: 132 files, all the same.
+
+**Saves.** The kept saves of all versions load. A game was started with the *exported* 0.6.5, saved, and continued with the exported 0.6.6: nothing lost. The save format is still 3.
+
+**Performance.** 0.6.5 and 0.6.6 were measured in turns, three times each, with 200 zombies: 2.35 to 2.58 ms per frame and 2.40 to 2.42 ms when they are calm, 2.9 to 3.1 and 2.9 to 3.6 when all are alerted. No difference that can be told from chance.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 12) were exported. The `.apk` grew from 61.9 to 65.7 MB, which is the new sheets. The game data of both was started on Linux, saved, closed and started again.
+Closing the game sometimes leaves a line about two leaked objects in the log, in 0.6.5 as often as in 0.6.6 (7 of 10). Nothing is lost by it, and the cause is not known yet.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. How long a phone takes to load the sheet of a jacket when it is put on is not known.
+
 ## 2026-12-29 · Bag, stove, bench and HUD
 
 Version 0.6.5. No new features. The [audit](CHAPTER_1_POLISH_2.md) holds what was wrong with the inventory, the crafting panels and the HUD, and what became of it.

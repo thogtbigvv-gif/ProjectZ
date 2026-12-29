@@ -80,6 +80,7 @@ var _rest_posture: StringName = &"sit"
 @onready var rest: RestComponent = $Rest
 @onready var sleep: SleepComponent = $Sleep
 @onready var item_use: ItemUseComponent = $ItemUse
+@onready var injuries: InjuriesComponent = $Injuries
 @onready var task: TaskComponent = $Task
 @onready var melee: MeleeComponent = $Melee
 @onready var body_temperature: BodyTemperatureComponent = $BodyTemperature
@@ -357,6 +358,7 @@ func receive_hit(amount: float, source: Node2D) -> bool:
 
 func save_state() -> Dictionary:
 	return {position = SaveFile.pack_point(global_position), facing = facing, is_crouching = is_crouching, health = snappedf(health.current, 0.01),
+		wound_open = injuries.is_open, wound_dressed = injuries.is_dressed,
 		stamina = snappedf(stamina.current, 0.01), is_exhausted = stamina.is_exhausted,
 		satiety = snappedf(needs.satiety, 0.01), hydration = snappedf(needs.hydration, 0.01),
 		rest = snappedf(rest.value, 0.01), body_temperature = snappedf(body_temperature.value, 0.001), notes = notes_read, inventory = inventory.to_dict()}
@@ -369,6 +371,7 @@ func load_state(data: Dictionary) -> Array[ItemStack]:
 	face(Facing.to_ground(posmod(int(data.get("facing", facing)), Facing.COUNT)))
 	set_crouching(data.get("is_crouching", false))         # not in saves from before 0.6.1
 	health.restore(maxf(data.get("health", health.maximum), 1.0))
+	injuries.restore(data.get("wound_open", health.current < Condition.HURT_BELOW), data.get("wound_dressed", false))       # new in 0.6.6
 	needs.set_values(data.get("satiety", NeedsComponent.MAXIMUM), data.get("hydration", NeedsComponent.MAXIMUM))
 	rest.set_value(data.get("rest", RestComponent.MAXIMUM))
 	stamina.restore(data.get("stamina", stamina.maximum), data.get("is_exhausted", false))

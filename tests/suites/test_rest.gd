@@ -171,6 +171,8 @@ func _bedtime(main: Main) -> RestSpot:
 func test_every_spot_can_be_used() -> void:
 	var main := await start_game()
 	await remove_zombies(main)
+	main.sister.process_mode = Node.PROCESS_MODE_DISABLED       # where she sits, he talks to her instead
+	put(main.sister, Vector2(20.0, 20.5))
 	var spots := _spots(main)
 	check(spots.size() >= 15, "%d places to rest" % spots.size())
 	for spot in spots:
