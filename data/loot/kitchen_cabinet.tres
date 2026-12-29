@@ -91,6 +91,6 @@ count_max = 2
 [resource]
 script = ExtResource("table")
 empty_chance = 0.12
-rolls_min = 3
+rolls_min = 2
 rolls_max = 4
 entries = Array[ExtResource("entry")]([SubResource("entry_instant_noodles"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_aaruul"), SubResource("entry_jam_jar"), SubResource("entry_boortsog"), SubResource("entry_rag"), SubResource("entry_kitchen_knife"), SubResource("entry_frying_pan"), SubResource("entry_lighter"), SubResource("entry_empty_bottle"), SubResource("entry_flour"), SubResource("entry_borts")])

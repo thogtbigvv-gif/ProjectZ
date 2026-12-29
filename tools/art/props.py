@@ -773,6 +773,8 @@ CATALOGUE = {
     "sign_shop": lambda: sign("n", "ДЭЛГҮҮР", 4, "red", "white"),
     "sign_bread": lambda: sign("w", "ХҮНС 24", 3, "ornament", "white"),
     "sign_block": lambda: sign("w", "14-р БАЙР", 3, "ornament", "white", 8, 0.42, 1.95),
+    "sign_clinic": lambda: sign("n", "ЭМНЭЛЭГ", 4, "white", "red"),
+    "sign_warehouse": lambda: sign("n", "АГУУЛАХ", 4, "metal", "white"),
     "canopy_n": lambda: entrance_canopy("n"),
 }
 for _a in ("n", "w"):

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="LootPlaceKind" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_place_kind.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"clinic"
+untouched = 0.8
+repeat = 0.8
+most_rare = 2

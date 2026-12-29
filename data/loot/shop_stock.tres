@@ -16,14 +16,14 @@
 [sub_resource type="Resource" id="entry_instant_noodles"]
 script = ExtResource("entry")
 item = ExtResource("instant_noodles")
-weight = 3.0
+weight = 2.5
 count_min = 2
-count_max = 4
+count_max = 3
 
 [sub_resource type="Resource" id="entry_canned_peas"]
 script = ExtResource("entry")
 item = ExtResource("canned_peas")
-weight = 2.5
+weight = 2.0
 count_max = 3
 
 [sub_resource type="Resource" id="entry_canned_beef"]

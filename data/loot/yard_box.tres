@@ -34,12 +34,12 @@ weight = 2.0
 [sub_resource type="Resource" id="entry_hammer"]
 script = ExtResource("entry")
 item = ExtResource("hammer")
-weight = 2.5
+weight = 2.0
 
 [sub_resource type="Resource" id="entry_axe"]
 script = ExtResource("entry")
 item = ExtResource("axe")
-weight = 3.0
+weight = 2.2
 
 [sub_resource type="Resource" id="entry_steel_pipe"]
 script = ExtResource("entry")

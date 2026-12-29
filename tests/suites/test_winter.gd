@@ -317,7 +317,7 @@ func test_freezing_uses_up_food() -> void:
 
 func test_every_indoor_place_belongs_to_a_room() -> void:
 	var main := await start_game()
-	check(main.district.get_node_or_null(^"Buildings") != null or get_tree().get_node_count_in_group(&"buildings") == 9, "nine buildings: %d" % get_tree().get_node_count_in_group(&"buildings"))
+	check(main.district.get_node_or_null(^"Buildings") != null or get_tree().get_node_count_in_group(&"buildings") == 11, "eleven buildings: %d" % get_tree().get_node_count_in_group(&"buildings"))
 	for building: Building in get_tree().get_nodes_in_group(&"buildings"):
 		var climate := building.get_climate()
 		check(climate != null, "%s has a climate" % building.entity_id)
@@ -553,8 +553,16 @@ func test_woodpiles_hold_firewood() -> void:
 	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
 		if container.type.id == &"woodpile":
 			piles += 1
-			check(container.get_grid().count_of(&"firewood") >= 6, "%d pieces" % container.get_grid().count_of(&"firewood"))
-	check(piles == 7 and main != null, "seven woodpiles: %d" % piles)
+			if container.loot != null:
+				continue                    # timber for building
+			var pieces := 0
+			for world in 20:                # others may have helped themselves to it
+				SandboxSettings.active.world_seed = world
+				container._grid = null
+				pieces += container.get_grid().count_of(&"firewood")
+			check(pieces >= 6 * 20, "%s: %.1f pieces" % [EntityId.of(container), pieces / 20.0])
+	SandboxSettings.active = SandboxSettings.new()
+	check(piles == 8 and main != null, "eight woodpiles: %d" % piles)
 
 
 # --- the ger ---------------------------------------------------------------------------------------

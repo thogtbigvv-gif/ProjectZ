@@ -5,8 +5,8 @@ extends TestSuite
 const KEYS := {
 	Facing.E: [KEY_D], Facing.SE: [KEY_D, KEY_S], Facing.S: [KEY_S], Facing.SW: [KEY_S, KEY_A],
 	Facing.W: [KEY_A], Facing.NW: [KEY_A, KEY_W], Facing.N: [KEY_W], Facing.NE: [KEY_W, KEY_D]}
-## Open snow without a thing in the way for four metres all around.
-const FIELD := Vector2(21.5, 4.0)
+## Open snow without a thing in the way for almost three metres all around.
+const FIELD := Vector2(41.0, 5.0)
 
 var _main: Main
 var _prints: Footprints

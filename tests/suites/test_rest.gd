@@ -329,7 +329,9 @@ func test_visitors() -> void:
 	main.weather.wind = 1.0
 	check_near(shelter.get_risk(), one * 0.5, 0.0001, "a storm hides")
 	main.weather.wind = 0.0
+	player.sleep.mode = SleepComponent.Mode.SLEEP           # whoever is awake would see it come
 	var visitor := shelter.send_visitor(player.sleep.rng)
+	player.sleep.mode = SleepComponent.Mode.NONE
 	check(visitor == zombie, "the one that is there")
 	var distance := Iso.distance(zombie.global_position, player.global_position)
 	check(distance > 7.5 and distance < 15.5, "turns up %.1f m away" % distance)

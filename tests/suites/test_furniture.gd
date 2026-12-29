@@ -81,21 +81,20 @@ func test_what_was_inside_falls_out() -> void:
 func test_unopened_furniture_keeps_its_loot() -> void:
 	SandboxSettings.active.world_seed = 41
 	var main := await start_game()
+	var searched := {}                   # what somebody finds in this world who opens it all
+	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
+		var held: Dictionary[StringName, int] = {}
+		for stack in container.get_grid().stacks:
+			held[stack.item.id] = held.get(stack.item.id, 0) + stack.count
+		searched[EntityId.of(container)] = held
+	main.free()
+	main = await start_game()
 	await remove_zombies(main)
 	for piece: Breakable in get_tree().get_nodes_in_group(&"furniture"):
 		var container := piece.get_parent().get_node_or_null(^"Container") as LootContainer
 		if container == null:
 			continue
-		var expected := {}
-		var rng := RandomNumberGenerator.new()
-		rng.seed = SandboxSettings.active.seed_for(EntityId.of(container))
-		var grid := InventoryGrid.new(container.type.columns, container.type.rows, container.type.capacity_kg)
-		for stack in container.get_loot().roll(rng, container.stock):
-			grid.add(stack)
-		for stack in grid.stacks:
-			expected[stack.item.id] = expected.get(stack.item.id, 0) + stack.count
-		if container.type.id == &"workbench" and main.sister.home.building.is_ancestor_of(container):
-			expected[&"axe"] = expected.get(&"axe", 0) + 1       # father's, see Home.begin()
+		var expected: Dictionary = searched[EntityId.of(container)]
 		for id in piece.yields:
 			expected[id] = expected.get(id, 0) + piece.yields[id]
 		for pile in get_tree().get_nodes_in_group(&"ground_piles"):

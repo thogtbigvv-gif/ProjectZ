@@ -73,7 +73,7 @@ weight = 1.0
 [sub_resource type="Resource" id="entry_painkillers"]
 script = ExtResource("entry")
 item = ExtResource("painkillers")
-weight = 1.0
+weight = 0.3
 
 [sub_resource type="Resource" id="entry_rag_doll"]
 script = ExtResource("entry")

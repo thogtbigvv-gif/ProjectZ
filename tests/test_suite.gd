@@ -141,10 +141,10 @@ func start_story() -> Main:
 
 
 func remove_zombies(main: Main) -> void:
+	main.population.is_paused = true               # nor does anybody come instead
 	for zombie in get_tree().get_nodes_in_group(&"zombies"):
 		zombie.queue_free()
 	await get_tree().physics_frame
-	assert(main != null)
 
 
 func put(body: Node2D, tile: Vector2) -> void:

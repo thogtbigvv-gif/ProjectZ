@@ -1,5 +1,73 @@
 # Development log
 
+## 2026-12-29 · What is where, and who comes after
+
+Version 0.7.0. Two systems, nothing else: scavenging, and the number of zombies. The [plan](PHASE_7_PLAN.md) holds what was there, what was measured in 0.6.6 and what came of it.
+
+| The clinic, with somebody in the waiting room | The warehouse |
+| --- | --- |
+| ![Clinic](screenshots/clinic.png) | ![Warehouse](screenshots/warehouse.png) |
+
+### Decisions
+
+- **A place is decided as a whole.** Every cupboard used to roll for itself, so a building held about the same in every world, and often three of the same flashlight. Now a flat, a shop or a street is filled in one go,
+  and knows what it has given already.
+- **Rich or bare is luck, but not everywhere.** A flat may be untouched, searched or plundered. What takes a crowbar or a lot of noise to get into has never been plundered: otherwise nobody would try twice.
+- **Two buildings were added,** a clinic and a warehouse, because the settlement had neither and "medicine is in the clinic" needs one. They are made of walls and furniture that exist. Only the two signs are new drawings.
+- **The totals stayed.** What the clinic and the warehouse hold was taken from cars and drawers, so the days of food, the medicine and the weapons in a world are about what they were.
+- **Loot does not come back.** That was not asked for, and it is what makes one go further out.
+- **Zombies are replaced, not respawned.** Nobody stands up again where he fell. Somebody else comes, days later, from the road or the forest, and walks in.
+- **Shutting a door counts.** Nobody comes out of a house that was cleared and closed.
+- **The fourth step of rarity stays.** Common, uncommon and rare were asked for. "Exceptional" (first aid kit, axe, big rucksack) existed above them and still does.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Home had food for less than two and a half days | Without repeats a cupboard with few lines in its table runs out of them | More of each instead of more often. It is 2.7 days, 2.9 before |
+| After loading, unopened cupboards could hold something else | Furniture that was broken up is gone after loading, and a place without it is filled differently | All places are decided before it is taken away. It takes 5 ms |
+| A visitor of the house was set down before the gate, in plain sight | It was written for sleepers, and used while he is awake, too | If he could see it, it walks from where it is. It takes less than a minute |
+| Those who died would have stood there again | Their bodies are covered by snow after days, and a save without zombie and body looked like one from before they existed | A save lists the places it knows |
+| `main.tscn` lost the script of the new node without a word about why | Two resources had the same number | Names instead of numbers for new ones |
+| The full test run took over two minutes | Two more suites, and four cores | The suites run in the background now |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| Places | `loot/loot_place.gd`, `loot_place_kind.gd`, `loot_odds.gd`, `data/places/` (new); `loot/loot_table.gd`, `loot_entry.gd`, `loot_container.gd` | Fates, limits, no repeats, better condition of rare finds |
+| Tables | `data/loot/`: 7 new, most others adjusted | What is where, and how much |
+| Buildings | `tools/bake/blueprints.gd`, `building_baker.gd`, `district_baker.gd`, `tools/art/props.py`; baked: `clinic.tscn`, `warehouse.tscn`, two signs, the other buildings, `test_district.tscn` | Clinic, warehouse, places, points where zombies arrive |
+| Population | `world/population.gd`, `population_config.gd`, `data/population/settlement.tres` (new); `world/spawn_point.gd`, `district.gd`, `main/main.gd`, `main.tscn` | How many, when, where |
+| Fairness | `entities/zombie/zombie.gd`, `game/shelter.gd` | Nobody is set down in sight or at the house |
+| Rules, saves | `game/sandbox_settings.gd`, `save/session_state.gd`, `entities/corpse/corpse.gd` | The maximum, who fell where and when |
+| Tests | `test_scavenging.gd`, `test_population.gd` (new); `test_loot.gd`, `test_furniture.gd`, `test_save.gd`, `test_rest.gd`, `test_winter.gd`, `test_sound.gd`, `test_footprints.gd`, `test_performance.gd`, `test_suite.gd`, `entity_ids.txt`, `run_tests.gd`, `run.sh`, `capture.gd` | See below |
+
+### Testing
+
+All 31 suites pass on Godot 4.8 and on 4.7.2, 78,621 checks on each. New are `scavenging` and `population`.
+
+**Tests that were changed.** Not to make them pass, but because the settlement did: it has two more buildings, five more windows, one more woodpile and two more zombies. The snow where the footprint tests walked is the floor of the warehouse now,
+so they walk elsewhere. "Weapons" in the loot test no longer count planks, which are building material first; the new limit is narrower. A woodpile is judged by 20 worlds instead of one, since others may have helped themselves.
+
+**Scavenging,** over 25 to 150 worlds each: every container belongs to the right place; houses, shop, clinic and warehouse hold different things; nothing twice in a container, limits for lasting and rare things; the same flat is worth a lot in one world and
+little in the next; locked places never come up empty; rare things are gone first and in good condition; the order of opening changes nothing; saving, loading and broken furniture change nothing.
+
+**Population:** the maximum; a day after all were killed at most a third are back; one at a time; nobody during a hunt; every point is free, reachable and away from the house. In days of killing and coming back with the survivor in nine places,
+129 came, the closest 26 metres away, none on the screen, in sight, at the house or in a crowd. Nobody for 30 hours where somebody fell, then more by the day; closed houses stay empty; bodies go, except those with something in them.
+
+**Saves.** The kept saves of versions 1, 2 and 3 load. A game was started with the *exported* 0.6.6, saved, and continued with the exported 0.7.0: same bag, same place, same zombies, nothing lost. In an old save unopened cupboards hold what 0.7.0 puts there.
+The save format is still 3.
+
+**Performance.** 0.6.6 and 0.7.0 were measured in turns, three times each, with 200 zombies: 2.42 to 2.50 ms per frame and 2.44 to 2.53 ms when they are calm, 3.0 to 3.3 and 3.0 to 3.3 when all are alerted. With 162 zombies a look around takes 0.1 ms and
+choosing a place under 4 ms, once in 38 seconds at most.
+
+**Pictures.** Both buildings were looked at from outside and inside. The drawings of all props were made again from nothing: no difference.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 13) were exported. The game data of both was started on Linux, saved, closed and started again. The line about two leaked objects at closing is still there sometimes, as in 0.6.6.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. The balance over 30 days was simulated, with zombies killed by a program: nobody has played it for that long.
+
 ## 2026-12-29 · The survivor can be seen for what he is
 
 Version 0.6.6. No new mechanics and no changed numbers. The [audit](CHARACTER_DETAILS.md) holds what was there, what was wrong, what was done and what was left out on purpose.

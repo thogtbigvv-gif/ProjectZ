@@ -5,6 +5,7 @@ extends Node2D
 ## The street seen from a room, where sunlit snow would otherwise outshine everything.
 const SEEN_FROM_INSIDE := Color(0.60, 0.64, 0.72)
 const SHADE_SECONDS := 0.35
+const EDGE_TILES := 2.0
 ## Which pixels of the ground atlas and, below it, of the snow overlay show snow.
 const SNOW_MASK := preload("res://assets/prototype/tiles/snow_mask.png")
 
@@ -112,6 +113,11 @@ func _shows_snow(layer: TileMapLayer, cell: Vector2i, pixel: Vector2i) -> bool:
 
 func get_camera_bounds() -> Rect2:
 	return Rect2(playable_tiles).grow(-camera_inset)
+
+
+## Close to where the map ends, so that whoever appears there has come from further away.
+func is_at_edge(point: Vector2) -> bool:
+	return not Rect2(playable_tiles).grow(-EDGE_TILES).has_point(Iso.screen_to_tile(point - global_position))
 
 
 func get_spawn_points() -> Array[SpawnPoint]:

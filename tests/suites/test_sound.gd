@@ -253,7 +253,7 @@ func test_every_window_breaks_from_both_sides() -> void:
 	player.inventory.grid.add(ItemDatabase.make(&"steel_pipe"))
 	player.inventory.equip(player.inventory.grid.stacks.back())
 	var panes := get_tree().get_nodes_in_group(&"windows")
-	check(panes.size() == 31, "%d windows" % panes.size())
+	check(panes.size() == 36, "%d windows" % panes.size())
 	for i in panes.size():
 		var pane := panes[i] as WindowPane
 		var building := pane.get_parent().get_parent() as Building

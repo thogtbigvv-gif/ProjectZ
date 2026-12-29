@@ -8,6 +8,8 @@ const SCENE := "res://entities/corpse/corpse.tscn"
 var entity_id: StringName
 var config: ZombieConfig
 var facing: int = Facing.S
+## When it fell, on the GameClock.
+var since := 0.0
 
 @onready var container: LootContainer = $Container
 @onready var animator: DirectionalAnimator = $Animator
@@ -45,13 +47,15 @@ func _ready() -> void:
 
 
 func save_state() -> Dictionary:
-	return {type = String(config.id), position = SaveFile.pack_point(position), facing = facing}
+	return {type = String(config.id), position = SaveFile.pack_point(position), facing = facing, since = snappedf(since, 0.01)}
 
 
 ## It fell some time ago and is lying there already.
 func load_state(state: Dictionary) -> void:
 	position = SaveFile.unpack_point(state.get("position"))
 	facing = posmod(int(state.get("facing", facing)), Facing.COUNT)
+	var clock := GameClock.find(self)
+	since = state.get("since", clock.minutes if clock != null else 0.0)
 	lie_still()
 
 

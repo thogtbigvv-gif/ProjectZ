@@ -242,6 +242,9 @@ func pass_time(hours: float, player_at: Vector2) -> void:
 	var point := PathFollower.nearest_walkable(self, home + Iso.to_screen(Vector2.from_angle(rng.randf() * TAU) * reach * sqrt(rng.randf())))
 	if Iso.distance(point, player_at) < KEEP_AWAY_M or Iso.distance(global_position, player_at) < KEEP_AWAY_M or District.building_at_point(self, point) != null:
 		return
+	var population := Population.find(self)
+	if population != null and (population.is_protected(point) or population.is_in_view(point, KEEP_AWAY_M) or rng.randf() > population.get_openness(point)):
+		return
 	global_position = point
 	reset_physics_interpolation()
 	settle(config.wanderlust)
