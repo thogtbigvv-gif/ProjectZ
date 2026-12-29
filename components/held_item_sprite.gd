@@ -1,32 +1,32 @@
 class_name HeldItemSprite
-extends AnimatedSprite2D
-## Draws what the survivor holds, frame by frame in step with the body. The overlays
-## only contain pixels in front of the body, so drawing them on top is enough.
+extends OverlaySprite
+## Draws what the survivor holds.
 
-const FRAMES := "res://assets/prototype/characters/held/%s_frames.tres"
+const LOOK := "held/%s"
+## Seen from there the right hand is behind the body, and so is what it holds: clothes and the
+## bag come on top. Otherwise it is in front of them.
+const BEHIND: Array[int] = [Facing.W, Facing.NW, Facing.N]
 
-@export var body: DirectionalAnimator
 @export var inventory: InventoryComponent
 
 
 func _ready() -> void:
-	body.animation_changed.connect(_follow)
-	body.frame_changed.connect(_follow)
+	super()
 	inventory.equipment_changed.connect(func(slot: ItemDefinition.Slot) -> void:
 		if slot == ItemDefinition.Slot.HAND:
 			_update_look())
 	_update_look()
 
 
+func follow() -> void:
+	super()
+	if visible:
+		var place := 0 if body.facing in BEHIND else get_parent().get_child_count() - 1
+		if get_index() != place:
+			get_parent().move_child(self, place)
+
+
 func _update_look() -> void:
 	var stack := inventory.get_equipped(ItemDefinition.Slot.HAND)
 	var weapon := stack.item.find(WeaponProperties) as WeaponProperties if stack != null else null
-	sprite_frames = load(FRAMES % weapon.look) as SpriteFrames if weapon != null else null
-	_follow()
-
-
-func _follow() -> void:
-	visible = sprite_frames != null and sprite_frames.has_animation(body.animation)
-	if visible:
-		animation = body.animation
-		frame = body.frame
+	set_look(LOOK % weapon.look if weapon != null else "")

@@ -22,7 +22,7 @@ total_time = 0.7
 noise = 6.0
 door_damage = 30.0
 pries = true
-look = &"club"
+look = &"crowbar"
 stance = &"brace"
 blow = &"swipe"
 

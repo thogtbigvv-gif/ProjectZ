@@ -246,6 +246,22 @@ def stoop_walk(t):
     return mix(stroll(t), SNEAK(t), 0.5)
 
 
+# The right leg hurts: it comes down short, gives way and is left again at once.
+_SPARED = Gait(**{**WALK.__dict__, "stride": 1.00, "stance": 0.42, "front": 0.17, "lift": 0.045, "heel": 0.025})
+_SOUND = Gait(**{**WALK.__dict__, "stride": 1.00, "stance": 0.66, "front": 0.33, "lift": 0.075, "heel": 0.06})
+
+
+def limp(t):
+    c = t / (2 * pi)
+    rx, rz, rt = _SPARED.foot(c - 0.02)
+    lx, lz, lt = _SOUND.foot(c + 0.54)
+    on_it = max(0.0, cos(2 * pi * (c - 0.22))) ** 1.5                # 1: all the weight on the bad leg
+    beat = cos(2 * pi * c)
+    return Key(hip=(-0.01, 0.030 * on_it - 0.022, 0.835 - 0.034 * on_it), turn=-0.07 * beat, lean=0.17 + 0.07 * on_it, roll=0.10 * on_it - 0.035, twist=0.10 + 0.08 * beat,
+               head=(0.06 + 0.05 * on_it, -0.05 * on_it, 0), foot_l=(lx, -0.09, lz), foot_r=(rx, 0.10, rz), toes=(lt, rt * 0.5),
+               hand_l=(0.20, -0.09, -0.24 - 0.010 * on_it), hand_r=(0.10 - 0.09 * beat, 0.27 + 0.03 * on_it, -0.40), elbow_l=(-0.5, -0.8, -0.3))
+
+
 def _guarded(base: Key):
     """The legs walk, the hands stay where they are needed."""
     def pose(t):
@@ -394,6 +410,7 @@ MOVES = {
     "start": (start, 3, 25, False, 0, {}),
     "stroll": (stroll, 8, 9, True, 0.95, {"stride": 0.80}),
     "walk": (WALK, 10, 14, True, 1.7, {"stride": WALK.stride}),
+    "limp": (limp, 10, 13, True, 1.35, {"stride": 1.00}),
     "jog": (jog, 8, 13, True, 2.7, {"stride": (WALK.stride + RUN.stride) / 2}),
     "run": (RUN, 10, 16, True, 3.7, {"stride": RUN.stride}),
     "stop_l": (stop_l, 4, 18, False, 0, {}), "stop_r": (stop_r, 4, 18, False, 0, {}),
@@ -416,4 +433,5 @@ _FIGHTS = {"guard", "guard_walk", "lower_guard", "ready", "ready_walk", "lower_r
 _ALWAYS = [a for a in MOVES if a not in _FIGHTS and a != "death"]
 # What is drawn with each thing in hand. WeaponProperties.stance and .blow name the same actions.
 HELD_MOVES = {look: _ALWAYS + [stance, stance + "_walk", "lower_" + stance, blow] for look, stance, blow in (
-    ("flashlight", "guard", "swing"), ("blade", "guard", "stab"), ("hammer", "ready", "swing"), ("club", "brace", "swipe"), ("axe", "brace", "chop"))}
+    ("flashlight", "guard", "swing"), ("blade", "guard", "stab"), ("hammer", "ready", "swing"), ("pan", "ready", "swing"),
+    ("club", "brace", "swipe"), ("crowbar", "brace", "swipe"), ("plank", "brace", "swipe"), ("axe", "brace", "chop"))}

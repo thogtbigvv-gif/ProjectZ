@@ -61,6 +61,10 @@ python3 tools/art/characters.py assets/prototype/characters --pack survivor
 | to_peer, peer | 2, 8 | close to a window |
 | to_pry, pry | 2, 8 | the crowbar in a door |
 | to_work, work | 2, 8 | building and repairing |
+| limp | 10 | walking with less than 30 health: the right leg is spared, and the step is shorter |
+| to_winded, winded | 2, 8 | standing while exhausted: hands on the thighs |
+| to_nurse, nurse | 2, 6 | standing with less than 30 health: an arm around the ribs |
+| to_weary, weary | 2, 8 | standing while tired: head and shoulders hang |
 | to_eat, eat; to_drink, drink; to_treat, treat | 2, 8; 2, 8; 2, 6 | food, drink, a wound on the forearm. What he holds is not drawn |
 | use_low | 8 | eating and drinking while crouched; `to_kneel` leads into it |
 | to_sit, sit; to_lie, lie | 3, 4; 3, 4 | resting. The code moves the picture onto the seat (`RestSpot`) |
@@ -70,15 +74,30 @@ python3 tools/art/characters.py assets/prototype/characters --pack survivor
 - **Blows:** `hit` in `sheet.json` says which frame lands. The game shows it in the moment of the hit.
 - **Gestures:** `hit` also says in which frame of a gesture the hand is there; the door moves in that moment. `to_*` leads into a pose, and backwards out of it.
 - **Items choose their movement:** `posture` in `UsableProperties` names it (`eat`, `drink`, `treat`, `kneel`, `work` ...).
+- **Mouth:** `mouth` in `sheet.json` says how many metres ahead of the feet and above the ground it is. The breath begins there.
+- `tools/art/survivor_outfit.py` holds what he looks like: his clothes, what he can put on, his wounds.
 - `tools/art/survivor_moves.py` holds the poses: where hips, hands and feet are, and `survivor_hands.py` those for using things. Knees and elbows follow.
   `tests/film.tscn` films them in the game.
 
 The sister (`characters/sister/`) uses the same cells and rows. She is about 36 px tall: idle, walk, run, sit, read, draw, play, perch (on a chair), eat, sleep, hide, hug, sweep. Frames
 and speeds are in her `sheet.json`.
 
-`characters/held/<look>.png` with `<look>.json` holds the thing in the survivor's hand: one atlas per look (blade, hammer, club, axe, flashlight) with
-all actions that look is used in. The cells were 96x96 with the feet at (48, 74), because a raised axe does not fit into 64. It contains only the pixels that the body does not cover,
-so a new survivor needs new ones too.
+#### What lies over him
+
+`characters/survivor/` wears only his own clothes: beanie, teal jacket, jeans, boots. Everything that depends on his state is a sheet of its own on top, with the same actions,
+directions and frames, one atlas (`<look>.png`, `<look>.json`) per look:
+
+| Folder | Looks | Cells |
+| --- | --- | --- |
+| `held/` | blade, hammer, pan, club (steel pipe), crowbar, plank, axe, flashlight | 96x96, feet at (48, 74), because a raised axe does not fit into 64. Only the actions it is used in |
+| `worn/` | rucksack, hiking_pack; fur_hat, hard_hat; leather_jacket, winter_deel | 64x64 like the body. All actions, but no bag in `lie` and `to_lie` |
+| `worn/` | wound_arm, bandage, bandage_soaked (left forearm); wound_leg (right thigh) | the same |
+
+- They contain **only the pixels that can be seen** in a picture of everything together, so **a new survivor needs new ones too.** `python3 tools/art/characters.py <folder> <look> ...`
+  draws single ones again, as long as the sheets of the survivor are in the same folder.
+- An item names its sheet: `look` in `WeaponProperties` or `WearableProperties`.
+- **Alpha 254 instead of 255** marks the pixels where cloth begins in the middle of the body. `fx/moonlit.gdshader` lights the upper and left edge of a figure in the dark, and those are no edges.
+  Without them a sleeve gets a bright line at night; nothing else happens.
 
 If you change a frame count of the walker or the sister, edit `sheet.json` beside the PNGs and re-bake. The survivor's is written from `MOVES` in `survivor_moves.py`.
 

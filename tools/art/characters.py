@@ -6,6 +6,7 @@ Sheet layout (the contract any replacement art must follow):
 """
 from __future__ import annotations
 
+import functools
 import json
 import sys
 from dataclasses import dataclass, field, replace
@@ -19,6 +20,7 @@ import noise
 import palette as pal
 import survivor_hands as hands
 import survivor_moves as moves
+import survivor_outfit as outfit
 from atlas import pack
 from render import Part, box, cut, despeckle, ellipsoid, limb, moved, render, union, yaw_basis
 
@@ -113,73 +115,9 @@ def _const(name, n):
 
 
 # --- outfits --------------------------------------------------------------------
-def survivor(p: Pose) -> list[Part]:
-    g = solve(p)
-    j, tb, hb = g.f, g.torso_basis, g.head_basis
-
-    def jacket(q, n):
-        seam = np.abs(((q[:, 2] + 0.02) % 0.13) - 0.065) > 0.052   # quilting
-        zip_ = (np.abs(q[:, 1]) < 0.018) & (n[:, 0] > 0.3)
-        r = np.where(zip_, pal.INDEX["dark"], pal.INDEX["jacket"])
-        return r, np.where(seam & ~zip_, -0.9, 0.25)
-
-    def face(q, n):
-        r = _const("skin", len(q))
-        b = np.full(len(q), 0.15)
-        fwd = q[:, 0] > 0.06
-        eyes = fwd & (np.abs(np.abs(q[:, 1]) - 0.052) < 0.022) & (np.abs(q[:, 2] - 0.012) < 0.022)
-        hair = (q[:, 0] < -0.01) & (q[:, 2] > -0.09)
-        r[hair] = pal.INDEX["dark"]
-        r[eyes], b[eyes] = pal.INDEX["dark"], -3
-        return r, b
-
-    def beanie(q, n):
-        cuff = q[:, 2] < 0.035
-        rib = np.abs((np.arctan2(q[:, 1], q[:, 0]) * 3.2) % 1 - 0.5) > 0.36
-        return np.where(cuff, pal.INDEX["fur"], pal.INDEX["wood"]), np.where(cuff, -0.2, np.where(rib, -0.7, 0.1))
-
-    def trousers(q, n):
-        return _const("jeans", len(q)), np.full(len(q), 0.2)
-
-    parts = [Part(ellipsoid((0.135, 0.135, 0.150)), face, g.head, hb)]
-    parts.append(Part(cut(ellipsoid((0.152, 0.152, 0.165)), moved(box((0.6, 0.6, 0.4)), (0, 0, -0.18))), beanie,
-                      g.head + hb[2] * 0.02 - hb[0] * 0.012, hb))
-    torso = union(moved(ellipsoid((0.150, 0.205, 0.30)), (0, 0, 0.32)), moved(ellipsoid((0.145, 0.185, 0.17)), (0, 0, 0.04)), k=0.08)
-    parts.append(Part(torso, jacket, g.pelvis, tb))
-    parts.append(Part(ellipsoid((0.135, 0.150, 0.065)), "fur", g.neck - tb[2] * 0.01 - tb[0] * 0.02, tb))
-    pack = union(box((0.17, 0.27, 0.36), 0.05), moved(box((0.10, 0.20, 0.14), 0.04), (-0.09, 0, -0.07)), k=0.02)
-
-    def pack_mat(q, n):
-        flap = q[:, 2] > 0.09
-        return np.where(np.abs(q[:, 2] - 0.09) < 0.018, pal.INDEX["dark"], pal.INDEX["pack"]), np.where(flap, 0.4, -0.2)
-    parts.append(Part(pack, pack_mat, g.pelvis + tb[2] * 0.33 - tb[0] * 0.215, tb))
-    for s in ("l", "r"):
-        parts.append(Part(limb(j[f"sh_{s}"], j[f"el_{s}"], 0.078, 0.066), "jacket"))
-        parts.append(Part(limb(j[f"el_{s}"], j[f"ha_{s}"], 0.066, 0.056), "jacket"))
-        parts.append(Part(moved(ellipsoid((0.058, 0.058, 0.062)), j[f"ha_{s}"] + (j[f"ha_{s}"] - j[f"el_{s}"]) * 0.18), "dark"))
-        parts.append(Part(union(limb(j[f"hip_{s}"], j[f"knee_{s}"], 0.098, 0.076), limb(j[f"knee_{s}"], j[f"ankle_{s}"], 0.076, 0.062)), trousers))
-        shaft = j[f"ankle_{s}"] + (j[f"knee_{s}"] - j[f"ankle_{s}"]) * 0.35
-        parts.append(Part(union(limb(shaft, j[f"ankle_{s}"], 0.076, 0.074), limb(j[f"ankle_{s}"], j[f"toe_{s}"], 0.074, 0.062)), "pack"))
-    return parts + _used(p.uses, j, tb, g.head)
-
-
-def _used(what: str, j: dict, tb, head) -> list[Part]:
-    """What is eaten, drunk or tied on. It goes with the left arm."""
-    hand = j["ha_l"]
-    fore = (hand - j["el_l"]) / np.linalg.norm(hand - j["el_l"])
-    if what == "food":
-        return [Part(moved(ellipsoid((0.050, 0.050, 0.038)), hand + fore * 0.075 + tb[0] * 0.02), "straw")]
-    if what == "bottle":
-        lips = head + tb[0] * 0.13 - tb[2] * 0.07
-        way = lips - hand                                     # the neck always points at the mouth
-        way = way / np.linalg.norm(way)
-        way = way + np.array([0.0, 0.0, 0.8]) * (np.linalg.norm(lips - hand) > 0.24)
-        way = way / np.linalg.norm(way)
-        at = hand + fore * 0.03
-        return [Part(limb(at - way * 0.10, at + way * 0.08, 0.044), "blue"), Part(limb(at + way * 0.08, at + way * 0.15, 0.022), "white")]
-    if what == "bandage":
-        return [Part(limb(j["el_l"] + fore * 0.09, j["el_l"] + fore * 0.21, 0.074), "white"), Part(moved(ellipsoid((0.036, 0.036, 0.036)), j["ha_r"] + (j["ha_r"] - j["el_r"]) * 0.30), "white")]
-    return []
+def survivor(p) -> list[Part]:
+    """In his own clothes, with nothing on his back. See survivor_outfit for the rest."""
+    return [q for _, q in outfit.figure(solve(p), p.uses)]
 
 
 def walker(p: Pose) -> list[Part]:
@@ -471,12 +409,13 @@ SETS = {
 }
 
 
-# --- things in the survivor's hand --------------------------------------------------
+# --- layers over the survivor ---------------------------------------------------------
 # Rendered together with the body, but only their own pixels are kept. Drawn on top of
 # the body's sprite that gives correct occlusion for every direction and pose.
-# CARRY is how each one hangs from the hand while nothing happens: the angle between arm and tool.
-CARRY = {"flashlight": 1.45, "blade": 1.00, "hammer": 0.60, "club": 0.48, "axe": 0.48}
+# CARRY is how each thing hangs from the hand while nothing happens: the angle between arm and tool.
+CARRY = {"flashlight": 1.45, "blade": 1.00, "hammer": 0.60, "pan": 0.60, "club": 0.48, "crowbar": 0.48, "plank": 0.48, "axe": 0.48}
 HELD_CELL, HELD_ORIGIN = 96, (48, 74)      # a raised axe does not fit into the cell of the body
+LOOK = dict(reach=4.0, steps=48, ambient=0.46, diffuse=0.50, shadows=False, crease=0.07)
 
 
 def _blade(a, side):
@@ -487,8 +426,29 @@ def _hammer(a, side):
     return [(limb(a * -0.08, a * 0.34, 0.020), "wood"), (limb(a * 0.34 - side * 0.09, a * 0.34 + side * 0.10, 0.042), "metal")]
 
 
+def _pan(a, side):
+    """Struck with the flat of it."""
+    def disc(q):
+        flat, z = q @ side, q @ a - 0.36
+        round_ = np.sqrt(np.maximum((q * q).sum(-1) - flat**2 - (q @ a) ** 2, 0) + z**2)
+        return np.maximum(round_ - 0.125, np.abs(flat) - 0.026) * 0.8
+    return [(limb(a * -0.10, a * 0.22, 0.022), "wood"), (disc, "metal")]
+
+
 def _club(a, side):
-    return [(limb(a * -0.14, a * 0.66, 0.027), "rust"), (limb(a * 0.55, a * 0.68, 0.036), "metal")]
+    return [(limb(a * -0.14, a * 0.66, 0.027), "metal"), (limb(a * 0.55, a * 0.68, 0.036), "rust")]
+
+
+def _crowbar(a, side):
+    return [(limb(a * -0.16, a * 0.60, 0.024), "red"), (union(limb(a * 0.60, a * 0.68 + side * 0.05, 0.024), limb(a * 0.68 + side * 0.05, a * 0.62 + side * 0.13, 0.024, 0.016)), "metal")]
+
+
+def _plank(a, side):
+    flat = np.cross(a, side)
+
+    def board(q):
+        return np.maximum(np.maximum(np.abs(q @ side) - 0.052, np.abs(q @ flat) - 0.018), np.abs(q @ a - 0.28) - 0.44) * 0.9
+    return [(board, "wood")]
 
 
 def _axe(a, side):
@@ -504,7 +464,7 @@ def _flashlight(a, side):
     return [(limb(a * -0.10, a * 0.14, 0.026), "dark"), (limb(a * 0.14, a * 0.22, 0.034, 0.046), "metal"), (limb(a * 0.225, a * 0.235, 0.036), "sash")]
 
 
-HELD = {"flashlight": _flashlight, "blade": _blade, "hammer": _hammer, "club": _club, "axe": _axe}
+HELD = {"flashlight": _flashlight, "blade": _blade, "hammer": _hammer, "pan": _pan, "club": _club, "crowbar": _crowbar, "plank": _plank, "axe": _axe}
 
 
 def held_parts(look, pose):
@@ -526,26 +486,33 @@ def held_parts(look, pose):
     return [Part(sdf, ramp, at) for sdf, ramp in HELD[look](axis, edge)]
 
 
-def _window(at, tool, size=0.80, step=0.10, near=0.10):
+def _window(at, tool, cell=HELD_CELL, origin=HELD_ORIGIN, size=0.80, step=0.10, near=0.10):
     """The part of the cell in which the tool can be seen: tracing the rest would be a waste of time."""
     line = np.arange(-size, size + 0.01, step)
     grid = at + np.stack(np.meshgrid(line, line, line), -1).reshape(-1, 3)
     grid = grid[np.min([q.dist(grid) for q in tool], 0) < near]
-    x = HELD_ORIGIN[0] + grid[:, 0] * 32.0
-    y = HELD_ORIGIN[1] + grid[:, 1] * 16.0 - grid[:, 2] * 27.71
+    x = origin[0] + grid[:, 0] * 32.0
+    y = origin[1] + grid[:, 1] * 16.0 - grid[:, 2] * 27.71
     low, high = np.floor([x.min(), y.min()]) - 5, np.ceil([x.max(), y.max()]) + 5
-    return (*np.clip(low, 0, HELD_CELL - 1).astype(int).tolist(), *np.clip(high, 1, HELD_CELL).astype(int).tolist())
+    return (*np.clip(low, 0, cell - 1).astype(int).tolist(), *np.clip(high, 1, cell).astype(int).tolist())
+
+
+def _pose(action, d, i):
+    fn, n, _, loop, *_ = SETS["survivor"][1][action]
+    return fn(i / n * CYC if loop else i), yaw_basis(d * 45.0)
+
+
+def _turned(parts, basis):
+    return [replace(q, pos=q.pos @ basis, basis=q.basis @ basis) for q in parts]
 
 
 def held_frame(args):
     look, action, d, i = args
-    fn, n, _, loop, *_ = SETS["survivor"][1][action]
-    pose = fn(i / n * CYC if loop else i)
-    basis = yaw_basis(d * 45.0)
+    pose, basis = _pose(action, d, i)
     body = survivor(pose)
-    parts = [replace(q, pos=q.pos @ basis, basis=q.basis @ basis) for q in body + held_parts(look, pose)]
+    parts = _turned(body + held_parts(look, pose), basis)
     left, top, right, bottom = _window(parts[-1].pos, parts[len(body):])
-    res = render(parts, right - left, bottom - top, HELD_ORIGIN[0] - left, HELD_ORIGIN[1] - top, reach=4.0, steps=48, ambient=0.46, diffuse=0.50, shadows=False, crease=0.07)
+    res = render(parts, right - left, bottom - top, HELD_ORIGIN[0] - left, HELD_ORIGIN[1] - top, **LOOK)
     rgba = np.array(res.image())
     rgba[res.part < len(body)] = 0
     cell = Image.new("RGBA", (HELD_CELL, HELD_CELL))
@@ -553,16 +520,78 @@ def held_frame(args):
     return cell
 
 
+# The pixel above or to the left belongs to the body, so this is no edge of him: fx/moonlit.gdshader
+# leaves such pixels alone. Nobody can see the difference.
+INNER = 254
+
+
+@functools.lru_cache(4)
+def _sheet(path: Path) -> np.ndarray:
+    return np.array(Image.open(path).convert("RGBA"))
+
+
+def worn_frame(args):
+    """What `look` changes about the picture of the body: its own pixels, and those it throws a shadow on."""
+    look, action, d, i, sheets = args
+    pose, basis = _pose(action, d, i)
+    g = solve(pose)
+    own, beside = outfit.LAYERS[outfit.LOOKS[look]]
+    groups, parts = zip(*outfit.figure(g, pose.uses, look))
+    parts = _turned(parts, basis)
+    mine = [q for name, q in zip(groups, parts) if name == own]
+    if not mine:
+        return Image.new("RGBA", (CELL, CELL))
+    left, top, right, bottom = _window(g.chest @ basis, mine, CELL, ORIGIN, 1.0)
+    res = render(parts, right - left, bottom - top, ORIGIN[0] - left, ORIGIN[1] - top, **LOOK)
+    whole = np.array(despeckle(res.image()))
+    bare = _sheet(sheets / f"{action}.png")[d * CELL:(d + 1) * CELL, i * CELL:(i + 1) * CELL][top:bottom, left:right]
+    group = np.array([*groups, ""])[res.part]
+    shaded = np.isin(group, beside) & (whole != bare).any(-1)
+    shaded[[0, -1]] = shaded[:, [0, -1]] = False           # at the edge of the window everything has an outline
+    keep = (group == own) | shaded
+    gone = (bare[..., 3] > 0) & (whole[..., 3] == 0)
+    if gone.sum() > 8:
+        raise ValueError(f"{look} does not cover {gone.sum()} pixels of what it replaces: {args[1:4]}")
+    if beside:                                             # a pixel of its outline that was missed by a hair
+        for y, x in zip(*np.nonzero(gone)):
+            near = [(y + dy, x + dx) for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)) if (group == own)[min(y + dy, len(group) - 1), min(x + dx, len(group[0]) - 1)]]
+            if near:
+                whole[y, x], keep[y, x] = whole[near[0]], True
+    whole[~keep] = 0
+    solid, mine = res.part >= 0, whole[..., 3] > 0
+    above, beside_ = np.zeros_like(solid), np.zeros_like(solid)
+    above[1:], beside_[:, 1:] = solid[:-1] & ~mine[:-1], solid[:, :-1] & ~mine[:, :-1]
+    covered = np.zeros_like(solid)
+    covered[1:] = solid[:-1]
+    whole[mine & (above | covered & beside_), 3] = INNER
+    cell = Image.new("RGBA", (CELL, CELL))
+    cell.paste(Image.fromarray(whole, "RGBA"), (left, top))
+    return cell
+
+
 def build_held(out: Path, pool, only=None):
     """One packed sheet per look, with all actions in which that thing may be seen."""
-    out.mkdir(parents=True, exist_ok=True)
     actions = SETS["survivor"][1]
-    for look in only or HELD:
+    for look in [o for o in only or HELD if o in HELD]:
         cells = [(a, d, i) for a in moves.HELD_MOVES[look] + hands.HELD_HANDS[look] for d in range(8) for i in range(actions[a][1])]
-        atlas, places = pack(pool.map(held_frame, [(look, *c) for c in cells], chunksize=16), 512)
-        atlas.save(out / f"{look}.png", optimize=True)
-        _write_places(out / f"{look}.json", cells, places, HELD_CELL)
-    print("held", len(HELD))
+        _build_layer(out, pool, held_frame, look, cells, HELD_CELL)
+    print("held")
+
+
+def build_worn(out: Path, pool, only=None):
+    """One packed sheet for everything he can put on, and for every wound."""
+    actions = SETS["survivor"][1]
+    for look in [o for o in only or outfit.LOOKS if o in outfit.LOOKS]:
+        cells = [(a, d, i) for a in actions if a not in outfit.TAKEN_OFF.get(outfit.LOOKS[look], ()) for d in range(8) for i in range(actions[a][1])]
+        _build_layer(out, pool, worn_frame, look, cells, CELL, out.parent / "survivor/sheets")
+    print("worn")
+
+
+def _build_layer(out, pool, draw, look, cells, cell, *more):
+    out.mkdir(parents=True, exist_ok=True)
+    atlas, places = pack(pool.map(draw, [(look, *c, *more) for c in cells], chunksize=16), 1024 if len(cells) > 2500 else 512)
+    atlas.save(out / f"{look}.png", optimize=True)
+    _write_places(out / f"{look}.json", cells, places, cell)
 
 
 def _write_places(path: Path, cells, places, cell=CELL):
@@ -597,22 +626,29 @@ def frame(args):
     pose = fn(i / n * CYC if loop else i)
     basis = yaw_basis(d * 45.0)
     parts = [replace(q, pos=q.pos @ basis, basis=q.basis @ basis) for q in build(pose)]
-    res = render(parts, CELL, CELL, *ORIGIN, reach=4.0, steps=48, ambient=0.46, diffuse=0.50, shadows=False, crease=0.07)
+    res = render(parts, CELL, CELL, *ORIGIN, **LOOK)
     return despeckle(res.image())
 
 
+def _mouth(fn, n, loop):
+    """Where the breath comes from, on average: metres ahead of the feet and above the ground."""
+    rigs = [solve(fn(i / n * CYC if loop else i)) for i in range(n)]
+    at = np.mean([g.head + g.head_basis[0] * 0.17 - g.head_basis[2] * 0.05 for g in rigs], 0)
+    return {"mouth": [round(float(at[0]), 2), round(float(at[2]), 2)]}
+
+
 def build_all(out: Path, only=None, pool=None):
-    """`only` is a list of actions, held things, or names of characters."""
+    """`only` is a list of actions, held or worn things, "held", "worn", or names of characters."""
     who = [o for o in only or [] if o in SETS]
     only = [o for o in only or [] if o not in SETS] or None
     for name, (_, actions) in SETS.items():
-        if who and name not in who:
+        if who and name not in who or only and not any(o in actions for o in only):
             continue
         meta = {"cell": CELL, "origin": ORIGIN, "directions": DIRS, "actions": {}}
         sheets = out / name / "sheets" if name in PACKED else out / name
         sheets.mkdir(parents=True, exist_ok=True)
-        for action, (_, n, fps, loop, speed, *more) in actions.items():
-            meta["actions"][action] = {"frames": n, "fps": fps, "loop": loop, "speed": speed} | (more[0] if more else {})
+        for action, (fn, n, fps, loop, speed, *more) in actions.items():
+            meta["actions"][action] = {"frames": n, "fps": fps, "loop": loop, "speed": speed} | (more[0] if more else {}) | (_mouth(fn, n, loop) if name in PACKED else {})
             if only and action not in only:
                 continue
             jobs = [(name, action, d, i) for d in range(8) for i in range(n)]
@@ -626,7 +662,9 @@ def build_all(out: Path, only=None, pool=None):
             pack_character(out / name)
         print("character", name)
     if not who and (not only or "held" in only or any(o in HELD for o in only)):
-        build_held(out / "held", pool)
+        build_held(out / "held", pool, only and "held" not in only and only)
+    if not who and (not only or "worn" in only or any(o in outfit.LOOKS for o in only)):
+        build_worn(out / "worn", pool, only and "worn" not in only and only)
 
 
 if __name__ == "__main__":

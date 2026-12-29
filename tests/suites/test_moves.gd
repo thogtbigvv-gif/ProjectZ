@@ -212,7 +212,7 @@ func test_every_drawing_exists() -> void:
 		check(strides.get(gait, 0.0) > 0.5, "how far does one get with %s?" % gait)
 	# Whatever is in the hand has to be drawn with all of it, frame by frame.
 	for look in held:
-		var overlay := load(HeldItemSprite.FRAMES % look) as SpriteFrames
+		var overlay := load(OverlaySprite.FRAMES % ("held/%s" % look)) as SpriteFrames
 		for action: StringName in actions:
 			if action in [&"death", &"jab", &"cross"] or (action not in held[look] and held.values().any(func(own: Array) -> bool: return action in own)):
 				continue
@@ -581,7 +581,7 @@ func test_the_frame_that_hits_is_shown_when_it_hits() -> void:
 func test_every_weapon_has_its_own_movement() -> void:
 	var expected := {&"kitchen_knife": [&"stab", &"guard"], &"hammer": [&"swing", &"ready"], &"crowbar": [&"swipe", &"brace"], &"axe": [&"chop", &"brace"]}
 	var player := add_player()
-	var held := player.get_node(^"HeldItem") as HeldItemSprite
+	var held := player.get_node(^"Animator/HeldItem") as HeldItemSprite
 	for id: StringName in expected:
 		player.inventory.grid.add(ItemDatabase.make(id))
 		player.inventory.equip(player.inventory.grid.stacks.back())

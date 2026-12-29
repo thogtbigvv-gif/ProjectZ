@@ -258,7 +258,7 @@ func test_the_loaded_world_looks_and_works_the_same() -> void:
 	check_near(player.needs.satiety, 61.5, 0.1, "satiety")
 	check(player.inventory.get_equipped(ItemDefinition.Slot.HAND).item.id == &"axe", "axe in hand")
 	check_near(player.inventory.get_equipped(ItemDefinition.Slot.HAND).get_condition(), 0.6, 0.01, "as worn as before")
-	check((player.get_node(^"HeldItem") as CanvasItem).visible, "and drawn")
+	check((player.get_node(^"Animator/HeldItem") as CanvasItem).visible, "and drawn")
 	check((main.hud.get_node(^"%Weapon") as Control).visible, "and on the HUD")
 	check(player.inventory.grid.count_of(&"bandage") == 3, "bandages")
 	check(_door(main, Vector2(9.5, 10.0)).is_open and _door(main, Vector2(4.5, 7.0)).is_broken, "doors")

@@ -148,10 +148,23 @@ After a second [audit](CHAPTER_1_POLISH_2.md). No new mechanics, items, recipes 
 - **The HUD:** words and gauges share their icons, the cold is never hidden by being out of breath, and what is deadly glows.
 - **One truth:** a new suite holds bag, body, screens and saves together.
 
+## 0.6.6, details of the survivor: done
+
+After an [audit](CHARACTER_DETAILS.md). Nothing about the rules has changed; what the game knew about him can now be seen on him.
+
+- **What he wears and carries** is what is in the slots: no bag without a bag, two bags, two hats, jacket and deel, and pan, crowbar and plank have pictures of their own.
+- **Wounds and bandages** stay on him until he is well, also after loading.
+- **Exhausted, badly hurt or tired** he stands differently, and he limps when he is slower for it.
+- **The figure** has hair, ears, eyes, cuffs and soles. His breath comes out of his mouth in every posture.
+
 ## Known gaps
 
+- Clothes and bags look the same new or worn, empty or full. Snow and dirt do not stick to anybody.
+- Shivering and hunger have no posture. Nomin and the zombies have no layers: what they wear is painted on.
+- Putting clothes on is a click, not a movement.
+
 - **Cupboards and fridges do not open.** The hands move, the doors of the furniture do not: that needs a second picture of each of them.
-- He holds nothing in his hand while he eats, drinks, bandages, reads or picks something up: that needs a picture of every item in 8 directions.
+- Whatever he eats, drinks or ties on looks the same: a bite, a bottle, a bandage. Reading or picking something up, his hand is empty. More needs a picture of every item in 8 directions.
 - Zombies break doors and never windows, boarded or not. Boards are against light, cold and being found.
 - The upgrades that need most metal still depend on luck: in about one world out of eight not everything can be built.
 - Beside Nomin he kneels, for comforting as well as for tucking her in. There is no picture of the two in each other's arms.

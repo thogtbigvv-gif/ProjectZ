@@ -29,6 +29,9 @@
 [ext_resource type="Script" path="res://entities/player/player_strikes.gd" id="27"]
 [ext_resource type="Script" path="res://entities/player/player_animation.gd" id="28"]
 [ext_resource type="Script" path="res://entities/player/player_interaction.gd" id="29"]
+[ext_resource type="Script" path="res://components/worn_item_sprite.gd" id="30"]
+[ext_resource type="Script" path="res://components/injury_sprite.gd" id="31"]
+[ext_resource type="Script" path="res://components/injuries_component.gd" id="32"]
 
 [sub_resource type="ConvexPolygonShape2D" id="feet"]
 points = PackedVector2Array(8.000, 0.000, 6.928, 2.000, 4.000, 3.464, 0.000, 4.000, -4.000, 3.464, -6.928, 2.000, -8.000, 0.000, -6.928, -2.000, -4.000, -3.464, -0.000, -4.000, 4.000, -3.464, 6.928, -2.000)
@@ -54,13 +57,62 @@ centered = false
 offset = Vector2(-32, -54)
 script = ExtResource("7")
 
-[node name="HeldItem" type="AnimatedSprite2D" parent="." node_paths=PackedStringArray("body", "inventory")]
+[node name="LegWound" type="AnimatedSprite2D" parent="Animator" node_paths=PackedStringArray("injuries", "body")]
+use_parent_material = true
+light_mask = 3
+centered = false
+offset = Vector2(-32, -54)
+script = ExtResource("31")
+injuries = NodePath("../../Injuries")
+place = 1
+body = NodePath("..")
+
+[node name="Coat" type="AnimatedSprite2D" parent="Animator" node_paths=PackedStringArray("inventory", "body")]
+use_parent_material = true
+light_mask = 3
+centered = false
+offset = Vector2(-32, -54)
+script = ExtResource("30")
+inventory = NodePath("../../Inventory")
+slot = 4
+body = NodePath("..")
+
+[node name="Hat" type="AnimatedSprite2D" parent="Animator" node_paths=PackedStringArray("inventory", "body")]
+use_parent_material = true
+light_mask = 3
+centered = false
+offset = Vector2(-32, -54)
+script = ExtResource("30")
+inventory = NodePath("../../Inventory")
+slot = 3
+body = NodePath("..")
+
+[node name="Bag" type="AnimatedSprite2D" parent="Animator" node_paths=PackedStringArray("inventory", "body")]
+use_parent_material = true
+light_mask = 3
+centered = false
+offset = Vector2(-32, -54)
+script = ExtResource("30")
+inventory = NodePath("../../Inventory")
+slot = 2
+body = NodePath("..")
+
+[node name="ArmWound" type="AnimatedSprite2D" parent="Animator" node_paths=PackedStringArray("injuries", "body")]
+use_parent_material = true
+light_mask = 3
+centered = false
+offset = Vector2(-32, -54)
+script = ExtResource("31")
+injuries = NodePath("../../Injuries")
+body = NodePath("..")
+
+[node name="HeldItem" type="AnimatedSprite2D" parent="Animator" node_paths=PackedStringArray("inventory", "body")]
 light_mask = 3
 centered = false
 offset = Vector2(-48, -74)
 script = ExtResource("14")
-body = NodePath("../Animator")
-inventory = NodePath("../Inventory")
+inventory = NodePath("../../Inventory")
+body = NodePath("..")
 
 [node name="Feet" type="CollisionShape2D" parent="."]
 shape = SubResource("feet")
@@ -102,6 +154,11 @@ needs = NodePath("../Needs")
 rest = NodePath("../Rest")
 body_temperature = NodePath("../BodyTemperature")
 inventory = NodePath("../Inventory")
+
+[node name="Injuries" type="Node" parent="." node_paths=PackedStringArray("health", "item_use")]
+script = ExtResource("32")
+health = NodePath("../Health")
+item_use = NodePath("../ItemUse")
 
 [node name="Task" type="Node" parent="."]
 script = ExtResource("21")

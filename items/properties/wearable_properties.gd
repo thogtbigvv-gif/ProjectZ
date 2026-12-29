@@ -8,6 +8,8 @@ extends ItemProperties
 @export var insulation := 0.0
 @export var extra_rows := 0
 @export var extra_capacity_kg := 0.0
+## Which overlay is drawn over the survivor: assets/prototype/characters/worn/<look>.
+@export var look: StringName
 
 
 func describe() -> PackedStringArray:

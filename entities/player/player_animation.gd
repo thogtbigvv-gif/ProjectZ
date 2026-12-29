@@ -36,7 +36,10 @@ const PANTING := 2.4
 const LEADS: Dictionary[StringName, StringName] = {
 	&"search": &"to_search", &"search_low": &"to_kneel", &"kneel": &"to_kneel", &"look": &"to_look", &"peer": &"to_peer",
 	&"pry": &"to_pry", &"work": &"to_work", &"sit": &"to_sit", &"lie": &"to_lie",
-	&"eat": &"to_eat", &"drink": &"to_drink", &"treat": &"to_treat", &"use_low": &"to_kneel"}
+	&"eat": &"to_eat", &"drink": &"to_drink", &"treat": &"to_treat", &"use_low": &"to_kneel",
+	&"winded": &"to_winded", &"nurse": &"to_nurse", &"weary": &"to_weary"}
+## How he stands when he is not well: out of breath, badly hurt, short of sleep.
+const BEARINGS: Array[StringName] = [&"winded", &"nurse", &"weary"]
 ## Somebody who walks off is on their feet so much sooner.
 const HURRY := 3.0
 ## The part of a movement that somebody needs who is down already: from this picture to that.
@@ -162,6 +165,10 @@ func _advance_gesture(is_walking: bool, delta: float) -> void:
 
 func _advance_posture(is_walking: bool, delta: float) -> void:
 	var wanted := _player.get_posture() if not is_walking else &""
+	if wanted.is_empty() and not is_walking:
+		wanted = _get_bearing()
+	if _posture in BEARINGS and wanted != _posture and (_posture == &"winded" or wanted in BEARINGS):
+		wanted = &""                            # straightens up first
 	if not wanted.is_empty() and wanted != _posture:
 		var is_down := _player.is_crouching or _posture in [&"search_low", &"kneel", &"use_low"]
 		_into = 0.5 if is_down and LEADS[wanted] == &"to_kneel" else 0.0
@@ -187,7 +194,19 @@ func _show_posture() -> void:
 	elif _into < 1.0:
 		_show_share(LEADS[_posture], _into)
 	else:
-		_loop(_posture, _posture_time)
+		_loop(_posture, _breath if _posture in BEARINGS else _posture_time)
+
+
+## What standing still looks like for somebody who is not well. Only when he is at ease.
+func _get_bearing() -> StringName:
+	if _player.state != Player.State.MOVE or _player.is_crouching or _low > 0.0 or _guard > 0.0 or not _clip.is_empty() \
+			or _player.ground_velocity.length() >= MOVING or _player.motion.get_turn_left() > PIVOT_ANGLE:
+		return &""
+	if _player.stamina.is_exhausted:
+		return &"winded"
+	if _player.is_limping():
+		return &"nurse"
+	return &"weary" if _player.rest.stage != RestComponent.Stage.RESTED else &""
 
 
 ## One has to get up for it.
@@ -271,7 +290,7 @@ func _get_gait(speed: float) -> StringName:
 		return &"stoop_walk"
 	if _guard > 0.5 and _gait <= 1:
 		return StringName(_get_stance() + "_walk")
-	return GAITS[_gait]
+	return &"limp" if _player.is_limping() and _gait <= 1 else GAITS[_gait]
 
 
 func _get_stance() -> String:

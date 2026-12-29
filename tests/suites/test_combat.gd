@@ -50,13 +50,13 @@ func test_every_weapon_kills_in_a_sensible_time() -> void:
 		var blows := ceili(100.0 / ((weapon.damage_min + weapon.damage_max) * 0.5))
 		if item.category != ItemDefinition.Category.WEAPON:
 			check(blows > 5, "%s is made for something else" % item.id)
-			check(ResourceLoader.exists(HeldItemSprite.FRAMES % weapon.look), "%s has no picture in the hand: %s" % [item.id, weapon.look])
+			check(ResourceLoader.exists(OverlaySprite.FRAMES % ("held/%s" % weapon.look)), "%s has no picture in the hand: %s" % [item.id, weapon.look])
 			continue
 		var time := blows * weapon.total_time
 		check(blows >= 2 and blows <= 5, "%s needs %d blows" % [item.id, blows])
 		check(time > 1.0 and time < 3.5, "%s takes %.1f s" % [item.id, time])
 		check(item.max_durability >= blows * 3, "%s breaks before the third zombie" % item.id)
-		check(ResourceLoader.exists(HeldItemSprite.FRAMES % weapon.look), "%s has no picture in the hand: %s" % [item.id, weapon.look])
+		check(ResourceLoader.exists(OverlaySprite.FRAMES % ("held/%s" % weapon.look)), "%s has no picture in the hand: %s" % [item.id, weapon.look])
 
 
 # --- striking ------------------------------------------------------------------------------------
@@ -195,7 +195,7 @@ func test_exhausted_people_cannot_swing() -> void:
 
 func test_the_weapon_is_drawn_in_step_with_the_body() -> void:
 	var player := add_player()
-	var held := player.get_node(^"HeldItem") as HeldItemSprite
+	var held := player.get_node(^"Animator/HeldItem") as HeldItemSprite
 	check(not held.visible, "empty hands")
 	player.inventory.grid.add(ItemDatabase.make(&"crowbar"))
 	player.inventory.equip(player.inventory.grid.stacks[0])

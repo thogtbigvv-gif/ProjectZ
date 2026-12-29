@@ -37,7 +37,14 @@ const FILMS := {
 	treat = {weapon = &"crowbar", steps = [[10, &"use", &"bandage"]], ticks = 150, every = 5},
 	eat_low = {steps = [[0, KEY_C, true], [30, &"use", &"chocolate"]], from = 20, ticks = 150, every = 5},
 	death = {steps = [[4, &"receive_hit", 200.0]], enemy = Vector2(0.8, 0), ticks = 90, every = 5},
+	dressed = {wear = DRESSED, steps = [[0, KEY_S, true], [30, KEY_S, false], [0, KEY_D, true], [30, KEY_D, false], [0, KEY_W, true], [30, KEY_W, false], [0, KEY_A, true], [0, KEY_SHIFT, true]], from = 6, ticks = 126, every = 3},
+	dressed_sleep = {wear = DRESSED, tile = Vector2(4.6, 8.7), steps = [[4, &"rest", true], [70, KEY_S, true]], ticks = 110, every = 4},
+	limp = {health = 20.0, wear = [&"rucksack"], steps = [[20, KEY_D, true], [70, KEY_D, false]], ticks = 116, every = 3},
+	winded = {breath = 0.0, wear = [&"rucksack"], steps = [[0, KEY_D, true], [30, KEY_D, false]], ticks = 150, every = 5},
+	weary = {rest = 20.0, steps = [[2, KEY_D, true], [40, KEY_D, false]], ticks = 116, every = 4},
+	bandage = {health = 45.0, wear = [&"leather_jacket", &"hard_hat"], steps = [[10, &"use", &"bandage"], [150, KEY_S, true]], ticks = 200, every = 7},
 }
+const DRESSED: Array[StringName] = [&"hiking_pack", &"winter_deel", &"fur_hat", &"crowbar"]
 const TILE := Vector2(20.0, 20.0)
 const PICTURE := Vector2i(120, 100)
 const COLUMNS := 10
@@ -81,7 +88,12 @@ func _shoot(main: Main, film: Dictionary, path: String) -> void:
 	if film.has("weapon"):
 		player.inventory.grid.add(ItemDatabase.make(film.weapon))
 		player.inventory.equip(player.inventory.grid.stacks[0])
-	player.health.current = 100.0
+	for id: StringName in film.get("wear", []):
+		player.inventory.grid.add(ItemDatabase.make(id))
+		player.inventory.equip(player.inventory.grid.stacks[0])
+	player.health.restore(film.get("health", 100.0))
+	player.injuries.restore(film.has("health"), false)
+	player.rest.set_value(film.get("rest", 100.0))
 	player.stamina.restore(100.0, false)
 	player.set_crouching(false)
 	player.global_position = Iso.tile_to_screen(film.get("tile", TILE))
@@ -91,6 +103,7 @@ func _shoot(main: Main, film: Dictionary, path: String) -> void:
 	player.global_position = Iso.tile_to_screen(film.get("tile", TILE))
 	player.reset_physics_interpolation()
 	main.camera.snap_to_target()
+	player.stamina.restore(film.get("breath", 100.0), film.has("breath"))
 	var enemy: Zombie = null
 	if film.has("enemy"):
 		enemy = (load("res://entities/zombie/zombie.tscn") as PackedScene).instantiate() as Zombie

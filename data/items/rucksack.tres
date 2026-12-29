@@ -10,6 +10,7 @@ script = ExtResource("2")
 protection = 0
 extra_rows = 3
 extra_capacity_kg = 8.0
+look = &"rucksack"
 
 [resource]
 script = ExtResource("1")

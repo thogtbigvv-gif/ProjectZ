@@ -26,7 +26,7 @@ hit_time = 0.24
 total_time = 0.7
 noise = 6.0
 door_damage = 6.0
-look = &"club"
+look = &"plank"
 stance = &"brace"
 blow = &"swipe"
 

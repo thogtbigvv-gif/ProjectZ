@@ -102,6 +102,13 @@ const SHOTS := {
 	opening = {tile = Vector2(9.5, 10.62), look = Vector2(0, -1), stage = "opening"},
 	locked = {tile = Vector2(29.5, 12.6), look = Vector2(1, -1), stage = "locked"},
 	dead = {tile = Vector2(20.0, 20.0), stage = "dead"},
+	dressed = {tile = Vector2(20.0, 20.5), look = Vector2(1, 1), stage = "dressed"},
+	dressed_night = {tile = Vector2(20.0, 20.5), look = Vector2(-1, -1), hour = 22.0, stage = "dressed"},
+	dressed_work = {tile = Vector2(20.0, 20.5), look = Vector2(1, 1), stage = "dressed_work"},
+	pockets = {tile = Vector2(20.0, 20.5), look = Vector2(1, 0.4), stage = "pockets"},
+	wounded = {tile = Vector2(20.0, 20.5), look = Vector2(1, 1), stage = "wounded"},
+	bandaged = {tile = Vector2(20.0, 20.5), look = Vector2(1, 1), stage = "bandaged"},
+	out_of_breath = {tile = Vector2(20.0, 20.5), look = Vector2(1, 0), stage = "out_of_breath"},
 }
 
 
@@ -278,6 +285,22 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(2)
 			Input.parse_input_event(press)
 			await _frames(12)
+		"pockets":
+			_dress(main.player, [])
+		"dressed":
+			_dress(main.player, [&"hiking_pack", &"winter_deel", &"fur_hat", &"axe"])
+			await _frames(6)
+		"dressed_work":
+			_dress(main.player, [&"rucksack", &"leather_jacket", &"hard_hat", &"frying_pan"])
+			await _frames(6)
+		"wounded", "bandaged":
+			_dress(main.player, [&"rucksack"])
+			main.player.health.restore(24.0 if stage == "wounded" else 45.0)
+			main.player.injuries.restore(stage == "wounded", stage == "bandaged")
+			await _frames(60)
+		"out_of_breath":
+			main.player.stamina.restore(0.0, true)
+			await _frames(50)
 		"fight":
 			_arm(main.player, &"axe")
 			for offset: Vector2 in [Vector2(-1.6, 1.2), Vector2(1.9, 1.7), Vector2(0.2, -2.2)]:
@@ -403,6 +426,13 @@ func _arm(player: Player, weapon: StringName) -> void:
 	player.inventory.load_dict({})
 	player.inventory.grid.add(ItemDatabase.make(weapon, 1, 0.6))
 	player.inventory.equip(player.inventory.grid.stacks[0])
+
+
+func _dress(player: Player, items: Array[StringName]) -> void:
+	player.inventory.load_dict({})
+	for id in items:
+		player.inventory.grid.add(ItemDatabase.make(id))
+		player.inventory.equip(player.inventory.grid.stacks[0])
 
 
 func _fill_bag(carried: InventoryComponent) -> void:
