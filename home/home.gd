@@ -19,6 +19,8 @@ const WARMTH_AT_START := 15.0
 const FUEL_AT_START := 70.0
 ## Blows that are left in it. Tape makes it last longer, as with any other tool.
 const AXE_AT_START := 28.0
+## What doors, windows and nail boards are mended with.
+const REPAIR_WITH: Array[StringName] = [&"wooden_plank", &"nails"]
 ## Pictures on her wall, see the props "drawings_n_<stage>".
 const DRAWINGS_PER_STAGE := 2
 
@@ -259,6 +261,20 @@ func get_work() -> Array[Work]:
 		work.finish = build.bind(upgrade)
 		(finished if work.is_done else result).append(work)
 	return result + finished
+
+
+## Names of what is still to be built with this item, and of the dishes it goes into.
+func get_uses(id: StringName) -> PackedStringArray:
+	var result := PackedStringArray()
+	for upgrade in get_upgrades():
+		if upgrade.costs.has(id) and get_level(upgrade.id) < upgrade.levels:
+			result.append(tr(upgrade.name_key))
+	for recipe in HomeStove.get_recipes():
+		if recipe.costs.has(id):
+			result.append(tr(recipe.name_key))
+	if id in REPAIR_WITH:
+		result.append(tr("WORK_REPAIRS"))
+	return result
 
 
 func _repair_door(door: Door) -> Work:

@@ -356,6 +356,7 @@ NOTICE_DOOR_BROKEN,%s: broken down!,%s: эвдэрлээ!
 WORK_TITLE,The house,Байшин
 WORK_THERE_IS,At hand:,Байгаа нь:
 WORK_DONE,Done,Хийгдсэн
+WORK_REPAIRS,repairs,засвар
 WORK_BROKEN,%s: broken.,%s: эвдэрсэн.
 WORK_DAMAGED,"%s: damaged, %d %% left.","%s: гэмтсэн, %d %% үлдсэн."
 WORK_DOORS_HOLD,The door and the gates are sound.,"Хаалга, хашааны хаалга бүтэн."

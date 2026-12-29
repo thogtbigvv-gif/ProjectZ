@@ -496,6 +496,22 @@ func test_work_goes_on_until_it_is_done() -> void:
 	check(not main.work_panel.is_open(), "whoever is interrupted is not dragged back")
 
 
+func test_what_things_are_good_for() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	check(home.get_uses(&"felt").has(tr("UPGRADE_BEDS")) and home.get_uses(&"felt").has(tr("UPGRADE_INSULATION")), "felt: %s" % home.get_uses(&"felt"))
+	_build(home, &"insulation")
+	check(not home.get_uses(&"felt").has(tr("UPGRADE_INSULATION")), "that is done")
+	check(not home.get_uses(&"flour").is_empty() and home.get_uses(&"wooden_plank").has(tr("WORK_REPAIRS")), "food and planks too")
+	check(home.get_uses(&"hammer").is_empty(), "nothing is made from a hammer")
+	main.player.inventory.load_dict({})
+	main.player.inventory.grid.add(ItemDatabase.make(&"felt"))
+	main.inventory_screen.open()
+	main.inventory_screen.call(&"_select", main.player.inventory.grid.stacks[0], main.player.inventory.grid)
+	var text := (main.inventory_screen.get_node(^"%ItemText") as Label).text
+	check(text.contains(tr("ITEM_GOOD_FOR") % tr("UPGRADE_BEDS")), "one can read it: " + text)
+
+
 func test_the_stove_says_whether_it_lasts() -> void:
 	var main := await start_story()
 	var stove := main.sister.home.get_stove()

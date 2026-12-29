@@ -23,6 +23,13 @@ const DETAILS_TOUCH := 84.0
 ## A name and its number stay on one line, unless the text is a whole sentence.
 const NO_BREAK := "\u00a0"
 const LONGEST_UNBROKEN := 24
+## More than this holds the ground: there is no point in counting.
+const NO_LIMIT_KG := 1000.0
+## So many things something is good for get named.
+const MOST_USES := 4
+const MOST_USES_TOUCH := 3
+## Lines about an item that a phone has room for, below its name.
+const MOST_LINES_TOUCH := 4
 
 var player: Player
 ## The other side, or null when only looking into the backpack.
@@ -65,7 +72,11 @@ func _ready() -> void:
 	UiStyle.add_sounds(self)
 	%Close.pressed.connect(close)
 	%Sort.pressed.connect(func() -> void: player.inventory.grid.sort())
+	%OtherSort.pressed.connect(func() -> void: other.sort())
 	%TakeAll.pressed.connect(_take_all)
+	%StackSame.pressed.connect(_stack_same)
+	_item_facts.resized.connect(_limit_text)
+	_item_text.resized.connect(_limit_text)
 	_use.pressed.connect(_use_selected)
 	_transfer.pressed.connect(_transfer_selected)
 	_split.pressed.connect(_split_selected)
@@ -99,9 +110,9 @@ func set_touch(enabled: bool) -> void:
 	_touch = enabled
 	(%Title as Control).visible = not enabled
 	(%Header as Control).custom_minimum_size.y = HEADER_TOUCH if enabled else HEADER_PC
-	_other_title.custom_minimum_size.y = HEADER_TOUCH if enabled else HEADER_PC
+	(%OtherHeader as Control).custom_minimum_size.y = HEADER_TOUCH if enabled else HEADER_PC
 	(%Details as Control).custom_minimum_size.y = DETAILS_TOUCH if enabled else DETAILS_PC
-	for button: Button in [_use, _transfer, _split, _drop, %TakeAll]:
+	for button: Button in [_use, _transfer, _split, _drop, %TakeAll, %StackSame]:
 		button.custom_minimum_size = ACTION_TOUCH if enabled else ACTION_PC
 	for icon: Control in [%ProtectionIcon, %InsulationIcon]:
 		icon.custom_minimum_size = Vector2.ONE * (14.0 if enabled else 7.0)
@@ -265,6 +276,14 @@ func _take_all() -> void:
 		_refuse("NOTICE_NOT_EVERYTHING")
 
 
+func _stack_same() -> void:
+	if other == null:
+		return
+	_sound(&"pickup")
+	if not player.inventory.grid.transfer_known(other):
+		_refuse("NOTICE_NOT_EVERYTHING")
+
+
 func _split_selected() -> void:
 	if _selected != null and _selected_grid != null and not _selected_grid.split(_selected):
 		_refuse("NOTICE_NO_ROOM")
@@ -272,12 +291,15 @@ func _split_selected() -> void:
 
 func _on_dropped(drag: ItemDrag, cell: Vector2i, onto_own: bool) -> void:
 	var target := player.inventory.grid if onto_own else other
-	if drag.grid == null:
-		if not player.inventory.unequip(drag.stack.item.slot, target, cell, drag.rotated):
-			_refuse("NOTICE_NO_ROOM")
-	else:
-		drag.grid.move(drag.stack, target, cell, drag.rotated)
-	_sound(&"pickup")
+	var is_where_it_was := drag.grid == target and drag.stack.cell == cell and drag.stack.rotated == drag.rotated
+	if drag.grid == null and player.inventory.unequip(drag.stack.item.slot, target, cell, drag.rotated):
+		_sound(&"equip")
+	elif not is_where_it_was and drag.grid != null and drag.grid.move(drag.stack, target, cell, drag.rotated):
+		_sound(&"pickup")
+	elif not is_where_it_was:
+		_refuse("NOTICE_TOO_HEAVY" if drag.grid != target and _is_too_heavy(drag.stack, target) else "NOTICE_NO_ROOM")
+		_select(drag.stack, drag.grid)
+		return
 	_select(drag.stack if drag.stack in target.stacks else null, target)
 
 
@@ -322,6 +344,10 @@ func _refresh() -> void:
 	_insulation.text = "+%d°" % roundi(inventory.get_insulation())
 	_nothing.visible = other != null and other.is_empty()
 	(%TakeAll as Button).disabled = _nothing.visible
+	(%OtherSort as Button).disabled = _nothing.visible
+	if other != null:
+		(%StackSame as Button).disabled = inventory.grid.get_known_to(other).is_empty()
+		(%OtherWeight as Label).text = "%.1f kg" % other.get_weight() if other.capacity_kg >= NO_LIMIT_KG else "%.1f / %d kg" % [other.get_weight(), roundi(other.capacity_kg)]
 	_show_details()
 
 
@@ -332,7 +358,7 @@ func _show_details() -> void:
 	_item_facts.visible = stack != null
 	_item_text.visible = stack != null or not _touch
 	_item_text.modulate = Color.WHITE if stack != null else UiStyle.FAINT
-	_item_text.text = tr(stack.item.description_key if stack != null else "HINT_ITEMS_KEYS")
+	_item_text.text = _describe(stack.item) if stack != null else tr("HINT_ITEMS_KEYS")
 	_gauges.preview(player, stack.item.find(ConsumableProperties) as ConsumableProperties if stack != null and _selected_grid != null else null)
 	_show_surroundings()
 	_use.visible = stack != null and (stack.item.slot != ItemDefinition.Slot.NONE or stack.item.find(UsableProperties) != null)
@@ -343,6 +369,7 @@ func _show_details() -> void:
 		return
 	_item_name.text = tr(stack.item.name_key)
 	_item_facts.text = _facts(stack)
+	_limit_text()
 	_use.disabled = player.item_use.is_busy()
 	_use.text = tr(_use_key(stack))
 	_transfer.text = tr("ACTION_TAKE" if _selected_grid == other else "ACTION_STORE")
@@ -362,6 +389,18 @@ func _show_surroundings() -> void:
 	_obstacle.visible = not note.is_empty()
 	_obstacle.text = note
 	_insulation.modulate = UiStyle.COLD if player.body_temperature.deficit > 0.0 else Color.WHITE
+
+
+## What it is, and what the house still needs it for or what is cooked from it. A phone has
+## room for one of the two.
+func _describe(item: ItemDefinition) -> String:
+	var home := Home.find(self)
+	var uses := home.get_uses(item.id) if home != null else PackedStringArray()
+	if uses.is_empty():
+		return tr(item.description_key)
+	var most := MOST_USES_TOUCH if _touch else MOST_USES
+	var line := tr("ITEM_GOOD_FOR") % ", ".join(uses.slice(0, most)) + ("…" if uses.size() > most else "")
+	return line if _touch else tr(item.description_key) + "\n" + line
 
 
 func _use_key(stack: ItemStack) -> String:
@@ -395,3 +434,19 @@ func _fit() -> void:
 	scale = Vector2.ONE * factor
 	ScreenArea.apply(_safe, factor)
 	_backdrop.size = get_viewport().get_visible_rect().size / factor
+	# Beside something wide there is no room for what is worn. It can still be put on.
+	var optional: Array[Control] = [%Left, _gauges]
+	for part in optional:
+		part.show()
+	for part in optional:
+		part.visible = ($Safe/Panels as Control).get_combined_minimum_size().x <= _safe.size.x
+		if part.visible:
+			break
+
+
+## On a phone the panel must not grow out of the screen, however much there is to say.
+func _limit_text() -> void:
+	var lines := clampi(_item_text.get_line_count(), 1, maxi(MOST_LINES_TOUCH - _item_facts.get_line_count(), 1))
+	_item_text.max_lines_visible = lines if _touch else -1
+	_item_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS if _touch else TextServer.OVERRUN_NO_TRIMMING
+	_item_text.custom_minimum_size.y = lines * _item_text.get_line_height() + (lines - 1) * _item_text.get_theme_constant(&"line_spacing") if _touch else 0.0

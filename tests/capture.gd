@@ -59,6 +59,8 @@ const SHOTS := {
 	downed = {tile = Vector2(12.0, 13.4), stage = "downed"},
 	trouble = {tile = Vector2(20.0, 20.5), hour = 16.4, stage = "trouble"},
 	inventory = {tile = Vector2(20.0, 20.0), stage = "inventory"},
+	unpack = {tile = Vector2(50.2, 31.0), stage = "unpack"},
+	unpack_kit = {tile = Vector2(50.2, 31.0), stage = "unpack_kit"},
 	container = {tile = Vector2(20.0, 20.0), stage = "container"},
 	summary = {tile = Vector2(20.0, 20.0), hour = 15.2, stage = "summary"},
 	title = {tile = Vector2(20.0, 20.0), stage = "title"},
@@ -331,6 +333,16 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(30)
 		"freezing":
 			main.player.body_temperature.set_value(32.4)
+			await _frames(30)
+		"unpack", "unpack_kit":
+			main.player.inventory.load_dict({})
+			_fill_bag(main.player.inventory)
+			var chest := InventoryGrid.new(8, 6, 120.0)
+			for id: StringName in [&"nails", &"wooden_plank", &"canned_beef", &"firewood", &"rag"]:
+				chest.add(ItemDatabase.make(id, 3))
+			main.player.inventory.grid.add(ItemDatabase.make(&"nails" if stage == "unpack" else &"first_aid_kit", 3))
+			main.inventory_screen.open(chest, "CONTAINER_BIG_CHEST")
+			main.inventory_screen.call(&"_select", main.player.inventory.grid.stacks[-1], main.player.inventory.grid)
 			await _frames(30)
 		"inventory", "container":
 			_fill_bag(main.player.inventory)

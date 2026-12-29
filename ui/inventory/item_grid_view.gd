@@ -81,6 +81,8 @@ func _get_drag_data(at: Vector2) -> Variant:
 	return ItemDrag.begin(self, stack, grid, at - ItemPainter.cells_to_px(stack.cell))
 
 
+## Shows whether it fits. Letting go is allowed either way: whoever listens to `dropped` says
+## why not.
 func _can_drop_data(at: Vector2, data: Variant) -> bool:
 	var drag := data as ItemDrag
 	if drag == null or grid == null:
@@ -97,7 +99,7 @@ func _can_drop_data(at: Vector2, data: Variant) -> bool:
 		var size := drag.stack.item.grid_size
 		_drop_rect = Rect2i(cell, Vector2i(size.y, size.x) if drag.rotated else size)
 	queue_redraw()
-	return _drop_ok
+	return true
 
 
 func _drop_data(at: Vector2, data: Variant) -> void:

@@ -193,6 +193,19 @@ func test_a_failed_drop_changes_nothing() -> void:
 	await _drag_mouse(_own(), get_centre(&"canned_beef"), _part("Weight"), Vector2(4, 4))
 	check(JSON.stringify(carried.to_dict()) == before, "let go over the panel's title")
 	check(get_tree().get_node_count_in_group(&"ground_piles") == 0, "nothing fell down")
+	main.notices.clear()
+	box.capacity_kg = 0.1
+	await _drag_mouse(_own(), get_centre(&"canned_beef"), _box(), Vector2(20, 20))
+	check(JSON.stringify(carried.to_dict()) == before and box.is_empty(), "too much for this box")
+	check(main.notices.get_toast() == tr("NOTICE_TOO_HEAVY"), "and one is told: " + main.notices.get_toast())
+	box.capacity_kg = 50.0
+	box.add(ItemDatabase.make(&"hammer"))
+	main.notices.clear()
+	await _drag_mouse(_own(), get_centre(&"canned_beef"), _box(), Vector2(10, 10))
+	check(JSON.stringify(carried.to_dict()) == before and main.notices.get_toast() == tr("NOTICE_NO_ROOM"), "something lies there: " + main.notices.get_toast())
+	main.notices.clear()
+	await _drag_mouse(_own(), get_centre(&"canned_beef"), _own(), get_centre(&"canned_beef") + Vector2(6, 4))
+	check(JSON.stringify(carried.to_dict()) == before and main.notices.get_toast().is_empty(), "put back where it was: not a word")
 
 
 func test_dragging_out_of_the_panel_drops_it() -> void:
@@ -239,6 +252,31 @@ func test_a_container_too_heavy_to_empty() -> void:
 	check(main.notices.get_toast() == tr("NOTICE_NOT_EVERYTHING"), "says so")
 	await _click(_box(), _box().get_cell_centre(box.stacks[0].cell), MOUSE_BUTTON_LEFT, true)
 	check(main.notices.get_toast() == tr("NOTICE_TOO_HEAVY"), "says why")
+
+
+func test_unpacking_at_home() -> void:
+	for id: StringName in [&"canned_beef", &"nails", &"hammer"]:
+		box.add(ItemDatabase.make(id))
+	carried.grid.add(ItemDatabase.make(&"canned_beef", 2))
+	carried.grid.add(ItemDatabase.make(&"nails", 3))
+	carried.grid.add(ItemDatabase.make(&"bandage", 2))
+	screen.open(box, "INVENTORY_TITLE")
+	await get_tree().process_frame
+	check((_part("OtherWeight") as Label).text == "%.1f / 50 kg" % box.get_weight(), "how full it is: " + (_part("OtherWeight") as Label).text)
+	await _click(_part("StackSame"))
+	check(box.count_of(&"canned_beef") == 3 and box.count_of(&"nails") == 4, "each to its kind")
+	check(carried.grid.count_of(&"bandage") == 2 and carried.grid.stacks.size() == 1, "the rest stays in the bag")
+	check((_part("StackSame") as Button).disabled, "nothing left of that kind")
+	box.move(box.stacks.filter(func(stack: ItemStack) -> bool: return stack.item.id == &"canned_beef")[0], box, Vector2i(4, 4), false)
+	await _click(_part("OtherSort"))
+	check(box.stacks.all(func(stack: ItemStack) -> bool: return stack.cell.y < 3), "tidied up")
+	carried.grid.add(ItemDatabase.make(&"canned_beef", 3))
+	box.capacity_kg = box.get_weight() + 0.5
+	await _click(_part("StackSame"))
+	check(box.count_of(&"canned_beef") == 4 and carried.grid.count_of(&"canned_beef") == 2, "as much as it holds: %d" % box.count_of(&"canned_beef"))
+	check(main.notices.get_toast() == tr("NOTICE_NOT_EVERYTHING"), "says so")
+	screen.open(InventoryGrid.new(6, 6, 1000.0), "INVENTORY_TITLE")
+	check((_part("OtherWeight") as Label).text == "0.0 kg", "the ground has no limit")
 
 
 # --- inspecting and using ------------------------------------------------------------------------------
@@ -460,7 +498,8 @@ func test_layout_on_all_screens() -> void:
 	carried.equip(carried.grid.stacks[0])
 	carried.grid.add(ItemDatabase.make(&"first_aid_kit"))
 	carried.grid.add(ItemDatabase.make(&"bandage", 4))
-	box = InventoryGrid.new(6, 6, 50.0)
+	carried.grid.add(ItemDatabase.make(&"nails", 3))                # good for the most things
+	box = InventoryGrid.new(8, 6, 120.0)                                    # the big chest at home
 	for locale: String in ["en", "mn"]:
 		TranslationServer.set_locale(locale)
 		for device: String in DEVICES:
@@ -469,6 +508,9 @@ func test_layout_on_all_screens() -> void:
 			ScreenArea.override_safe_px = info[1]
 			await get_tree().process_frame
 			main.set_touch_mode(info[2])
+			await get_tree().process_frame
+			screen.open()
+			check(_part("Left").visible, "%s: alone, the bag has room for the clothes" % device)
 			screen.open(box, "ACTION_TAKE_ALL")
 			for stack in carried.grid.stacks:
 				screen.call(&"_select", stack, carried.grid)
@@ -481,7 +523,7 @@ func test_layout_on_all_screens() -> void:
 				for panel: Control in [screen.get_node(^"Safe/Panels/Own"), _part("Other")]:
 					var rect := panel.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, panel.size)
 					check(safe.grow(0.5).encloses(rect), "%s %s: %s leaves the screen (%s not in %s, %s)" % [device, locale, panel.name, rect, safe, stack.item.id])
-				for node_name: String in ["Use", "Transfer", "Split", "TakeAll", "Close", "Sort"]:
+				for node_name: String in ["Use", "Transfer", "Split", "TakeAll", "StackSame", "Close", "Sort", "OtherSort"]:
 					var control := _part(node_name)
 					if info[2] and control.visible:
 						check(control.size.y * screen.scale.y >= 28.0, "%s: %s is too small for a finger" % [device, node_name])

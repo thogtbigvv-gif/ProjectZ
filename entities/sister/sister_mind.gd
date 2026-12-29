@@ -232,7 +232,10 @@ func _eat() -> void:
 	var item := meal
 	meal = null
 	if item != null and _sister.home.get_stores().take(item.id):
-		_sister.needs.eat(item.find(ConsumableProperties) as ConsumableProperties)
+		var food := item.find(ConsumableProperties) as ConsumableProperties
+		_sister.needs.eat(food)
+		if not food.leaves.is_empty():           # an empty bottle is worth keeping
+			_sister.home.get_stores().put(ItemDatabase.make(food.leaves))
 		_sister.ate.emit(item, false)
 
 
