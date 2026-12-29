@@ -5,7 +5,7 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.6.1, "The Beginning".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.6.2, "The Beginning".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, gers and garages, some of them looted before you, past zombies that hear you, search for you and
 call each other. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
@@ -37,6 +37,10 @@ sandbox. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
 Walking, running, sneaking, dodging, punching and swinging a pipe, filmed in the game, left to right:
 
 ![Movement](docs/screenshots/moves.png)
+
+Footprints: walked to the right, then run back:
+
+![Footprints](docs/screenshots/footprints.png)
 
 | A garage somebody lived in | Paused: what is wrong, and how long things last |
 | --- | --- |
@@ -118,6 +122,8 @@ Click or tap an item to read about it and to use, split or drop it.
   tables, beds and cupboards into more of it. Everybody nearby hears that.
 - **Water** is scarce. Fill an empty bottle with snow and melt it over a fire.
 - **Snowstorms** are cold and hard to see through, for zombies as well. They also swallow noise.
+- **You leave footprints in the snow,** deeper ones when you run. A zombie that comes across fresh ones may follow them a few steps.
+  They fade within an hour and a half of game time, much sooner when it snows, and a storm wipes them out in minutes. Paving and asphalt show none.
 - How hard the cold bites, and how long a day lasts, are settings of a new game.
 
 ## Getting through the night
@@ -178,7 +184,7 @@ pictures of the survivor in motion.
 | `home/` | The family house: stores, stove, work, upgrades, traps, visitors |
 | `narrative/` | Facts, conditions, dialogue, chapters and events; what is said and when is in `data/story/` |
 | `camera/` | Follow camera with zoom and bounds |
-| `world/` | Tilesets, props, buildings, the test district; `climate/` time, weather and rooms, `lights/`, `heat/` stoves and fires |
+| `world/` | Tilesets, props, buildings, the test district; `climate/` time, weather and rooms, `lights/`, `heat/` stoves and fires, `footprints/` |
 | `ui/` | HUD, inventory, menu, panels for sister, stove and work, conversations, touch controls, debug overlay, theme |
 | `locale/` | Texts: `ui.csv`, `items.csv` and `story.csv` |
 | `assets/prototype/` | Generated temporary art and sounds |

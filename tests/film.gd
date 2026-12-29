@@ -21,6 +21,7 @@ const FILMS := {
 	axe = {weapon = &"axe", steps = [[4, &"try_attack", Vector2.DOWN]], enemy = Vector2(0, 1.0), ticks = 90, every = 4},
 	hurt = {steps = [[4, &"receive_hit", 10.0]], enemy = Vector2(0.8, 0), ticks = 50, every = 3},
 	shove = {steps = [[4, &"try_shove", Vector2.RIGHT]], enemy = Vector2(0.9, 0), ticks = 50, every = 3},
+	snow = {tile = Vector2(20.6, 3.6), steps = [[0, KEY_D, true], [54, KEY_D, false], [0, KEY_W, true], [50, KEY_W, false], [0, KEY_A, true], [0, KEY_SHIFT, true], [60, KEY_A, false]], from = 20, ticks = 170, every = 4},
 	death = {steps = [[4, &"receive_hit", 200.0]], enemy = Vector2(0.8, 0), ticks = 90, every = 5},
 }
 const TILE := Vector2(20.0, 20.0)
@@ -69,11 +70,11 @@ func _shoot(main: Main, film: Dictionary, path: String) -> void:
 	player.health.current = 100.0
 	player.stamina.restore(100.0, false)
 	player.set_crouching(false)
-	player.global_position = Iso.tile_to_screen(TILE)
+	player.global_position = Iso.tile_to_screen(film.get("tile", TILE))
 	player.motion.stop()
 	player.face(Vector2.RIGHT)
 	await _ticks(240)                                       # hands down, breath back
-	player.global_position = Iso.tile_to_screen(TILE)
+	player.global_position = Iso.tile_to_screen(film.get("tile", TILE))
 	player.reset_physics_interpolation()
 	main.camera.snap_to_target()
 	var enemy: Zombie = null

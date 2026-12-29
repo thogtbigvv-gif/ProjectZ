@@ -104,8 +104,19 @@ Only the survivor changed. Zombies, Nomin, story, home, items and saves are as t
 - **Two punches,** a stance and a movement for each kind of weapon, being hit from the front and from behind.
 - PC and touch controls for it, in English and Mongolian.
 
+## 0.6.2, footprints: done
+
+A small one: the snow remembers where one went.
+
+- **Footprints** where a foot comes down on snow, in the direction of the way, deeper when running and in drifts. None on paving, asphalt, dirt and floors, none from standing.
+- **They fade** in game time, faster in snowfall, within minutes in a storm.
+- **Zombies may notice fresh ones** close by and follow them a few steps, with the search they already had.
+- One node and one draw call for all of them, never more than 512.
+
 ## Known gaps
 
+- **Only the survivor leaves footprints.** Zombies walk over the snow without a trace, and Nomin never goes out.
+- Footprints are not saved: after loading, the snow is untouched. They lie on the ground only, not on snowy roofs or cars, and wheels and doors leave no marks.
 - **Nobody has held the controls yet.** How walking feels was tuned by numbers and by looking at films of the game, not by hand on a keyboard or a phone.
 - Sneaking is quiet, but not harder to see: that would be a change to the zombies.
 - The survivor has no movement for opening doors, searching, eating, bandaging, prying, or lying down.

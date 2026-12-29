@@ -410,12 +410,15 @@ func _follow_up() -> void:
 		action.call()
 
 
-## Heard by the player, and by everybody else within the radius.
+## Heard by the player, and by everybody else within the radius. Seen for a while in snow.
 func _on_stepped() -> void:
 	var floor_type := District.floor_at(self)
 	var noise := config.crouch_noise if is_crouching else config.run_noise if is_running else config.walk_noise
 	Sounds.play(floor_type.step_sound, global_position, self, noise * floor_type.noise_factor,
 			config.crouch_loudness_db if is_crouching else config.run_loudness_db if is_running else 0.0)
+	var footprints := Footprints.find(self)
+	if footprints != null:
+		footprints.tread(global_position, ground_velocity, animation.phase >= 0.5, is_running)
 
 
 func _enter(new_state: State) -> void:

@@ -123,6 +123,20 @@ Sounds.play(id, where, source) ──┬─> a free voice, if the player can hea
 - `Weather` decides the next spell from the world seed and its number. Its values glide; use `weather.wind`, not `weather.type.wind`.
   In a storm `NoiseBus.carry` shrinks the radius of every noise.
 
+### Footprints
+
+`Footprints` (`world/footprints/`) is one `MultiMeshInstance2D` under the last ground layer of a district: one node, one draw call, 512 places in a ring. The newest takes the
+place of the oldest, and the last 48 thin out before that, so a trail never ends in a cut.
+
+- `Player` calls `tread()` when a foot comes down (`PlayerAnimation.stepped`), with the position and the velocity after collisions. Whoever stands, turns, strikes or pushes against a wall
+  takes no steps and leaves nothing.
+- `District.is_snow_at()` looks at the very pixel, in `tiles/snow_mask.png`. The floor type is not exact enough: a trampled yard counts as snow, and half of it is dirt.
+  Middle, toes and heel must all be on snow and outside of buildings.
+- `FloorType.print_depth` makes them one step deeper in drifts, running one more.
+- **They wear away on `GameClock.ticked`,** at a rate that `Weather.snowfall` and `Weather.wind` raise: 90 game minutes in calm weather, about 19 in snowfall, 6 in a storm. Between ticks nothing is
+  calculated, and hours that pass in one frame are drawn once.
+- They are not saved, and end with the district.
+
 ## Winter
 
 ```
@@ -260,11 +274,14 @@ hammers on the closed door in its way, for 25 seconds at most.
 
 - Each state is a small object in `entities/zombie/states/`.
 - `ZombiePerception` holds what the zombie *believes*: a cone of vision with line of sight,
-  awareness that builds up faster at close range, and the last place it saw or heard something.
+  awareness that builds up faster at close range, and the last place it saw or heard something or found a footprint.
 - Hearing goes through the `NoiseBus` autoload. Walls and closed doors muffle a noise. The further away it was, the less exactly
   they know where it came from.
 - **Search** has three steps: the last place it knows, then the direction in which the prey disappeared, then ever wider circles. It looks
   left and right at every stop.
+- **Footprints are a clue, not a scent.** A calm zombie outdoors glances at the ground every 3 seconds, and one glance in three means something to it. If there is a *fresh* footprint in view within
+  2.5 m (less in the dark), that is its lead and the way it points is the heading; the rest is the ordinary search. It is never sure of its prey because of it, so it breaks no doors, and
+  for a minute after it ignores footprints. The numbers are in `ZombieConfig`, what counts as fresh in `Footprints.FRESH`: about 22 game minutes in calm weather, one or two in a storm.
 - **Together:** the growl at the sight of prey sends neighbours within 6 m to the same place. They pass it on only when they see
   the prey themselves. Sociable ones trail after a neighbour, up to four of them.
 - **Areas move:** a third are wanderers whose `home` moves along when they roam, and everybody stays closer to where they last searched.

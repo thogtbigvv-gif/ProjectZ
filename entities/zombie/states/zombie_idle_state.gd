@@ -12,8 +12,8 @@ func enter() -> void:
 	zombie.halt()
 
 
-func think(_elapsed: float) -> void:
-	if react_to_target():
+func think(elapsed: float) -> void:
+	if react_to_target() or react_to_footprints(elapsed):
 		return
 	if time >= _duration:
 		zombie.change_state(&"roam")

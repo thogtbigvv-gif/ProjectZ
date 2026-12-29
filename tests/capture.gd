@@ -77,6 +77,12 @@ const SHOTS := {
 	sister_give = {tile = Vector2(45.6, 31.9), stage = "sister_give"},
 	sister_ask = {tile = Vector2(45.6, 31.9), hour = 17.0, stage = "sister_ask"},
 	talk = {tile = Vector2(45.6, 31.9), hour = 18.5, stage = "talk"},
+	tracks = {tile = Vector2(19.8, 5.8), stage = "tracks"},
+	tracks_yard = {tile = Vector2(12.6, 14.6), stage = "tracks"},
+	tracks_fading = {tile = Vector2(19.8, 5.8), stage = "tracks_fading"},
+	tracks_storm = {tile = Vector2(19.8, 5.8), weather = "snowstorm", stage = "tracks"},
+	tracks_drift = {tile = Vector2(25.6, 3.0), stage = "tracks"},
+	tracks_night = {tile = Vector2(19.8, 5.8), hour = 22.0, stage = "tracks"},
 	home_stove = {tile = Vector2(46.9, 31.2), stage = "home_stove"},
 	stove_cook = {tile = Vector2(46.9, 31.2), stage = "stove_cook"},
 	work = {tile = Vector2(50.2, 31.0), stage = "work"},
@@ -301,6 +307,13 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.needs.set_values(30.0, 65.0)
 			main.player.item_use.start(main.player.inventory.grid.stacks[0], main.player.inventory.grid)
 			await _frames(30)
+		"tracks", "tracks_fading":
+			for zombie in get_tree().get_nodes_in_group(&"zombies"):
+				zombie.queue_free()
+			await _make_tracks(main.player)
+			if stage == "tracks_fading":
+				main.clock.advance(50.0)
+				await _make_tracks(main.player)
 		"summary":                              # nothing selected, an empty box, everything a bit low
 			_fill_bag(main.player.inventory)
 			main.player.needs.set_values(30.0, 8.0)
@@ -350,6 +363,17 @@ func _fill_bag(carried: InventoryComponent) -> void:
 		carried.equip(carried.grid.stacks[0])
 	for id: StringName in [&"bandage", &"water_bottle", &"crowbar", &"aaruul", &"canned_peas", &"duct_tape", &"leather_jacket", &"steel_pipe"]:
 		carried.grid.add(ItemDatabase.make(id, 3, 0.4))
+
+
+## Walks a way through the snow, then runs back another.
+func _make_tracks(player: Player) -> void:
+	player.stamina.restore(100.0, false)
+	for leg: Array in [[100, "move_right"], [45, "move_right", "move_down"], [25, "move_right"], [20], [22, "move_up", "run"], [55, "move_left", "move_up", "run"], [30, "move_left", "run"], [20]]:
+		for action: String in leg.slice(1):
+			Input.action_press(action)
+		await _frames(leg[0])
+		for action: String in leg.slice(1):
+			Input.action_release(action)
 
 
 func _frames(count: int) -> void:

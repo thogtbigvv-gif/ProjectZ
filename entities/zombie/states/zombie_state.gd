@@ -40,6 +40,14 @@ func on_noise() -> void:
 	pass
 
 
+## For those with nothing better to do. Returns true if the state was changed.
+func react_to_footprints(elapsed: float) -> bool:
+	if zombie.building != null or not zombie.perception.notice_footprints(elapsed, zombie.look, Daylight.brightness_at(zombie)):
+		return false
+	zombie.change_state(&"search")
+	return true
+
+
 ## Shared by all calm states. Returns true if the state was changed.
 func react_to_target() -> bool:
 	if zombie.perception.awareness >= 1.0 and zombie.perception.sees_target:

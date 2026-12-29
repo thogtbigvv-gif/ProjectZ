@@ -72,6 +72,8 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 ## Tiles and props
 
 - `tiles/ground.png`, `snow_overlay.png`, `decals.png`: 64x32 cells.
+- `tiles/snow_mask.png`: white where the ground atlas and, below it, the snow overlay show snow. Footprints appear only there. `build.py tiles` writes it along with the
+  other two; **whoever paints new ground has to paint a new mask.** Godot imports it as a `BitMap`.
 - `tiles/walls.png`: the layout is in `tiles.json`.
 - `props/*.png`: `props.json` holds each anchor and footprint; `*_shadow.png` is drawn on the ground below.
 
@@ -80,6 +82,7 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 - `props/ger_*.png`: a ger consists of the closed tent (`ger_a`, `ger_b`), the far wall from inside, the near wall cut low, and the floor.
 - `fx/flame_*.png`, `embers.png`: frames side by side; the widths are in `FLAMES` in `tools/bake/art_baker.gd`.
 - `fx/snow_*.png`: tiles whose edges match. `fx/frost.png` covers the screen when the survivor freezes.
+- `fx/footprints.png`: 16x16 px cells. Columns are 16 directions clockwise from east, rows are shallow, deep and deepest. Half transparent, so that they darken whatever snow they are in.
 - `fx/light_*.png`: white with stepped alpha, the shape of a light.
 - `audio/*.wav`: `<event>_<number>.wav`. A `.tres` in `data/sounds/` lists the variants of an event.
 

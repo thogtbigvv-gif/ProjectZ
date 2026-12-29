@@ -42,6 +42,15 @@ extends Resource
 ## Its growl at the sight of prey sends calm neighbours this near to the same place.
 @export var call_range := 6.0
 
+@export_group("Footprints")
+## How near it has to be to make out footprints in daylight; in the dark night_vision applies.
+@export var print_range := 2.5
+## Seconds between two glances at the ground, and how often one of them means anything to it.
+@export var print_glance := 3.0
+@export_range(0, 1) var print_interest := 0.35
+## Having gone after some, it does not care about footprints for this long.
+@export var print_boredom := 60.0
+
 @export_group("Memory (s)")
 ## Keeps tracking the real position this long after losing sight.
 @export var pursuit_memory := 1.2

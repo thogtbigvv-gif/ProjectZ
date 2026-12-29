@@ -17,6 +17,10 @@ func test_two_hundred_zombies() -> void:
 		var at := Iso.tile_to_screen(Vector2(rng.randf_range(1, 39), rng.randf_range(1, 39)))
 		main.spawn_zombie(NavigationServer2D.map_get_closest_point(map, at), config)
 	put(main.player, Vector2(20, 20.6))
+	var footprints := Footprints.find(main)
+	for i in Footprints.MOST:                                # as many as there can be, all of them fresh
+		footprints.tread(Iso.tile_to_screen(Vector2(21.5 + 0.01 * (i % 100), 4.0)), Vector2.RIGHT, i % 2 == 0, false)
+	check(footprints.get_count() == Footprints.MOST, "a full trail in the snow")
 	main.player.health.maximum = 1e9
 	main.player.health.current = 1e9
 	await seconds(1.0)

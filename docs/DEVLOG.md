@@ -1,5 +1,61 @@
 # Development log
 
+## 2026-12-29 · Footprints
+
+Version 0.6.2, a small one. The survivor leaves footprints in the snow, and zombies can make a little of them. Nothing else changed.
+
+![Footprints](screenshots/footprints.png)
+
+### What was there already
+
+- **Steps:** since 0.6.1 `PlayerAnimation` says when a foot comes down, by the ground covered. Somebody standing takes no steps, so there was nothing to prevent.
+- **Ground:** `District.get_ground()` names the floor for a quarter of a tile. Good enough for the sound of a step, not for a picture on the ground.
+- **Weather:** `Weather.snowfall` and `Weather.wind` glide from one spell to the next, `GameClock.ticked` carries everything slow, and sleeping runs through it as well.
+- **Zombies:** a search begins with a lead and a heading. A footprint is exactly that.
+
+### What is new
+
+- **Footprints** in 16 directions, laid out in metres and projected like the tiles. A run leaves deeper and longer ones with a little snow thrown up at the toe, and in drifts everybody sinks in further.
+- **They wear away:** 90 game minutes in calm weather (under four minutes at the default length of a day), 19 in snowfall, 6 in a storm.
+- **Zombies** that have nothing better to do may notice a fresh one within 2.5 metres, go there, follow the way it points for a few metres and look around. That is all.
+
+### Decisions
+
+- **The pixel decides, not the floor type.** A mask made together with the tiles knows where snow is to be seen. In a trampled yard footprints stop at the bare spots, and at the kerb they stop at the ragged edge.
+- **One node for all of them.** A `MultiMesh` needs one change per step. Single sprites would have been hundreds of nodes, and drawing them by script would have repeated all of them with every step.
+- **Game time, not seconds.** Whoever sleeps through a storm wakes up to untouched snow.
+- **A clue, not a scent.** Chance, a short reach, only fresh ones, one lead, then a minute without interest. Zombies that hold a trail would make every way home a mistake.
+- **Not saved.** They are gone within minutes anyway, and the save format stays as it is.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| A quarter of the places in solid snow were "not snow" | A point exactly on the edge of a tile belongs to a pixel whose middle is in the next tile | Ask for the middle of the pixel |
+| The footprint was a hand's breadth behind the boot | The step was placed where the heel lands | Moved forward until films of the feet matched |
+| Baking the district would have saved 512 footprints into it | `_ready()` runs while the navigation is baked | The node is added after that |
+
+### Testing
+
+All 26 suites pass on Godot 4.8 and on 4.7.2, about 53,900 checks on each. New is `footprints`: all eight directions, left and right in turn, running against walking, drifts, standing, striking, pushing
+against a wall, sneaking, indoors, asphalt, 6,000 random steps all over the map, the mask against the pictures, fading in four kinds of weather, a night, the limit, a new game, and what zombies notice and
+what not.
+
+**By eye.** Films of the feet towards the east, north and west, walking and running; pictures by day, at night, in a storm, in a drift, in a trampled yard and of 512 footprints in all 16 directions. That last one also in
+OpenGL ES 3.2, the mode phones use, drawn by a program and not by a phone.
+
+**Performance.** 512 footprints on the screen are one draw call more (262 instead of 261). A step costs 0.03 ms, the fading 0.2 ms once per half game minute, a glance of a zombie 0.1 ms at worst. With 200 zombies
+and a full trail: 2.3 ms per frame calm, 2.9 ms all hunting, the same as in 0.6.1.
+
+**Balance.** The same four-minute walk through eight worlds, with and without zombies reading footprints: about one search in 24 began with a footprint, and the time zombies spent hunting did not go up.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key) were exported. The game data of both was started on Linux: he walked, the game was closed and started again, and everything
+was where it had been; footprints were drawn from the packed files of both.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone, so the frame rate there is not known. Whether the footprints are strong enough on a small bright screen is for somebody
+holding one to say.
+
+
 ## 2026-12-28 · A body for the survivor
 
 Version 0.6.1. Only the survivor changed: how the body moves, what is drawn of it, and how it fights. No new places, items, enemies or story, and nothing about zombies, Nomin,

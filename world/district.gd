@@ -5,6 +5,8 @@ extends Node2D
 ## The street seen from a room, where sunlit snow would otherwise outshine everything.
 const SEEN_FROM_INSIDE := Color(0.60, 0.64, 0.72)
 const SHADE_SECONDS := 0.35
+## Which pixels of the ground atlas and, below it, of the snow overlay show snow.
+const SNOW_MASK := preload("res://assets/prototype/tiles/snow_mask.png")
 
 ## Area the player can reach, in tiles.
 @export var playable_tiles := Rect2i(0, 0, 40, 40)
@@ -88,6 +90,24 @@ func get_ground(point: Vector2) -> FloorType:
 	if covered > 0 and covered & {Vector2i(0, 0): 1, Vector2i(1, 0): 2, Vector2i(1, 1): 4, Vector2i(0, 1): 8}[corner]:
 		return FloorType.find(&"snow")
 	return read_floor($Ground as TileMapLayer, cell)
+
+
+## True if the pixel at `point` shows snow. The floor type is the same for a quarter of a
+## tile; the ragged edges of the snow, and the bare spots in a trampled yard, are not.
+func is_snow_at(point: Vector2) -> bool:
+	var middle := (point - global_position).floor() + Vector2(0.5, 0.5)       # or it might belong to the tile next to it
+	var cell := Vector2i(Iso.screen_to_tile(middle).floor())
+	var pixel := Vector2i((middle - Iso.tile_to_screen(cell) + Vector2(Iso.HALF_TILE.x, 0.0)).floor())
+	return _shows_snow($Snow as TileMapLayer, cell, pixel) or _shows_snow($Ground as TileMapLayer, cell, pixel)
+
+
+func _shows_snow(layer: TileMapLayer, cell: Vector2i, pixel: Vector2i) -> bool:
+	var source := layer.get_cell_source_id(cell)
+	if source < 0:
+		return false
+	var ground := layer.tile_set.get_source(0) as TileSetAtlasSource
+	var from := layer.get_cell_atlas_coords(cell) * Iso.TILE_SIZE + Vector2i(0, ground.texture.get_height() * source)
+	return SNOW_MASK.get_bitv(from + pixel)
 
 
 func get_camera_bounds() -> Rect2:
