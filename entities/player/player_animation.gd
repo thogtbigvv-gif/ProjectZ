@@ -32,6 +32,15 @@ const PIVOT_ANGLE := deg_to_rad(50.0)
 const PIVOT_FPS := 14.0
 ## How much faster the chest goes when out of breath.
 const PANTING := 2.4
+## What one can stay in, and the pictures that lead there, and backwards out of it.
+const LEADS: Dictionary[StringName, StringName] = {
+	&"search": &"to_search", &"search_low": &"to_kneel", &"kneel": &"to_kneel", &"look": &"to_look", &"peer": &"to_peer",
+	&"pry": &"to_pry", &"work": &"to_work", &"sit": &"to_sit", &"lie": &"to_lie"}
+## Somebody who walks off is on their feet so much sooner.
+const HURRY := 3.0
+## The part of a movement that somebody needs who is down already: from this picture to that.
+const LOW_PARTS: Dictionary[StringName, Vector2i] = {&"take": Vector2i(1, 4)}
+const SETTLE_SPEED := 3.5
 ## Where in the cycle the feet pass each other: the first step begins there.
 const FIRST_STEP := 0.30
 
@@ -54,6 +63,16 @@ var _was_walking := false
 var _clip: StringName = &""
 var _clip_time := 0.0
 var _clip_seconds := 0.0
+## A hand put to something: the movement, how far it is, and where it ends.
+var _gesture: StringName = &""
+var _gesture_frame := 0.0
+var _gesture_end := 0.0
+## What the body stays in, and how far it has got into it, 0 to 1.
+var _posture: StringName = &""
+var _into := 0.0
+var _posture_time := 0.0
+## Where on the furniture the body is drawn, from where it stands.
+var _seat := Vector2.ZERO
 ## What is shown while being hit or dodging, set when it begins.
 var _reaction: StringName = &"hurt"
 
@@ -67,12 +86,19 @@ func _ready() -> void:
 
 func update(delta: float) -> void:
 	_breath += delta * lerpf(PANTING, 1.0, _player.stamina.current / _player.stamina.maximum)
-	_low = move_toward(_low, float(_player.is_crouching), delta / CROUCH_SECONDS)
+	_low = move_toward(_low, float(_player.is_crouching and not _is_upright(_posture)), delta / CROUCH_SECONDS)
 	_guard = move_toward(_guard, float(_player.is_on_guard()), delta / GUARD_SECONDS)
-	var is_walking := _player.state == Player.State.MOVE and not _player.input.get_move().is_zero_approx()
+	var is_walking := _player.interaction.is_walking() if _player.state == Player.State.INTERACT else _player.state == Player.State.MOVE and not _player.get_wanted_move().is_zero_approx()
+	_advance_posture(is_walking, delta)
+	_advance_gesture(is_walking, delta)
 	match _player.state:
-		Player.State.MOVE:
-			_show_moving(is_walking, delta)
+		Player.State.MOVE, Player.State.INTERACT:
+			if not _gesture.is_empty():
+				_show(_gesture, int(_gesture_frame))
+			elif not _posture.is_empty():
+				_show_posture()
+			else:
+				_show_moving(is_walking, delta)
 		Player.State.ATTACK, Player.State.SHOVE:
 			var action := _player.strikes.action
 			_guard = 1.0
@@ -83,8 +109,28 @@ func update(delta: float) -> void:
 		Player.State.DODGE:
 			_show_share(_reaction, _player.get_state_time() / _player.config.dodge_time)
 		Player.State.REST:
-			_loop(&"idle", _breath)
+			_show_posture()
 	_was_walking = is_walking
+
+
+## A movement of the hand. Returns the seconds until it is there.
+func gesture(action: StringName) -> float:
+	var part: Vector2i = LOW_PARTS.get(action, Vector2i(0, _count(action))) if _player.is_crouching else Vector2i(0, _count(action))
+	_gesture = action
+	_gesture_frame = part.x
+	_gesture_end = part.y
+	_clip = &""
+	return (float(_hits.get(action, 1)) - part.x) / animator.get_fps(action)
+
+
+func get_lead_seconds(posture: StringName) -> float:
+	var lead := LEADS[posture]
+	return _count(lead) / animator.get_fps(lead)
+
+
+## Sits down `offset` pixels from where the feet are, or lies there `lift_px` above the floor.
+func settle(offset: Vector2, lift_px: float) -> void:
+	_seat = offset - Vector2(0, lift_px)
 
 
 ## Thrown back, or forward by somebody from behind. `angle` is that of the attacker, seen
@@ -103,6 +149,48 @@ func dodge(angle: float) -> void:
 func die() -> void:
 	_clip = &""
 	animator.trigger(&"death", _player.facing)
+
+
+func _advance_gesture(is_walking: bool, delta: float) -> void:
+	if _gesture.is_empty():
+		return
+	_gesture_frame += delta * animator.get_fps(_gesture)
+	if is_walking or not _player.is_free() or _player.is_on_guard() or _gesture_frame >= _gesture_end:
+		_gesture = &""
+
+
+func _advance_posture(is_walking: bool, delta: float) -> void:
+	var wanted := _player.get_posture() if not is_walking else &""
+	if not wanted.is_empty() and wanted != _posture:
+		var is_down := _player.is_crouching or _posture in [&"search_low", &"kneel"]
+		_into = 0.5 if is_down and LEADS[wanted] == &"to_kneel" else 0.0
+		_posture = wanted
+		_posture_time = 0.0
+	_posture_time += delta
+	if not _posture.is_empty() and not (_low > 0.0 and _is_upright(_posture)):
+		_into = move_toward(_into, float(wanted == _posture), delta / get_lead_seconds(_posture) * (HURRY if is_walking else 1.0))
+		if _into <= 0.0 or not (_player.is_free() or _player.state == Player.State.REST):
+			_into = 0.0
+			_posture = &""
+	var is_resting := _player.state == Player.State.REST
+	animator.position = animator.position.move_toward(_seat if is_resting else Vector2.ZERO, delta * SETTLE_SPEED * Iso.PX_PER_M)
+	animator.z_index = 1 if is_resting and _posture == &"lie" else 0         # on the blanket, whichever side it was from
+
+
+func _show_posture() -> void:
+	if _posture.is_empty():
+		_show_standing()
+	elif _low > 0.0 and _is_upright(_posture):
+		_show_share(&"crouch", _low)
+	elif _into < 1.0:
+		_show_share(LEADS[_posture], _into)
+	else:
+		_loop(_posture, _posture_time)
+
+
+## One has to get up for it.
+func _is_upright(posture: StringName) -> bool:
+	return not posture.is_empty() and LEADS[posture] != &"to_kneel"
 
 
 func _show_moving(is_walking: bool, delta: float) -> void:

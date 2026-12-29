@@ -1,71 +1,81 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/door.gd" id="1_8uvsq"]
-[ext_resource type="PackedScene" path="res://world/props/baked/door_boards_n.tscn" id="2_sa8gc"]
-[ext_resource type="PackedScene" path="res://world/props/baked/door_braces_n.tscn" id="3_52yo2"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="4_t85vh"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_gate_n_closed.png" id="5_tlw18"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_gate_n_open.png" id="6_bnnd1"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_gate_n_damaged.png" id="7_545sk"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_gate_n_broken.png" id="8_r3q2y"]
-[ext_resource type="Script" path="res://components/health_component.gd" id="9_1sybq"]
-[ext_resource type="Script" path="res://components/interactable.gd" id="10_2fpem"]
+[ext_resource type="Script" path="res://world/props/door.gd" id="1_sa8gc"]
+[ext_resource type="PackedScene" path="res://world/props/baked/door_boards_n.tscn" id="2_52yo2"]
+[ext_resource type="PackedScene" path="res://world/props/baked/door_braces_n.tscn" id="3_t85vh"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="4_tlw18"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_gate_n_closed.png" id="5_bnnd1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_gate_n_open.png" id="6_545sk"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_gate_n_half.png" id="7_r3q2y"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_gate_n_damaged.png" id="8_1sybq"]
+[ext_resource type="Texture2D" path="res://assets/prototype/props/door_gate_n_broken.png" id="9_2fpem"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="10_jqfgf"]
+[ext_resource type="Script" path="res://world/props/door_handle.gd" id="11_xasd0"]
 
-[node name="Door" type="Node2D" unique_id=1518454273]
+[node name="Door" type="Node2D" unique_id=994100321]
 y_sort_enabled = true
-script = ExtResource("1_8uvsq")
-boards = ExtResource("2_sa8gc")
-braces = ExtResource("3_52yo2")
+script = ExtResource("1_sa8gc")
+boards = ExtResource("2_52yo2")
+braces = ExtResource("3_t85vh")
 
-[node name="Closed" type="Node2D" parent="." unique_id=680866555]
+[node name="Closed" type="Node2D" parent="." unique_id=517529749]
 y_sort_enabled = true
-script = ExtResource("4_t85vh")
-texture = ExtResource("5_tlw18")
+script = ExtResource("4_tlw18")
+texture = ExtResource("5_bnnd1")
 origin = Vector2(-6, 38)
 span = Vector2(0, 32)
 
-[node name="Open" type="Node2D" parent="." unique_id=300906250]
+[node name="Open" type="Node2D" parent="." unique_id=2050509406]
 visible = false
 y_sort_enabled = true
-script = ExtResource("4_t85vh")
-texture = ExtResource("6_bnnd1")
+script = ExtResource("4_tlw18")
+texture = ExtResource("6_545sk")
 origin = Vector2(-7, 48)
 slope = -0.5
 span = Vector2(5.6, 26.4)
 base_y = 5.6
 
-[node name="Damaged" type="Node2D" parent="." unique_id=677031387]
+[node name="Half" type="Node2D" parent="." unique_id=64219757]
 visible = false
 y_sort_enabled = true
-script = ExtResource("4_t85vh")
-texture = ExtResource("7_545sk")
+script = ExtResource("4_tlw18")
+texture = ExtResource("7_r3q2y")
+origin = Vector2(-7, 39)
+slope = 0.0
+span = Vector2(5.6, 34)
+base_y = 2.8
+
+[node name="Damaged" type="Node2D" parent="." unique_id=1180979302]
+visible = false
+y_sort_enabled = true
+script = ExtResource("4_tlw18")
+texture = ExtResource("8_1sybq")
 origin = Vector2(-6, 38)
 span = Vector2(0, 32)
 
-[node name="Broken" type="Sprite2D" parent="." unique_id=1098830330]
+[node name="Broken" type="Sprite2D" parent="." unique_id=1301364400]
 visible = false
 z_index = -8
-texture = ExtResource("8_r3q2y")
+texture = ExtResource("9_2fpem")
 centered = false
 offset = Vector2(8, -7)
 
-[node name="Health" type="Node" parent="." unique_id=1976240057]
-script = ExtResource("9_1sybq")
+[node name="Health" type="Node" parent="." unique_id=519922846]
+script = ExtResource("10_jqfgf")
 
-[node name="Leaf" type="StaticBody2D" parent="." unique_id=1951770891]
+[node name="Leaf" type="StaticBody2D" parent="." unique_id=1045000950]
 collision_layer = 48
 collision_mask = 0
 
-[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=1635219369]
+[node name="Shape" type="CollisionPolygon2D" parent="Leaf" unique_id=1139121573]
 polygon = PackedVector2Array(4.16, 2.08, 27.84, 13.92, 31.04, 12.32, 7.3599997, 0.4799999)
 
-[node name="Interactable" type="Area2D" parent="." unique_id=566162608]
+[node name="Interactable" type="Area2D" parent="." unique_id=115626473]
 position = Vector2(16, 8)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("10_2fpem")
-prompt_key = "ACTION_OPEN_DOOR"
+script = ExtResource("11_xasd0")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=2098084956]
+[node name="Shape" type="CollisionPolygon2D" parent="Interactable" unique_id=411160595]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

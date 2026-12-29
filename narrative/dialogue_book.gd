@@ -43,6 +43,12 @@ func pick(topic: StringName, facts: Facts, minutes: float, may_repeat := true) -
 	return fitting[rng.rand_weighted(PackedFloat32Array(fitting.map(func(line: DialogueLine) -> float: return line.weight * (1.0 + 1.5 * line.when.size()))))]
 
 
+## True if nothing about it was said lately.
+func is_rested(topic: StringName, minutes: float) -> bool:
+	return get_topics().get(topic, []).all(func(line: DialogueLine) -> bool:
+		return not said.has(line.id) or minutes - said[line.id] >= line.rest_hours * 60.0)
+
+
 func remember(line: DialogueLine, minutes: float) -> void:
 	said[line.id] = minutes
 

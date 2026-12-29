@@ -62,6 +62,12 @@ func get_action() -> String:
 	return tr("ACTION_ADD_FUEL") % tr(fuel.item.name_key) if fuel != null and has_room() else ""
 
 
+func get_refusal() -> String:
+	if not is_burning and fuel_minutes > 0.0:
+		return "NOTICE_NO_LIGHTER"
+	return "NOTICE_NO_FUEL" if has_room() else "STOVE_FULL"
+
+
 ## Its name, how long it will burn, and what is missing if nothing can be done.
 func get_subject() -> String:
 	var text := tr(type.name_key)

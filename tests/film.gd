@@ -22,6 +22,16 @@ const FILMS := {
 	hurt = {steps = [[4, &"receive_hit", 10.0]], enemy = Vector2(0.8, 0), ticks = 50, every = 3},
 	shove = {steps = [[4, &"try_shove", Vector2.RIGHT]], enemy = Vector2(0.9, 0), ticks = 50, every = 3},
 	snow = {tile = Vector2(20.6, 3.6), steps = [[0, KEY_D, true], [54, KEY_D, false], [0, KEY_W, true], [50, KEY_W, false], [0, KEY_A, true], [0, KEY_SHIFT, true], [60, KEY_A, false]], from = 20, ticks = 170, every = 4},
+	open_door = {tile = Vector2(9.5, 11.0), steps = [[0, KEY_W, true], [3, KEY_W, false], [20, KEY_E, true], [4, KEY_E, false], [50, KEY_W, true], [0, KEY_D, true], [40, KEY_W, false], [0, KEY_D, false], [0, KEY_E, true]], from = 20, ticks = 176, every = 4},
+	search = {tile = Vector2(3.9, 5.6), steps = [[0, KEY_W, true], [4, KEY_W, false], [20, KEY_E, true], [4, KEY_E, false]], from = 20, ticks = 110, every = 3},
+	look_out = {tile = Vector2(10.5, 4.9), steps = [[0, KEY_W, true], [0, KEY_D, true], [4, KEY_W, false], [0, KEY_D, false], [20, KEY_E, true], [4, KEY_E, false], [70, KEY_S, true]], from = 20, ticks = 120, every = 5},
+	look_in = {tile = Vector2(15.5, 10.6), steps = [[0, KEY_W, true], [0, KEY_D, true], [4, KEY_W, false], [0, KEY_D, false], [20, KEY_E, true], [4, KEY_E, false], [70, KEY_S, true]], from = 20, ticks = 120, every = 5},
+	pick_up = {steps = [[0, &"drop", &"bandage"], [10, KEY_E, true]], ticks = 60, every = 3},
+	pick_up_low = {steps = [[0, &"drop", &"bandage"], [0, KEY_C, true], [30, KEY_E, true]], from = 24, ticks = 84, every = 3},
+	pry = {weapon = &"crowbar", tile = Vector2(29.5, 12.6), steps = [[0, KEY_W, true], [0, KEY_D, true], [4, KEY_W, false], [0, KEY_D, false], [20, KEY_E, true]], from = 20, ticks = 260, every = 8},
+	tend_stove = {tile = Vector2(46.05, 31.2), steps = [[0, KEY_W, true], [0, KEY_D, true], [4, KEY_W, false], [0, KEY_D, false], [20, KEY_E, true]], from = 20, ticks = 60, every = 4},
+	sleep = {tile = Vector2(4.6, 8.7), steps = [[4, &"rest", true], [70, KEY_S, true]], ticks = 110, every = 4},
+	sit = {tile = Vector2(8.0, 12.1), steps = [[4, &"rest", false], [60, KEY_S, true]], ticks = 100, every = 4},
 	death = {steps = [[4, &"receive_hit", 200.0]], enemy = Vector2(0.8, 0), ticks = 90, every = 5},
 }
 const TILE := Vector2(20.0, 20.0)
@@ -94,6 +104,10 @@ func _shoot(main: Main, film: Dictionary, path: String) -> void:
 				held.append(step[1])
 			elif step[1] == &"receive_hit":
 				player.receive_hit(step[2], enemy)
+			elif step[1] == &"drop":
+				main.item_drops.drop(ItemDatabase.make(step[2]), player.global_position + Iso.to_screen(Vector2(0.9, 0.2)))
+			elif step[1] == &"rest":
+				_rest(player, step[2])
 			else:
 				player.call(step[1], step[2])
 			wait = steps[0][0] if not steps.is_empty() else 0
@@ -111,6 +125,16 @@ func _shoot(main: Main, film: Dictionary, path: String) -> void:
 		strip.blit_rect(pictures[i], Rect2i(Vector2i.ZERO, PICTURE), Vector2i(i % COLUMNS, i / COLUMNS) * PICTURE)
 	strip.save_png(path)
 	print("%s: %d pictures" % [path.get_file(), pictures.size()])
+
+
+## On the nearest bed or bench, whatever speaks against it.
+func _rest(player: Player, is_asleep: bool) -> void:
+	var best: RestSpot
+	for spot: RestSpot in find_children("*", "RestSpot", true, false):
+		if best == null or Iso.distance(spot.global_position, player.global_position) < Iso.distance(best.global_position, player.global_position):
+			best = spot
+	player.rest.set_value(20.0)
+	player.sleep._start(SleepComponent.Mode.SLEEP if is_asleep else SleepComponent.Mode.WAIT, best, 600.0)
 
 
 ## The picture around the player.

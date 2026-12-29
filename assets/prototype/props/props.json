@@ -793,6 +793,14 @@
    53
   ]
  },
+ "door_wood_n_half": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -7,
+   53
+  ]
+ },
  "door_wood_n_open": {
   "wall": "n",
   "slice_wall": true,
@@ -821,6 +829,14 @@
   "slice_wall": true,
   "origin": [
    -6,
+   53
+  ]
+ },
+ "door_steel_n_half": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -7,
    53
   ]
  },
@@ -855,6 +871,14 @@
    38
   ]
  },
+ "door_ger_n_half": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -7,
+   38
+  ]
+ },
  "door_ger_n_open": {
   "wall": "n",
   "slice_wall": true,
@@ -884,6 +908,14 @@
   "origin": [
    -6,
    38
+  ]
+ },
+ "door_gate_n_half": {
+  "wall": "n",
+  "slice_wall": true,
+  "origin": [
+   -7,
+   39
   ]
  },
  "door_gate_n_open": {
@@ -938,6 +970,14 @@
    53
   ]
  },
+ "door_wood_w_half": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   29,
+   57
+  ]
+ },
  "door_wood_w_open": {
   "wall": "w",
   "slice_wall": true,
@@ -967,6 +1007,14 @@
   "origin": [
    29,
    53
+  ]
+ },
+ "door_steel_w_half": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   29,
+   57
   ]
  },
  "door_steel_w_open": {
@@ -1000,6 +1048,14 @@
    38
   ]
  },
+ "door_ger_w_half": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   29,
+   42
+  ]
+ },
  "door_ger_w_open": {
   "wall": "w",
   "slice_wall": true,
@@ -1029,6 +1085,14 @@
   "origin": [
    29,
    38
+  ]
+ },
+ "door_gate_w_half": {
+  "wall": "w",
+  "slice_wall": true,
+  "origin": [
+   29,
+   43
   ]
  },
  "door_gate_w_open": {

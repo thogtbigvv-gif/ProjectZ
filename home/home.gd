@@ -36,6 +36,8 @@ static var _upgrades: Array[HomeUpgrade] = []
 
 
 func _ready() -> void:
+	for container: LootContainer in building.find_children("*", "LootContainer", true, false):
+		container.is_familiar = true            # from the first moment, not only when somebody counts the food
 	add_to_group(&"home")
 	_show_drawings()
 

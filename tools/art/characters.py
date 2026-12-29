@@ -17,6 +17,7 @@ from PIL import Image
 
 import noise
 import palette as pal
+import survivor_hands as hands
 import survivor_moves as moves
 from atlas import pack
 from render import Part, box, cut, despeckle, ellipsoid, limb, moved, render, union, yaw_basis
@@ -439,7 +440,7 @@ CYC = 2 * pi
 PACKED = ("survivor",)                # many frames: the game loads them packed, see pack_character()
 # action: (pose function, frames, fps, loops, reference ground speed m/s or 0)
 SETS = {
-    "survivor": (survivor, moves.MOVES),
+    "survivor": (survivor, moves.MOVES | hands.HANDS),
     "walker": (walker, {
         "idle": (zb_idle, 4, 3, True, 0), "walk": (zb_walk, 8, 6, True, 0.6), "chase": (zb_chase, 8, 9, True, 1.35),
         "attack": (zb_attack, 6, 9, False, 0), "stagger": (zb_stagger, 4, 8, False, 0), "death": (zb_death, 6, 10, False, 0)}),
@@ -492,7 +493,7 @@ def held_parts(look, pose):
     hand = g.f["ha_r"]
     fore = hand - g.f["el_r"]
     fore = fore / np.linalg.norm(fore)
-    axis = np.array(pose.axis, float)
+    axis = np.array(pose.light if look == "flashlight" and any(pose.light) else pose.axis, float)
     if not axis.any():
         arm = hand - g.f["sh_r"]                           # half the whole arm, half the forearm: a loose wrist
         arm = fore + arm / np.linalg.norm(arm)
@@ -538,7 +539,7 @@ def build_held(out: Path, pool, only=None):
     out.mkdir(parents=True, exist_ok=True)
     actions = SETS["survivor"][1]
     for look in only or HELD:
-        cells = [(a, d, i) for a in moves.HELD_MOVES[look] for d in range(8) for i in range(actions[a][1])]
+        cells = [(a, d, i) for a in moves.HELD_MOVES[look] + hands.HELD_HANDS[look] for d in range(8) for i in range(actions[a][1])]
         atlas, places = pack(pool.map(held_frame, [(look, *c) for c in cells], chunksize=16), 512)
         atlas.save(out / f"{look}.png", optimize=True)
         _write_places(out / f"{look}.json", cells, places, HELD_CELL)

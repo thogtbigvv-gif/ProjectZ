@@ -252,6 +252,136 @@
       "fps": 11,
       "loop": false,
       "speed": 0
+    },
+    "push": {
+      "frames": 5,
+      "fps": 15,
+      "loop": false,
+      "speed": 0,
+      "hit": 2
+    },
+    "pull": {
+      "frames": 5,
+      "fps": 15,
+      "loop": false,
+      "speed": 0,
+      "hit": 2
+    },
+    "low_reach": {
+      "frames": 5,
+      "fps": 14,
+      "loop": false,
+      "speed": 0,
+      "hit": 2
+    },
+    "take": {
+      "frames": 6,
+      "fps": 13,
+      "loop": false,
+      "speed": 0,
+      "hit": 2
+    },
+    "to_search": {
+      "frames": 2,
+      "fps": 14,
+      "loop": false,
+      "speed": 0
+    },
+    "search": {
+      "frames": 8,
+      "fps": 9,
+      "loop": true,
+      "speed": 0
+    },
+    "to_look": {
+      "frames": 2,
+      "fps": 14,
+      "loop": false,
+      "speed": 0
+    },
+    "look": {
+      "frames": 4,
+      "fps": 3,
+      "loop": true,
+      "speed": 0
+    },
+    "to_peer": {
+      "frames": 2,
+      "fps": 14,
+      "loop": false,
+      "speed": 0
+    },
+    "peer": {
+      "frames": 8,
+      "fps": 3.5,
+      "loop": true,
+      "speed": 0
+    },
+    "to_kneel": {
+      "frames": 3,
+      "fps": 16,
+      "loop": false,
+      "speed": 0
+    },
+    "search_low": {
+      "frames": 8,
+      "fps": 9,
+      "loop": true,
+      "speed": 0
+    },
+    "kneel": {
+      "frames": 4,
+      "fps": 3,
+      "loop": true,
+      "speed": 0
+    },
+    "to_pry": {
+      "frames": 2,
+      "fps": 14,
+      "loop": false,
+      "speed": 0
+    },
+    "pry": {
+      "frames": 8,
+      "fps": 9,
+      "loop": true,
+      "speed": 0
+    },
+    "to_work": {
+      "frames": 2,
+      "fps": 14,
+      "loop": false,
+      "speed": 0
+    },
+    "work": {
+      "frames": 8,
+      "fps": 11,
+      "loop": true,
+      "speed": 0
+    },
+    "to_sit": {
+      "frames": 3,
+      "fps": 12,
+      "loop": false,
+      "speed": 0
+    },
+    "sit": {
+      "frames": 4,
+      "fps": 2.5,
+      "loop": true,
+      "speed": 0
+    },
+    "to_lie": {
+      "frames": 3,
+      "fps": 8,
+      "loop": false,
+      "speed": 0
+    },
+    "lie": {
+      "frames": 4,
+      "fps": 1.5,
+      "loop": true,
+      "speed": 0
     }
   }
 }

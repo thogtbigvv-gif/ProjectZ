@@ -32,6 +32,21 @@ func _ready() -> void:
 		note.text_key = text_key
 
 
+## The point of its outline that is nearest to `from`, all in global coordinates.
+func get_nearest_edge(from: Vector2) -> Vector2:
+	var best := Vector2.INF
+	for child in get_children():
+		if not child is CollisionPolygon2D:
+			continue
+		var shape := child as CollisionPolygon2D
+		var points := shape.global_transform * shape.polygon
+		for i in points.size():
+			var at := Geometry2D.get_closest_point_to_segment(Vector2.ZERO, Iso.to_ground(points[i - 1] - from), Iso.to_ground(points[i] - from))
+			if at.length_squared() < best.length_squared():
+				best = at
+	return from + Iso.to_screen(best) if best != Vector2.INF else global_position
+
+
 func _physics_process(delta: float) -> void:
 	_check_left -= delta
 	if _check_left > 0.0:

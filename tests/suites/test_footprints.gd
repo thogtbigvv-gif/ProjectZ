@@ -280,6 +280,7 @@ func _spawn_reader(tile: Vector2, look: Vector2) -> Zombie:
 	var zombie := _main.spawn_zombie(Iso.tile_to_screen(tile), config)
 	zombie.config = config
 	zombie.perception = ZombiePerception.new(zombie, config)
+	zombie.perception.set(&"_until_glance", config.print_glance)      # not up to three seconds from now, when it may look elsewhere
 	zombie.face(look)
 	zombie.change_state(&"idle")
 	return zombie
@@ -300,12 +301,14 @@ func test_a_zombie_follows_a_fresh_trail_a_little_way() -> void:
 	var states := {}
 	zombie.state_changed.connect(func(id: StringName) -> void: states[id] = true)
 	var furthest := 0.0
-	for _i in 60:
+	for _i in 120:
 		await seconds(0.5)
-		furthest = maxf(furthest, Iso.to_ground(start - zombie.global_position).x)
 		if zombie.state_id != &"search":
 			break
-	check(furthest > 3.0 and furthest < 14.0, "it went %.1f m along and no further" % furthest)
+		var state := zombie.state as ZombieSearchState
+		if state.get(&"_step") != ZombieSearchState.Step.AROUND:       # after that it may walk round a house to look behind it
+			furthest = maxf(furthest, Iso.to_ground(start - zombie.global_position).x)
+	check(furthest > 3.0 and furthest < range_m + ZombieSearchState.TRAIL_M + 0.5, "it went %.1f m along and no further" % furthest)
 	check(zombie.state_id == &"roam", "then it gives up: %s" % zombie.state_id)
 	check(not states.has(&"chase") and not states.has(&"bash"), "footprints alone never start a hunt")
 	_lay_trail(zombie.global_position, Vector2.LEFT, 5)

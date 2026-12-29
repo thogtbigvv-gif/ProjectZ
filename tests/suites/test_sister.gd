@@ -261,6 +261,7 @@ func test_talking_to_her() -> void:
 	await _face(main, sister)
 	check(main.player.interactor.focus == sister.interactable, "he looks at her")
 	await tap_key(KEY_E)
+	await seconds(0.3)
 	check(main.sister_panel.is_open() and sister.mind.phase == SisterMind.Phase.HELD, "she listens")
 	check(sister.get_pose() == &"sit", "and stays seated: %s" % sister.get_pose())
 	main.sister_panel.press("talk")

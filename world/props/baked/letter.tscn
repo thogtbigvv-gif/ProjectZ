@@ -4,23 +4,24 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/letter.png" id="2_1526u"]
 [ext_resource type="Script" path="res://world/notes/note.gd" id="3_0oh33"]
 
-[node name="Letter" type="StaticBody2D" unique_id=1706491141]
+[node name="Letter" type="StaticBody2D" unique_id=283791069]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_7bt3t")
 cover_rect = Rect2(-5, -24, 10, 6)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1408134205]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1014915090]
 texture = ExtResource("2_1526u")
 centered = false
 offset = Vector2(-5, -24)
 
-[node name="Note" type="Area2D" parent="." unique_id=1164629512]
+[node name="Note" type="Area2D" parent="." unique_id=724875461]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 script = ExtResource("3_0oh33")
 prompt_key = "ACTION_READ"
+gesture = &"look"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Note" unique_id=1007099110]
+[node name="Shape" type="CollisionPolygon2D" parent="Note" unique_id=1113530968]
 polygon = PackedVector2Array(12.8, 0, 11.085125, 3.2, 6.3999996, 5.542563, -5.595058e-07, 6.4, -6.400001, 5.5425625, -11.085125, 3.2000005, -12.8, -5.595058e-07, -11.085125, -3.1999998, -6.399999, -5.542563, 1.5263848e-07, -6.4, 6.399999, -5.542563, 11.085124, -3.2000012)

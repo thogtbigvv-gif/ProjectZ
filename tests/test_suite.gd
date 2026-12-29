@@ -95,6 +95,24 @@ func release_all_input() -> void:
 			Input.action_release(action)
 
 
+# --- what the survivor does ---------------------------------------------------------------
+
+## Presses the button and waits until the hand is there. False if there is nothing to use.
+func use(player: Player) -> bool:
+	if not player.try_interact():
+		return false
+	await wait_for(func() -> bool: return player.state != Player.State.INTERACT, 4.0)
+	return true
+
+
+## The same, and waits for the end of whatever takes longer.
+func use_up(player: Player) -> bool:
+	if not await use(player):
+		return false
+	await wait_for(func() -> bool: return not player.task.is_busy(), 8.0)
+	return true
+
+
 # --- world builders ------------------------------------------------------------------
 
 ## Without the prologue, and with a sister who needs nothing, unless `with_story`.
@@ -157,3 +175,22 @@ func add_wall(points: PackedVector2Array, layers := CollisionLayers.WORLD | Coll
 	body.add_child(shape)
 	add_child(body)
 	return body
+
+
+## Where somebody stands to use a thing: the nearest walkable point on its side of the wall.
+func stand_before(thing: Node2D) -> Vector2:
+	var map := thing.get_world_2d().navigation_map
+	var buildings := get_tree().get_nodes_in_group(&"buildings")
+	var is_on_its_side := func(point: Vector2) -> bool:
+		return buildings.all(func(one: Building) -> bool: return one.contains(point) == one.contains(thing.global_position))
+	var nearest := NavigationServer2D.map_get_closest_point(map, thing.global_position)
+	if is_on_its_side.call(nearest):
+		return nearest
+	var best := nearest
+	for ring in range(1, 6):
+		for step in 24:
+			var around := thing.global_position + Iso.to_screen(Vector2.from_angle(step * TAU / 24.0) * ring * 0.25)
+			var point := NavigationServer2D.map_get_closest_point(map, around)
+			if is_on_its_side.call(point) and (best == nearest or Iso.distance(point, thing.global_position) < Iso.distance(best, thing.global_position)):
+				best = point
+	return best

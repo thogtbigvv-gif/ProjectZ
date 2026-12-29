@@ -90,6 +90,12 @@ const SHOTS := {
 	improved = {tile = Vector2(46.6, 31.6), stage = "built"},
 	card = {tile = Vector2(46.6, 31.6), stage = "card"},
 	mind = {tile = Vector2(46.6, 31.6), stage = "mind"},
+	searching = {tile = Vector2(3.4, 5.0), look = Vector2(1, -1), stage = "use"},
+	looking_out = {tile = Vector2(10.5, 4.7), look = Vector2(1, -1), stage = "use"},
+	looking_in = {tile = Vector2(15.5, 10.6), look = Vector2(1, -1), stage = "use"},
+	pick_up = {tile = Vector2(20.0, 20.0), look = Vector2(1, 0), stage = "pick_up"},
+	opening = {tile = Vector2(9.5, 10.62), look = Vector2(0, -1), stage = "opening"},
+	locked = {tile = Vector2(29.5, 12.6), look = Vector2(1, -1), stage = "locked"},
 	dead = {tile = Vector2(20.0, 20.0), stage = "dead"},
 }
 
@@ -118,6 +124,8 @@ func _ready() -> void:
 			continue
 		var info: Dictionary = SHOTS[shot]
 		main.card.close()
+		main.speech.clear()
+		main.player.interaction.drop()
 		main.set_paused(false)
 		main.clock.minutes = info.get("hour", 11.0) * 60.0
 		main.weather.set_type(WeatherType.find(StringName(info.get("weather", "overcast"))), 100.0, true)
@@ -125,6 +133,9 @@ func _ready() -> void:
 		main.player.health.current = 100.0
 		main.player.global_position = Iso.tile_to_screen(info.tile)
 		main.player.reset_physics_interpolation()
+		if info.has("look"):
+			main.player.face((info.look as Vector2).normalized())
+			main.player.interactor.look = main.player.motion.heading
 		main.camera.snap_to_target()
 		main.camera.step_zoom(info.get("zoom_steps", 0))
 		main.debug.set_active(info.get("debug", false))
@@ -177,6 +188,20 @@ func _stage(main: Main, stage: String) -> void:
 				main.sister_panel.press("give_crayons")
 			elif stage == "sister_ask":
 				main.sister_panel.press("ask")
+		"use":
+			main.player.try_interact()
+			await _frames(50)
+		"opening":
+			main.player.try_interact()
+			await _frames(12)
+		"pick_up":
+			main.item_drops.drop(ItemDatabase.make(&"bandage", 2), at + Iso.to_screen(Vector2(0.9, 0.2)))
+			await _frames(20)
+		"locked":
+			main.player.try_interact()
+			await _frames(40)
+			main.player.try_interact()
+			await _frames(6)
 		"home_stove", "stove_cook":
 			for id: StringName in [&"borts", &"flour", &"firewood", &"instant_noodles"]:
 				main.player.inventory.grid.add(ItemDatabase.make(id))

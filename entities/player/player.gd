@@ -1,8 +1,9 @@
 class_name Player
 extends IsoBody
 ## The survivor. Owns the small action state machine and ties the parts together: how the
-## body moves is in PlayerMotion, blows are in PlayerStrikes, what is shown of it all is in
-## PlayerAnimation; health, stamina, interaction and the rest are components too.
+## body moves is in PlayerMotion, blows are in PlayerStrikes, how one gets a hand to things is
+## in PlayerInteraction, what is shown of it all is in PlayerAnimation; health, stamina and
+## the rest are components too.
 
 signal died
 ## The player opened something that holds items.
@@ -16,9 +17,11 @@ signal sister_addressed(sister: Sister)
 signal cooked(recipe: Recipe)
 ## Something the player should be told, as a translation key.
 signal noticed(key: String)
+## Something he says to himself, already translated.
+signal spoke(text: String)
 signal crouch_changed(is_crouching: bool)
 
-enum State { MOVE, SHOVE, HURT, DEAD, ATTACK, REST, DODGE }
+enum State { MOVE, SHOVE, HURT, DEAD, ATTACK, REST, DODGE, INTERACT }
 
 const FOOTING_SECONDS := 0.1
 ## Off the map by more than this counts as standing in a gap, see get_reachable_point().
@@ -33,6 +36,9 @@ const DODGE_END_SPEED := 0.35
 const PRY_SECONDS := 3.0
 ## Prying wears the tool as much as this many blows.
 const PRY_WEAR := 4.0
+## The last metre up to something slows down from here, but never to a crawl.
+const STEP_SLOW_M := 0.4
+const LEAST_STEP := 0.35
 
 @export var config: PlayerConfig
 
@@ -56,6 +62,7 @@ var _dodge_ready_in := 0.0
 var _invulnerable_left := 0.0
 var _way_in := Vector2.INF
 var _footing_left := 0.0
+var _rest_posture: StringName = &"sit"
 
 @onready var health: HealthComponent = $Health
 @onready var stamina: StaminaComponent = $Stamina
@@ -73,6 +80,7 @@ var _footing_left := 0.0
 @onready var exposure: ExposureComponent = $Exposure
 @onready var strikes: PlayerStrikes = $Strikes
 @onready var animation: PlayerAnimation = $Animation
+@onready var interaction: PlayerInteraction = $Interaction
 
 
 func _ready() -> void:
@@ -107,6 +115,11 @@ func _physics_process(delta: float) -> void:
 		_footing_left = FOOTING_SECONDS
 		update_footing()
 		_remember_way_in()
+	if interaction.is_active():
+		if get_wanted_move().is_zero_approx():
+			interaction.advance(delta)
+		else:
+			interaction.stop()
 	match state:
 		State.MOVE:
 			_process_move(delta, config.recovering_speed if _recovery_left > 0.0 else 1.0)
@@ -121,6 +134,8 @@ func _physics_process(delta: float) -> void:
 			_process_dodge(delta)
 		State.REST:
 			ground_velocity = Vector2.ZERO
+			motion.turn(deg_to_rad(config.turn_rate_deg), delta)
+			facing = Facing.from_ground(motion.heading, facing)
 			if not input.get_move().is_zero_approx():
 				sleep.wake()
 		State.DEAD:
@@ -143,7 +158,7 @@ func try_interact() -> bool:
 	if sleep.is_active():
 		sleep.wake()
 		return true
-	return state == State.MOVE and interactor.interact(self)
+	return interaction.press()
 
 
 ## Swings the weapon in hand, or punches with empty hands. `aim` is a ground direction;
@@ -160,7 +175,7 @@ func try_shove(aim := Vector2.ZERO) -> bool:
 ## the body out of the way, and costs too much to be a way of travelling.
 func try_dodge() -> bool:
 	sleep.wake()
-	if _is_too_early(try_dodge) or state != State.MOVE or _dodge_ready_in > 0.0 or not stamina.demand(config.dodge_stamina):
+	if _is_too_early(try_dodge) or not is_free() or _dodge_ready_in > 0.0 or not stamina.demand(config.dodge_stamina):
 		return false
 	var move := input.get_move()
 	_dodge_direction = -motion.heading if move.is_zero_approx() else move.normalized()
@@ -191,7 +206,7 @@ func face(direction: Vector2) -> void:
 
 ## Slower and much quieter. Running, fighting and being hit put an end to it.
 func set_crouching(value: bool) -> void:
-	if value == is_crouching or (value and state != State.MOVE):
+	if value == is_crouching or (value and not is_free()):
 		return
 	is_crouching = value
 	crouch_changed.emit(value)
@@ -204,24 +219,79 @@ func is_on_guard() -> bool:
 
 ## Works on a locked door, if there is something in hand to do it with. Quieter than blows.
 func pry(door: Door) -> bool:
-	var weapon := melee.get_weapon()
-	if weapon == null or not weapon.pries:
+	if not can_pry():
 		noticed.emit("NOTICE_BOARDED" if door.is_boarded else "NOTICE_LOCKED")
 		return false
 	return begin_task("TASK_PRY", PRY_SECONDS, func() -> void:
 		door.unlock()
 		door.set_open(true)
 		Sounds.play(&"pry", door.get_centre(), self)
-		melee.wear(PRY_WEAR), &"pry")
+		melee.wear(PRY_WEAR), &"pry", INF, &"pry")
+
+
+## Whether what is in hand is good for prying things open.
+func can_pry() -> bool:
+	var weapon := melee.get_weapon()
+	return weapon != null and weapon.pries
 
 
 ## See TaskComponent.start().
-func begin_task(name_key: String, seconds: float, work: Callable, sound := &"", sound_gap := INF) -> bool:
+func begin_task(name_key: String, seconds: float, work: Callable, sound := &"", sound_gap := INF, posture := &"work") -> bool:
 	if state != State.MOVE:
 		return false
 	item_use.cancel()
 	_guard_left = 0.0
-	return task.start(name_key, seconds, work, sound, sound_gap)
+	return task.start(name_key, seconds, work, sound, sound_gap, posture)
+
+
+# --- for PlayerInteraction ----------------------------------------------------------------------
+
+## Nothing has begun yet that has to be finished first.
+func is_free() -> bool:
+	return state == State.MOVE or state == State.INTERACT
+
+
+## Where the keys or the stick want to go. Those that were down when he turned to something
+## do not count until they are let go of.
+func get_wanted_move() -> Vector2:
+	return interaction.filter_move(input.get_move())
+
+
+func begin_interaction() -> void:
+	_guard_left = 0.0
+	_recovery_left = 0.0
+	_enter(State.INTERACT)
+
+
+func end_interaction() -> void:
+	if state == State.INTERACT:
+		_enter(State.MOVE)
+
+
+## Goes on towards something `left_m` away, as quickly as he was going.
+func step_towards(direction: Vector2, left_m: float, delta: float) -> void:
+	is_running = input.wants_run() and not is_crouching and not stamina.is_exhausted
+	var speed := (config.crouch_speed if is_crouching else config.run_speed if is_running else config.walk_speed) * get_speed_factor() * footing
+	motion.steer(direction * clampf(left_m / STEP_SLOW_M, LEAST_STEP, 1.0), speed, get_agility(), delta)
+	_go(motion.velocity, direction, delta)
+	interactor.look = direction
+
+
+## Comes to a stop and turns to `look`.
+func stand_towards(look: Vector2, delta: float) -> void:
+	is_running = false
+	motion.aim(look)
+	motion.turn(deg_to_rad(config.turn_rate_deg), delta)
+	motion.approach(Vector2.ZERO, get_agility(), delta)
+	_go(motion.velocity, Vector2.ZERO, delta)
+	interactor.look = look
+
+
+## What the body stays in while it is not going anywhere, or empty. See PlayerAnimation.
+func get_posture() -> StringName:
+	if state == State.REST:
+		return _rest_posture
+	return task.posture if task.is_busy() else interaction.posture
 
 
 func remember_note(text_key: String) -> void:
@@ -230,14 +300,18 @@ func remember_note(text_key: String) -> void:
 
 
 ## For SleepComponent, which also says when it is over.
-func lie_down() -> bool:
-	if state != State.MOVE:
+func lie_down(spot: RestSpot, is_asleep: bool) -> bool:
+	if not is_free():
 		return false
 	stop_work()
 	set_crouching(false)
 	motion.stop()
 	is_running = false
 	_guard_left = 0.0
+	var lies := is_asleep and spot.is_bed()
+	_rest_posture = &"lie" if lies else &"sit"
+	motion.aim(spot.get_rest_look(global_position, lies))
+	animation.settle(spot.get_seat(global_position, lies) - global_position, spot.lift_px if lies else 0.0)
 	_enter(State.REST)
 	return true
 
@@ -330,7 +404,7 @@ func get_speed_factor() -> float:
 
 
 func _process_move(delta: float, speed_factor: float) -> void:
-	var move := input.get_move()
+	var move := get_wanted_move()
 	is_running = input.wants_run() and not is_crouching and not stamina.is_exhausted and move.length() > 0.5 and state == State.MOVE
 	if is_running:
 		stop_work()
@@ -378,7 +452,7 @@ func _go(velocity_m: Vector2, wanted: Vector2, delta: float) -> void:
 
 func _try_strike(kind: PlayerStrikes.Kind, aim: Vector2, again: Callable) -> bool:
 	sleep.wake()
-	if _is_too_early(again) or state != State.MOVE or not strikes.begin(kind, aim, motion.heading):
+	if _is_too_early(again) or not is_free() or not strikes.begin(kind, aim, motion.heading):
 		return false
 	stop_work()
 	set_crouching(false)
@@ -424,6 +498,8 @@ func _on_stepped() -> void:
 func _enter(new_state: State) -> void:
 	state = new_state
 	_state_time = 0.0
+	if not is_free():
+		interaction.drop()
 
 
 func _on_died() -> void:

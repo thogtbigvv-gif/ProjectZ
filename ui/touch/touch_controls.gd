@@ -8,16 +8,34 @@ const ICON_PUNCH := preload("res://assets/prototype/ui/icon_punch.png")
 
 var _fingers: Dictionary[int, Vector2] = {}
 var _pinch_reference := 0.0
+var _player: Player
 
 @onready var _safe: Control = $Safe
 @onready var _attack: TouchActionButton = $Safe/Attack
 @onready var _run: TouchActionButton = $Safe/Run
 @onready var _crouch: TouchActionButton = $Safe/Crouch
+@onready var _interact: TouchActionButton = $Safe/Interact
 
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 	_fit()
+
+
+func bind(player: Player) -> void:
+	_player = player
+	set_armed(player.melee.get_weapon() != null)
+	set_crouching(player.is_crouching)
+
+
+## The hand is lit while pressing it would put an end to something, and pale as long as there
+## is nothing to use.
+func _process(_delta: float) -> void:
+	if not visible or not is_instance_valid(_player):
+		return
+	var can_stop := _player.interaction.can_stop()
+	_interact.set_lit(can_stop)
+	_interact.set_pale(not can_stop and _player.interactor.focus == null)
 
 
 ## The large button strikes with whatever there is.

@@ -5,7 +5,7 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.6.2, "The Beginning".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.6.3, "The Beginning".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, gers and garages, some of them looted before you, past zombies that hear you, search for you and
 call each other. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
@@ -73,7 +73,8 @@ To try the touch controls on a PC: `godot --path . -- --touch`
 | Attack with the weapon in hand, or punch with empty hands | Left click towards the cursor, or Space | Large button |
 | Shove | Right click, or Q | Hand button |
 | Dodge the way you are going, or back if you stand (uses stamina) | Ctrl | Button with the leaning figure |
-| Use, open a door, search | E | Pointing hand button |
+| Use, open a door, search, pick up, look through a window | E | Pointing hand button, bright when there is something to use |
+| Stop searching or looking | E again, or walk away | Pointing hand button again, or the joystick |
 | Break a door, a window or wooden furniture | Attack it with a tool in hand | Attack it with a tool in hand |
 | Sleep or wait | E at a bed, armchair, bench or the bus stop; any key gets you up | Pointing hand button; a tap gets you up |
 | Zoom | Mouse wheel, + and - | Pinch |
@@ -94,7 +95,10 @@ Click or tap an item to read about it and to use, split or drop it.
 - Under the clock stands how long it stays light or dark once that matters, beside it the temperature of the air around you.
 - **Pause** tells the rest: what every trouble does to you, why you are cold, how long your food and water will last. The bag shows it too while
   nothing is selected. Select food, and the bars show what it would bring.
-- The sign over a thing says what using it does. "Searched" and "empty" mark containers you have been to.
+- The sign over a thing says what using it does, and the thing itself brightens a little. A pale sign means not now, and trying it tells why.
+  "Searched" and "empty" mark containers you have been to.
+- **You need not stand exactly right.** Temuulen turns to the thing and takes the step or two that are missing. Walk on, and he leaves it.
+- **Look before you go out.** At a window from inside you see further into the street, from outside into the room, and he says what he sees.
 
 ## Looking after Nomin
 
@@ -158,7 +162,7 @@ For a store release, create your own keystore and keep it out of the repository,
 ## Tests
 
 ```sh
-tests/run.sh                 # everything, about 40 seconds
+tests/run.sh                 # everything, one to two minutes
 tests/run.sh zombie save     # some suites
 godot --path . tests/capture.tscn -- --out=/tmp/shots --only=shop,shove
 godot --path . --fixed-fps 60 --resolution 640x360 tests/film.tscn -- --out=/tmp/films --only=walk,axe
@@ -174,7 +178,7 @@ pictures of the survivor in motion.
 | `main/` | Starts, saves and loads a session; pause and death |
 | `core/` | Isometric maths, 8-way facing, movement body, collision layers, noise bus |
 | `audio/` | Sound events, the `Sounds` autoload, ambience |
-| `components/` | Health, stamina, hunger and thirst, body temperature, held light, item use, animation, interaction |
+| `components/` | Health, stamina, hunger and thirst, body temperature, held light, item use, animation, and what makes a thing usable (`Interactable`) |
 | `items/`, `inventory/` | What an item is, and the grids and equipment that hold them |
 | `data/` | Items, containers, loot tables, sounds, floors, weather, stoves, recipes and upgrades as `.tres` files; the story as JSON |
 | `loot/` | Containers and how they are filled |

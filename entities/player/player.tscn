@@ -28,6 +28,7 @@
 [ext_resource type="Material" path="res://fx/moonlit.tres" id="26"]
 [ext_resource type="Script" path="res://entities/player/player_strikes.gd" id="27"]
 [ext_resource type="Script" path="res://entities/player/player_animation.gd" id="28"]
+[ext_resource type="Script" path="res://entities/player/player_interaction.gd" id="29"]
 
 [sub_resource type="ConvexPolygonShape2D" id="feet"]
 points = PackedVector2Array(8.000, 0.000, 6.928, 2.000, 4.000, 3.464, 0.000, 4.000, -4.000, 3.464, -6.928, 2.000, -8.000, 0.000, -6.928, -2.000, -4.000, -3.464, -0.000, -4.000, 4.000, -3.464, 6.928, -2.000)
@@ -155,3 +156,6 @@ stamina = NodePath("../Stamina")
 [node name="Animation" type="Node" parent="." node_paths=PackedStringArray("animator")]
 script = ExtResource("28")
 animator = NodePath("../Animator")
+
+[node name="Interaction" type="Node" parent="."]
+script = ExtResource("29")

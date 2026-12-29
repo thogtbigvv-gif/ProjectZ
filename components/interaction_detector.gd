@@ -40,10 +40,10 @@ func refresh() -> void:
 	var best_score := INF
 	for area in get_overlapping_areas():
 		var candidate := area as Interactable
-		if candidate == null or not candidate.enabled:
+		if candidate == null or not candidate.enabled or not candidate.is_offered(global_position, look):
 			continue
 		var offset := Iso.to_ground(candidate.global_position - global_position)
-		var score := offset.length() - 0.6 * offset.normalized().dot(look)
+		var score := offset.length() - 0.6 * offset.normalized().dot(look) + candidate.get_reluctance()
 		if score < best_score and _is_in_view(candidate):
 			best_score = score
 			best = candidate
@@ -52,21 +52,6 @@ func refresh() -> void:
 		focus_changed.emit(focus)
 
 
-## Nothing can be reached through a wall or a closed door.
+## Nothing can be reached through a wall, a window or a closed door.
 func _is_in_view(target: Interactable) -> bool:
-	var query := PhysicsRayQueryParameters2D.create(global_position, target.global_position, CollisionLayers.SIGHT)
-	var own := target.get_parent()       # a door leaf does not hide its own handle
-	var ignored: Array[RID] = []
-	for node: Node in [own] + own.get_children():
-		if node is CollisionObject2D:
-			ignored.append((node as CollisionObject2D).get_rid())
-	query.exclude = ignored
-	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
-
-
-func interact(by: Node2D) -> bool:
-	refresh()
-	if focus == null:
-		return false
-	focus.interact(by)
-	return true
+	return Reach.is_free(self, global_position, target.get_view_point(global_position), Reach.get_bodies(target.get_parent()))

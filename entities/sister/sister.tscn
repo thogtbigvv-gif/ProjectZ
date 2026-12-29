@@ -49,6 +49,8 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("10")
 prompt_key = "ACTION_TALK_TO_HER"
+gesture = &""
+arm_m = 1.1
 label_height = 38.0
 
 [node name="Shape" type="CollisionShape2D" parent="Interactable"]

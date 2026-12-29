@@ -14,6 +14,8 @@ extends Control
 var is_down := false
 ## Shown as pressed although no finger is on it, because what it stands for is going on.
 var is_lit := false
+## There is nothing it could do just now. It can be pressed all the same.
+var is_pale := false
 
 var _finger := -1
 
@@ -58,8 +60,15 @@ func set_disabled(value: bool) -> void:
 
 
 func set_lit(value: bool) -> void:
-	is_lit = value
-	queue_redraw()
+	if value != is_lit:
+		is_lit = value
+		queue_redraw()
+
+
+func set_pale(value: bool) -> void:
+	if value != is_pale:
+		is_pale = value
+		queue_redraw()
 
 
 func _contains(point: Vector2) -> bool:
@@ -77,6 +86,6 @@ func _send(down: bool) -> void:
 
 
 func _draw() -> void:
-	var tint := Color(1, 1, 1, 0.5) if disabled else Color.WHITE
+	var tint := Color(1, 1, 1, 0.5) if disabled or (is_pale and not is_down) else Color.WHITE
 	draw_texture(pressed if is_down or is_lit else normal, Vector2.ZERO, tint)
 	draw_texture(icon, ((size - icon.get_size()) * 0.5).round(), tint)

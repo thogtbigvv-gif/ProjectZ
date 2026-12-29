@@ -11,3 +11,4 @@ columns = 6
 rows = 3
 capacity_kg = 50.0
 loot = ExtResource("2")
+is_low = true

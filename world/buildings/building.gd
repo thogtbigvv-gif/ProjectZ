@@ -33,6 +33,8 @@ const CLOSED_ALPHA := 0.45
 @export var is_closed := false
 
 var view := View.OUTSIDE
+## Somebody looks in through a window.
+var is_peeked := false
 
 var _check_left := 0.0
 var _tween: Tween
@@ -55,7 +57,7 @@ func _physics_process(delta: float) -> void:
 	_check_left = CHECK_SECONDS
 	var player := get_tree().get_first_node_in_group(&"player") as Node2D
 	if player != null:
-		set_view(view_for(player.global_position))
+		set_view(View.INSIDE if is_peeked else view_for(player.global_position))
 
 
 ## The temperature of its rooms, or null.

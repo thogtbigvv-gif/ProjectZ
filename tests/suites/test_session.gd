@@ -32,6 +32,7 @@ func test_door_opens_and_closes_with_the_keyboard() -> void:
 	put(main.player, Vector2(9.5, 10.8))
 	await seconds(0.2)
 	await tap_key(KEY_E)
+	await seconds(0.4)
 	var door := main.player.interactor.focus.get_parent() as Door
 	check(door.is_open, "E opens it")
 	key(KEY_W, true)
@@ -51,6 +52,7 @@ func test_door_opens_and_closes_with_the_keyboard() -> void:
 	await seconds(0.3)
 	check(main.player.interactor.focus.get_parent() == door, "turning round picks the front door")
 	await tap_key(KEY_E)
+	await seconds(0.6)
 	check(not door.is_open, "E closes it from the inside")
 
 
@@ -60,6 +62,7 @@ func test_door_cannot_close_on_somebody() -> void:
 	put(main.player, Vector2(9.5, 10.8))
 	await seconds(0.2)
 	await tap_key(KEY_E)
+	await seconds(0.4)
 	var door := main.player.interactor.focus.get_parent() as Door
 	put(main.player, Vector2(9.5, 10.0))
 	await seconds(0.2)
