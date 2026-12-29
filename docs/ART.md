@@ -53,11 +53,21 @@ python3 tools/art/characters.py assets/prototype/characters --pack survivor
 | hurt, hurt_back | 4 | hit from the front, from behind |
 | dodge, backstep, sidestep_l, sidestep_r | 6 | by direction |
 | death | 10 | |
+| push, pull | 5 | a door, from the side it swings away from or towards; any other handle |
+| take, low_reach | 6, 5 | picking up, standing or already crouched. In all four, frame 2 has the hand there |
+| to_look, look | 2, 4 | bent over a note or a keepsake |
+| to_search, search | 2, 8 | hands in a cupboard |
+| to_kneel, kneel, search_low | 3, 4, 8 | at the stove and beside Nomin; searching a box or something on the ground |
+| to_peer, peer | 2, 8 | close to a window |
+| to_pry, pry | 2, 8 | the crowbar in a door |
+| to_work, work | 2, 8 | building and repairing |
+| to_sit, sit; to_lie, lie | 3, 4; 3, 4 | resting. The code moves the picture onto the seat (`RestSpot`) |
 
 - **Steps:** a foot comes down in the first frame of a cycle (right) and in the middle (left). `stride` in `sheet.json` says how many metres one cycle covers. If yours covers more
   or less, change the number, or the feet will slide.
 - **Blows:** `hit` in `sheet.json` says which frame lands. The game shows it in the moment of the hit.
-- `tools/art/survivor_moves.py` holds the poses: where hips, hands and feet are. Knees and elbows follow.
+- **Gestures:** `hit` also says in which frame of a gesture the hand is there; the door moves in that moment. `to_*` leads into a pose, and backwards out of it.
+- `tools/art/survivor_moves.py` holds the poses: where hips, hands and feet are, and `survivor_hands.py` those for using things. Knees and elbows follow.
   `tests/film.tscn` films them in the game.
 
 The sister (`characters/sister/`) uses the same cells and rows. She is about 36 px tall: idle, walk, run, sit, read, draw, play, perch (on a chair), eat, sleep, hide, hug, sweep. Frames
@@ -72,14 +82,18 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 ## Tiles and props
 
 - `tiles/ground.png`, `snow_overlay.png`, `decals.png`: 64x32 cells.
+- `tiles/snow_mask.png`: white where the ground atlas and, below it, the snow overlay show snow. Footprints appear only there. `build.py tiles` writes it along with the
+  other two; **whoever paints new ground has to paint a new mask.** Godot imports it as a `BitMap`.
 - `tiles/walls.png`: the layout is in `tiles.json`.
 - `props/*.png`: `props.json` holds each anchor and footprint; `*_shadow.png` is drawn on the ground below.
+- `props/door_*_half.png`: the leaf on its way, shown for a moment between open and closed. `door_*_w_half` is seen edge-on.
 
 - `tools/art/prop_kit.py` holds the shared parts; the props themselves are in `props.py`, `props_homes.py` and `props_street.py`.
   `["id", x, y]` in `tools/bake/blueprints.gd` places one, `CONTAINERS` in `tools/bake/prop_baker.gd` makes it searchable.
 - `props/ger_*.png`: a ger consists of the closed tent (`ger_a`, `ger_b`), the far wall from inside, the near wall cut low, and the floor.
 - `fx/flame_*.png`, `embers.png`: frames side by side; the widths are in `FLAMES` in `tools/bake/art_baker.gd`.
 - `fx/snow_*.png`: tiles whose edges match. `fx/frost.png` covers the screen when the survivor freezes.
+- `fx/footprints.png`: 16x16 px cells. Columns are 16 directions clockwise from east, rows are shallow, deep and deepest. Half transparent, so that they darken whatever snow they are in.
 - `fx/light_*.png`: white with stepped alpha, the shape of a light.
 - `audio/*.wav`: `<event>_<number>.wav`. A `.tres` in `data/sounds/` lists the variants of an event.
 

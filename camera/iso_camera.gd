@@ -17,6 +17,8 @@ signal zoom_changed(value: float)
 @export var bounds_tiles := Rect2(0, 0, 0, 0)
 
 var logical_zoom := 1.0
+## Where somebody looks who stands still, in metres on the ground from where they are.
+var glance := Vector2.ZERO
 
 const JOLT_SECONDS := 0.16
 
@@ -45,7 +47,7 @@ func _physics_process(delta: float) -> void:
 	if target is IsoBody:
 		heading = (target as IsoBody).ground_velocity.limit_length(1.0)
 	_lead = _lead.lerp(Iso.to_screen(heading * look_ahead_m), 1.0 - exp(-2.5 * delta))
-	var goal := clamp_to_bounds(target.global_position + _lead)
+	var goal := clamp_to_bounds(target.global_position + _lead + Iso.to_screen(glance))
 	global_position = global_position.lerp(goal, 1.0 - exp(-follow_speed * delta))
 
 
@@ -65,6 +67,7 @@ func jolt(direction: Vector2, pixels: float) -> void:
 func snap_to_target() -> void:
 	if target != null:
 		_lead = Vector2.ZERO
+		glance = Vector2.ZERO
 		global_position = clamp_to_bounds(target.global_position)
 		reset_physics_interpolation()
 

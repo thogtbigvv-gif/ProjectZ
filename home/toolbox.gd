@@ -6,6 +6,7 @@ extends Interactable
 func _init() -> void:
 	super()
 	prompt_key = "ACTION_WORK_ON_HOUSE"
+	gesture = &"search_low"
 
 
 func interact(by: Node2D) -> void:

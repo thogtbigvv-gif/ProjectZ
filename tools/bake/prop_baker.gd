@@ -28,11 +28,14 @@ const FIRES := {
 	fire_barrel = ["fire_barrel", "flame_large", Vector3(0.0, 0.0, 0.72)],
 	home_stove = ["home_stove", "embers", Vector3(-0.22, 0.31, 0.27)],
 }
-## Where one can lie or sit down: [name, how well one sleeps, bedding in degrees, share of the wind kept off].
+## Where one can lie or sit down: [name, how well one sleeps, bedding in degrees, share of the wind
+## kept off, the seat in metres, the way one looks on it or -1, height on the screen of whoever lies
+## on it]. The pillow is at the far end of a bed.
 const REST_SPOTS := {
-	bed_x = ["REST_BED", 1.0, 7.0, 0.0], bed_y = ["REST_BED", 1.0, 7.0, 0.0], mattress = ["REST_MATTRESS", 0.8, 5.0, 0.0],
-	armchair_x = ["REST_ARMCHAIR", 0.6, 3.0, 0.0], armchair_y = ["REST_ARMCHAIR", 0.6, 3.0, 0.0],
-	bench = ["REST_BENCH", 0.0, 0.0, 0.0], bus_stop = ["REST_BUS_STOP", 0.0, 0.0, 0.7],
+	bed_x = ["REST_BED", 1.0, 7.0, 0.0, Rect2(-0.95, -0.45, 1.9, 0.9), -1, 16.0], bed_y = ["REST_BED", 1.0, 7.0, 0.0, Rect2(-0.45, -0.95, 0.9, 1.9), -1, 16.0],
+	mattress = ["REST_MATTRESS", 0.8, 5.0, 0.0, Rect2(-0.9, -0.4, 1.8, 0.8), -1, 6.0],
+	armchair_x = ["REST_ARMCHAIR", 0.6, 3.0, 0.0, Rect2(-0.2, -0.3, 0.4, 0.6), Facing.SW, 0.0], armchair_y = ["REST_ARMCHAIR", 0.6, 3.0, 0.0, Rect2(-0.3, -0.2, 0.6, 0.4), Facing.SE, 0.0],
+	bench = ["REST_BENCH", 0.0, 0.0, 0.0, Rect2(-0.65, -0.2, 1.3, 0.4), Facing.SW, 0.0], bus_stop = ["REST_BUS_STOP", 0.0, 0.0, 0.7, Rect2(-1.2, -0.5, 2.0, 0.36), Facing.SW, 0.0],
 }
 ## Wooden furniture: [toughness, firewood, planks, rags]. See Breakable.
 const BREAKABLES := {
@@ -220,6 +223,10 @@ func _rest_spot(root: Node2D, info: Array) -> void:
 	spot.quality = info[1]
 	spot.bedding = info[2]
 	spot.shelter = info[3]
+	spot.seat = info[4]
+	spot.faces = info[5]
+	spot.lift_px = info[6]
+	spot.feet_towards = Facing.SW if spot.seat.size.y > spot.seat.size.x else Facing.SE
 	BakeUtil.add(root, spot, "Rest")
 	var area := CollisionPolygon2D.new()
 	area.polygon = Iso.ground_circle(0.5)
@@ -254,6 +261,7 @@ func _container(root: Node2D, type: String, faces_x: bool, size: Vector2) -> voi
 ## Used from the front, like furniture. The flame shines by itself, day and night.
 func _fire(root: Node2D, fire: Array, depth: float) -> void:
 	var heat := HomeStove.new() if fire[0] == "home_stove" else HeatSource.new()
+	heat.gesture = &"kneel" if heat is HomeStove else &"push" if fire[0] == "fire_barrel" else &"take"
 	heat.type = load("res://data/heat/%s.tres" % fire[0]) as HeatSourceType
 	heat.position = Iso.tile_to_screen(Vector2(0, depth * 0.5 + 0.12) / Iso.TILE_SIDE_M)
 	BakeUtil.add(root, heat, "Heat")
@@ -315,7 +323,9 @@ func _mounted(prop_name: String, info: Dictionary) -> Node2D:
 	if MEMENTOS.has(prop_name):
 		var middle := Vector2(0.5 * Iso.TILE_SIDE_M, 0.35)
 		_memento(root, MEMENTOS[prop_name], middle if info.wall == "n" else Vector2(middle.y, middle.x))
-		(root.get_node(^"Memento") as Memento).label_height = 60.0
+		var memento := root.get_node(^"Memento") as Memento
+		memento.label_height = 60.0
+		memento.hangs = true
 	return root
 
 
@@ -337,6 +347,12 @@ func _door(style: String, axis: String, props: Dictionary) -> Node2D:
 			-0.5 if north else 0.5, Vector2(5.6, 26.4) if north else Vector2(-47.2, -26.4), 5.6 if north else 26.4)
 	open.visible = false
 	BakeUtil.add(root, open, "Open")
+	# On its way it lies straight across the screen on one axis and points straight up on the other.
+	var half_name := "door_%s_%s_half" % [style, axis]
+	var half := _sliced(_texture(half_name), BakeUtil.vec(props[half_name].origin), 0.0,
+			Vector2(5.6, 34.0) if north else Vector2(-29.0, -24.0), 2.8 if north else 8.0)
+	half.visible = false
+	BakeUtil.add(root, half, "Half")
 	var damaged_name := "door_%s_%s_damaged" % [style, axis]
 	var damaged := _sliced(_texture(damaged_name), BakeUtil.vec(props[damaged_name].origin),
 			0.5 if north else -0.5, Vector2(0, 32) if north else Vector2(-32, 0), 0.0)
@@ -362,9 +378,8 @@ func _door(style: String, axis: String, props: Dictionary) -> Node2D:
 	var b := from.lerp(to, 0.87)
 	shape.polygon = PackedVector2Array([a, b, b + back, a + back])
 	BakeUtil.add(leaf, shape, "Shape")
-	var interactable := Interactable.new()
+	var interactable := DoorHandle.new()
 	interactable.position = from.lerp(to, 0.5)
-	interactable.prompt_key = "ACTION_OPEN_DOOR"
 	BakeUtil.add(root, interactable, "Interactable")
 	var area := CollisionPolygon2D.new()
 	area.polygon = Iso.ground_circle(0.45)

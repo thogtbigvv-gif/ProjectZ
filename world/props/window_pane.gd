@@ -36,6 +36,11 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_to_group(&"windows")
+	var building := get_parent().get_parent() as Building
+	if building != null:
+		var view := WindowView.create(self, building)
+		view.position = _middle()
+		add_child(view)
 
 
 ## Any blow is enough for glass. `source` is who made the noise.

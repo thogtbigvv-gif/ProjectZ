@@ -11,3 +11,11 @@ extends Resource
 @export var capacity_kg := 40.0
 ## Null for containers that start empty, such as things lying on the ground.
 @export var loot: LootTable
+
+@export_group("Hands")
+## Seconds until somebody who does not know it yet has seen all of it.
+@export var search_seconds := 0.9
+## One has to get down on a knee.
+@export var is_low := false
+## Has doors, drawers or a lid on one side. Otherwise one can get at it from all around.
+@export var has_front := true

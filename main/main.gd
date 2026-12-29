@@ -191,8 +191,7 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	note_panel.bind(player)
 	for panel in _get_panels():
 		panel.bind(player)
-	touch_controls.set_armed(player.melee.get_weapon() != null)
-	touch_controls.set_crouching(player.is_crouching)
+	touch_controls.bind(player)
 	($Autosave as Timer).start()
 	set_paused(false)
 
@@ -283,6 +282,11 @@ func _make_room() -> void:
 	hud.hold_prompt(is_busy or not _is_playing())
 
 
+## Something to read or to sort is open. As long as it is, the survivor stays bent over it.
+func _is_reading() -> bool:
+	return inventory_screen.visible or note_panel.visible or _get_panels().any(func(panel: WorldPanel) -> bool: return panel.is_open())
+
+
 ## Touch UI on phones, or on a PC with `-- --touch` for testing.
 func _wants_touch() -> bool:
 	return OS.has_feature("mobile") or "--touch" in OS.get_cmdline_user_args() \
@@ -294,10 +298,12 @@ func _spawn_player() -> void:
 	player.position = district.player_start.position
 	player.died.connect(_on_player_died.bind(player))
 	player.container_opened.connect(inventory_screen.open_container)
+	player.spoke.connect(func(text: String) -> void: speech.say(player, text))
 	player.note_opened.connect(func(_note: Note) -> void: _close_panels())
 	player.cooked.connect(func(recipe: Recipe) -> void:
 		notices.show_toast(tr("NOTICE_COOKED") % tr(ItemDatabase.get_item(recipe.makes).name_key)))
 	district.sorted.add_child(player)
+	player.interaction.is_reading = _is_reading
 	player.task.ended.connect(func(_is_completed: bool) -> void: _let_her_go.call_deferred())
 	player.needs.rate = SandboxSettings.active.needs_rate
 	player.rest.rate = SandboxSettings.active.needs_rate

@@ -11,6 +11,11 @@ var has_catch := false
 var _hours := -1.0
 
 
+func _init() -> void:
+	super()
+	gesture = &"take"
+
+
 func _ready() -> void:
 	add_to_group(&"snares")
 	var clock := GameClock.find(self)
@@ -21,7 +26,7 @@ func _ready() -> void:
 
 
 func get_action() -> String:
-	return tr("ACTION_TAKE_HARE" if has_catch else "ACTION_LOOK_AT")
+	return tr("ACTION_TAKE_HARE") if has_catch else ""
 
 
 func get_subject() -> String:

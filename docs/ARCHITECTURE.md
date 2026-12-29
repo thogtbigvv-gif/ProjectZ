@@ -29,9 +29,10 @@ flicker between two directions.
 ### The survivor
 
 ```
-PlayerInput ──> Player (what is going on: MOVE, ATTACK, SHOVE, DODGE, HURT, REST, DEAD)
+PlayerInput ──> Player (what is going on: MOVE, ATTACK, SHOVE, DODGE, HURT, REST, DEAD, INTERACT)
                   ├─> PlayerMotion     velocity and heading: weight, turning, braking
                   ├─> PlayerStrikes    one blow at a time: wind-up, landing, way back
+                  ├─> PlayerInteraction  from the key to the hand on the thing, see below
                   └─> PlayerAnimation  which drawing fits all that, every physics frame
 ```
 
@@ -45,6 +46,31 @@ PlayerInput ──> Player (what is going on: MOVE, ATTACK, SHOVE, DODGE, HURT, 
 - **Blending** of pixel art happens in the drawings: poses mixed between standing and crouching, and between a raised and a lowered guard, and four gaits that share
   one step. The code picks among them by two numbers, `_low` and `_guard`.
 - Crouching makes slower and quieter. It does not change what zombies see: that is `ExposureComponent`, and zombies were not to change in 0.6.1.
+
+### Using things
+
+```
+InteractionDetector ─ which thing? ──> PlayerInteraction ──> Interactable.interact()
+   Interactable: is_offered()            GO     the step or two that are missing, and the turn
+                                         REACH  the gesture, until the hand is there
+                                         STAY   searching, looking: until done, or let go of
+```
+
+- **The thing says how it wants to be used, the body does it.** An `Interactable` has a `gesture` (or none), an arm's length, a point to hold and a place to stand.
+  `PlayerInteraction` knows no doors, cupboards or stoves. `interacted` is still what a thing listens to; it now comes when the hand is there and not with the key.
+- **Nobody walks without need.** Within an arm's length he only turns. Otherwise he goes straight there with the ordinary movement (weight, collisions, steps), 3.6 m at most;
+  when something is in the way he gives up and says so. A new movement key ends it at any time; keys that were already down when E was pressed do not.
+- **Short gestures finish, long ones do not hold anybody.** Pushing a door takes a fifth of a second and cannot be half done. Searching and looking end with a step, a blow, a shove, a dodge or a wound.
+- `get_action()` empty: there is nothing to do here, so nothing is offered. `get_refusal()`: there would be, but not now. The sign is pale, and trying tells why.
+- Two things close together: the one in front and nearer wins; `reluctance` lets a window stand back behind the cupboard below it, and what hangs above a chest (`Memento.hangs`) come first
+  while there is something to think about it.
+- **`Reach`** decides whether an arm gets there: not through walls and closed doors, and not through windows, which let only the eye through. Furniture in between is leaned over.
+- **`DoorHandle`** knows the sides of a door: push or pull, whether the bolt is within reach, and where to stand so as not to be in the way of the leaf. Whether a door is open changes in one instant,
+  as before; the half open picture is only a picture for 0.12 seconds.
+- **`WindowView`** is added by every whole `WindowPane`. Looking out leans the camera to the other side (`IsoCamera.glance()`), looking in opens the building to the eye (`Building.is_peeked`).
+  What he says about it comes from the zombies that are really there and in sight, the snow and the dark. It changes nothing for zombies.
+- **Searching** costs time once: `LootContainerType.search_seconds` runs through `TaskComponent`, and the contents are filled at the end, by the rules of loot. Stopped half way, nothing is filled and nothing lost.
+  `LoosePile` puts a single thing that fits straight into the bag; a heap or a full bag opens the list.
 
 ## Input
 
@@ -122,6 +148,20 @@ Sounds.play(id, where, source) ──┬─> a free voice, if the player can hea
 - `ExposureComponent` answers how well the survivor can be seen: light, and falling snow. Zombies multiply their range with it.
 - `Weather` decides the next spell from the world seed and its number. Its values glide; use `weather.wind`, not `weather.type.wind`.
   In a storm `NoiseBus.carry` shrinks the radius of every noise.
+
+### Footprints
+
+`Footprints` (`world/footprints/`) is one `MultiMeshInstance2D` under the last ground layer of a district: one node, one draw call, 512 places in a ring. The newest takes the
+place of the oldest, and the last 48 thin out before that, so a trail never ends in a cut.
+
+- `Player` calls `tread()` when a foot comes down (`PlayerAnimation.stepped`), with the position and the velocity after collisions. Whoever stands, turns, strikes or pushes against a wall
+  takes no steps and leaves nothing.
+- `District.is_snow_at()` looks at the very pixel, in `tiles/snow_mask.png`. The floor type is not exact enough: a trampled yard counts as snow, and half of it is dirt.
+  Middle, toes and heel must all be on snow and outside of buildings.
+- `FloorType.print_depth` makes them one step deeper in drifts, running one more.
+- **They wear away on `GameClock.ticked`,** at a rate that `Weather.snowfall` and `Weather.wind` raise: 90 game minutes in calm weather, about 19 in snowfall, 6 in a storm. Between ticks nothing is
+  calculated, and hours that pass in one frame are drawn once.
+- They are not saved, and end with the district.
 
 ## Winter
 
@@ -260,11 +300,14 @@ hammers on the closed door in its way, for 25 seconds at most.
 
 - Each state is a small object in `entities/zombie/states/`.
 - `ZombiePerception` holds what the zombie *believes*: a cone of vision with line of sight,
-  awareness that builds up faster at close range, and the last place it saw or heard something.
+  awareness that builds up faster at close range, and the last place it saw or heard something or found a footprint.
 - Hearing goes through the `NoiseBus` autoload. Walls and closed doors muffle a noise. The further away it was, the less exactly
   they know where it came from.
 - **Search** has three steps: the last place it knows, then the direction in which the prey disappeared, then ever wider circles. It looks
   left and right at every stop.
+- **Footprints are a clue, not a scent.** A calm zombie outdoors glances at the ground every 3 seconds, and one glance in three means something to it. If there is a *fresh* footprint in view within
+  2.5 m (less in the dark), that is its lead and the way it points is the heading; the rest is the ordinary search. It is never sure of its prey because of it, so it breaks no doors, and
+  for a minute after it ignores footprints. The numbers are in `ZombieConfig`, what counts as fresh in `Footprints.FRESH`: about 22 game minutes in calm weather, one or two in a storm.
 - **Together:** the growl at the sight of prey sends neighbours within 6 m to the same place. They pass it on only when they see
   the prey themselves. Sociable ones trail after a neighbour, up to four of them.
 - **Areas move:** a third are wanderers whose `home` moves along when they roam, and everybody stays closer to where they last searched.
@@ -339,8 +382,8 @@ Player components ──> Condition (reads, puts into levels and words) ──> 
 - **Colours mean something:** bone grey is fine, amber soon a problem, red a problem, pale blue cold. A colour never appears without a word or a number.
 - `NeedGauges` is the block of bars in the HUD and in the bag. `StatBar` also shows what was just lost or gained, what is out of reach
   (tiredness limits stamina) and what an item would bring.
-- `Interactable` answers three questions for the prompt: `get_action()` (what happens now, empty if nothing does), `get_subject()` (what it is), `is_spent()`
-  (nothing left to find).
+- `Interactable` answers the questions of the prompt: `get_action()` (what happens now, empty if nothing does), `get_subject()` (what it is), `is_spent()`
+  (nothing left to find) and `get_refusal()` (why not now). The button on the phone is bright or pale by the same answers.
 - `Notices` stacks up to three messages, never the same twice; one at a time and at the top while the bag or a panel needs the space.
 - `WorldPanel` is a panel about something in the world (bed, stove, bench, sister, conversation): the world goes on, and walking away or being hit closes it.
   What stands behind an open panel in the HUD gives way (`HUD.covers`), so that no half words stick out.
@@ -370,12 +413,12 @@ Re-baking **overwrites** the baked scenes. Before editing one by hand, move it o
 | --- | --- |
 | An item | New `ItemDefinition` `.tres` in `data/items/`, an icon of 32 px per cell, two rows in `locale/items.csv`, its ID in `tests/data/item_ids.txt`, and a place in a loot table |
 | A weapon | An item with `WeaponProperties`. `look` chooses one of the pictures in the hand, `stance` and `blow` how it is held and used (the actions drawn for that look are in `tools/art/survivor_moves.py`) |
-| A movement of the survivor | A pose or cycle in `MOVES` in `tools/art/survivor_moves.py`, re-run the art and the bake, then name it in `PlayerAnimation` |
+| A movement of the survivor | A pose or cycle in `MOVES` in `tools/art/survivor_moves.py`, re-run the art and the bake, then name it in `PlayerAnimation`; a gesture of the hands goes into `survivor_hands.py` and is named by the `Interactable` |
 | A container | New `LootContainerType` and `LootTable` in `data/`, then list the prop in `CONTAINERS` in `tools/bake/prop_baker.gd` |
 | A sandbox setting | A property in `SandboxSettings`, also in `to_dict` and `from_dict`, and a row in `CHOICES` |
 | Something that is saved | An `entity_id`, `save_state()` and `load_state()`, and a group for `SessionState` |
 | A zombie type | New `ZombieConfig` `.tres`, then set it on a `SpawnPoint` |
-| Something usable | Add an `Interactable` child, connect `interacted` |
+| Something usable | Add an `Interactable` child, choose its `gesture` and `arm_m`, connect `interacted`. If it takes a while, override `get_work_seconds()` |
 | Something breakable | Add a `HealthComponent` |
 | A sound | New `SoundEvent` `.tres` in `data/sounds/`, then `Sounds.play(id, position, self)`. Zombies hear it if `noise_m` is above 0 |
 | Warm clothes | `insulation` in the item's `WearableProperties` |

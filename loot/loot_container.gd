@@ -4,6 +4,11 @@ extends Interactable
 ## are decided when it is opened for the first time, from the world seed and its ID,
 ## so an untouched container costs nothing and need not be saved.
 
+enum Room { UNKNOWN, FREE, WALL }
+
+## So far to the side of the middle one still gets at everything.
+const FRONT_HALF_M := 0.5
+
 @export var type: LootContainerType
 ## What is in this one, if the place it stands in matters more than what kind it is: a
 ## kitchen in a looted flat, the drinks shelf of a shop. Null for the usual contents.
@@ -15,22 +20,26 @@ extends Interactable
 var is_familiar := false
 
 var _grid: InventoryGrid
+var _room_in_front := Room.UNKNOWN
 
 
 func _ready() -> void:
 	add_to_group(&"containers")
 
 
+## Whoever searched it has heard it open already.
 func interact(by: Node2D) -> void:
+	var is_searched := get_work_seconds() > 0.0
 	super(by)
 	if enabled and by is Player:
-		Sounds.play(type.open_sound, global_position, by)
+		if not is_searched:
+			Sounds.play(type.open_sound, global_position, by)
 		(by as Player).container_opened.emit(self)
 
 
 ## One searches what is new and opens what one knows.
 func get_action() -> String:
-	return tr("ACTION_OPEN" if is_opened() else "ACTION_SEARCH")
+	return tr("ACTION_OPEN" if is_opened() or is_familiar else "ACTION_SEARCH")
 
 
 func get_subject() -> String:
@@ -38,6 +47,68 @@ func get_subject() -> String:
 	if is_familiar and not is_spent():
 		return title
 	return "%s (%s)" % [title, tr("CONTAINER_EMPTY" if is_spent() else "CONTAINER_SEARCHED")] if is_opened() else title
+
+
+func get_gesture(_from: Vector2) -> StringName:
+	return &"search_low" if type.is_low else &"search"
+
+
+## Only the first time. What is in it is decided when that is over, see get_grid(): somebody who
+## gives up halfway has seen nothing, and nothing is rolled twice.
+func get_work_seconds() -> float:
+	return 0.0 if is_opened() or is_familiar else type.search_seconds
+
+
+func get_work_key() -> String:
+	return "TASK_SEARCH"
+
+
+func get_work_sound() -> StringName:
+	return type.open_sound
+
+
+## The thing itself, since the point before its doors may be in a wall.
+func get_view_point(from: Vector2) -> Vector2:
+	var prop := get_parent() as Prop
+	return prop.get_nearest_edge(from) if prop != null else global_position
+
+
+## The middle of its doors, or whatever is nearest.
+func get_handle(from: Vector2) -> Vector2:
+	return global_position if _get_front() != Vector2.ZERO else get_view_point(from)
+
+
+## With a front, one has to stand before it and not beside or behind it.
+func is_within_arm(from: Vector2) -> bool:
+	var front := _get_front()
+	if front == Vector2.ZERO:
+		return super(from)
+	var offset := Iso.to_ground(from - global_position)
+	var ahead := offset.dot(front)
+	return ahead > -0.1 and ahead < arm_m and absf(offset.dot(front.orthogonal())) < FRONT_HALF_M
+
+
+func get_stand(from: Vector2) -> Vector2:
+	var front := _get_front()
+	return global_position + Iso.to_screen(front * arm_m * 0.45) if front != Vector2.ZERO else super(from)
+
+
+func get_look_point(from: Vector2) -> Vector2:
+	var front := _get_front()
+	return from - Iso.to_screen(front) if front != Vector2.ZERO else super(from)
+
+
+## Ground direction in which its doors open, or zero. The handle sits in front of them. One that
+## stands with its doors to the wall is used from wherever one gets at it.
+func _get_front() -> Vector2:
+	var prop := get_parent() as Prop
+	if prop == null or not type.has_front:
+		return Vector2.ZERO
+	var front := Iso.direction(prop.global_position, global_position)
+	if _room_in_front == Room.UNKNOWN:
+		var stand := global_position + Iso.to_screen(front * arm_m * 0.45)
+		_room_in_front = Room.FREE if Reach.is_free(self, prop.global_position, stand, Reach.get_bodies(prop)) else Room.WALL
+	return front if _room_in_front == Room.FREE else Vector2.ZERO
 
 
 func is_spent() -> bool:

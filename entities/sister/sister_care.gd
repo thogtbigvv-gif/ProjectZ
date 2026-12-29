@@ -36,7 +36,7 @@ func comfort() -> bool:
 		sister.needs.cheer(5.0 * share)
 		sister.needs.trust((2.5 if was_afraid else 1.0) * share)
 		sister.remember_moment(&"comfort")
-		story.tell(&"comfort" if was_afraid else &"comfort_calm", "SPEAKER_HER")) and _hug()
+		story.tell(&"comfort" if was_afraid else &"comfort_calm", "SPEAKER_HER"), &"", INF, &"kneel") and _hug()
 
 
 func sit_together() -> bool:
@@ -49,7 +49,7 @@ func sit_together() -> bool:
 			sister.needs.warmth = minf(sister.needs.warmth + 6.0, SisterNeeds.MAXIMUM)
 			player.rest.set_value(minf(player.rest.value + 1.5, RestComponent.MAXIMUM))
 			sister.remember_moment(&"together")
-			story.tell(&"together", "SPEAKER_HER")):
+			story.tell(&"together", "SPEAKER_HER"), &"", INF, &"kneel"):
 		return false
 	if sister.get_pose() == &"idle":
 		sister.look_at_brother()
@@ -81,7 +81,7 @@ func tuck_in() -> bool:
 		sister.needs.fear = maxf(sister.needs.fear - 25.0, 0.0)
 		sister.needs.trust(1.5 * share)
 		sister.remember_moment(&"tuck_in")
-		player.noticed.emit("NOTICE_TUCKED_IN"))
+		player.noticed.emit("NOTICE_TUCKED_IN"), &"", INF, &"kneel")
 
 
 ## Food, medicine and presents that are there, in the bag or in the cupboards.

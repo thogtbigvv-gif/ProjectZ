@@ -150,7 +150,7 @@ func wake(reason := "") -> void:
 
 
 func _start(new_mode: Mode, at: RestSpot, minutes: float) -> bool:
-	if mode != Mode.NONE or GameClock.find(self) == null or not _player.lie_down():
+	if mode != Mode.NONE or GameClock.find(self) == null or not _player.lie_down(at, new_mode == Mode.SLEEP):
 		return false
 	mode = new_mode
 	spot = at

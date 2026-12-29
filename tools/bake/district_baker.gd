@@ -77,6 +77,7 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 	await tree.physics_frame
 	nav.navigation_polygon = _bake_navigation(root, size)
 	tree.root.remove_child(root)
+	BakeUtil.add(root.get_node(^"Decals"), Footprints.new(), "Footprints")
 	# Saved without playing: _ready() may have switched states meanwhile.
 	var ok := BakeUtil.save_scene(root, DISTRICT)
 	root.free()

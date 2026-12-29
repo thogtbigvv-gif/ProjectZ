@@ -67,6 +67,17 @@ func is_free(rect: Rect2i, ignored: ItemStack = null) -> bool:
 	return true
 
 
+## Whether add() would take all of `stack`.
+func has_room_for(stack: ItemStack) -> bool:
+	if units_that_fit_by_weight(stack.item) < stack.count:
+		return false
+	var left := stack.count
+	for other in stacks:
+		if other.can_merge(stack):
+			left -= other.item.max_stack - other.count
+	return left <= 0 or _find_spot(stack.item).z >= 0
+
+
 ## What dropping `stack` on `cell` would do: how many units would be taken.
 func units_accepted(stack: ItemStack, cell: Vector2i, rotated: bool) -> int:
 	var by_weight := stack.count if stack in stacks else units_that_fit_by_weight(stack.item)

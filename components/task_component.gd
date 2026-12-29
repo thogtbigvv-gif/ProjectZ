@@ -1,6 +1,6 @@
 class_name TaskComponent
 extends Node
-## Work with both hands that takes a moment: prying open a door, breaking up a chair.
+## Work with both hands that takes a moment: searching a cupboard, prying open a door.
 ## Whoever starts it says what happens at the end. Walking away interrupts it.
 
 signal started(name_key: String)
@@ -11,6 +11,8 @@ const LEAVE_M := 0.45
 
 ## 0..1 while something is being done.
 var progress := 0.0
+## What the body looks like meanwhile, see PlayerAnimation.
+var posture: StringName = &""
 
 var _is_busy := false
 var _seconds := 0.0
@@ -28,10 +30,11 @@ func is_busy() -> bool:
 
 
 ## Calls `work` after `seconds`. `sound` is heard at once and then every `sound_gap` seconds.
-func start(name_key: String, seconds: float, work: Callable, sound := &"", sound_gap := INF) -> bool:
+func start(name_key: String, seconds: float, work: Callable, sound := &"", sound_gap := INF, new_posture := &"work") -> bool:
 	if _is_busy:
 		return false
 	_is_busy = true
+	posture = new_posture
 	_seconds = seconds
 	_work = work
 	_begun_at = _body.global_position

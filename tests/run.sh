@@ -5,15 +5,15 @@ set -u
 cd "$(dirname "$0")/.."
 godot="${GODOT:-godot}"
 suites=("$@")
-[ ${#suites[@]} -eq 0 ] && suites=(project iso items inventory player moves camera zombie combat rest furniture touch inventory_screen loot district condition sound day_night winter save session sister home story performance)
+[ ${#suites[@]} -eq 0 ] && suites=(project iso items inventory player moves footprints camera zombie combat rest furniture touch inventory_screen loot interaction district condition sound day_night winter save session sister home story performance)
 limit="${LIMIT:-150}"                                # seconds; a suite that hangs has failed
 logs="$(mktemp -d)"
 "$godot" --headless --path . --import >"$logs/import" 2>&1
-for suite in "${suites[@]}"; do
-	[ "$suite" = performance ] && continue          # timed alone, below
-	timeout "$limit" "$godot" --headless --fixed-fps 60 --path . tests/run_tests.tscn -- "$suite" >"$logs/$suite" 2>&1 &
-done
-wait
+run() { timeout "$limit" "$godot" --headless --fixed-fps 60 --path . tests/run_tests.tscn -- "$1" >"$logs/$1" 2>&1; }
+export -f run
+export limit godot logs
+# As many side by side as there are cores. Performance is timed alone, below.
+printf '%s\n' "${suites[@]}" | grep -vx performance | xargs -P "$(nproc)" -I{} bash -c 'run {}'
 for suite in "${suites[@]}"; do
 	[ "$suite" = performance ] && "$godot" --headless --fixed-fps 60 --path . tests/run_tests.tscn -- performance >"$logs/performance" 2>&1
 done

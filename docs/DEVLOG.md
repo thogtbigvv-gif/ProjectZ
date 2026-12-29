@@ -1,5 +1,116 @@
 # Development log
 
+## 2026-12-29 · Using things
+
+Version 0.6.3. Whatever the survivor uses, he now uses with his hands: he turns to it, takes the step that is missing, reaches out, and it happens when the hand is there.
+
+![Using things](screenshots/interaction.png)
+
+### What was there already
+
+- `Interactable` and `InteractionDetector` knew what was in reach and what E would do. Pressing it worked at once, from 1.5 metres away and with his back to it.
+- `TaskComponent` did everything that takes a while, with progress, a sound and an end when he moves or is hurt.
+- 37 movements, none of them for the hands.
+
+All three stayed. Between the key and `Interactable.interact()` there is now one component, `PlayerInteraction`.
+
+### What is new
+
+- **Doors:** pushed or pulled depending on the side, unbolted, pried. The leaf swings when the hand arrives, he steps out of its way, and somebody in the doorway keeps it from closing.
+- **Cupboards** are searched the first time (0.6 to 1.4 seconds) and only opened later. Letting go half way loses nothing. At home nothing is searched: he knows what is in his own cupboards.
+- **Single things on the ground** are picked up straight into the bag, standing or crouched. A heap, or something that does not fit, opens the list as before.
+- **Windows:** from inside one sees further into the street, from outside into the room, and he says in one line what there is: nobody, one, several, one close by, or nothing but snow or night.
+- **Resting:** he sits on benches and armchairs and lies on beds.
+- **The sign** fades in, says "Stop" while he is busy, is pale when something cannot be used now, and tells why when one tries. The thing itself brightens. The button on the phone follows.
+
+### Decisions
+
+- **Short gestures finish, long ones let go.** Opening a door on the way through costs 0.2 seconds, measured against an open one. Searching and looking end with the first step.
+- **He steps closer with the ordinary movement,** not with a movement of its own: collisions, weight and footprints are right without anybody thinking of them. At most 3.6 metres, 2.6 seconds, and never when he is near enough.
+- **A door is open or closed, nothing between.** The half open leaf is a picture for 0.12 seconds. Collisions, noise, warmth and saves know nothing about it.
+- **Windows inform, they do not help to hide or to shoot.** The view is the camera and the building opening to the eye. No action was added to things that are only there to be seen.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Cupboards could be emptied from the street, through the window | What is out of reach was decided by what blocks *sight* (since the first district) | `Reach` counts a wall as a wall, with or without a window |
+| A chest could only be used from outside | It stands with its doors to the wall. The old gap hid it, and the test stood outside as well | Used from wherever one gets at it; tests stand on the side of the thing |
+| Nobody could look at the family photographs (since 0.6.0) | They hang above a chest that is always nearer | They come first while there is something new to think about them |
+| Walking on right after E left the door closed | A new key cancelled the gesture | Short gestures finish |
+| The footprint test of 0.6.2 failed in two runs out of five | It also measured how far a zombie wanders *after* the trail, and that may be round a house | Only the trail is measured |
+
+### Testing
+
+All 27 suites pass on Godot 4.8 and on 4.7.2, about 56,100 checks on each. New is `interaction`: everything usable in the district, used once from its own side of the wall; every door from both sides; every window
+from both sides, whole and broken, with nothing taken through it; no step without need; turning, stepping closer, something in the way; ending it by walking, a blow, a shove, a dodge, a wound; keys held down; which movement is
+shown for what; searching once; doors with an impatient finger, somebody in the doorway, straight through; signs and the button on the phone; every text in both languages.
+
+**By eye.** Films of opening, walking through and closing, searching, looking out and in, picking up standing and crouched, prying, tending the stove, sleeping and sitting, and pictures of the whole screen with keyboard and with touch controls.
+
+**Performance.** With 200 zombies: 2.4 ms per frame calm, 3.1 ms all hunting. Measured one after the other on the same machine, 0.6.2 and this version differ by less than two runs of the same one do.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 9) were exported. The game data of both was started on Linux: he walked, the game was closed and started again, and everything was where it had been.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. Whether reaching for things feels right under a thumb is for somebody holding one to say. The Mongolian lines need a native speaker.
+
+
+## 2026-12-29 · Footprints
+
+Version 0.6.2, a small one. The survivor leaves footprints in the snow, and zombies can make a little of them. Nothing else changed.
+
+![Footprints](screenshots/footprints.png)
+
+### What was there already
+
+- **Steps:** since 0.6.1 `PlayerAnimation` says when a foot comes down, by the ground covered. Somebody standing takes no steps, so there was nothing to prevent.
+- **Ground:** `District.get_ground()` names the floor for a quarter of a tile. Good enough for the sound of a step, not for a picture on the ground.
+- **Weather:** `Weather.snowfall` and `Weather.wind` glide from one spell to the next, `GameClock.ticked` carries everything slow, and sleeping runs through it as well.
+- **Zombies:** a search begins with a lead and a heading. A footprint is exactly that.
+
+### What is new
+
+- **Footprints** in 16 directions, laid out in metres and projected like the tiles. A run leaves deeper and longer ones with a little snow thrown up at the toe, and in drifts everybody sinks in further.
+- **They wear away:** 90 game minutes in calm weather (under four minutes at the default length of a day), 19 in snowfall, 6 in a storm.
+- **Zombies** that have nothing better to do may notice a fresh one within 2.5 metres, go there, follow the way it points for a few metres and look around. That is all.
+
+### Decisions
+
+- **The pixel decides, not the floor type.** A mask made together with the tiles knows where snow is to be seen. In a trampled yard footprints stop at the bare spots, and at the kerb they stop at the ragged edge.
+- **One node for all of them.** A `MultiMesh` needs one change per step. Single sprites would have been hundreds of nodes, and drawing them by script would have repeated all of them with every step.
+- **Game time, not seconds.** Whoever sleeps through a storm wakes up to untouched snow.
+- **A clue, not a scent.** Chance, a short reach, only fresh ones, one lead, then a minute without interest. Zombies that hold a trail would make every way home a mistake.
+- **Not saved.** They are gone within minutes anyway, and the save format stays as it is.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| A quarter of the places in solid snow were "not snow" | A point exactly on the edge of a tile belongs to a pixel whose middle is in the next tile | Ask for the middle of the pixel |
+| The footprint was a hand's breadth behind the boot | The step was placed where the heel lands | Moved forward until films of the feet matched |
+| Baking the district would have saved 512 footprints into it | `_ready()` runs while the navigation is baked | The node is added after that |
+
+### Testing
+
+All 26 suites pass on Godot 4.8 and on 4.7.2, about 53,900 checks on each. New is `footprints`: all eight directions, left and right in turn, running against walking, drifts, standing, striking, pushing
+against a wall, sneaking, indoors, asphalt, 6,000 random steps all over the map, the mask against the pictures, fading in four kinds of weather, a night, the limit, a new game, and what zombies notice and
+what not.
+
+**By eye.** Films of the feet towards the east, north and west, walking and running; pictures by day, at night, in a storm, in a drift, in a trampled yard and of 512 footprints in all 16 directions. That last one also in
+OpenGL ES 3.2, the mode phones use, drawn by a program and not by a phone.
+
+**Performance.** 512 footprints on the screen are one draw call more (262 instead of 261). A step costs 0.03 ms, the fading 0.2 ms once per half game minute, a glance of a zombie 0.1 ms at worst. With 200 zombies
+and a full trail: 2.3 ms per frame calm, 2.9 ms all hunting, the same as in 0.6.1.
+
+**Balance.** The same four-minute walk through eight worlds, with and without zombies reading footprints: about one search in 24 began with a footprint, and the time zombies spent hunting did not go up.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key) were exported. The game data of both was started on Linux: he walked, the game was closed and started again, and everything
+was where it had been; footprints were drawn from the packed files of both.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone, so the frame rate there is not known. Whether the footprints are strong enough on a small bright screen is for somebody
+holding one to say.
+
+
 ## 2026-12-28 · A body for the survivor
 
 Version 0.6.1. Only the survivor changed: how the body moves, what is drawn of it, and how it fights. No new places, items, enemies or story, and nothing about zombies, Nomin,

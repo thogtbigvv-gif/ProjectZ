@@ -8,3 +8,4 @@ id = &"deep_snow"
 step_sound = &"step_snow"
 noise_factor = 0.8
 speed_factor = 0.62
+print_depth = 1

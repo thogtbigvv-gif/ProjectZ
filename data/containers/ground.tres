@@ -10,3 +10,6 @@ open_sound = &"rustle"
 columns = 6
 rows = 6
 capacity_kg = 1000.0
+search_seconds = 0.0
+is_low = true
+has_front = false

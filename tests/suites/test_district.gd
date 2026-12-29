@@ -51,13 +51,16 @@ func test_a_locked_door_needs_a_tool() -> void:
 	var main := await _at_the_stockroom()
 	var door := _door("corner_shop@27.00,10.00/door@2.00,2.00")
 	check(door.is_locked and not door.is_open, "locked")
-	check(main.player.try_interact(), "tried")
+	check(await use(main.player), "tried")
 	check(not door.is_open and not main.player.task.is_busy(), "bare hands do not open it")
 	check(main.notices.get_toast() == tr("NOTICE_LOCKED"), "says why: " + main.notices.get_toast())
 	check(main.player.interactor.focus.get_prompt() == tr("ACTION_LOCKED_DOOR"), "from now on it is known to be locked")
+	check(not main.player.interactor.focus.is_possible(), "and that bare hands are no use")
 	_wield(main.player, &"hammer")
-	main.player.try_interact()
+	await use(main.player)
 	check(not main.player.task.is_busy(), "a hammer is no crowbar")
+	_wield(main.player, &"crowbar")
+	check(main.player.interactor.focus.get_prompt() == tr("ACTION_PRY_DOOR"), "a crowbar is one")
 
 
 func test_prying() -> void:
@@ -67,7 +70,7 @@ func test_prying() -> void:
 	var crowbar := _wield(player, &"crowbar")
 	var before := crowbar.durability
 	_noises.clear()
-	player.try_interact()
+	await use(player)
 	check(player.task.is_busy(), "at work")
 	await seconds(1.0)
 	check(main.notices.get_node(^"%Progress").visible, "progress is shown")
@@ -76,7 +79,7 @@ func test_prying() -> void:
 	check(door.is_open and not door.is_locked and not player.task.is_busy(), "open")
 	check(crowbar.durability == before - Player.PRY_WEAR, "that wears the crowbar")
 	check(_noises.max() < SoundBank.get_event(&"door_hit_wood").noise_m, "quieter than a single blow: %s" % [_noises])
-	player.try_interact()
+	await use(player)
 	check(not door.is_open, "from now on a door like any other")
 
 
@@ -179,7 +182,7 @@ func test_every_note_can_be_read() -> void:
 		put(main.player, Iso.screen_to_tile(NavigationServer2D.map_get_closest_point(map, note.global_position)))
 		main.player.interactor.look = Iso.direction(main.player.global_position, note.global_position)
 		await seconds(0.05)
-		check(main.player.try_interact() and main.note_panel.visible, "%s opens" % note.text_key)
+		check(await use(main.player) and main.note_panel.visible, "%s opens" % note.text_key)
 		check((main.note_panel.get_node(^"Safe/Panel/Box/Text") as Label).text == tr(note.text_key), "with its own text")
 		await get_tree().process_frame
 		await get_tree().process_frame

@@ -15,6 +15,9 @@ signal knocked(by: Node2D)
 const DAMAGED_BELOW := 0.6
 ## From the threshold to the lintel, on the screen.
 const HEIGHT := 56.0
+## It is seen half open for this long. Nothing depends on that: whether one gets through is
+## decided the moment a hand is on it.
+const SWING_SECONDS := 0.12
 
 ## Stable ID, written by the bakers. See EntityId.
 @export var entity_id: StringName
@@ -39,6 +42,9 @@ const HEIGHT := 56.0
 @export var starts_broken := false
 
 var _was_tried := false
+## On its way from open to closed or back.
+var _is_swinging := false
+var _swing_tween: Tween
 var _planks: Node2D
 var _iron: Node2D
 var _usual_health := 0.0
@@ -49,7 +55,7 @@ var is_broken: bool:
 @onready var health: HealthComponent = $Health
 @onready var _leaf: StaticBody2D = $Leaf
 @onready var _leaf_shape: CollisionPolygon2D = $Leaf/Shape
-@onready var _interactable: Interactable = $Interactable
+@onready var _interactable: DoorHandle = $Interactable
 
 
 func _ready() -> void:
@@ -94,9 +100,19 @@ func set_open(open: bool) -> bool:
 	if not open and is_blocked():
 		return false
 	is_open = open
-	_apply()
+	_swing()
 	toggled.emit(is_open)
 	return true
+
+
+## Somebody shook it, or the planks across it say enough.
+func is_known_to_be_locked() -> bool:
+	return is_locked and (_was_tried or is_boarded)
+
+
+## Everything that shows the leaf, for whoever wants to make it stand out.
+func get_pictures() -> Array[CanvasItem]:
+	return [$Closed, $Half, $Open, $Damaged]
 
 
 func unlock() -> void:
@@ -138,33 +154,48 @@ func load_state(state: Dictionary) -> void:
 	_apply()
 
 
-## True if somebody stands in the doorway.
-func is_blocked() -> bool:
+## True if somebody stands in the doorway, other than `ignored`.
+func is_blocked(ignored: CollisionObject2D = null) -> bool:
 	var shape := ConvexPolygonShape2D.new()
 	shape.points = _leaf_shape.polygon
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = shape
 	query.transform = _leaf_shape.global_transform
 	query.collision_mask = CollisionLayers.PLAYER | CollisionLayers.ZOMBIE
+	if ignored != null:
+		query.exclude = [ignored.get_rid()]
 	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func _swing() -> void:
+	if _swing_tween != null:
+		_swing_tween.kill()
+	_is_swinging = true
+	_apply()
+	_swing_tween = create_tween()
+	_swing_tween.tween_interval(SWING_SECONDS)
+	_swing_tween.tween_callback(func() -> void:
+		_is_swinging = false
+		_apply())
 
 
 func _apply() -> void:
 	var battered := health.current < health.maximum * DAMAGED_BELOW
-	$Closed.visible = not is_open and not battered
-	$Damaged.visible = not is_open and battered and not is_broken
-	$Open.visible = is_open and not is_broken
+	var is_halfway := _is_swinging and not is_broken
+	$Half.visible = is_halfway
+	$Closed.visible = not is_open and not battered and not is_halfway
+	$Damaged.visible = not is_open and battered and not is_broken and not is_halfway
+	$Open.visible = is_open and not is_broken and not is_halfway
 	$Broken.visible = is_broken
 	_interactable.enabled = not is_broken
 	_leaf.collision_layer = 0 if is_open or is_broken else CollisionLayers.DOOR | CollisionLayers.SIGHT
-	_interactable.prompt_key = "ACTION_KNOCK" if is_sealed else "ACTION_CLOSE_DOOR" if is_open else "ACTION_LOCKED_DOOR" if is_locked and _was_tried else "ACTION_OPEN_DOOR"
 	if is_boarded and _planks == null and boards != null:
 		_planks = boards.instantiate() as Node2D
 		add_child(_planks)
 	if _planks != null:
 		_planks.visible = is_boarded and not is_broken
 	if _iron != null:
-		_iron.visible = not is_open and not is_broken
+		_iron.visible = not is_open and not is_broken and not is_halfway
 
 
 func _on_interacted(by: Node2D) -> void:
@@ -177,6 +208,8 @@ func _on_interacted(by: Node2D) -> void:
 		return
 	if set_open(not is_open):
 		Sounds.play(StringName("door_%s_%s" % [style, "open" if is_open else "close"]), get_centre(), by)
+	elif by is Player:
+		(by as Player).noticed.emit("NOTICE_DOORWAY")
 
 
 func _try_lock(by: Node2D) -> void:

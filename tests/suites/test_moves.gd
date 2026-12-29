@@ -639,7 +639,7 @@ func test_hands_that_work_are_not_fists() -> void:
 	check(player.is_on_guard(), "hands up after a blow")
 	player.begin_task("TASK_PRY", 1.0, func() -> void: pass)
 	await seconds(0.4)
-	check(player.animator.action == &"idle", "and down to work: %s" % player.animator.action)
+	check(player.animator.action == &"work", "and down to work: %s" % player.animator.action)
 
 
 # --- being hit -----------------------------------------------------------------------------------------------------

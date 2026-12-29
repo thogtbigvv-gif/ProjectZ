@@ -40,8 +40,8 @@ func test_the_house_has_everything() -> void:
 func test_the_cupboards_are_known() -> void:
 	var main := await start_story()
 	var home := main.sister.home
-	home.get_stores()
 	for container: LootContainer in home.building.find_children("*", "LootContainer", true, false):
+		check(container.get_work_seconds() == 0.0 and container.get_action() == tr("ACTION_OPEN"), "he knows what is in it: " + container.get_prompt())
 		check(not container.get_subject().contains(tr("CONTAINER_EMPTY")) or container.is_familiar, "nobody searches his own cupboard")
 	check(Stores.around(main.player).grids.size() == home.get_stores().grids.size() + 1, "at home he reaches everything")
 	put(main.player, Vector2(10.0, 12.6))

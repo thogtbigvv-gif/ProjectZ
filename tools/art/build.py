@@ -12,6 +12,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 import characters
+import footprints
 import items
 import props
 import tiles
@@ -31,5 +32,6 @@ if __name__ == "__main__":
             items.build_all(OUT / "items", pool=pool)
     if "tiles" in parts:
         tiles.build_all(OUT / "tiles")
+        footprints.sheet().save(OUT / "fx/footprints.png", optimize=True)
     if "ui" in parts:
         ui.build_all(OUT / "ui", ROOT / "assets/icon", OUT / "fx")

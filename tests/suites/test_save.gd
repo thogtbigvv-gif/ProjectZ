@@ -281,7 +281,6 @@ func test_the_loaded_world_looks_and_works_the_same() -> void:
 	await seconds(0.3)
 	check(player.interactor.focus != null and player.interactor.focus.get_parent() is GroundPile, "the pile can be used")
 	var pile := player.interactor.focus.get_parent() as GroundPile
-	player.interactor.interact(player)
 	check(pile.container.get_grid().count_of(&"hammer") == 1, "and holds the hammer")
 	pile.container.get_grid().remove(pile.container.get_grid().stacks[0])
 	await get_tree().process_frame

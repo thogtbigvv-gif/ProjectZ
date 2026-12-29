@@ -36,6 +36,7 @@ class Key:
     elbow_l: tuple = (-0.7, -0.45, -0.3)     # the way the elbow points
     elbow_r: tuple = (-0.7, 0.45, -0.3)
     axis: tuple = (0.0, 0.0, 0.0)      # all zero: it hangs from the hand, see characters.CARRY
+    light: tuple = (0.0, 0.0, 0.0)     # the same for a flashlight, if that points somewhere else
 
     extra = {}
 

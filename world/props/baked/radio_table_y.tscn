@@ -6,19 +6,19 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/radio_table_y.png" id="4_gtds4"]
 [ext_resource type="Script" path="res://narrative/memento.gd" id="5_uipne"]
 
-[node name="RadioTableY" type="StaticBody2D" unique_id=1611923795]
+[node name="RadioTableY" type="StaticBody2D" unique_id=1968694821]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_g2872")
 cover_rect = Rect2(-13, -48, 26, 54)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1663870085]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=974296572]
 z_index = -10
 texture = ExtResource("2_phlc2")
 centered = false
 offset = Vector2(-12, -15)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1527538649]
+[node name="Visual" type="Node2D" parent="." unique_id=949085560]
 y_sort_enabled = true
 script = ExtResource("3_7j1vr")
 texture = ExtResource("4_gtds4")
@@ -26,10 +26,10 @@ origin = Vector2(13, 48)
 slope = -0.5
 span = Vector2(-7.9195895, 7.9195895)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=811934509]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1821045780]
 polygon = PackedVector2Array(2.7152896, -6.5619507, 13.123901, -1.3576448, -2.7152896, 6.5619507, -13.123901, 1.3576448)
 
-[node name="Memento" type="Area2D" parent="." unique_id=2018339299]
+[node name="Memento" type="Area2D" parent="." unique_id=1510978509]
 position = Vector2(7.467048, 3.733524)
 collision_layer = 8
 collision_mask = 0
@@ -38,6 +38,7 @@ script = ExtResource("5_uipne")
 id = &"radio"
 name_key = "MEMENTO_RADIO"
 prompt_key = "ACTION_LOOK_AT"
+gesture = &"look"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=654400860]
+[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=1899642177]
 polygon = PackedVector2Array(12.8, 0, 11.085125, 3.2, 6.3999996, 5.542563, -5.595058e-07, 6.4, -6.400001, 5.5425625, -11.085125, 3.2000005, -12.8, -5.595058e-07, -11.085125, -3.1999998, -6.399999, -5.542563, 1.5263848e-07, -6.4, 6.399999, -5.542563, 11.085124, -3.2000012)

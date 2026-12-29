@@ -249,3 +249,25 @@ DEATH_BY_COLD,You froze to death.,Чи хөлдөж үхлээ.
 DEATH_BY_THIRST,You died of thirst.,Чи цангаж үхлээ.
 DEATH_BY_HUNGER,You starved to death.,Чи өлсөж үхлээ.
 DEATH_BY_WOUNDS,You died of your wounds.,Чи шархнаасаа болж үхлээ.
+ACTION_PICK_UP,Pick up,Авах
+ACTION_UNBOLT,Unbolt door,Түгжээ мултлах
+ACTION_PRY_DOOR,Pry door open,Хаалга лоомдох
+ACTION_LOOK_OUTSIDE,Look outside,Гадагш харах
+ACTION_LOOK_INSIDE,Look inside,Дотогш харах
+ACTION_STOP,Stop,Болих
+TASK_SEARCH,Searching,Үзэж байна
+DOOR_BLOCKED,blocked,саадтай
+NOTICE_DOORWAY,Something is in the doorway,Хаалганы завсар саад байна
+NOTICE_OUT_OF_REACH,No way to reach it from here,Эндээс хүрэх аргагүй байна
+NOTICE_NO_LIGHTER,You need a lighter for that,Үүнд асаагуур хэрэгтэй
+NOTICE_NO_FUEL,You carry nothing to burn,Чамд түлэх юм алга
+VIEW_OUT_NOBODY,Nobody out there.,Гадаа хэн ч алга.
+VIEW_OUT_ONE,One of them out there.,Гадаа нэг нь байна.
+VIEW_OUT_SOME,Several of them out there.,Гадаа хэд хэд нь байна.
+VIEW_OUT_MANY,Too many of them out there.,Гадаа хэтэрхий олон байна.
+VIEW_OUT_CLOSE,One of them is right outside.,Нэг нь яг гадаа байна.
+VIEW_OUT_DARK,Too dark to see anything.,"Харанхуй, юу ч харагдахгүй байна."
+VIEW_OUT_SNOW,Nothing but snow.,Цаснаас өөр юу ч алга.
+VIEW_IN_NOBODY,Nobody in sight in there.,Дотор хэн ч харагдахгүй байна.
+VIEW_IN_ONE,One of them is in there.,Дотор нэг нь байна.
+VIEW_IN_SOME,Several of them are in there.,Дотор хэд хэд нь байна.

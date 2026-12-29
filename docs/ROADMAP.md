@@ -104,23 +104,50 @@ Only the survivor changed. Zombies, Nomin, story, home, items and saves are as t
 - **Two punches,** a stance and a movement for each kind of weapon, being hit from the front and from behind.
 - PC and touch controls for it, in English and Mongolian.
 
+## 0.6.2, footprints: done
+
+A small one: the snow remembers where one went.
+
+- **Footprints** where a foot comes down on snow, in the direction of the way, deeper when running and in drifts. None on paving, asphalt, dirt and floors, none from standing.
+- **They fade** in game time, faster in snowfall, within minutes in a storm.
+- **Zombies may notice fresh ones** close by and follow them a few steps, with the search they already had.
+- One node and one draw call for all of them, never more than 512.
+
+## 0.6.3, using things: done
+
+Another small one: what the survivor uses, he uses with his hands.
+
+- **One key, and the thing says what it does:** doors open, close, are unbolted or pried; cupboards are searched; single things picked up; windows looked through; beds and benches lain and sat on.
+- **He turns and takes the missing step,** only when it is needed, and says so when he cannot get there.
+- **13 movements for the hands** in 8 directions, with ways in and out: pushing, pulling, taking, searching, looking, kneeling, prying, working, sitting, lying.
+- **Searching takes a moment, once,** and can be stopped. **Windows** show the street before one goes out, or the room before one goes in.
+- **Nothing is reached through a window any more,** and the photographs at home can be looked at.
+- Doors swing in the moment the hand arrives. Signs fade in, say why something cannot be used now, and the thing brightens.
+- Rules, loot, saves and controls are as they were.
+
 ## Known gaps
 
+- **Cupboards and fridges do not open.** The hands move, the doors of the furniture do not: that needs a second picture of each of them.
+- Eating, drinking and bandaging have no movement yet. He holds nothing in his hand while he picks something up, reads or bandages.
+- Beside Nomin he kneels, for comforting as well as for tucking her in. There is no picture of the two in each other's arms.
+- A door seen from the edge shows its half open leaf as a thin strip. Drawn doors have one picture on the way, no more.
+- Windows show what is there in one short remark. There is no view of its own behind the glass.
+
+- **Only the survivor leaves footprints.** Zombies walk over the snow without a trace, and Nomin never goes out.
+- Footprints are not saved: after loading, the snow is untouched. They lie on the ground only, not on snowy roofs or cars, and wheels and doors leave no marks.
 - **Nobody has held the controls yet.** How walking feels was tuned by numbers and by looking at films of the game, not by hand on a keyboard or a phone.
 - Sneaking is quiet, but not harder to see: that would be a change to the zombies.
-- The survivor has no movement for opening doors, searching, eating, bandaging, prying, or lying down.
 - Walking always turns the body along. There is no walking sideways or backwards with the eyes on an enemy, only dodging.
 
 - **Not tested on a real phone or a real Windows PC.** See the testing section of the [log](DEVLOG.md).
 - **Nobody has listened to the sounds yet.** Their length and level were checked by a program (none is clipped), not by ear.
 - **The balance is a first guess.** Damage, loot, hunger and cold have been calculated and tested, not played for hours. Life with Nomin was simulated
   for one to four days with and without upgrades, not lived.
-- Nomin stays indoors, always. She has one dress and one look, and her brother has no pose of his own for hugging or kneeling.
+- Nomin stays indoors, always. She has one dress and one look.
 - Conversations have no voices, and the characters no portraits.
 - After chapter 4 the days go on with events, needs and talks, but no new thoughts come up except the birthday.
 - The third snare and the big chest are the end of building: there is no free placement of furniture or walls.
 - The Mongolian texts need a check by a native speaker.
-- Sleeping survivors are drawn standing next to the bed; the dark hides it. There is no lying pose yet.
 - Broken furniture leaves a hole in the walkable map. Zombies that do not hunt walk around it.
 - Only the deel, the leather jacket and the fur hat keep warm. There are no gloves, boots or wet clothes.
 - The flashlight needs no batteries. Lights cast no shadows and shine through the walls between rooms.

@@ -22,8 +22,8 @@ func enter() -> void:
 	zombie.walk_to(PathFollower.nearest_walkable(zombie, centre + Iso.to_screen(offset)), zombie.config.roam_speed)
 
 
-func think(_elapsed: float) -> void:
-	if react_to_target():
+func think(elapsed: float) -> void:
+	if react_to_target() or react_to_footprints(elapsed):
 		return
 	if not zombie.path.is_active or zombie.path.is_stuck or time > TIMEOUT:
 		zombie.settle(_drift)

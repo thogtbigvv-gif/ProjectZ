@@ -9,6 +9,7 @@ extends Interactable
 func _init() -> void:
 	super()
 	prompt_key = "ACTION_READ"
+	gesture = &"look"
 
 
 func get_subject() -> String:

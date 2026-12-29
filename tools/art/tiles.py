@@ -153,6 +153,16 @@ def snow_overlay_atlas() -> Image.Image:
     return Image.fromarray(img, "RGBA")
 
 
+def snow_mask(overlay: Image.Image) -> Image.Image:
+    """White where snow is to be seen: the ground atlas, and below it the snow overlay."""
+    ground = np.zeros((TH * len(GROUND), TW * PERIOD**2), bool)
+    for row, fn in enumerate(GROUND.values()):
+        for col in range(PERIOD**2):
+            r, _ = fn(LU + col % PERIOD, LV + col // PERIOD)
+            ground[row * TH:(row + 1) * TH, col * TW:(col + 1) * TW] = (r == I["snow"]) & DIAMOND
+    return Image.fromarray(np.vstack([ground, np.array(overlay)[..., 3] == 255]))
+
+
 def decal_atlas() -> tuple[Image.Image, list[str]]:
     u, v = LU, LV
     c = noise.cells(u, v, 18, 1, 5)
@@ -587,7 +597,9 @@ def wall_atlas() -> tuple[Image.Image, dict]:
 def build_all(out: Path):
     out.mkdir(parents=True, exist_ok=True)
     ground_atlas().save(out / "ground.png", optimize=True)
-    snow_overlay_atlas().save(out / "snow_overlay.png", optimize=True)
+    overlay = snow_overlay_atlas()
+    overlay.save(out / "snow_overlay.png", optimize=True)
+    snow_mask(overlay).save(out / "snow_mask.png", optimize=True)
     decals, names = decal_atlas()
     decals.save(out / "decals.png", optimize=True)
     walls, meta = wall_atlas()

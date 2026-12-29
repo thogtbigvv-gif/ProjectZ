@@ -8,6 +8,7 @@ const WIDTH_TOUCH := 250.0
 const SECONDS := 1.8
 const SECONDS_PER_LETTER := 0.055
 const ABOVE_M := 1.45
+const ABOVE_GROWN_UP_M := 1.95
 const MOST_WAITING := 2
 ## Beyond this nobody hears a child talk.
 const HEARD_M := 14.0
@@ -90,7 +91,7 @@ func _place(who: Node2D) -> void:
 	var bubble := _bubbles[who]
 	var at := who.get_global_transform_with_canvas().origin
 	var scale_px := who.get_global_transform_with_canvas().get_scale().y
-	at.y -= ABOVE_M * Iso.PX_PER_M_UP * scale_px
+	at.y -= (ABOVE_GROWN_UP_M if who is Player else ABOVE_M) * Iso.PX_PER_M_UP * scale_px
 	var size := bubble.get_combined_minimum_size()
 	bubble.size = size
 	bubble.visible = _safe.get_global_rect().has_point(at)       # from somewhere else nobody hears it

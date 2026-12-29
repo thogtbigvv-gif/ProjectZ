@@ -1,20 +1,23 @@
 class_name ZombiePerception
 extends RefCounted
-## Sight and hearing. Holds what the zombie believes, not what is true.
+## Sight, hearing, and an eye for footprints. Holds what the zombie believes, not what is true.
 
 ## 0 = oblivious, 1 = certain. A chase starts at 1.
 var awareness := 0.0
 var sees_target := false
-## Last place the target was seen or a noise came from.
+## Last place the target was seen, a noise came from or a footprint was found.
 var lead := Vector2.ZERO
 var has_lead := false
-## Ground direction in which the target was moving when it was last seen, or zero.
+## Ground direction in which the target was moving when it was last seen, or the way a
+## footprint points; zero if unknown.
 var heading := Vector2.ZERO
 var time_since_seen := INF
 ## True if the lead comes from having clearly seen the target, not from a mere noise.
 ## Only then is it worth breaking down a door.
 var is_sure := false
 
+## Seconds until it looks at the ground again.
+var _until_glance := randf() * 3.0
 var _body: Node2D
 var _config: ZombieConfig
 
@@ -79,6 +82,25 @@ func can_hear(position: Vector2, radius_m: float) -> bool:
 	if distance > reach:
 		return false
 	return distance <= reach * _config.hearing_through_walls or has_clear_line(position)
+
+
+## Now and then it notices what lies at its feet. Returns true if fresh footprints gave it a
+## lead: one of them, and the way it points. It is a guess, not a scent: by the time it has
+## looked around there, the trail is a while old, and for some time it will not try again.
+func notice_footprints(elapsed: float, look: Vector2, light := 1.0) -> bool:
+	_until_glance -= elapsed
+	if _until_glance > 0.0:
+		return false
+	_until_glance = _config.print_glance
+	var footprints := Footprints.find(_body)
+	if footprints == null or footprints.get_count() == 0 or randf() >= _config.print_interest:
+		return false
+	var found := footprints.find_fresh(_body.global_position, _config.print_range * lerpf(_config.night_vision, 1.0, light))
+	if found < 0 or not can_see(footprints.get_point(found), look, light):
+		return false
+	set_lead(footprints.get_point(found), footprints.get_direction(found))
+	_until_glance = _config.print_boredom
+	return true
 
 
 ## It has just been attacked and knows exactly by whom.

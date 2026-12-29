@@ -103,7 +103,7 @@ func test_interact_button_opens_a_door() -> void:
 	touch(0, _centre("Interact"), true)
 	await get_tree().physics_frame
 	touch(0, _centre("Interact"), false)
-	await seconds(0.1)
+	await seconds(0.4)
 	var door := main.player.interactor.focus.get_parent() as Door
 	check(door.is_open, "door opened by touch")
 

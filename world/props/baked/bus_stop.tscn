@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/prototype/props/bus_stop.png" id="4_1pbjx"]
 [ext_resource type="Script" path="res://world/props/rest_spot.gd" id="5_vjktj"]
 
-[node name="BusStop" type="StaticBody2D" unique_id=1182950946]
+[node name="BusStop" type="StaticBody2D" unique_id=575588372]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -14,32 +14,32 @@ script = ExtResource("1_lvi3n")
 fades = true
 cover_rect = Rect2(-53, -89, 106, 116)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=977566216]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1911543648]
 z_index = -10
 texture = ExtResource("2_65oul")
 centered = false
 offset = Vector2(-53, -40)
 
-[node name="Visual" type="Node2D" parent="." unique_id=382421737]
+[node name="Visual" type="Node2D" parent="." unique_id=1068082182]
 y_sort_enabled = true
 script = ExtResource("3_fmp5d")
 texture = ExtResource("4_1pbjx")
 origin = Vector2(53, 89)
 span = Vector2(-38.46658, 38.46658)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1910736598]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=319361163]
 polygon = PackedVector2Array(-23.758787, -26.587215, 53.17443, 11.879394, 50.459137, 13.2370405, -26.474081, -25.229568)
 
-[node name="Shape2" type="CollisionPolygon2D" parent="." unique_id=1091624261]
+[node name="Shape2" type="CollisionPolygon2D" parent="." unique_id=886183360]
 polygon = PackedVector2Array(-23.758787, -26.587215, -21.043497, -25.229568, -50.459137, -10.521749, -53.17443, -11.879394)
 
-[node name="Shape3" type="CollisionPolygon2D" parent="." unique_id=1840091505]
+[node name="Shape3" type="CollisionPolygon2D" parent="." unique_id=185750701]
 polygon = PackedVector2Array(50.459137, 10.521749, 53.17443, 11.879394, 23.758787, 26.587215, 21.043497, 25.229568)
 
-[node name="Shape4" type="CollisionPolygon2D" parent="." unique_id=581037178]
+[node name="Shape4" type="CollisionPolygon2D" parent="." unique_id=1591139651]
 polygon = PackedVector2Array(-18.101934, -20.364676, 31.678385, 4.525484, 23.532515, 8.598419, -26.247805, -16.29174)
 
-[node name="Rest" type="Area2D" parent="." unique_id=1573959033]
+[node name="Rest" type="Area2D" parent="." unique_id=2036321805]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
@@ -48,6 +48,10 @@ name_key = "REST_BUS_STOP"
 quality = 0.0
 bedding = 0.0
 shelter = 0.7
+seat = Rect2(-1.2, -0.5, 2, 0.36)
+faces = 3
+gesture = &""
+arm_m = 0.5
 
-[node name="Shape" type="CollisionPolygon2D" parent="Rest" unique_id=302738653]
+[node name="Shape" type="CollisionPolygon2D" parent="Rest" unique_id=1672582231]
 polygon = PackedVector2Array(16, 0, 13.856406, 4, 7.9999995, 6.9282036, -6.993822e-07, 8, -8.000001, 6.928203, -13.856406, 4.0000005, -16, -6.993822e-07, -13.856406, -3.9999998, -7.9999986, -6.9282036, 1.9079809e-07, -8, 7.9999986, -6.9282036, 13.856405, -4.0000014)

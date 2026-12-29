@@ -1,6 +1,6 @@
 class_name ZombieSearchState
 extends ZombieState
-## Goes to the last lead (sighting or noise) and looks around there. If it saw its prey
+## Goes to the last lead (sighting, noise or footprint) and looks around there. If it saw its prey
 ## leave, it goes on in that direction. Then it pokes around in ever wider circles until it
 ## loses interest, and stays closer to this place from then on.
 

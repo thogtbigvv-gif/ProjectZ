@@ -74,7 +74,7 @@ func bind(player: Player) -> void:
 		if slot == ItemDefinition.Slot.HAND:
 			_show_weapon(player.inventory.get_equipped(slot)))
 	_show_weapon(player.inventory.get_equipped(ItemDefinition.Slot.HAND))
-	_prompt.set_target(null)
+	_prompt.bind(player.interaction)
 	player.interactor.focus_changed.connect(_prompt.set_target)
 
 

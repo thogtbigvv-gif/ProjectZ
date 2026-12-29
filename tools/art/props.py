@@ -632,7 +632,7 @@ def fire_barrel():
 
 # --- wall-mounted: origin is the tile's top vertex ("n") or left vertex ("w") ----------------------------------
 def door_leaf(axis, style, state):
-    """`state`: closed, damaged, open or broken (rubble on the floor)."""
+    """`state`: closed, damaged, half (on its way), open or broken (rubble on the floor)."""
     s0 = (TILE - DOOR_W) / 2 + 0.07
     w, h, t = DOOR_W - 0.14, {"ger": 1.42, "gate": FENCE_H - 0.10}.get(style, DOOR_H - 0.08), 0.05
     name = {"wood": "wood", "steel": "blue", "ger": "orange", "gate": "greywood"}[style]
@@ -650,6 +650,12 @@ def door_leaf(axis, style, state):
         shape = moved(box((t, w, h)), (s0 + t / 2, -THICK / 2 - w / 2, h / 2))
         along = lambda q: -(q[:, 1] + THICK / 2)
         face = lambda n: np.abs(n[:, 0]) > 0.5
+    elif state == "half":
+        ahead, across = np.array([0.7071, -0.7071, 0.0]), np.array([0.7071, 0.7071, 0.0])
+        hinge = np.array([s0, -THICK / 2, 0.0])
+        shape = lambda q: box((w, t, h))(np.stack([(q - hinge) @ ahead - w / 2, (q - hinge) @ across, q[:, 2] - h / 2], -1))
+        along = lambda q: (q - hinge) @ ahead
+        face = lambda n: np.abs(n @ across) > 0.5
     else:
         shape = moved(box((w, t, h)), (s0 + w / 2, -THICK / 2, h / 2))
         along = lambda q: q[:, 0] - s0
@@ -774,7 +780,7 @@ for _a in ("n", "w"):
     for _e in (0, 1):
         CATALOGUE[f"balcony_{'glazed' if _e else 'open'}_{_a}"] = lambda a=_a, e=_e: balcony(a, bool(e))
     for _s in ("wood", "steel", "ger", "gate"):
-        for _o in ("closed", "open", "damaged", "broken"):
+        for _o in ("closed", "half", "open", "damaged", "broken"):
             CATALOGUE[f"door_{_s}_{_a}_{_o}"] = lambda a=_a, s=_s, o=_o: door_leaf(a, s, o)
 CATALOGUE.update(props_homes.CATALOGUE)
 CATALOGUE.update(props_street.CATALOGUE)

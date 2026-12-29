@@ -194,8 +194,9 @@ func test_every_container_can_be_reached() -> void:
 	for door: Door in main.district.find_children("*", "Door", true, false):
 		door.unlock()
 		door.set_open(true)
+	get_tree().call_group(&"mementos", &"set", &"enabled", false)        # one of them hangs above a chest and comes first
 	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
-		var stand := NavigationServer2D.map_get_closest_point(map, container.global_position)
+		var stand := stand_before(container)
 		var path := NavigationServer2D.map_get_path(map, main.district.player_start.global_position, stand, true)
 		check(not path.is_empty() and path[-1].distance_to(stand) < 2.0, "no way to %s" % EntityId.of(container))
 		main.player.global_position = stand
@@ -248,12 +249,17 @@ func test_opening_with_the_keyboard() -> void:
 	check(absf(above.x) < 2.0 and above.y < 0.0 and above.y > -24.0, "it hangs above the fridge: %s" % above)
 	check(not fridge.is_opened(), "nobody looked inside yet")
 	await tap_key(KEY_E)
+	await seconds(0.4)
+	check(main.player.task.is_busy() and not fridge.is_opened() and not main.inventory_screen.visible, "it takes a moment to look through")
+	await seconds(1.0)
 	check(main.inventory_screen.visible and main.inventory_screen.other == fridge.get_grid(), "E opens it")
 	check((main.inventory_screen.get_node(^"%OtherTitle") as Label).text == "Refrigerator", "title")
 	var before := JSON.stringify(fridge.get_grid().to_array())
 	await tap_key(KEY_E)
 	check(not main.inventory_screen.visible, "E closes it")
 	await tap_key(KEY_E)
+	await seconds(0.4)
+	check(main.inventory_screen.visible, "and opens it again, without searching it twice")
 	check(JSON.stringify(fridge.get_grid().to_array()) == before, "contents stay the same")
 	check(fridge.get_prompt() == "Open  Refrigerator (searched)", "it remembers the visit: " + fridge.get_prompt())
 	key(KEY_S, true)
@@ -295,6 +301,7 @@ func test_dropping_and_picking_up() -> void:
 	main.inventory_screen.close()
 	check(main.player.interactor.focus == (piles[0] as GroundPile).container, "the pile can be used")
 	await tap_key(KEY_E)
+	await seconds(0.5)
 	check(main.inventory_screen.other != null, "opens like any container")
 	(main.inventory_screen.get_node(^"%TakeAll") as Button).pressed.emit()
 	await get_tree().process_frame

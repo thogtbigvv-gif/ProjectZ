@@ -176,7 +176,7 @@ func test_every_spot_can_be_used() -> void:
 	for spot in spots:
 		_go_to(main, spot)
 		await seconds(0.05)
-		check(main.player.try_interact() and main.rest_panel.is_open(), "%s at %s" % [spot.name_key, Iso.screen_to_tile(spot.global_position)])
+		check(await use(main.player) and main.rest_panel.is_open(), "%s at %s" % [spot.name_key, Iso.screen_to_tile(spot.global_position)])
 		main.rest_panel.close()
 		check(tr(spot.name_key) != spot.name_key, "has a name")
 

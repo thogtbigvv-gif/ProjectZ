@@ -1,0 +1,16 @@
+[remap]
+
+importer="bitmap"
+type="BitMap"
+uid="uid://c0qbeaj6d8w2r"
+path="res://.godot/imported/snow_mask.png-18317a47de7d336b131fea6ea5dc94af.res"
+
+[deps]
+
+source_file="res://assets/prototype/tiles/snow_mask.png"
+dest_files=["res://.godot/imported/snow_mask.png-18317a47de7d336b131fea6ea5dc94af.res"]
+
+[params]
+
+create_from=0
+threshold=0.5

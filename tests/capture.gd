@@ -77,6 +77,12 @@ const SHOTS := {
 	sister_give = {tile = Vector2(45.6, 31.9), stage = "sister_give"},
 	sister_ask = {tile = Vector2(45.6, 31.9), hour = 17.0, stage = "sister_ask"},
 	talk = {tile = Vector2(45.6, 31.9), hour = 18.5, stage = "talk"},
+	tracks = {tile = Vector2(19.8, 5.8), stage = "tracks"},
+	tracks_yard = {tile = Vector2(12.6, 14.6), stage = "tracks"},
+	tracks_fading = {tile = Vector2(19.8, 5.8), stage = "tracks_fading"},
+	tracks_storm = {tile = Vector2(19.8, 5.8), weather = "snowstorm", stage = "tracks"},
+	tracks_drift = {tile = Vector2(25.6, 3.0), stage = "tracks"},
+	tracks_night = {tile = Vector2(19.8, 5.8), hour = 22.0, stage = "tracks"},
 	home_stove = {tile = Vector2(46.9, 31.2), stage = "home_stove"},
 	stove_cook = {tile = Vector2(46.9, 31.2), stage = "stove_cook"},
 	work = {tile = Vector2(50.2, 31.0), stage = "work"},
@@ -84,6 +90,12 @@ const SHOTS := {
 	improved = {tile = Vector2(46.6, 31.6), stage = "built"},
 	card = {tile = Vector2(46.6, 31.6), stage = "card"},
 	mind = {tile = Vector2(46.6, 31.6), stage = "mind"},
+	searching = {tile = Vector2(3.4, 5.0), look = Vector2(1, -1), stage = "use"},
+	looking_out = {tile = Vector2(10.5, 4.7), look = Vector2(1, -1), stage = "use"},
+	looking_in = {tile = Vector2(15.5, 10.6), look = Vector2(1, -1), stage = "use"},
+	pick_up = {tile = Vector2(20.0, 20.0), look = Vector2(1, 0), stage = "pick_up"},
+	opening = {tile = Vector2(9.5, 10.62), look = Vector2(0, -1), stage = "opening"},
+	locked = {tile = Vector2(29.5, 12.6), look = Vector2(1, -1), stage = "locked"},
 	dead = {tile = Vector2(20.0, 20.0), stage = "dead"},
 }
 
@@ -112,6 +124,8 @@ func _ready() -> void:
 			continue
 		var info: Dictionary = SHOTS[shot]
 		main.card.close()
+		main.speech.clear()
+		main.player.interaction.drop()
 		main.set_paused(false)
 		main.clock.minutes = info.get("hour", 11.0) * 60.0
 		main.weather.set_type(WeatherType.find(StringName(info.get("weather", "overcast"))), 100.0, true)
@@ -119,6 +133,9 @@ func _ready() -> void:
 		main.player.health.current = 100.0
 		main.player.global_position = Iso.tile_to_screen(info.tile)
 		main.player.reset_physics_interpolation()
+		if info.has("look"):
+			main.player.face((info.look as Vector2).normalized())
+			main.player.interactor.look = main.player.motion.heading
 		main.camera.snap_to_target()
 		main.camera.step_zoom(info.get("zoom_steps", 0))
 		main.debug.set_active(info.get("debug", false))
@@ -171,6 +188,20 @@ func _stage(main: Main, stage: String) -> void:
 				main.sister_panel.press("give_crayons")
 			elif stage == "sister_ask":
 				main.sister_panel.press("ask")
+		"use":
+			main.player.try_interact()
+			await _frames(50)
+		"opening":
+			main.player.try_interact()
+			await _frames(12)
+		"pick_up":
+			main.item_drops.drop(ItemDatabase.make(&"bandage", 2), at + Iso.to_screen(Vector2(0.9, 0.2)))
+			await _frames(20)
+		"locked":
+			main.player.try_interact()
+			await _frames(40)
+			main.player.try_interact()
+			await _frames(6)
 		"home_stove", "stove_cook":
 			for id: StringName in [&"borts", &"flour", &"firewood", &"instant_noodles"]:
 				main.player.inventory.grid.add(ItemDatabase.make(id))
@@ -301,6 +332,13 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.needs.set_values(30.0, 65.0)
 			main.player.item_use.start(main.player.inventory.grid.stacks[0], main.player.inventory.grid)
 			await _frames(30)
+		"tracks", "tracks_fading":
+			for zombie in get_tree().get_nodes_in_group(&"zombies"):
+				zombie.queue_free()
+			await _make_tracks(main.player)
+			if stage == "tracks_fading":
+				main.clock.advance(50.0)
+				await _make_tracks(main.player)
 		"summary":                              # nothing selected, an empty box, everything a bit low
 			_fill_bag(main.player.inventory)
 			main.player.needs.set_values(30.0, 8.0)
@@ -350,6 +388,17 @@ func _fill_bag(carried: InventoryComponent) -> void:
 		carried.equip(carried.grid.stacks[0])
 	for id: StringName in [&"bandage", &"water_bottle", &"crowbar", &"aaruul", &"canned_peas", &"duct_tape", &"leather_jacket", &"steel_pipe"]:
 		carried.grid.add(ItemDatabase.make(id, 3, 0.4))
+
+
+## Walks a way through the snow, then runs back another.
+func _make_tracks(player: Player) -> void:
+	player.stamina.restore(100.0, false)
+	for leg: Array in [[100, "move_right"], [45, "move_right", "move_down"], [25, "move_right"], [20], [22, "move_up", "run"], [55, "move_left", "move_up", "run"], [30, "move_left", "run"], [20]]:
+		for action: String in leg.slice(1):
+			Input.action_press(action)
+		await _frames(leg[0])
+		for action: String in leg.slice(1):
+			Input.action_release(action)
 
 
 func _frames(count: int) -> void:
