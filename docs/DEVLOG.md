@@ -1,5 +1,63 @@
 # Development log
 
+## 2026-12-29 · Chapter 1, polished
+
+Version 0.6.4. Nothing new to do, but what there is hangs together better. The [audit](CHAPTER_1_POLISH.md) holds every finding, what became of it, and what is left to decide.
+
+![Before and after: stove, work bench, bag beside a cupboard on the phone](screenshots/polish.png)
+
+### Decisions
+
+- **Bugs before comfort.** The worst one could not be seen in any single play: in ten worlds the whole settlement held 0 to 8 pieces of felt and 0 to 3 sheets of metal, and all upgrades together need 6 and 4. The story asks for felt on the walls,
+  and in most worlds that was impossible. More weight in the tables would only have made it rarer. So a table may now hold something certain, beside chance.
+- **The game says what it already knows.** How long the fire lasts, for how many hours there is food, how well the house can be seen: all of it was calculated and nobody was told. Most of this version is words in the right place.
+- **Only who is there notices.** The fire, the door that gives way, the storm that ends: messages come to somebody who is at home and awake. A warning on the other side of the settlement would be magic.
+- **A trap is nobody.** A zombie on the nail board used to know where the brother was, because every wound counted as his. Now it gets up and goes on.
+- **Nothing was added to the numbers of combat.** An idea (strike at those who stand first) was measured in simulated fights and dropped, because it changed nothing.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| The stove closed itself every few seconds when he was freezing | A panel closes on any loss of health, and cold is one | Only blows by somebody count |
+| Whoever waited at home was found twice as often | `HomeWatch` left only the sleeping to `SleepComponent`, but that sends visitors while waiting as well | It asks whether time flies, not why |
+| The bag did not fit beside the big chest | The layout tests knew containers up to 6 wide, the chest has 8 | They know 8 now; what is worn steps aside |
+| On the phone he struck the wall | The nearest zombie was chosen by distance only | It has to be one he can hit |
+| "It lasts until morning", and the stove was out when he got up | Calculated to the minute: it went out in the minute of getting up | A quarter of an hour in reserve. Found by a test that lets the night pass |
+| Nomin's test for the morning failed after she had learnt to stay under the blankets | Its stove was full of wood, but nobody had lit it | The test lights it |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| Daily survival | `components/body_temperature_component.gd`, `item_use_component.gd`, `items/properties/*.gd`, 12 files in `data/items/` | Hot food warms; items name their movement |
+| | `game/condition.gd`, `ui/hud/hud.gd`, `need_gauges.gd`, `ui/world_panel.gd` | Supplies at home, the morning, only blows flash and close panels |
+| | `world/climate/weather.gd`, `weather_type.gd`, `data/weather/snowstorm.tres`, `world/heat/heat_source.gd`, `home/home_watch.gd` | The end of a storm, a fire that burns low, weather saved as it is, visitors counted once |
+| | `entities/player/player.gd`, `player.tscn`, `player_animation.gd`, `tools/art/characters.py`, `survivor_hands.py`, `survivor_moves.py`, `assets/prototype/characters/` | Movements for eating, drinking, bandaging |
+| The house | `loot/loot_table.gd`, 7 tables in `data/loot/` | What the house cannot do without is certain |
+| | `home/home.gd`, `home_stove.gd`, `work.gd`, `trap.gd`, `data/heat/home_stove_better.tres` | What is good for what, heating on the stove, traps in game time, the better stove holds more |
+| | `ui/list_panel.gd`, `ui/home/stove_panel.gd`, `work_panel.gd`, `world/props/door.gd`, `door_handle.gd` | Until morning, the state of the house, back after the work, battered doors |
+| The bag | `ui/inventory/inventory_screen.gd`, `.tscn`, `item_grid_view.gd`, `inventory/inventory_grid.gd` | Stack same, sorting, weight, reasons, room on the screen |
+| Combat | `combat/melee_component.gd`, `entities/player/player_strikes.gd`, `entities/zombie/zombie.gd`, two of its states | No blows at walls, traps betray nobody |
+| Nomin | `entities/sister/sister.gd`, `sister_mind.gd`, `sister_activity.gd`, `data/sister/activities.json`, `data/story/lines.json` | Flight, looking at him, blankets, the bottle goes back |
+| Interface | `main/main.gd`, `main/story_teller.gd`, `narrative/story.gd`, `ui/story/talk_panel.gd`, `ui/notices/notices.gd`, `locale/ui.csv`, `story.csv` | Who is told what and when, one thing at a time, tapping through talks |
+| Tests | `tests/run.sh`, `capture.gd`, `film.gd`, 10 suites | See below. The runner starts the longest suites first |
+| Baked again | `world/districts/test_district.tscn` | Same district; only the internal numbers of its parts differ |
+
+### Testing
+
+All 27 suites pass on Godot 4.8 and on 4.7.2, about 57,000 checks on each, 900 more than before. New are, among others: what every world must hold, every upgrade built from it, the stove's forecast checked by letting the night pass, with the wood it asked for and with one piece less, panels while freezing,
+visitors while waiting, a zombie on nails, "stack same" with a cupboard that gets full, layouts with the biggest chest on 8 devices, a danger in the middle of a conversation, every thought in both languages above the open bag.
+
+**Saves.** The kept saves of all versions load. A game was started with the *exported* 0.6.3, saved, and continued with the exported 0.6.4: same place, same bag, same story, no section lost.
+
+**Performance.** 200 zombies: 2.4 ms per frame calm, 2.9 ms all hunting. Unchanged.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 10) were exported. The game data of both was started on Linux, saved, closed and started again.
+
+**What was not tested.** The `.exe` has not run on Windows and the `.apk` has not run on a phone. Touch was tested with simulated fingers at phone sizes. Nobody has listened to the game or played it for a week of its days. The new Mongolian lines need a native speaker.
+
+
 ## 2026-12-29 · Using things
 
 Version 0.6.3. Whatever the survivor uses, he now uses with his hands: he turns to it, takes the step that is missing, reaches out, and it happens when the hand is there.

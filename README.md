@@ -5,7 +5,7 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.6.3, "The Beginning".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.6.4, "The Beginning".** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, gers and garages, some of them looted before you, past zombies that hear you, search for you and
 call each other. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
@@ -78,14 +78,15 @@ To try the touch controls on a PC: `godot --path . -- --touch`
 | Break a door, a window or wooden furniture | Attack it with a tool in hand | Attack it with a tool in hand |
 | Sleep or wait | E at a bed, armchair, bench or the bus stop; any key gets you up | Pointing hand button; a tap gets you up |
 | Zoom | Mouse wheel, + and - | Pinch |
-| Talk to Nomin, use the stove or the work bench | E beside her or it, then click or 1 to 9 for an answer | Pointing hand button, then tap |
+| Talk to Nomin, use the stove or the work bench | E beside her or it, then click or 1 to 9 for an answer | Pointing hand button, then tap; anywhere on the panel to read on |
 | Pause, save, load, new game, your condition, what is on your mind, the story so far, notes you have read | Esc | Pause button, or Back |
 | Inventory | I or Tab | Backpack button |
 | Debug overlay | F3 | |
 
 In the inventory: drag items with the mouse or a finger; R turns the item you are dragging. A double click,
 right click or double tap does the obvious thing, such as putting something on or into the open container.
-Click or tap an item to read about it and to use, split or drop it.
+Click or tap an item to read about it and to use, split or drop it. Material tells what it is good for.
+**Stack same** puts everything into the open container that already has its kind there.
 
 ## Reading the screen
 
@@ -108,15 +109,17 @@ Click or tap an item to read about it and to use, split or drop it.
   the fire is still burning and how long she has been alone. Cold and hunger make her ill, and illness costs health. If she dies, the story is over: load the last save.
 - **Food** she takes from the kitchen cupboards herself. Something hot, cooked on the stove, does more than something out of a tin.
 - **Talk, hug, tell a story, sit together, give her something** to play or draw with. The same thing twice in a row means less.
-- **Fill the stove before you go to bed.** It warms the children's room through the wall. In the morning you will know whether it was enough.
+- **Fill the stove before you go to bed.** It warms the children's room through the wall. The stove tells whether it lasts until morning, and how much wood is missing.
+- **Every morning** one line tells how things stand: how cold it is, and for how long there is food and wood.
+- When the fire is out and she is cold, she goes under her blankets. She tells you before it goes out, if you are there to hear it.
 - **The work bench** in the store room is for repairs and for building: a stronger door, shutters, felt on the walls, a better stove, warmer
   beds, a big chest, nail boards, a line with bottles that rings when somebody comes, and snares for hares. It takes what is
-  in your bag and in the cupboards of the house.
+  in your bag and in the cupboards of the house. It also tells what is damaged and whether the house can be made out from the street.
 - **Smoke, light and noise draw visitors.** The more often you are away and the worse the house holds, the more it matters.
 
 ## Surviving the winter
 
-- The bar with the thermometer is your body's warmth.
+- The bar with the thermometer is your body's warmth. Something hot to eat or drink warms from inside.
 - **Clothes** hold off some degrees of cold. The inventory shows how many. Bare, you are shivering after about three minutes on
   a clear night; in a deel and a fur hat after about seventeen.
 - **Walls** keep the wind out. A closed room with a fire gets warm within an hour or two of game time. Open doors and

@@ -519,8 +519,8 @@ func test_the_stove_says_whether_it_lasts() -> void:
 	main.clock.minutes = 20.0 * 60.0
 	stove.fuel_minutes = 5.0 * 60.0
 	stove.interact(main.player)
-	check(main.stove_panel.get_state_text().contains(tr("STOVE_NOT_UNTIL_MORNING") % 5), "seven hours, five logs of ninety minutes: " + main.stove_panel.get_state_text())
-	stove.fuel_minutes = 12.1 * 60.0
+	check(main.stove_panel.get_state_text().contains(tr("STOVE_NOT_UNTIL_MORNING") % 5), "seven hours and a bit, five logs of ninety minutes: " + main.stove_panel.get_state_text())
+	stove.fuel_minutes = 12.4 * 60.0
 	main.stove_panel._refresh()
 	check(main.stove_panel.get_state_text().contains(tr("STOVE_UNTIL_MORNING")), "now it does")
 	main.clock.minutes = 36.0 * 60.0
@@ -528,6 +528,25 @@ func test_the_stove_says_whether_it_lasts() -> void:
 	check(not main.stove_panel.get_state_text().contains(tr("STOVE_UNTIL_MORNING")), "at noon nobody asks")
 	stove.type = load(Home.BETTER_STOVE)
 	check(stove.type.capacity_minutes > (load("res://data/heat/home_stove.tres") as HeatSourceType).capacity_minutes, "the better one has the room it promises")
+
+
+## It names the pieces that are missing. With them it burns in the morning, with one less it does not.
+func test_the_stove_keeps_its_word() -> void:
+	var main := await start_story()
+	var stove := main.sister.home.get_stove()
+	var piece := (ItemDatabase.get_item(&"firewood").find(FuelProperties) as FuelProperties).minutes
+	_stand_at(main, stove)
+	for less: int in [0, 1]:
+		main.clock.minutes = 21.0 * 60.0
+		stove.fuel_minutes = 5.0 * 60.0
+		stove.ignite()
+		stove.interact(main.player)
+		var missing := range(1, 9).filter(func(number: int) -> bool: return main.stove_panel.get_state_text().contains(tr("STOVE_NOT_UNTIL_MORNING") % number))
+		check(missing.size() == 1, "it names a number: " + main.stove_panel.get_state_text())
+		main.stove_panel.close()
+		stove.fuel_minutes += piece * (missing[0] - less)
+		main.clock.advance(main.player.sleep.get_minutes_until_morning())
+		check(stove.is_burning == (less == 0), "%d of %d pieces: burning in the morning: %s" % [missing[0] - less, missing[0], stove.is_burning])
 
 
 func test_snow_and_frozen_food_on_the_stove() -> void:

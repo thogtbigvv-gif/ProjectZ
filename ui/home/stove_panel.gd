@@ -3,6 +3,8 @@ extends ListPanel
 ## Everything one does at the family's stove: wood, fire and food. Uses what is in the bag
 ## and in the cupboards.
 
+## Minutes: until morning means that there is still a fire when he gets up.
+const STILL_BURNING := 15.0
 const WARM := 14.0
 const COLD := 6.0
 
@@ -42,7 +44,7 @@ func _get_summary() -> Array[Condition.Line]:
 func _get_night_line(stove: HomeStove) -> Condition.Line:
 	if not _player.sleep.is_night() or stove.fuel_minutes <= 0.0:
 		return null
-	var missing := (_player.sleep.get_minutes_until_morning() - stove.get_minutes_left()) * stove.type.burn_rate
+	var missing := (_player.sleep.get_minutes_until_morning() + STILL_BURNING - stove.get_minutes_left()) * stove.type.burn_rate
 	if missing <= 0.0:
 		return Condition.Line.new(tr("STOVE_UNTIL_MORNING"))
 	var log_minutes := (ItemDatabase.get_item(&"firewood").find(FuelProperties) as FuelProperties).minutes
