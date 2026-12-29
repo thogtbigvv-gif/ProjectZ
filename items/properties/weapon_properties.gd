@@ -32,6 +32,17 @@ extends ItemProperties
 @export var blow: StringName = &"swipe"
 
 
+func compare(now: ItemProperties) -> PackedStringArray:
+	var held := now as WeaponProperties
+	var lines := PackedStringArray()
+	for change: Array in [["STAT_DAMAGE", (damage_min + damage_max - held.damage_min - held.damage_max) * 0.5, "%+.0f"], ["STAT_IMPACT", impact - held.impact, "%+.0f"],
+			["STAT_REACH", reach - held.reach, "%+.1f m"], ["STAT_SPEED", total_time - held.total_time, "%+.1f s"]]:
+		var text := (change[2] as String) % change[1]
+		if text.to_float() != 0.0:
+			lines.append("%s %s" % [TranslationServer.translate(change[0]), text])
+	return lines
+
+
 func describe() -> PackedStringArray:
 	return PackedStringArray([
 		"%s %d-%d" % [TranslationServer.translate("STAT_DAMAGE"), roundi(damage_min), roundi(damage_max)],

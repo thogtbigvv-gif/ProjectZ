@@ -4,7 +4,7 @@ extends PanelContainer
 
 signal closed
 
-const WIDTH_PC := 260.0
+const WIDTH_PC := 340.0
 const WIDTH_TOUCH := 400.0
 
 var _keys: Array[String] = []

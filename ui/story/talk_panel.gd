@@ -6,7 +6,7 @@ extends WorldPanel
 ## The last text has been read.
 signal finished(line: DialogueLine)
 
-const WIDTH_PC := 330.0
+const WIDTH_PC := 400.0
 const WIDTH_TOUCH := 520.0
 
 var line: DialogueLine
@@ -18,7 +18,7 @@ var _heading := ""
 var _from := Vector2.ZERO
 var _story: Story
 
-@onready var _speaker: Label = %Speaker
+@onready var _speaker: Section = %Speaker
 @onready var _text: Label = %Text
 @onready var _next: Button = %Next
 @onready var _choices: VBoxContainer = %Choices

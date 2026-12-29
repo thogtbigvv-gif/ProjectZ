@@ -4,7 +4,7 @@ extends HBoxContainer
 ## With nothing selected: how the survivor is doing. Keeps its height, whatever there is to say,
 ## so that nothing moves under a finger.
 
-const HEIGHT_PC := 58.0
+const HEIGHT_PC := 64.0
 const HEIGHT_TOUCH := 84.0
 ## So many rows of text have room below the name.
 const ROWS_PC := 4
@@ -30,6 +30,9 @@ var _shows_text := false
 @onready var _mark: Mark = %CategoryMark
 @onready var _name: Label = %ItemName
 @onready var _facts: Label = %ItemFacts
+@onready var _compared_row: Control = %ComparedRow
+@onready var _compared_mark: Mark = %ComparedMark
+@onready var _compared: Label = %Compared
 @onready var _text: Label = %ItemText
 @onready var _obstacle: Label = %Obstacle
 @onready var _progress: StatBar = %Progress
@@ -47,20 +50,25 @@ func set_touch(enabled: bool) -> void:
 	_share_rows()
 
 
-## `stack` may be null. `grid` is where it lies, null if it is worn.
-func show_stack(stack: ItemStack, grid: InventoryGrid) -> void:
+## `stack` may be null. `grid` is where it lies, null if it is worn. `now` is what is worn or held in
+## its place, or null.
+func show_stack(stack: ItemStack, grid: InventoryGrid, now: ItemStack = null) -> void:
 	if stack != _stack:
 		_shows_text = false
 	_stack = stack
 	_is_worn = grid == null
-	_text.modulate = Color.WHITE if stack != null else UiStyle.FAINT
+	_text.modulate = UiStyle.DIM if stack != null else UiStyle.FAINT
+	var changes := _compare(stack, now) if stack != null and now != null and stack != now else PackedStringArray()
+	_compared.text = _describe_changes(changes, now)
+	if not changes.is_empty():
+		_compared_mark.icon = &"worse" if "-" in changes[0] else &"better"       # the first is the one that counts
 	if stack == null:
 		_text.text = tr("HINT_ITEMS_KEYS")
 	else:
 		_mark.icon = UiStyle.get_category_icon(stack.item.category)
 		_mark.color = UiStyle.get_category_color(stack.item.category).lightened(0.25)
 		_name.text = tr(stack.item.name_key) + ("  x%d" % stack.count if stack.count > 1 else "")
-		_facts.text = _get_facts(stack)
+		_facts.text = get_facts(stack, _touch)
 		_text.text = _describe(stack.item)
 	_share_rows()
 
@@ -104,27 +112,54 @@ func _describe(item: ItemDefinition) -> String:
 	return line if _touch else tr(item.description_key) + "\n" + line
 
 
-func _get_facts(stack: ItemStack) -> String:
-	var parts := PackedStringArray([tr("CATEGORY_" + ItemDefinition.Category.find_key(stack.item.category)), "%.2f kg" % stack.get_weight()])
-	if stack.count > 1 and not _touch:
-		parts[-1] += " (%s)" % (tr("STAT_EACH") % ("%.2f kg" % stack.item.weight_kg))
+## Whether it is better than what he has already, so that nobody has to remember numbers.
+func _compare(stack: ItemStack, now: ItemStack) -> PackedStringArray:
+	var changes := PackedStringArray()
+	for block in stack.item.properties:
+		var other := now.item.find(block.get_script())
+		if other != null:
+			changes.append_array(block.compare(other))
+	return changes
+
+
+## A phone has room for the one that counts.
+func _describe_changes(changes: PackedStringArray, now: ItemStack) -> String:
+	if changes.is_empty():
+		return ""
+	return changes[0] if _touch else tr("ITEM_COMPARED") % [tr(now.item.name_key), _keep_together(changes)]
+
+
+## Kind, weight, condition and what it does. `is_short` leaves out what one can do without.
+static func get_facts(stack: ItemStack, is_short := false) -> String:
+	var parts := PackedStringArray([_tr("CATEGORY_" + ItemDefinition.Category.find_key(stack.item.category)), "%.2f kg" % stack.get_weight()])
+	if stack.count > 1 and not is_short:
+		parts[-1] += " (%s)" % (_tr("STAT_EACH") % ("%.2f kg" % stack.item.weight_kg))
 	if stack.item.has_durability():
-		parts.append("%s %d%%" % [tr("STAT_CONDITION"), ceili(stack.get_condition() * 100.0)])
+		parts.append("%s %d%%" % [_tr("STAT_CONDITION"), ceili(stack.get_condition() * 100.0)])
 	for block in stack.item.properties:
 		parts.append_array(block.describe())
-	if stack.item.rarity >= ItemDefinition.Rarity.RARE and not _touch:
-		parts.append(tr("RARITY_" + ItemDefinition.Rarity.find_key(stack.item.rarity)))
+	if stack.item.rarity >= ItemDefinition.Rarity.RARE and not is_short:
+		parts.append(_tr("RARITY_" + ItemDefinition.Rarity.find_key(stack.item.rarity)))
+	return _keep_together(parts)
+
+
+static func _keep_together(parts: PackedStringArray) -> String:
 	for i in parts.size():
 		if parts[i].length() <= LONGEST_UNBROKEN:
 			parts[i] = parts[i].replace(" ", NO_BREAK)
 	return "   ".join(parts)
 
 
-## What is in the way comes first, then the numbers, then the description gets what is left. Or
-## the description alone, after a tap.
+static func _tr(key: String) -> String:
+	return TranslationServer.translate(key)
+
+
+## What is in the way comes first, then the numbers, then how they compare; the description gets
+## what is left. Or the description alone, after a tap.
 func _share_rows() -> void:
 	_name_row.visible = _stack != null
 	_obstacle.visible = _stack != null and not _shows_text and not _obstacle.text.is_empty()
+	_compared_row.hide()
 	if _stack == null:
 		_facts.hide()
 		_text.visible = not _touch
@@ -137,15 +172,20 @@ func _share_rows() -> void:
 		left += 1
 	left -= _limit(_obstacle, left) if _obstacle.visible else 0
 	_facts.visible = not _shows_text and left > 0
-	left -= _limit(_facts, left) if _facts.visible else 0
+	var is_compared := not _shows_text and left > 1 and not _compared.text.is_empty()
+	left -= _limit(_facts, left - (1 if is_compared else 0)) if _facts.visible else 0
+	_compared_row.visible = is_compared
+	_compared_mark.row_height = _compared.get_line_height()
+	left -= _limit(_compared, left, _compared_mark.custom_minimum_size.x + 4.0) if is_compared else 0
 	_text.visible = left > 0
 	if left > 0:
 		_limit(_text, left)
 
 
-## Shows no more than `rows` lines of `label`. Returns how many it needs of them.
-func _limit(label: Label, rows: int) -> int:
-	label.size.x = _text_side.size.x        # it may still be hidden, and then has no width yet
+## Shows no more than `rows` lines of `label`, which has `less` pixels less than the whole width.
+## Returns how many it needs of them.
+func _limit(label: Label, rows: int, less := 0.0) -> int:
+	label.size.x = _text_side.size.x - less        # it may still be hidden, and then has no width yet
 	var lines := clampi(label.get_line_count(), 1, rows)
 	label.max_lines_visible = lines
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS

@@ -16,10 +16,14 @@ var _refresh_left := 0.0
 
 @onready var _safe: Control = $Safe
 @onready var _panel: PanelContainer = $Safe/Panel
+## May be null: nobody leaves a conversation by a cross.
+@onready var _head := get_node_or_null(^"%Head") as PanelHead
 
 
 func _ready() -> void:
 	_panel.hide()
+	if _head != null:
+		_head.closed.connect(close)
 	UiStyle.add_sounds(self)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
@@ -35,6 +39,8 @@ func bind(player: Player) -> void:
 
 func set_touch(enabled: bool) -> void:
 	_touch = enabled
+	if _head != null:
+		_head.set_touch(enabled)
 	_shrink()
 
 
@@ -67,6 +73,7 @@ func _open_at(thing: Node2D) -> void:
 		return
 	_panel.show()
 	_shrink()
+	UiStyle.rise(self, _safe)
 	toggled.emit(true)
 
 

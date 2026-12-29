@@ -7,6 +7,11 @@ const BLINK_SECONDS := 0.72
 ## Smaller steps than this just happen: they are the slow changes of every minute.
 const NOTICEABLE := 0.03
 const GAIN_SECONDS := 1.1
+## So long after the last change a full bar begins to fade, and so long that takes. What is left of it.
+const REST_AFTER := 3.0
+const REST_FADE := 1.0
+const RESTING := 0.45
+const FULL := 0.995
 ## While something is deadly its icon glows up slowly: seen from the corner of the eye, and not
 ## by its colour alone.
 const PULSE_SECONDS := 1.6
@@ -17,6 +22,8 @@ const BACK_CLOSED := Color("3a3c46")
 const GAP := 2.0
 
 @export var icon: Texture2D
+## Fades as long as it is full and all is well: nothing to see here.
+@export var can_rest := false
 ## The icon stands above the bar instead of beside it.
 @export var is_stacked := false
 ## Size of the bar itself in UI units, for mouse and for finger. 0 = as large as the control.
@@ -60,6 +67,7 @@ var _gain_from := 1.0
 var _gain_left := 0.0
 var _blink_left := 0.0
 var _pulse := 0.0
+var _calm_seconds := 0.0
 
 
 func _ready() -> void:
@@ -115,10 +123,18 @@ func _process(delta: float) -> void:
 	if icon != null and level == Condition.Level.DANGER:
 		_pulse = fmod(_pulse + delta / PULSE_SECONDS, 1.0)
 		queue_redraw()
+	if can_rest:
+		_calm_down(delta)
 	if _shown_loss > _ratio:
 		var speed := maxf(0.35, (_shown_loss - _ratio) * 3.0)     # big hits drain faster
 		_shown_loss = maxf(_shown_loss - delta * speed, _ratio)
 		queue_redraw()
+
+
+func _calm_down(delta: float) -> void:
+	var is_calm := _ratio >= FULL and limit >= FULL and level == Condition.Level.FINE and not is_blinking()
+	_calm_seconds = _calm_seconds + delta if is_calm else 0.0
+	self_modulate.a = lerpf(1.0, RESTING, clampf((_calm_seconds - REST_AFTER) / REST_FADE, 0.0, 1.0))
 
 
 func _get_icon_size() -> Vector2:

@@ -517,6 +517,8 @@ func test_save_and_load_from_the_pause_menu() -> void:
 		put(main.player, Vector2(20.0, 20.0))
 		await tap_key(KEY_ESCAPE)
 		await _press(_button(main, "Load"))
+		check(get_tree().paused and _button(main, "Load").text == "MENU_LOAD_SURE", "asks once more: what came after is lost")
+		await _press(_button(main, "Load"))
 		check(not get_tree().paused, "goes on at once")
 		check(Iso.distance(main.player.global_position, Iso.tile_to_screen(Vector2(12.0, 14.0))) < 0.05, "back where it was saved")
 		main.free()

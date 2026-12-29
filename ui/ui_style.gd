@@ -9,12 +9,16 @@ const TEXT := Color("e2e0d6")
 ## Bars that are full enough.
 const BAR := Color("b3b1a6")
 const DIM := Color("9da0a3")
-const FAINT := Color("62646c")
+const FAINT := Color("74767e")
+## A strip that carries words over the world: dark enough for them over fresh snow (4.5 : 1).
+const STRIP := Color("0d0e14e0")
+## Hours of darkness, where the day is drawn as a line.
+const NIGHT := Color("39435f")
 const LINE := Color("2b2d37")
 const WELL := Color("15161d")
 const INK := Color("0d0e14")
 const WARN := Color("d9a94f")
-const DANGER := Color("d2614f")
+const DANGER := Color("e06e5a")
 const COLD := Color("9cc6dc")
 ## What kind of thing something is: a tint behind it in the grid, and its icon beside the name.
 ## Muted, so that none of them is taken for a warning.
@@ -37,9 +41,14 @@ const HEADING_TOUCH := 24
 ## Space above and below the text of a button. A finger needs 40 px in all.
 const MARGINS_PC := Vector2(5, 6)
 const MARGINS_TOUCH := Vector2(11, 12)
-const ROOMY_BUTTONS: Array[StringName] = [&"Button", &"ListButton"]
+const ROOMY_BUTTONS: Array[StringName] = [&"Button", &"ListButton", &"MainButton"]
+## A panel comes up from so far below, in so many seconds. It can be used from the first moment on.
+const RISE_PX := 4.0
+const RISE_SECONDS := 0.12
 
 static var is_touch := false
+
+static var _message_boxes: Dictionary[Condition.Level, StyleBoxFlat] = {}
 
 
 ## Changes the size of all texts and buttons at once.
@@ -60,8 +69,28 @@ static func get_text_size() -> int:
 	return TEXT_TOUCH if is_touch else TEXT_PC
 
 
+## `layer` has just been opened: it fades in while it rises a little. Only for the eye.
+static func rise(layer: CanvasLayer, content: CanvasItem) -> void:
+	content.modulate.a = 0.0
+	layer.offset.y = RISE_PX
+	var tween := content.create_tween().set_parallel()
+	tween.tween_property(content, "modulate:a", 1.0, RISE_SECONDS)
+	tween.tween_property(layer, "offset:y", 0.0, RISE_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+
 static func color_of(level: Condition.Level) -> Color:
 	return [TEXT, COLD, WARN, DANGER][level]
+
+
+## A strip with an edge in the colour of what it says: how serious it is, before one has read it.
+static func get_message_box(level: Condition.Level) -> StyleBoxFlat:
+	if not _message_boxes.has(level):
+		var box := (load("res://ui/theme.tres") as Theme).get_stylebox(&"panel", &"Strip").duplicate() as StyleBoxFlat
+		box.border_width_left = 2
+		box.border_color = DIM if level == Condition.Level.FINE else color_of(level)
+		box.content_margin_left += 3.0
+		_message_boxes[level] = box
+	return _message_boxes[level]
 
 
 static func get_category_icon(category: ItemDefinition.Category) -> StringName:

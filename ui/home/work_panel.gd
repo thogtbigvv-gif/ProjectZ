@@ -49,6 +49,4 @@ func _get_entries() -> Array[Entry]:
 	var things: Array[Entry] = []
 	for work in Home.find(self).get_work():
 		things.append(_make_entry(work, stores, "TASK_BUILD"))
-	var result := _in_sections(things)
-	result.append(Entry.new("close", tr("ACTION_STEP_BACK"), close))
-	return result
+	return _in_sections(things)

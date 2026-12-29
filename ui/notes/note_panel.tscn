@@ -31,7 +31,7 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Text" type="Label" parent="Safe/Panel/Box"]
-custom_minimum_size = Vector2(240, 0)
+custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
 theme_type_variation = &"PaperText"
 autowrap_mode = 3

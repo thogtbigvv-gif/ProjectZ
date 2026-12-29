@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/story/talk_panel.gd" id="1"]
+[ext_resource type="Script" path="res://ui/section.gd" id="section"]
 
 [node name="TalkPanel" type="CanvasLayer"]
 layer = 13
@@ -30,16 +31,16 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Speaker" type="Label" parent="Safe/Panel/Box"]
+[node name="Speaker" type="HBoxContainer" parent="Safe/Panel/Box"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Dim"
+script = ExtResource("section")
 
 [node name="Text" type="Label" parent="Safe/Panel/Box"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(330, 0)
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
-theme_override_constants/line_spacing = 3
+theme_type_variation = &"Story"
 autowrap_mode = 3
 
 [node name="Choices" type="VBoxContainer" parent="Safe/Panel/Box"]

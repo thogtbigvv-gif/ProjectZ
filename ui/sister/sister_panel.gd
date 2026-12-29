@@ -34,6 +34,9 @@ func _ready() -> void:
 		_bars.append(bar)
 	_side.add_child(_grid)
 	_side.move_child(_grid, 0)
+	_head.went_back.connect(func() -> void:
+		_turn_to(Page.MAIN)
+		_refresh())
 
 
 func bind(player: Player) -> void:
@@ -65,6 +68,7 @@ func _get_summary() -> Array[Condition.Line]:
 
 func _refresh() -> void:
 	super()
+	_head.show_back(_page != Page.MAIN)
 	var sister := _thing as Sister if is_instance_valid(_thing) else null
 	if sister == null:
 		return
@@ -109,7 +113,6 @@ func _get_entries() -> Array[Entry]:
 		_care.sit_together()
 		close()))
 	result.append(Entry.new("ask", tr("HER_ASK"), _turn_to.bind(Page.ASK)))
-	result.append(Entry.new("close", tr("HER_DO_LEAVE"), close))
 	return result
 
 
@@ -130,7 +133,6 @@ func _get_presents() -> Array[Entry]:
 		var nothing := Entry.new("nothing", tr("HER_GIVE_NOTHING"), func() -> void: pass)
 		nothing.is_dim = true
 		result.append(nothing)
-	result.append(Entry.new("back", tr("MENU_BACK"), _turn_to.bind(Page.MAIN)))
 	return result
 
 
@@ -158,7 +160,6 @@ func _get_requests() -> Array[Entry]:
 				var care := _care
 				close()
 				care.ask(id)))
-	result.append(Entry.new("back", tr("MENU_BACK"), _turn_to.bind(Page.MAIN)))
 	return result
 
 

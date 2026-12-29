@@ -130,7 +130,7 @@ func _find_place() -> void:
 
 func _make_toast(text: String, level: Condition.Level) -> Control:
 	var toast := PanelContainer.new()
-	toast.theme_type_variation = &"Strip"
+	toast.add_theme_stylebox_override(&"panel", UiStyle.get_message_box(level))
 	toast.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast.set_meta(&"text", text)

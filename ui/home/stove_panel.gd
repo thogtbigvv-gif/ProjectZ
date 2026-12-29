@@ -79,5 +79,4 @@ func _get_entries() -> Array[Entry]:
 	for work in stove.get_heating(_player) + stove.get_cooking(_player):
 		dishes.append(_make_entry(work, stores, "TASK_COOK"))
 	result.append_array(_in_sections(dishes))
-	result.append(Entry.new("close", tr("ACTION_STEP_BACK"), close))
 	return result

@@ -13,12 +13,10 @@ const HIGH_RISK := 0.1
 var _spot: RestSpot
 var _tween: Tween
 
-@onready var _title: Label = $Safe/Panel/Box/Title
 @onready var _text: ConditionReport = $Safe/Panel/Box/Text
 @onready var _sleep: Button = $Safe/Panel/Box/Sleep
 @onready var _wait_hour: Button = $Safe/Panel/Box/WaitHour
 @onready var _wait_morning: Button = $Safe/Panel/Box/WaitMorning
-@onready var _close: Button = $Safe/Panel/Box/Close
 @onready var _hint: Label = $Safe/Hint
 @onready var _dark: ColorRect = $Dark/Colour
 
@@ -30,7 +28,6 @@ func _ready() -> void:
 	_sleep.pressed.connect(func() -> void: _player.sleep.fall_asleep(_spot))
 	_wait_hour.pressed.connect(func() -> void: _player.sleep.wait(_spot, 60.0))
 	_wait_morning.pressed.connect(func() -> void: _player.sleep.wait(_spot, _player.sleep.get_minutes_until_morning()))
-	_close.pressed.connect(close)
 
 
 func bind(player: Player) -> void:
@@ -75,7 +72,7 @@ func _refresh() -> void:
 	var sleep := _player.sleep
 	var shelter := Shelter.around(_player)
 	_player.body_temperature.feel()
-	_title.text = tr(_spot.name_key)
+	_head.title = tr(_spot.name_key)
 	var hours := sleep.get_hours(_spot)
 	var problem := sleep.get_problem(shelter)
 	var sleep_problem := sleep.get_sleep_problem(shelter) if _spot.quality > 0.0 else problem

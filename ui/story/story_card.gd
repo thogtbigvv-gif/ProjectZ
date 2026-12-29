@@ -5,7 +5,7 @@ extends CanvasLayer
 
 signal closed
 
-const WIDTH_PC := 300.0
+const WIDTH_PC := 420.0
 const WIDTH_TOUCH := 500.0
 const FADE_SECONDS := 0.7
 ## Whoever is still pressing something does not skip the first page.

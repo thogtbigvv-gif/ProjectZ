@@ -46,6 +46,8 @@ var _selected_grid: InventoryGrid    ## Null if the selected stack is worn.
 @onready var _insulation: Label = %Insulation
 @onready var _gauges: NeedGauges = %Gauges
 @onready var _load: StatBar = %Load
+@onready var _load_box: BoxContainer = %LoadBox
+@onready var _heavy: Label = %Heavy
 @onready var _nothing: Label = %Nothing
 @onready var _details: ItemDetails = %Details
 @onready var _use: Button = %Use
@@ -96,7 +98,9 @@ func bind(new_player: Player) -> void:
 
 func set_touch(enabled: bool) -> void:
 	_touch = enabled
-	(%Title as Control).visible = not enabled
+	for part: Control in [%Title, %Ornament, %OtherOrnament]:      # a phone needs the height for the bag itself
+		part.visible = not enabled
+	_place_load()
 	(%Header as Control).custom_minimum_size.y = HEADER_TOUCH if enabled else HEADER_PC
 	(%OtherHeader as Control).custom_minimum_size.y = HEADER_TOUCH if enabled else HEADER_PC
 	for button: Control in [%Sort, %OtherSort, %Close]:
@@ -114,6 +118,19 @@ func set_touch(enabled: bool) -> void:
 	panels.anchor_bottom = panels.anchor_top
 	panels.grow_vertical = Control.GROW_DIRECTION_BEGIN if enabled else Control.GROW_DIRECTION_BOTH
 	_fit()
+
+
+## With a mouse there is room for it below the bag, as for a chest. On a phone the bag may fill the
+## whole height, but the head has no title.
+func _place_load() -> void:
+	var home := (%Header if _touch else %Bag) as Control
+	if _load_box.get_parent() != home:
+		_load_box.reparent(home, false)
+	if _touch:
+		home.move_child(_load_box, %Sort.get_index())
+	_load_box.vertical = _touch
+	_load_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER if _touch else Control.SIZE_FILL
+	_load_box.add_theme_constant_override(&"separation", 1 if _touch else 6)
 
 
 func open_container(container: LootContainer) -> void:
@@ -141,6 +158,7 @@ func open(container: InventoryGrid = null, title_key := "") -> void:
 	_gauges.reset(player)
 	if not visible:
 		show()
+		UiStyle.rise(self, _safe)
 		visibility_toggled.emit(true)
 	_fit()
 
@@ -353,6 +371,7 @@ func _show_load() -> void:
 	var is_heavy := player.inventory.get_load_ratio() > player.config.light_load
 	_weight.text = "%.1f / %d kg" % [grid.get_weight(), roundi(grid.capacity_kg)]
 	_weight.modulate = UiStyle.WARN if is_heavy else UiStyle.DIM
+	_heavy.visible = is_heavy and not _touch
 	_load.level = Condition.Level.WARN if is_heavy else Condition.Level.FINE
 	_load.mark = player.config.light_load
 	_load.reset(player.inventory.get_load_ratio())
@@ -363,7 +382,8 @@ func _show_load() -> void:
 ## With nothing selected: how the survivor is doing, and what is left of food and daylight.
 func _show_details() -> void:
 	var stack := _selected
-	_details.show_stack(stack, _selected_grid)
+	var is_loose := stack != null and _selected_grid != null and stack.item.slot != ItemDefinition.Slot.NONE
+	_details.show_stack(stack, _selected_grid, player.inventory.get_equipped(stack.item.slot) if is_loose else null)
 	_details.show_state(player)
 	_gauges.preview(player, stack.item.find(ConsumableProperties) as ConsumableProperties if stack != null and _selected_grid != null else null)
 	(%Actions as Control).visible = stack != null
@@ -375,6 +395,9 @@ func _show_details() -> void:
 		return
 	_use.disabled = player.item_use.is_busy()
 	_use.text = tr(_use_key(stack))
+	# One of them is what a double click does, and looks like it.
+	_use.theme_type_variation = &"SmallMain" if other == null else &"SmallButton"
+	_transfer.theme_type_variation = &"SmallMain"
 	_transfer.text = tr("ACTION_TAKE" if _selected_grid == other else "ACTION_STORE")
 
 

@@ -209,7 +209,7 @@ func save_game() -> bool:
 		return false
 	var error := SaveFile.write(SessionState.capture(self))
 	if error == OK:
-		menu.saved_at = _get_time_text()
+		menu.saved_at = _get_time()
 	else:
 		push_warning("Saving failed: " + error_string(error))
 	return error == OK
@@ -220,7 +220,7 @@ func load_game() -> bool:
 	var result := SaveFile.read()
 	if not result.data.is_empty():
 		start_session(SandboxSettings.from_dict(result.data.settings), result.data)
-		menu.saved_at = _get_time_text()
+		menu.saved_at = _get_time()
 	match result.problem:
 		"newer":
 			notices.show_toast(tr("NOTICE_SAVE_NEWER"))
@@ -246,14 +246,18 @@ func set_paused(paused: bool, mode := GameMenu.Mode.PAUSED) -> void:
 		if mode == GameMenu.Mode.PAUSED:
 			notices.clear()                  # the menu says all of it, but not that a save is damaged
 		menu.show_story(story)
-		menu.open(mode, "%s   %s" % [_get_time_text(), tr("HUD_AIR") % roundi(player.body_temperature.air)])
+		menu.open(mode, _get_moment_text)
 	else:
 		menu.hide()
 	_make_room()
 
 
-func _get_time_text() -> String:
-	return tr("HUD_TIME") % [clock.day, clock.get_time_text()]
+func _get_moment_text() -> String:
+	return "%s   %s" % [tr("HUD_TIME") % _get_time(), tr("HUD_AIR") % roundi(player.body_temperature.air)]
+
+
+func _get_time() -> Array:
+	return [clock.day, clock.get_time_text()]
 
 
 func _autosave() -> void:
@@ -406,7 +410,7 @@ func _connect_story() -> void:
 	story.noticed.connect(func(key: String, level: Condition.Level) -> void: notices.show_toast(tr(key), level))
 	card.closed.connect(func() -> void:
 		if _is_over:
-			_show_end(tr("ENDING_LIVED"))
+			_show_end("ENDING_LIVED")
 		elif not menu.visible:
 			get_tree().paused = false
 		_make_room())
@@ -439,8 +443,10 @@ func end_story(pages: Array[String]) -> void:
 	_show_card("ENDING_TITLE", pages)
 
 
-func _show_end(text: String) -> void:
-	menu.open(GameMenu.Mode.DEAD, "%s\n%s" % [text, tr("DEATH_LIVED") % Condition.get_duration_text((clock.minutes - clock.start_hour * 60.0) / 60.0)])
+## `cause` is a translation key.
+func _show_end(cause: String) -> void:
+	var hours := (clock.minutes - clock.start_hour * 60.0) / 60.0
+	menu.open(GameMenu.Mode.DEAD, func() -> String: return "%s\n%s" % [tr(cause), tr("DEATH_LIVED") % Condition.get_duration_text(hours)])
 
 
 # --- things and others ----------------------------------------------------------------------
@@ -489,12 +495,11 @@ func spawn_zombie(at: Vector2, config: ZombieConfig, id := &"") -> Zombie:
 
 
 func _on_player_died(who: Player) -> void:
-	var cause := tr(Condition.get_cause_of_death(who, _last_blow_by))
-	var lived := Condition.get_duration_text((clock.minutes - clock.start_hour * 60.0) / 60.0)
+	var cause := Condition.get_cause_of_death(who, _last_blow_by)
 	inventory_screen.close()
 	_make_room()
 	await get_tree().create_timer(1.4).timeout
 	if player == who:                   # otherwise another game was started meanwhile
 		notices.clear()
-		menu.open(GameMenu.Mode.DEAD, "%s\n%s" % [cause, tr("DEATH_LIVED") % lived])
+		_show_end(cause)
 		_make_room()
