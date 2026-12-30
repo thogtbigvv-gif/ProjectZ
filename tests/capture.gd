@@ -332,6 +332,7 @@ func _stage(main: Main, stage: String) -> void:
 			else:
 				main.sister.needs.joy = 10.0
 				main.sister.needs.air = 15.0
+				main.sister.needs.warmth = 90.0
 			main.sister.needs.refresh()
 			main.sister.stand()
 			main.speech.clear()

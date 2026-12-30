@@ -123,7 +123,7 @@ func choose() -> StringName:
 		if not it.likes.is_empty():
 			weight *= 1.0 + 0.5 * _sister.count_gifts(it.likes)
 		if it.is_with_him():
-			weight *= 0.4 + _sister.needs.bond / 80.0
+			weight *= 0.2 + _sister.needs.bond / 55.0      # the more she trusts him, the more often
 		if it.joy > 0.0 and _sister.needs.joy < 25.0:
 			weight *= 0.4                    # sad children do not play
 		ids.append(id)

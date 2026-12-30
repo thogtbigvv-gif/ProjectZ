@@ -38,7 +38,7 @@ Version 0.7.4. Only about her. She was watched for four parts of a day before an
 | Life | `sister_company.gd`, `sister_lookout.gd`, `sister_hum.gd` (new), `sister_mind.gd`, `sister_senses.gd`, `data/sister/activities.json`, `world/props/window_view.gd`, `main/story_teller.gd` | At his side, at the window, at the door |
 | Together | `horse_race.gd`, `ui/sister/race_panel.gd`, `race_track.gd` (new), `sister_care.gd`, `ui/sister/sister_panel.gd` | A page of its own, drawing, the race |
 | Face, pictures | `tools/art/portraits.py`, `tools/art/together.py`, `ui/sister/sister_face.gd` (new), `ui/story/talk_panel.gd`, `narrative/dialogue_line.gd` | Expressions, blinking, a mouth |
-| Words | `data/story/lines.json`, `locale/story.csv`, `narrative/facts.gd` | LINES |
+| Words | `data/story/lines.json`, `locale/story.csv`, `narrative/facts.gd` | 138 new lines, two tales, nine talks |
 | Sound | `tools/audio/build.py`, `data/sounds/hum.tres`, `bones.tres` (new) | Three tunes of our own on five notes, and four bones |
 | Tests | `test_together.gd` (new), `test_sister.gd`, `test_story.gd`, `capture.gd` | See below |
 
