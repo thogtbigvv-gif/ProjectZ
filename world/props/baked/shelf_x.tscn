@@ -8,13 +8,13 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vlvee"]
 atlas = ExtResource("2_gccwd")
-region = Rect2(440, 1278, 79, 31)
+region = Rect2(730, 1281, 79, 31)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_to10r"]
 atlas = ExtResource("2_gccwd")
 region = Rect2(649, 828, 42, 67)
 
-[node name="ShelfX" type="StaticBody2D" unique_id=163218895]
+[node name="ShelfX" type="StaticBody2D" unique_id=698898605]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -22,23 +22,23 @@ script = ExtResource("1_3uubg")
 fades = true
 cover_rect = Rect2(-21, -57, 42, 67)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1762092997]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1262371089]
 z_index = -10
 texture = SubResource("AtlasTexture_vlvee")
 centered = false
 offset = Vector2(-20, -21)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1628872728]
+[node name="Visual" type="Node2D" parent="." unique_id=264092309]
 y_sort_enabled = true
 script = ExtResource("3_xt0c3")
 texture = SubResource("AtlasTexture_to10r")
 origin = Vector2(21, 57)
 span = Vector2(-15.386632, 15.386632)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=948736145]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1320422848]
 polygon = PackedVector2Array(-10.182339, -10.295475, 20.59095, 5.0911694, 10.182339, 10.295475, -20.59095, -5.0911694)
 
-[node name="Container" type="Area2D" parent="." unique_id=167499020]
+[node name="Container" type="Area2D" parent="." unique_id=1084760754]
 position = Vector2(-7.9195957, 3.9597979)
 collision_layer = 8
 collision_mask = 0
@@ -46,5 +46,5 @@ monitoring = false
 script = ExtResource("4_k7c6m")
 type = ExtResource("5_xc47r")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1268036278]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=959603372]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

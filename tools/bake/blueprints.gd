@@ -195,6 +195,7 @@ static func family_house() -> Dictionary:
 		],
 		upgrades = [
 			["insulation", 1, "wall_felt_w", 0, 5], ["insulation", 1, "wall_felt_w", 0, 2], ["insulation", 1, "wall_felt_n", 5, 0], ["insulation", 1, "wall_felt_n", 2, 0],
+			["bench", 1, "tool_wall_n", 7, 0], ["rack", 1, "drying_rack", 7.4, 5.55], ["jars", 1, "onion_jars", 5.0, 5.68],
 			["chest", 1, "big_chest", 6.75, 2.6], ["stove", 1, "stove_box", 3.68, 3.22],
 			["beds", 1, "bed_cover_x", 1.06, 5.59], ["beds", 1, "bed_cover_y", 0.43, 2.23], ["beds", 1, "child_bed_cover", 0.75, 0.39],
 		],
@@ -283,7 +284,8 @@ static func test_district() -> Dictionary:
 		upgrades = [
 			["nails", 1, "nail_board", 52.5, 25.35], ["nails", 2, "nail_board", 41.35, 35.5],
 			["tins", 1, "tin_line_x", 51.0, 28.2], ["tins", 1, "tin_line_y", 45.2, 35.6],
-			["snares", 1, "snare", 55.35, 33.2], ["snares", 2, "snare", 50.8, 6.2], ["snares", 3, "snare", 47.6, 3.3],
+			["snares", 1, "snare", 55.35, 33.2], ["snares", 2, "snare", 50.8, 6.2], ["snares", 3, "snare", 47.6, 3.3], ["snares", 4, "snare", 40.6, 7.4], ["snares", 5, "snare", 12.5, 30.6],
+			["spikes", 1, "spike_row", 52.5, 24.75], ["spikes", 2, "spike_row", 40.7, 35.5],
 			["signal", 1, "letter_in_van", 30.5, 23.05],        # a flag of the story, not an upgrade
 		],
 		props = [

@@ -52,3 +52,17 @@ story_book
 toy_horse
 wire
 flat_key
+book_carpentry
+book_first_aid
+book_hunter
+book_mountains
+book_wrestler
+felt_boots
+hare_pelt
+hare_stew
+hatchet
+mittens
+nailed_club
+onion
+plated_jacket
+spear

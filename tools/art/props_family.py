@@ -442,6 +442,51 @@ def snare():
     return solid([tile_part(union(bow, twigs), mat("pack", 0.7, 3, bias=0.4)), tile_part(noose, mat("metal", 0.2, 4, bias=1.6))], (0.4, 0.2), 0.6) | {"solids": []}
 
 
+def tool_wall():
+    """Father's place, put in order: a shelf with jars, and every tool on its nail."""
+    x0 = TILE / 2
+    board = moved(box((1.36, 0.03, 0.62)), (x0, 0.02, 1.98))
+    shelf = moved(box((1.36, 0.20, 0.04)), (x0, 0.11, 2.34))
+    jars = union(*[moved(cylinder(0.055, 0.13, 0.01), (x0 + x, 0.11, 2.43)) for x in (-0.52, -0.36, -0.20, 0.40, 0.55)])
+    saw = union(moved(box((0.46, 0.02, 0.13)), (x0 - 0.34, 0.05, 2.04)), limb((x0 - 0.62, 0.05, 1.98), (x0 - 0.62, 0.05, 2.12), 0.035))
+    tongs = union(limb((x0 + 0.14, 0.05, 1.76), (x0 + 0.20, 0.05, 2.14), 0.018), limb((x0 + 0.28, 0.05, 1.76), (x0 + 0.20, 0.05, 2.14), 0.018), moved(box((0.12, 0.03, 0.06)), (x0 + 0.21, 0.05, 2.16)))
+    mallet = union(limb((x0 + 0.48, 0.05, 1.74), (x0 + 0.48, 0.05, 2.10), 0.018), moved(box((0.22, 0.05, 0.10)), (x0 + 0.48, 0.05, 2.12)))
+    return wall_prop([(board, mat("greywood", 0.8, 3, bias=0.1)), (shelf, mat("wood", 0.6, 4, bias=0.8)), (jars, mat("ornament", 0.4, 5, bias=0.9)),
+                      (union(saw, tongs), mat("metal", 0.4, 6, bias=1.3)), (mallet, mat("orange", 0.4, 7, bias=0.6))], "n")
+
+
+def drying_rack(is_full=False):
+    """Two trestles and three poles: what hangs here in the draught keeps till spring."""
+    lng, h = 1.10, 1.24
+    frame = union(*[limb((x, y, 0), (x, 0, h), 0.028) for x in (-lng / 2, lng / 2) for y in (-0.24, 0.24)],
+                  *[limb((-lng / 2 - 0.06, y, z), (lng / 2 + 0.06, y, z), 0.020) for y, z in ((0, h), (-0.11, 0.82), (0.11, 0.82))])
+    parts = [tile_part(frame, mat("pack", 0.7, 3, bias=0.5))]
+    if is_full:
+        strips = union(*[moved(box((0.07, 0.02, 0.30 + 0.06 * (i % 2)), 0.01), (-0.44 + 0.11 * i, y, z - 0.17 - 0.03 * (i % 2))) for y, z in ((0, h), (0.11, 0.82)) for i in range(9)])
+        parts.append(tile_part(strips, mat("blood", 0.6, 5, bias=0.7)))
+    return solid(parts, (lng + 0.1, 0.5), 1.25, "x")
+
+
+def onion_jars(is_full=False):
+    """Three jam jars on a stool in the light: an onion on each, roots in the water."""
+    seat = union(moved(box((0.76, 0.30, 0.05), 0.01), (0, 0, 0.62)), *[moved(box((0.05, 0.05, 0.60)), (x, y, 0.30)) for x in (-0.32, 0.32) for y in (-0.10, 0.10)])
+    xs = (-0.24, 0.0, 0.24)
+    glass = union(*[moved(cylinder(0.075, 0.15, 0.02), (x, 0, 0.72)) for x in xs])
+    bulbs = union(*[moved(ellipsoid((0.062, 0.062, 0.055)), (x, 0, 0.82)) for x in xs])
+    parts = [tile_part(seat, mat("wood", 0.6, 3, bias=0.4)), tile_part(glass, mat("glass", 0.3, 4, bias=1.0)), tile_part(bulbs, mat("orange", 0.4, 5, bias=0.9))]
+    if is_full:
+        leaves = union(*[limb((x + dx * 0.2, 0, 0.85), (x + dx, dy, 1.16 + 0.05 * i), 0.017) for x in xs for i, (dx, dy) in enumerate(((-0.08, 0.02), (0.02, -0.03), (0.09, 0.03)))])
+        parts.append(tile_part(leaves, mat("green", 0.4, 6, bias=1.3)))
+    return solid(parts, (0.76, 0.32), 1.0, "x")
+
+
+def spike_row():
+    """Sharpened poles, slanting towards the street."""
+    poles = union(*[limb((x, -0.02 + 0.05 * (i % 2), 0), (x + 0.03 * (i % 3 - 1), -0.36, 0.52 + 0.07 * (i % 2)), 0.040, 0.012) for i, x in enumerate(np.linspace(-0.62, 0.62, 8))])
+    rail = limb((-0.72, -0.13, 0.22), (0.72, -0.13, 0.22), 0.030)
+    return dict(parts=[tile_part(poles, mat("wood", 0.8, 3, snow_top=0.7, bias=0.7)), tile_part(rail, mat("greywood", 0.7, 4, snow_top=0.4))], size=(1.45, 0.6), slice="x", height=0.6, sight=False, solids=[])
+
+
 def basket():
     """Willow basket on a doorstep."""
     body = cut(moved(cylinder(0.24, 0.26, 0.03), (0, 0, 0.13)), moved(cylinder(0.20, 0.26), (0, 0, 0.20)))
@@ -460,5 +505,6 @@ CATALOGUE = {
     **with_open("big_chest", big_chest), "wall_felt_n": lambda: wall_felt("n"), "wall_felt_w": lambda: wall_felt("w"), "nail_board": nail_board, "tin_line_x": lambda: tin_line("x"), "tin_line_y": lambda: tin_line("y"),
     "bed_cover_x": lambda: _bed_cover("x", (2.0, 0.95), 0.32, 0.50, 1.05), "bed_cover_y": lambda: _bed_cover("y", (2.0, 0.95), 0.32, 0.50, 1.05),
     "child_bed_cover": lambda: _bed_cover("x", (1.62, 0.82), 0.44, 0.44, 0.60), "stove_box": stove_box,
+    "tool_wall_n": tool_wall, "drying_rack": drying_rack, "drying_rack_full": lambda: drying_rack(True), "onion_jars": onion_jars, "onion_jars_full": lambda: onion_jars(True), "spike_row": spike_row,
     "snare": snare, "basket": basket, "door_n_braces": lambda: door_braces("n"), "door_w_braces": lambda: door_braces("w"),
 } | {f"drawings_n_{i}": (lambda i=i: drawings("n", i)) for i in (1, 2, 3)}

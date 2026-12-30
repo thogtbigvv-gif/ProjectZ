@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://entities/player/skill.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_child.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"care"
+name_key = "SKILL_CARE"
+text_key = "SKILL_CARE_TEXT"
+icon = ExtResource("2")
+order = 6
+deeds = Dictionary[StringName, float]({
+&"cook": 2.0,
+&"feed": 1.5,
+&"moment": 2.0,
+&"heal": 2.0,
+&"gift": 3.0,
+&"errand": 5.0,
+&"taught_care": 1.0
+})
+effects = Dictionary[StringName, float]({
+&"healing": 0.08,
+&"extra_portion": 0.08,
+&"joy": 0.06
+})

@@ -51,7 +51,9 @@ func interact(by: Node2D) -> void:
 	super(by)
 	_show_doors(true)
 	if enabled and by is Player:
-		if not is_searched:
+		if is_searched:
+			_find_more(by as Player)
+		else:
 			Sounds.play(type.open_sound, global_position, by)
 		(by as Player).container_opened.emit(self)
 
@@ -76,6 +78,10 @@ func get_gesture(_from: Vector2) -> StringName:
 ## gives up halfway has seen nothing, and nothing is rolled twice.
 func get_work_seconds() -> float:
 	return 0.0 if is_opened() or is_familiar else type.search_seconds
+
+
+func get_work_effect() -> StringName:
+	return &"search_time"
 
 
 func get_work_key() -> String:
@@ -179,6 +185,18 @@ func _show_doors(is_in_use: bool) -> void:
 	var prop := get_parent() as Prop
 	if prop != null and prop.is_node_ready():
 		prop.set_open(is_in_use or (is_opened() and not is_familiar))
+
+
+## Whoever has searched many places looks behind the drawer as well.
+func _find_more(player: Player) -> void:
+	player.deeds.add(&"crate" if type.id == &"supply_crate" else &"search")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SandboxSettings.active.seed_for("%s/%d/more" % [EntityId.of(self), refills])
+	if get_loot() == null or rng.randf() >= player.skills.get_bonus(&"extra_find"):
+		return
+	var more := get_loot().roll(rng, 1.0)
+	if not more.is_empty() and more[0].item.rarity < ItemDefinition.Rarity.EXCEPTIONAL and get_grid().add(more[0]):
+		player.noticed.emit("NOTICE_EXTRA_FIND")
 
 
 func _fill() -> void:

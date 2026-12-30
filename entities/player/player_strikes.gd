@@ -56,7 +56,7 @@ func begin(new_kind: Kind, aim: Vector2, ahead: Vector2) -> bool:
 			weapon = melee.get_weapon()
 		Kind.PUNCH:
 			weapon = CROSS if is_second else JAB
-	var cost := weapon.stamina if weapon != null else config.shove_stamina
+	var cost := (weapon.stamina if weapon != null else config.shove_stamina) * (melee.skills.get_factor(&"effort") if melee.skills != null else 1.0)
 	if not stamina.demand(cost):
 		return false
 	# Tired arms are slow: the whole movement stretches, wind-up and all.

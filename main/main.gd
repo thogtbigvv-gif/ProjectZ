@@ -62,6 +62,9 @@ func _ready() -> void:
 	population.spawn = spawn_zombie
 	inventory_screen.drop_requested.connect(drop_item)
 	inventory_screen.notice.connect(notices.show_toast)
+	inventory_screen.craft_requested.connect(func() -> void:
+		inventory_screen.close()
+		work_panel.open_in_hand())
 	inventory_screen.visibility_toggled.connect(func(is_open: bool) -> void:
 		notices.show_progress = not is_open
 		notices.set_raised(is_open)
@@ -374,6 +377,7 @@ func _spawn_sister() -> void:
 	home_watch.is_paused = not has_story
 	StoryTeller.new(self).follow(sister, home)
 	WorldTeller.new(self).follow(player)
+	HeroTeller.new(self).follow(player)
 
 
 # --- the two of them -----------------------------------------------------------------------

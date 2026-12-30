@@ -432,8 +432,100 @@ def flat_key():
     return [part(ring, paint("metal", 0.3, 0.9)), part(blade, paint("sash", 0.4, 0.8, 4)), part(tag, m, (0.24, -0.02, up(-0.12)), yaw_basis(14))]
 
 
+# --- made by himself ----------------------------------------------------------------------------
+def nailed_club():
+    nails = union(*[limb((s * 0.16, 0.05, up(z)), (s * 0.38, 0.09, up(z + t)), 0.034, 0.014) for z, s, t in ((1.16, 1, 0.08), (1.02, -1, 0.05), (0.86, 1, 0.02), (0.70, -1, 0.06), (0.54, 1, 0.05))],
+                  *[limb((x, 0.05, up(z)), (x * 1.5, 0.30, up(z + 0.03)), 0.034, 0.014) for x, z in ((0.05, 1.08), (-0.06, 0.78))])
+    grip = lambda p: np.maximum(box((0.36, 0.17, up(0.62)), 0.03)(p - np.array([0, 0, -up(1.02)])), -1.0)
+    return [part(box((0.32, 0.12, up(2.70)), 0.02), paint("wood", 0.5, 0.9, 5, [(lambda q, n: ((q[:, 0] + 0.03 * np.sin(q[:, 2] * 3)) % 0.13) < 0.022, "wood", -0.2)]), basis=FACE),
+            part(grip, paint("felt", 0.4, 0.1, 6, [(lambda q, n: ((q[:, 2] * 6 + q[:, 0] * 2) % 1) < 0.22, "felt", -1.4)]), basis=FACE), part(nails, paint("metal", 0.2, 1.8), basis=FACE)]
+
+
+def spear():
+    shaft = limb((0.05, 0, -up(1.36)), (0, 0, up(0.72)), 0.070, 0.062)
+    blade = lambda p: np.maximum(np.abs(p[..., 1]) - 0.030, np.abs(p[..., 0]) - 0.130 * np.clip((up(1.40) - p[..., 2]) / up(0.45), 0, 1) * np.clip((p[..., 2] - up(0.60)) / up(0.10), 0.3, 1)) * 0.8
+    tied = paint("felt", 0.3, 0.6, 3, [(lambda q, n: ((q[:, 2] * 8) % 1) < 0.3, "felt", -1.2)])
+    return [part(shaft, paint("wood", 0.5, 1.0, 3), basis=FACE), part(cut(blade, moved(box((2, 2, 2)), (0, 0, up(0.72) - 1.0))), paint("metal", 0.3, 1.5, 2, [(lambda q, n: q[:, 0] > 0.04, "white", 0.8)]), basis=FACE),
+            part(limb((0, 0, up(0.52)), (0, 0, up(0.82)), 0.095, 0.085), tied, basis=FACE)]
+
+
+def hatchet():
+    """A piece of a roof on a stick: it looks it."""
+    head = lambda p: np.maximum(np.maximum(np.abs(p[..., 1]) - 0.045, np.abs(p[..., 2] - up(0.52)) - (0.16 + 0.24 * np.clip(-p[..., 0] / 0.5, 0, 1))), np.abs(p[..., 0] + 0.14) - 0.30) * 0.7
+    tied = paint("metal", 0.3, 0.4, 3, [(lambda q, n: ((q[:, 2] * 11) % 1) < 0.4, "dark", 0.6)])
+    return [part(limb((0.05, 0, -up(0.86)), (0, 0, up(0.82)), 0.078, 0.066), paint("wood", 0.6, 0.6, 4), basis=FACE),
+            part(head, paint("metal", 0.6, 0.6, 7, [(lambda q, n: q[:, 0] < -0.36, "white", 0.9), (lambda q, n: noise.value(q[:, 0] * 3 + 5, q[:, 2] * 2 + 7, 4, 32, 9) > 0.60, "rust", 0.6)]), basis=FACE),
+            part(limb((0, 0, up(0.30)), (0, 0, up(0.72)), 0.105), tied, basis=FACE)]
+
+
+def pelt():
+    skin = lambda p: np.maximum(np.minimum.reduce([ellipsoid((0.30, 0.34, up(0.40)))(p), *[limb((x * 0.6, 0, z * 0.6), (x, 0, z), 0.10, 0.05)(p) for x in (-0.36, 0.36) for z in (-up(0.36), up(0.34))], limb((0, 0, up(0.3)), (0, 0, up(0.46)), 0.09)(p)]), np.abs(p[..., 1]) - 0.055)
+    hair = paint("fur", 1.3, 0.9, 5, [(lambda q, n: np.abs(np.hypot(q[:, 0] * 1.2, q[:, 2]) - 0.02) < 0.10, "wood", 0.9)])
+    return [part(skin, hair, basis=yaw_basis(10))]
+
+
+def mittens():
+    def one(x, side, turn):
+        flat = lambda p: np.maximum(union(ellipsoid((0.165, 0.5, up(0.25))), moved(limb((0, 0, up(-0.10)), (0.19 * side, 0, up(0.10)), 0.075, 0.060), (0.02 * side, 0, 0)), k=0.02)(p), np.abs(p[..., 1]) - 0.09)
+        return [part(flat, paint("pack", 0.5, 1.0, 3, [(lambda q, n: np.abs(np.abs(q[:, 0]) - 0.05) < 0.014, "pack", -0.6)]), (x, 0, up(0.10)), tilt(0, turn)),
+                part(box((0.31, 0.24, up(0.17)), 0.05), paint("fur", 1.3, 1.1, 5), (x - turn * 0.25, 0, up(-0.22)), tilt(0, turn))]
+    return one(-0.22, -1, 0.10) + one(0.22, 1, -0.10)
+
+
+def felt_boots():
+    """Tall boots of grey felt with a red border and a thick sole."""
+    def one(x, y):
+        shaft = union(limb((0, 0, up(0.24)), (0, 0, up(-0.14)), 0.150, 0.140), limb((0, 0, up(-0.20)), (0.20, 0, up(-0.24)), 0.135, 0.115), k=0.05)
+        m = paint("felt", 0.8, -0.9, 4, [(lambda q, n: q[:, 2] > up(0.19), "red", 0.6), (lambda q, n: q[:, 2] < up(-0.29), "dark", 0.7), (lambda q, n: (np.abs(q[:, 2] - up(0.02)) < 0.028), "red", 0.2)])
+        return part(shaft, m, (x, y, up(0.04)), yaw_basis(16))
+    return [one(-0.28, -0.14), one(0.10, 0.12)]
+
+
+def plated_jacket():
+    parts = garment("pack", "dark", 1.62, 0.80)
+    top = up(1.62 / 2 - 0.16)
+    plate = lambda x, z, w, h: moved(box((w, 0.10, up(h)), 0.02), (x, 0.21, up(z)))
+    metal = paint("metal", 0.7, 0.9, 6, [(lambda q, n: noise.value(q[:, 0] * 2 + 5, q[:, 2] * 2 + 7, 4, 32, 12) > 0.66, "rust", 0.6), (lambda q, n: ((np.abs(q[:, 0]) * 10) % 1 < 0.16) & ((np.abs(q[:, 2]) * 6) % 1 < 0.2), "dark", 0.8)])
+    return parts + [part(union(plate(-0.20, 0.18, 0.34, 0.44), plate(0.22, 0.18, 0.34, 0.44)), metal, basis=FACE), part(union(plate(-0.20, -0.26, 0.36, 0.36), plate(0.22, -0.26, 0.36, 0.36)), metal, basis=FACE),
+                    part(union(*[moved(ellipsoid((0.17, 0.20, up(0.11))), (s * 0.44, 0.06, top - 0.10)) for s in (-1, 1)]), metal, basis=FACE)]
+
+
+def onions():
+    skin = paint("ochre", 0.3, 0.8, 4, [(lambda q, n: (np.abs((np.arctan2(q[:, 1], q[:, 0]) * 3.2) % 1 - 0.5) > 0.38), "rust", 0.7), (lambda q, n: q[:, 2] > 0.17, "straw", 0.8)])
+    bulb = union(ellipsoid((0.20, 0.20, 0.18)), limb((0, 0, 0.12), (0.02, 0, 0.32), 0.06, 0.02), k=0.05)
+    green = union(*[limb((0, 0, 0.16), (x, 0.02, up(0.42)), 0.032, 0.014) for x in (-0.10, 0.03, 0.14)])
+    return [part(bulb, skin, (-0.18, 0.02, -0.12)), part(bulb, skin, (0.17, 0.10, -0.17), tilt(0.2, 0.3)), part(green, paint("green", 0.4, 1.2, 2), (-0.18, 0.0, -0.10))]
+
+
+def stew():
+    """A deep bowl with pieces of meat, and it steams."""
+    bowl = cut(cut(ellipsoid((0.42, 0.42, 0.40)), moved(box((2, 2, 1)), (0, 0, 0.56))), moved(ellipsoid((0.36, 0.36, 0.34)), (0, 0, 0.04)))
+    meat = [part(ellipsoid((0.09, 0.08, 0.06)), paint(r, 0.4, 0.9, i), (x, y, 0.0)) for i, (x, y, r) in enumerate(((-0.15, 0.06, "rust"), (0.10, 0.12, "rust"), (0.02, -0.12, "sash"), (0.18, -0.06, "green"), (-0.08, 0.20, "straw")))]
+    steam = union(*[limb((x, 0, 0.18), (x + 0.05, 0, 0.42), 0.024, 0.010) for x in (-0.12, 0.08)])
+    return [part(bowl, paint("orange", 0.3, 0.5, 3, [(lambda q, n: np.abs(q[:, 2] + 0.02) < 0.035, "white", 0.8)]), (0, 0, -0.06)), part(cylinder(0.35, 0.04), paint("ochre", 0.4, 0.3, 4), (0, 0, -0.06)), *meat, part(steam, paint("white", 0.2, 0.6))]
+
+
+def manual(cover, sign):
+    """A worn paperback; `sign` tells which one it is."""
+    m = paint(cover, 0.6, 0.6, 4, [(lambda q, n: sign(q[:, 0], q[:, 2] - 0.06) & (n[:, 1] > 0.3), "white", 1.0), (lambda q, n: (np.abs(q[:, 0]) < 0.19) & (np.abs(np.abs(q[:, 2] + 0.02) - up(0.27)) < 0.025) & (n[:, 1] > 0.3), "white", 0.6)])
+    return [part(box((0.52, 0.12, up(0.70)), 0.01), m, basis=yaw_basis(16)), part(box((0.48, 0.09, up(0.66))), paint("straw", 0.3, 0.9), (0.03, -0.01, 0.02), yaw_basis(16))]
+
+
+SIGNS = {
+    "saw": lambda x, z: (np.abs(z - 0.02) < 0.06) & (np.abs(x) < 0.17) & ~((z < 0.0) & ((x * 14) % 1 < 0.45)),
+    "cross": lambda x, z: ((np.abs(x) < 0.045) & (np.abs(z) < 0.14)) | ((np.abs(z) < 0.045) & (np.abs(x) < 0.14)),
+    "hare": lambda x, z: (np.hypot(x, (z + 0.06) * 0.9) < 0.09) | ((np.abs(np.abs(x) - 0.045) < 0.025) & (z > 0.0) & (z < 0.18)),
+    "fist": lambda x, z: (np.abs(x) < 0.12) & (np.abs(z - 0.02) < 0.09) & ~((np.abs((x * 17) % 1 - 0.5) > 0.4) & (z > 0.0)) | ((np.abs(x) < 0.07) & (z < -0.05) & (z > -0.16)),
+    "peak": lambda x, z: (z < 0.13 - np.abs(x + 0.04) * 1.5) & (z > -0.13) | (z < 0.05 - np.abs(x - 0.12) * 1.3) & (z > -0.13),
+}
+
+
 # id: (columns, rows, model)
 CATALOGUE = {
+    "nailed_club": (1, 3, nailed_club), "spear": (1, 3, spear), "hatchet": (1, 2, hatchet), "hare_pelt": (1, 1, pelt), "mittens": (1, 1, mittens), "felt_boots": (1, 1, felt_boots),
+    "plated_jacket": (2, 2, plated_jacket), "onion": (1, 1, onions), "hare_stew": (1, 1, stew),
+    "book_carpentry": (1, 1, lambda: manual("wood", SIGNS["saw"])), "book_first_aid": (1, 1, lambda: manual("green", SIGNS["cross"])), "book_hunter": (1, 1, lambda: manual("ochre", SIGNS["hare"])),
+    "book_wrestler": (1, 1, lambda: manual("red", SIGNS["fist"])), "book_mountains": (1, 1, lambda: manual("ornament", SIGNS["peak"])),
     "canned_beef": (1, 1, lambda: can("red", "sash")), "canned_peas": (1, 1, lambda: can("green", "white")), "instant_noodles": (1, 1, noodles),
     "aaruul": (1, 1, lambda: lumps("felt", 3, 4, (0.20, 0.17, 0.13), 1.1)), "borts": (1, 1, strips), "boortsog": (1, 1, lambda: lumps("sash", 5, 4, (0.23, 0.15, 0.14), 0.9, 0.9)),
     "chocolate": (1, 1, chocolate), "jam_jar": (1, 1, jam),
@@ -462,10 +554,42 @@ def make(args):
     return name
 
 
+SMALL = 32
+
+
+def small(icon):
+    """What takes several cells in the bag, for a row in a list: the finished picture made smaller, long things aslant."""
+    big = icon.crop(icon.getbbox())
+    colours = np.unique(np.array(big).reshape(-1, 4), axis=0)
+    colours = colours[colours[:, 3] > 0][:, :3].astype(int)
+    big = big.resize((big.width * 6, big.height * 6), Image.NEAREST)
+    if max(big.size) > min(big.size) * 1.7:
+        big = big.rotate(-42 if big.height > big.width else 0, Image.BICUBIC, expand=True)
+        big = big.crop(big.getbbox())
+    k = (SMALL - 2) / max(big.size)
+    a = np.array(big.resize((max(round(big.width * k), 1), max(round(big.height * k), 1)), Image.BOX, reducing_gap=None).convert("RGBA")).astype(int)
+    nearest = np.abs(a[:, :, None, :3] - colours[None, None]).sum(-1).argmin(-1)
+    out = np.zeros((*a.shape[:2], 4), np.uint8)
+    solid = a[..., 3] > 110
+    out[solid, :3] = colours[nearest[solid]]
+    out[solid, 3] = 255
+    made = Image.new("RGBA", (SMALL, SMALL))
+    made.paste(Image.fromarray(out, "RGBA"), ((SMALL - out.shape[1]) // 2, (SMALL - out.shape[0]) // 2))
+    return despeckle(made)
+
+
+def build_small(folder: Path):
+    (folder / "small").mkdir(exist_ok=True)
+    for name in CATALOGUE:
+        if CATALOGUE[name][:2] != (1, 1):
+            small(Image.open(folder / f"{name}.png").convert("RGBA")).save(folder / "small" / f"{name}.png", optimize=True)
+
+
 def build_all(out: Path, only=None, pool=None):
     out.mkdir(parents=True, exist_ok=True)
     names = [n for n in CATALOGUE if not only or n in only]
     list(pool.imap(make, [(n, str(out)) for n in names]))
+    build_small(out)
     print("items", len(names))
 
 

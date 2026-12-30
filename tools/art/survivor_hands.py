@@ -252,6 +252,6 @@ HANDS = {
 # What can be seen of a thing in the right hand meanwhile. For work, arms and beds it is put away.
 _WITH_ANYTHING = ["push", "pull", "low_reach", "take", "to_search", "search", "to_look", "look", "to_peer", "peer", "to_kneel", "search_low", "to_eat", "eat", "to_drink", "drink", "use_low",
                   "to_winded", "winded", "to_nurse", "nurse", "to_weary", "weary"]
-HELD_HANDS = {look_: list(_WITH_ANYTHING) for look_ in ("flashlight", "blade", "hammer", "pan", "club", "crowbar", "plank", "axe")}
+HELD_HANDS = {look_: list(_WITH_ANYTHING) for look_ in ("flashlight", "blade", "hammer", "pan", "club", "crowbar", "plank", "axe", "spiked", "spear", "hatchet")}
 HELD_HANDS["crowbar"] += ["to_pry", "pry"]
 HELD_HANDS["hammer"] += ["to_work", "work"]

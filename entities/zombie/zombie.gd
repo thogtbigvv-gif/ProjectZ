@@ -16,6 +16,8 @@ signal died(corpse: Corpse)
 const SEPARATION_RADIUS_M := 0.55
 ## States that belong to one and the same hunt.
 const HUNTING: Array[StringName] = [&"chase", &"attack", &"bash", &"climb", &"stairs", &"stagger", &"down"]
+## It knows that somebody was there.
+const WARY: Array[StringName] = [&"search"]
 ## Physics frames per step while far from the player and off the screen.
 const FAR_STEP := 4
 ## Slightly different looks, one of them for each individual.
@@ -228,6 +230,11 @@ func flash(colour: Color, seconds: float) -> void:
 ## It sees somebody, but is not sure yet.
 func is_curious() -> bool:
 	return perception.sees_target and perception.awareness >= CURIOUS and state_id not in HUNTING
+
+
+## Neither sees nor suspects anybody.
+func is_unaware() -> bool:
+	return state_id not in HUNTING and state_id not in WARY and not perception.sees_target and perception.awareness < CURIOUS
 
 
 func is_down() -> bool:

@@ -181,10 +181,60 @@ def _bag(g, ramp, size, height, forward, roll=False):
     return parts
 
 
+def _plated(g):
+    """The leather jacket with pieces of a roof wired onto chest, back and shoulders."""
+    body = _torso(0.020)
+
+    def plates(p):
+        x, y, z = np.abs(p[..., 0]), np.abs(p[..., 1]), p[..., 2]
+        gap = np.maximum(np.maximum(0.045 - x, 0.012 - y), y - 0.155)
+        rows = np.maximum(np.abs(z - 0.27) - 0.185, 0.010 - np.abs(z - 0.25))
+        return np.maximum(body(p), np.maximum(gap, rows)) * 0.8
+
+    def rust(q, n):
+        spot = np.sin(q[:, 0] * 31 + q[:, 1] * 23) * np.sin(q[:, 2] * 27 + 1.0) > 0.45
+        return np.where(spot, pal.INDEX["rust"], pal.INDEX["metal"]), np.where(spot, -0.2, 0.5)
+    parts = _leather(g) + [Part(plates, rust, g.pelvis, g.torso_basis)]
+    for side in "lr":
+        shoulder, elbow = g.f[f"sh_{side}"], g.f[f"el_{side}"]
+        parts.append(Part(moved(ellipsoid((0.105, 0.100, 0.075)), shoulder + (elbow - shoulder) * 0.12 + np.array([0.0, 0.0, 0.03])), rust))
+    return parts
+
+
+def _mittens(g):
+    parts = []
+    for s in "lr":
+        hand = g.f[f"ha_{s}"]
+        fore = (hand - g.f[f"el_{s}"]) / 0.25
+        parts += [Part(moved(ellipsoid((0.066, 0.066, 0.072)), hand + fore * 0.047), "ochre"), Part(limb(hand - fore * 0.020, hand + fore * 0.004, 0.072), "fur")]
+    return parts
+
+
+def _felt_boots(g):
+    """Grey felt up to the knee, a red border, a thick sole."""
+    parts = []
+    for s in "lr":
+        knee, ankle, toe = g.f[f"knee_{s}"], g.f[f"ankle_{s}"], g.f[f"toe_{s}"]
+        top = ankle + (knee - ankle) * 0.62
+        up_ = (top - ankle) / np.linalg.norm(top - ankle)
+        way = (toe - ankle) / np.linalg.norm(toe - ankle)
+        down = -(up_ - way * (up_ @ way))
+        down /= max(np.linalg.norm(down), 1e-6)
+
+        def mat(q, n, ankle=ankle, up_=up_, down=down, tall=np.linalg.norm(top - ankle)):
+            sole = (q - ankle) @ down > 0.046
+            rim = ((q - ankle) @ up_ > tall - 0.020) & ~sole
+            return np.where(sole, pal.INDEX["dark"], np.where(rim, pal.INDEX["red"], pal.INDEX["felt"])), np.where(sole, 0.2, np.where(rim, 0.3, -1.3))
+        parts.append(Part(union(limb(top, ankle, 0.088, 0.082), limb(ankle, toe, 0.082, 0.070)), mat))
+    return parts
+
+
 BACK = {"rucksack": lambda g: _bag(g, "pack", (0.17, 0.27, 0.36), 0.33, "wood"),
         "hiking_pack": lambda g: _bag(g, "green", (0.20, 0.30, 0.47), 0.30, "metal", True)}
 HEAD = {"fur_hat": _fur_hat, "hard_hat": _hard_hat}
-BODY = {"leather_jacket": _leather, "winter_deel": _deel}
+BODY = {"leather_jacket": _leather, "winter_deel": _deel, "plated_jacket": _plated}
+HANDS = {"mittens": _mittens}
+FEET = {"felt_boots": _felt_boots}
 
 
 # --- what happens to him -------------------------------------------------------------------------
@@ -266,8 +316,8 @@ def _used(what, g):
 # --- everything together --------------------------------------------------------------------------
 # Which groups of parts belong to the sheet of a layer: its own, and those next to it, where only
 # what it changes about them is kept (the shadow of a skirt on the boots, a face under a brim).
-LAYERS = {"coat": ("coat", ("legs", "hands")), "hat": ("hat", ("head",)), "bag": ("bag", ()), "mark": ("mark", ())}
-LOOKS = {name: "bag" for name in BACK} | {name: "hat" for name in HEAD} | {name: "coat" for name in BODY} | {name: "mark" for name in MARKS}
+LAYERS = {"coat": ("coat", ("legs", "hands")), "hat": ("hat", ("head",)), "bag": ("bag", ()), "mark": ("mark", ()), "gloves": ("gloves", ()), "boots": ("boots", ())}
+LOOKS = {name: "bag" for name in BACK} | {name: "hat" for name in HEAD} | {name: "coat" for name in BODY} | {name: "mark" for name in MARKS} | {name: "gloves" for name in HANDS} | {name: "boots" for name in FEET}
 # Nobody goes to bed with a rucksack on.
 TAKEN_OFF = {"bag": ("to_lie", "lie")}
 
@@ -289,5 +339,5 @@ def figure(g, uses="", *looks) -> list[tuple[str, Part]]:
         parts.append(("legs", Part(*_boot(j[f"knee_{s}"], j[f"ankle_{s}"], j[f"toe_{s}"]))))
     for look in looks:
         if look not in MARKS or uses != "bandage":         # while he ties one on, that is drawn with the hands
-            parts += [(LOOKS[look], q) for q in (BACK | HEAD | BODY | MARKS)[look](g)]
+            parts += [(LOOKS[look], q) for q in (BACK | HEAD | BODY | MARKS | HANDS | FEET)[look](g)]
     return parts + [("used", q) for q in _used(uses, g)]

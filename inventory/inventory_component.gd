@@ -23,6 +23,12 @@ func _ready() -> void:
 	_apply_equipment()
 
 
+## Whoever is stronger can carry more.
+func set_base_capacity(kg: float) -> void:
+	base_capacity_kg = kg
+	_apply_equipment()
+
+
 func get_equipped(slot: ItemDefinition.Slot) -> ItemStack:
 	return equipment.get(slot)
 

@@ -434,4 +434,5 @@ _ALWAYS = [a for a in MOVES if a not in _FIGHTS and a != "death"]
 # What is drawn with each thing in hand. WeaponProperties.stance and .blow name the same actions.
 HELD_MOVES = {look: _ALWAYS + [stance, stance + "_walk", "lower_" + stance, blow] for look, stance, blow in (
     ("flashlight", "guard", "swing"), ("blade", "guard", "stab"), ("hammer", "ready", "swing"), ("pan", "ready", "swing"),
-    ("club", "brace", "swipe"), ("crowbar", "brace", "swipe"), ("plank", "brace", "swipe"), ("axe", "brace", "chop"))}
+    ("club", "brace", "swipe"), ("crowbar", "brace", "swipe"), ("plank", "brace", "swipe"), ("axe", "brace", "chop"),
+    ("spiked", "brace", "swipe"), ("spear", "brace", "stab"), ("hatchet", "ready", "swing"))}

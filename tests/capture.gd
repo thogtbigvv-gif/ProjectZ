@@ -140,6 +140,11 @@ const SHOTS := {
 	home_stove = {tile = Vector2(46.9, 31.2), stage = "home_stove"},
 	stove_cook = {tile = Vector2(46.9, 31.2), stage = "stove_cook"},
 	work = {tile = Vector2(50.2, 31.0), stage = "work"},
+	craft_bench = {tile = Vector2(50.2, 31.0), stage = "craft_bench"},
+	craft_hand = {tile = Vector2(20.0, 20.0), stage = "craft_hand"},
+	craft_mend = {tile = Vector2(50.2, 31.0), stage = "craft_mend"},
+	craft_apart = {tile = Vector2(50.2, 31.0), stage = "craft_apart"},
+	crafted = {tile = Vector2(20.0, 20.0), stage = "crafted"},
 	house = {tile = Vector2(50.2, 31.0), stage = "house"},
 	working = {tile = Vector2(50.2, 31.0), stage = "working"},
 	built = {tile = Vector2(52.6, 32.6), stage = "built"},
@@ -548,6 +553,22 @@ func _stage(main: Main, stage: String) -> void:
 			main.inventory_screen.open(chest, "CONTAINER_BIG_CHEST")
 			main.inventory_screen.call(&"_select", main.player.inventory.grid.stacks[-1], main.player.inventory.grid)
 			await _frames(30)
+		"craft_bench", "craft_hand", "craft_mend", "craft_apart":
+			_fill_bag(main.player.inventory)
+			for id: StringName in [&"rag", &"wire", &"nails", &"wooden_plank", &"hammer", &"hare_pelt", &"felt"]:
+				main.player.inventory.grid.add(ItemDatabase.make(id, 3, 0.5))
+			if stage == "craft_hand":
+				main.work_panel.open_in_hand()
+			else:
+				main.work_panel._open_at(main.sister.home.building.find_children("*", "Toolbox", true, false)[0])
+				main.work_panel.turn_to(StringName(stage.trim_prefix("craft_")) if stage != "craft_bench" else &"make")
+			await _frames(20)
+		"crafted":
+			main.player.inventory.load_dict({})
+			for id: StringName in [&"fur_hat", &"plated_jacket", &"mittens", &"felt_boots", &"spear"]:
+				main.player.inventory.grid.add(ItemDatabase.make(id))
+				main.player.inventory.equip(main.player.inventory.grid.stacks[-1], main.player.inventory.grid)
+			await _frames(20)
 		"inventory", "container":
 			_fill_bag(main.player.inventory)
 			var box: InventoryGrid = null

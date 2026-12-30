@@ -6,7 +6,7 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tp166"]
 atlas = ExtResource("2_ej6vm")
-region = Rect2(135, 1093, 132, 49)
+region = Rect2(213, 1093, 132, 49)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gsy7x"]
 atlas = ExtResource("2_ej6vm")
@@ -14,30 +14,30 @@ region = Rect2(487, 0, 90, 141)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_njhvs"]
 atlas = ExtResource("2_ej6vm")
-region = Rect2(551, 1366, 30, 20)
+region = Rect2(42, 1398, 30, 20)
 
-[node name="PineA" type="StaticBody2D" unique_id=561369932]
+[node name="PineA" type="StaticBody2D" unique_id=1908897718]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_4lr8k")
 fades = true
 cover_rect = Rect2(-43, -126, 90, 141)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=36764823]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1397736766]
 z_index = -10
 texture = SubResource("AtlasTexture_tp166")
 centered = false
 offset = Vector2(-37, -28)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1392203446]
+[node name="Visual" type="Sprite2D" parent="." unique_id=120805674]
 texture = SubResource("AtlasTexture_gsy7x")
 centered = false
 offset = Vector2(-43, -126)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=2067256911]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1832899750]
 polygon = PackedVector2Array(8.32, 0, 7.205331, 2.08, 4.1599994, 3.6026657, -3.6367874e-07, 4.16, -4.1600003, 3.6026654, -7.205331, 2.0800002, -8.32, -3.6367874e-07, -7.205331, -2.0799997, -4.159999, -3.6026657, 9.9215e-08, -4.16, 4.159999, -3.6026657, 7.2053304, -2.0800006)
 
-[node name="Breakable" type="Node" parent="." unique_id=1750793783]
+[node name="Breakable" type="Node" parent="." unique_id=451826866]
 script = ExtResource("3_4yelx")
 toughness = 340.0
 yields = Dictionary[StringName, int]({
@@ -45,7 +45,7 @@ yields = Dictionary[StringName, int]({
 })
 needs_axe = true
 
-[node name="Debris" type="Sprite2D" parent="." unique_id=1287556100]
+[node name="Debris" type="Sprite2D" parent="." unique_id=2081082720]
 visible = false
 z_index = -8
 texture = SubResource("AtlasTexture_njhvs")

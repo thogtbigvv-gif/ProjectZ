@@ -6,20 +6,20 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ny3xj"]
 atlas = ExtResource("2_rhehu")
-region = Rect2(951, 1341, 11, 22)
+region = Rect2(415, 1374, 11, 22)
 
-[node name="CalendarN" type="Node2D" unique_id=1373257695]
+[node name="CalendarN" type="Node2D" unique_id=1819404778]
 y_sort_enabled = true
 script = ExtResource("1_x4c6h")
 base_offset = Vector2(10, -54)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=942671490]
+[node name="Visual" type="Sprite2D" parent="." unique_id=34631885]
 position = Vector2(0, 9)
 texture = SubResource("AtlasTexture_ny3xj")
 centered = false
 offset = Vector2(10, -54)
 
-[node name="Memento" type="Area2D" parent="." unique_id=663100188]
+[node name="Memento" type="Area2D" parent="." unique_id=184616605]
 position = Vector2(8.080404, 11.959798)
 collision_layer = 8
 collision_mask = 0
@@ -32,5 +32,5 @@ prompt_key = "ACTION_LOOK_AT"
 label_height = 60.0
 gesture = &"look"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=2006131187]
+[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=1956075963]
 polygon = PackedVector2Array(12.8, 0, 11.085125, 3.2, 6.3999996, 5.542563, -5.595058e-07, 6.4, -6.400001, 5.5425625, -11.085125, 3.2000005, -12.8, -5.595058e-07, -11.085125, -3.1999998, -6.399999, -5.542563, 1.5263848e-07, -6.4, 6.399999, -5.542563, 11.085124, -3.2000012)

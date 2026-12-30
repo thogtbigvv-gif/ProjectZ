@@ -6,7 +6,7 @@ extends Resource
 ## An item may have several: a frying pan could be both a weapon and a cooking tool.
 
 enum Category { FOOD, DRINK, MEDICAL, WEAPON, TOOL, CLOTHING, BAG, MATERIAL, TOY }
-enum Slot { NONE, HAND, BACK, HEAD, BODY }
+enum Slot { NONE, HAND, BACK, HEAD, BODY, HANDS, FEET }
 ## How often it turns up, compared to other things that belong in the same place.
 enum Rarity { COMMON, UNCOMMON, RARE, EXCEPTIONAL }
 
@@ -26,6 +26,23 @@ enum Rarity { COMMON, UNCOMMON, RARE, EXCEPTIONAL }
 @export var max_durability := 0
 @export var slot := Slot.NONE
 @export var properties: Array[ItemProperties] = []
+
+@export_group("Craft")
+## What it takes to mend it when it is worn. Item ID -> number. Empty: it cannot be mended.
+@export var mended_with: Dictionary[StringName, int] = {}
+## One of Tools.KINDS, or empty.
+@export var mending_tool: StringName
+## What is left of it when it is taken apart. Item ID -> number. Empty: it cannot be.
+@export var parts: Dictionary[StringName, int] = {}
+@export var parts_tool: StringName
+
+
+## For a row in a list: what takes several cells in the bag has a smaller picture there.
+func get_small_icon() -> Texture2D:
+	if icon == null or grid_size == Vector2i.ONE:
+		return icon
+	var path := "%s/small/%s" % [icon.resource_path.get_base_dir(), icon.resource_path.get_file()]
+	return load(path) as Texture2D if ResourceLoader.exists(path) else icon
 
 
 ## The property block of the given type, or null.

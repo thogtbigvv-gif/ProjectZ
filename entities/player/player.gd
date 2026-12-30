@@ -90,6 +90,8 @@ var _rest_posture: StringName = &"sit"
 @onready var strikes: PlayerStrikes = $Strikes
 @onready var animation: PlayerAnimation = $Animation
 @onready var interaction: PlayerInteraction = $Interaction
+@onready var deeds: DeedsComponent = $Deeds
+@onready var skills: SkillsComponent = $Skills
 
 
 func _ready() -> void:
@@ -103,6 +105,7 @@ func _ready() -> void:
 	input.run_requested.connect(set_crouching.bind(false))
 	animation.stepped.connect(_on_stepped)
 	health.died.connect(_on_died)
+	deeds.watch(self)
 	health.damaged.connect(func(_amount: float, _source: Node2D) -> void: sleep.wake("WOKE_PAIN"))
 	sleep.ended.connect(func(_reason: String) -> void:
 		if state == State.REST:
@@ -200,6 +203,8 @@ func try_dodge() -> bool:
 		_guard_left = config.guard_time
 	set_crouching(false)
 	is_running = false
+	if Condition.get_threat(self) == Shelter.Threat.HUNTED:
+		deeds.add(&"dodge")
 	stamina.spend(config.dodge_stamina * get_load_effort())
 	_enter(State.DODGE)
 	Sounds.play(&"rustle", global_position, self, config.dodge_noise)
@@ -281,7 +286,7 @@ func end_interaction() -> void:
 ## Goes on towards something `left_m` away, as quickly as he was going.
 func step_towards(direction: Vector2, left_m: float, delta: float) -> void:
 	is_running = input.wants_run() and not is_crouching and not stamina.is_exhausted
-	var speed := (config.crouch_speed if is_crouching else config.run_speed if is_running else config.walk_speed) * get_speed_factor() * footing
+	var speed := (config.crouch_speed * skills.get_factor(&"sneak") if is_crouching else config.run_speed if is_running else config.walk_speed) * get_speed_factor() * footing
 	motion.steer(direction * clampf(left_m / STEP_SLOW_M, LEAST_STEP, 1.0), speed, get_agility(), delta)
 	_go(motion.velocity, direction, delta)
 	interactor.look = direction
@@ -365,7 +370,7 @@ func save_state() -> Dictionary:
 		wound_open = injuries.is_open, wound_dressed = injuries.is_dressed,
 		stamina = snappedf(stamina.current, 0.01), is_exhausted = stamina.is_exhausted,
 		satiety = snappedf(needs.satiety, 0.01), hydration = snappedf(needs.hydration, 0.01),
-		rest = snappedf(rest.value, 0.01), body_temperature = snappedf(body_temperature.value, 0.001), notes = notes_read, inventory = inventory.to_dict()}
+		rest = snappedf(rest.value, 0.01), body_temperature = snappedf(body_temperature.value, 0.001), notes = notes_read, inventory = inventory.to_dict(), deeds = deeds.save_state()}
 
 
 ## Returns items that no longer fit into the bag.
@@ -374,6 +379,8 @@ func load_state(data: Dictionary) -> Array[ItemStack]:
 	reset_physics_interpolation()
 	face(Facing.to_ground(posmod(int(data.get("facing", facing)), Facing.COUNT)))
 	set_crouching(data.get("is_crouching", false))         # not in saves from before 0.6.1
+	deeds.load_state(data.get("deeds", {}))                # new in 0.7.5; first, because whoever is stronger has more of everything
+	skills.refresh()
 	health.restore(maxf(data.get("health", health.maximum), 1.0))
 	injuries.restore(data.get("wound_open", health.current < Condition.HURT_BELOW), data.get("wound_dressed", false))       # new in 0.6.6
 	needs.set_values(data.get("satiety", NeedsComponent.MAXIMUM), data.get("hydration", NeedsComponent.MAXIMUM))
@@ -425,7 +432,7 @@ func _process_move(delta: float, speed_factor: float) -> void:
 	is_running = input.wants_run() and not is_crouching and not stamina.is_exhausted and move.length() > 0.5 and state == State.MOVE
 	if is_running:
 		stop_work()
-	var speed := (config.crouch_speed if is_crouching else config.run_speed if is_running else config.walk_speed) * speed_factor * get_speed_factor() * footing
+	var speed := (config.crouch_speed * skills.get_factor(&"sneak") if is_crouching else config.run_speed if is_running else config.walk_speed) * speed_factor * get_speed_factor() * footing
 	motion.steer(move, speed, get_agility(), delta)
 	_go(motion.velocity, move, delta)
 	if is_running and ground_velocity.length() > 0.5:
@@ -512,7 +519,8 @@ func _follow_up() -> void:
 ## Heard by the player, and by everybody else within the radius. Seen for a while in snow.
 func _on_stepped() -> void:
 	var floor_type := District.floor_at(self)
-	var noise := config.crouch_noise if is_crouching else config.run_noise if is_running else config.walk_noise
+	var noise := (config.crouch_noise if is_crouching else config.run_noise if is_running else config.walk_noise) * skills.get_factor(&"noise")
+	deeds.add(&"sneak" if is_crouching else &"run" if is_running else &"walk")
 	Sounds.play(floor_type.step_sound, global_position, self, noise * floor_type.noise_factor,
 			config.crouch_loudness_db if is_crouching else config.run_loudness_db if is_running else 0.0)
 	var footprints := Footprints.find(self)

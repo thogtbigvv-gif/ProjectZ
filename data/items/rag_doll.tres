@@ -22,3 +22,5 @@ icon = ExtResource("4")
 weight_kg = 0.2
 grid_size = Vector2i(1, 2)
 properties = Array[ExtResource("3")]([SubResource("gift")])
+parts = Dictionary[StringName, int]({&"rag": 2})
+parts_tool = &"cut"

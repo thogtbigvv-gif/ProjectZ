@@ -1,0 +1,97 @@
+class_name SkillsComponent
+extends Node
+## What he has become good at. Everything follows from his deeds, so there is nothing to save.
+## Effects of the same kind add up; whoever does the work asks for them by name.
+
+signal learned(skill: Skill, level: int)
+
+## Effect -> how a level of it is written for the player.
+const EFFECTS: Dictionary[StringName, String] = {
+	&"stamina": "%+d", &"capacity": "%+.1f kg", &"chop": "%+d%%", &"hardy": "%+.1f °C",
+	&"damage": "%+d%%", &"effort": "%+d%%", &"wear": "%+d%%", &"critical": "%+d%%",
+	&"noise": "%+d%%", &"sneak": "%+d%%", &"search_time": "%+d%%", &"extra_find": "%+d%%",
+	&"work_time": "%+d%%", &"quality": "%+d%%", &"healing": "%+d%%", &"extra_portion": "%+d%%", &"joy": "%+d%%",
+}
+
+@export var deeds: DeedsComponent
+@export var stamina: StaminaComponent
+@export var inventory: InventoryComponent
+
+var _levels: Dictionary[StringName, int] = {}
+var _stamina_before := 0.0
+var _capacity_before := 0.0
+
+
+func _ready() -> void:
+	_stamina_before = stamina.maximum
+	_capacity_before = inventory.base_capacity_kg
+	deeds.done.connect(_on_done)
+	refresh()
+
+
+func get_level(id: StringName) -> int:
+	return _levels.get(id, 0)
+
+
+func get_points(skill: Skill) -> float:
+	var sum := 0.0
+	for deed in skill.deeds:
+		sum += deeds.get_total(deed) * skill.deeds[deed]
+	return sum
+
+
+## 0..1 of the way to the next level. 1 if there is none.
+func get_progress(skill: Skill) -> float:
+	var level := get_level(skill.id)
+	if level >= Skill.POINTS.size():
+		return 1.0
+	var before := Skill.POINTS[level - 1] if level > 0 else 0.0
+	return clampf((get_points(skill) - before) / (Skill.POINTS[level] - before), 0.0, 1.0)
+
+
+## What all levels together are worth.
+func get_bonus(effect: StringName) -> float:
+	var sum := 0.0
+	for skill in Skill.get_all():
+		sum += skill.effects.get(effect, 0.0) * get_level(skill.id)
+	return sum
+
+
+## The same, to multiply with.
+func get_factor(effect: StringName) -> float:
+	return maxf(1.0 + get_bonus(effect), 0.0)
+
+
+## "Damage +15%", one line for each effect, with `level` levels of it.
+static func describe(skill: Skill, level: int) -> PackedStringArray:
+	var lines := PackedStringArray()
+	for effect in skill.effects:
+		var value := skill.effects[effect] * level
+		var form := EFFECTS[effect]
+		lines.append("%s %s" % [TranslationServer.translate("EFFECT_" + effect.to_upper()), form % (roundi(value * 100.0) if form.ends_with("%%") else value)])
+	return lines
+
+
+## Counts again. Without a word about it, as after loading.
+func refresh() -> void:
+	for skill in Skill.get_all():
+		_levels[skill.id] = Skill.get_level_for(get_points(skill))
+	_apply()
+
+
+func _on_done(deed: StringName, _amount: float) -> void:
+	for skill in Skill.get_all():
+		if not skill.deeds.has(deed):
+			continue
+		var level := Skill.get_level_for(get_points(skill))
+		if level > get_level(skill.id):
+			_levels[skill.id] = level
+			_apply()
+			learned.emit(skill, level)
+
+
+func _apply() -> void:
+	var share := stamina.current / stamina.maximum
+	stamina.maximum = _stamina_before + get_bonus(&"stamina")
+	stamina.restore(stamina.maximum * share, stamina.is_exhausted)
+	inventory.set_base_capacity(_capacity_before + get_bonus(&"capacity"))

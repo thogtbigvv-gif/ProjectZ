@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/mittens.png" id="4"]
+[ext_resource type="Script" path="res://items/properties/wearable_properties.gd" id="wearable"]
+
+[sub_resource type="Resource" id="wearable_"]
+script = ExtResource("wearable")
+protection = 0.02
+insulation = 3.0
+look = &"mittens"
+
+[resource]
+script = ExtResource("1")
+id = &"mittens"
+name_key = "ITEM_MITTENS"
+description_key = "ITEM_MITTENS_DESC"
+category = 5
+icon = ExtResource("4")
+weight_kg = 0.15
+slot = 5
+properties = Array[ExtResource("3")]([SubResource("wearable_")])

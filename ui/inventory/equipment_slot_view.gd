@@ -83,7 +83,10 @@ func _draw() -> void:
 		stack.rotated = was
 		return
 	var font := get_theme_font(&"font", &"Label")
-	draw_string(font, Vector2(0, roundf(size.y * 0.5) + 3), tr(label_key), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiStyle.get_text_size(), UiStyle.FAINT)
+	var font_size := UiStyle.get_text_size()
+	if font.get_string_size(tr(label_key), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > size.x:
+		font_size = get_theme_default_font_size()          # the small slots on a phone
+	draw_string(font, Vector2(0, roundf(size.y * 0.5) + 3), tr(label_key), HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, UiStyle.FAINT)
 
 
 func _place(stack: ItemStack) -> Vector2:

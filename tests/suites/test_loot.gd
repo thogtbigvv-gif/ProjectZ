@@ -170,7 +170,12 @@ func test_the_district_is_worth_a_few_days() -> void:
 	check(water < food, "water runs out first, and then snow has to be melted")
 	check(medicine > 4.0 and medicine < 10.0 and total[&"first_aid_kit"] < 1.0, "medicine is precious: %.1f" % medicine)
 	check(weapons > 6.0 and weapons < 12.0 and total.get(&"axe", 0.0) < 1.0, "weapons can be found, good ones rarely: %.1f, %.2f axes" % [weapons, total.get(&"axe", 0.0)])
-	check(main.district != null and first.size() >= ItemDatabase.get_all().size() - 4, "almost everything can be found somewhere: %d kinds" % first.size())
+	var made := {}
+	for recipe in Recipe.get_all([Recipe.Place.STOVE, Recipe.Place.BENCH, Recipe.Place.ANYWHERE]):
+		made[recipe.makes] = true
+		made.merge(recipe.leaves)
+	var missing := ItemDatabase.get_all().keys().filter(func(id: StringName) -> bool: return not first.has(id) and not made.has(id))
+	check(main.district != null and missing.size() <= 4, "almost everything can be found somewhere or made: %s" % [missing])
 
 
 func test_weights_and_amount_matter() -> void:

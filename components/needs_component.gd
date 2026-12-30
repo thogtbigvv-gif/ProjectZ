@@ -62,10 +62,11 @@ func get_thirst(seconds: float) -> float:
 	return MAXIMUM / hydration_minutes * seconds / 60.0 * rate
 
 
-func consume(food: ConsumableProperties) -> void:
+## `skill` is how well he knows how to dress a wound.
+func consume(food: ConsumableProperties, skill := 1.0) -> void:
 	satiety = clampf(satiety + food.satiety, 0.0, MAXIMUM)
 	hydration = clampf(hydration + food.hydration, 0.0, MAXIMUM)
-	health.heal(food.health)
+	health.heal(food.health * skill)
 	_apply()
 
 

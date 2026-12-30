@@ -24,3 +24,5 @@ weight_kg = 1.5
 grid_size = Vector2i(2, 3)
 slot = 2
 properties = Array[ExtResource("3")]([SubResource("wearable")])
+parts = Dictionary[StringName, int]({&"rag": 3, &"wire": 1})
+parts_tool = &"cut"

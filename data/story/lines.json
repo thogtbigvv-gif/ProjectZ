@@ -396,5 +396,17 @@
 	{"id": "HIM_CRATE_3", "topic": "crate", "when": ["count.crates >= 1"], "rest": 0},
 	{"id": "HER_CRATE_1", "topic": "crate", "when": ["home", "not asleep"], "rest": 0},
 	{"id": "HIM_SALVAGE_1", "topic": "salvaged", "rest": 40},
-	{"id": "HIM_SALVAGE_2", "topic": "salvaged", "rest": 40}
+	{"id": "HIM_SALVAGE_2", "topic": "salvaged", "rest": 40},
+	{"id": "HIM_LEARNED_ENDURANCE_1", "topic": "learned_endurance", "rest": 0},
+	{"id": "HIM_LEARNED_ENDURANCE_2", "topic": "learned_endurance", "rest": 0},
+	{"id": "HIM_LEARNED_FIGHT_1", "topic": "learned_fight", "rest": 0},
+	{"id": "HIM_LEARNED_FIGHT_2", "topic": "learned_fight", "rest": 0},
+	{"id": "HIM_LEARNED_QUIET_1", "topic": "learned_quiet", "rest": 0},
+	{"id": "HIM_LEARNED_QUIET_2", "topic": "learned_quiet", "rest": 0},
+	{"id": "HIM_LEARNED_SEARCH_1", "topic": "learned_search", "rest": 0},
+	{"id": "HIM_LEARNED_SEARCH_2", "topic": "learned_search", "rest": 0},
+	{"id": "HIM_LEARNED_CRAFT_1", "topic": "learned_craft", "rest": 0},
+	{"id": "HIM_LEARNED_CRAFT_2", "topic": "learned_craft", "rest": 0},
+	{"id": "HIM_LEARNED_CARE_1", "topic": "learned_care", "rest": 0},
+	{"id": "HIM_LEARNED_CARE_2", "topic": "learned_care", "rest": 0}
 ]

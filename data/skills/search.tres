@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://entities/player/skill.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_bag.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"search"
+name_key = "SKILL_SEARCH"
+text_key = "SKILL_SEARCH_TEXT"
+icon = ExtResource("2")
+order = 4
+deeds = Dictionary[StringName, float]({
+&"search": 1.0,
+&"crate": 6.0,
+&"salvage": 1.0,
+&"hare": 1.0,
+&"taught_search": 1.0
+})
+effects = Dictionary[StringName, float]({
+&"search_time": -0.1,
+&"extra_find": 0.06
+})

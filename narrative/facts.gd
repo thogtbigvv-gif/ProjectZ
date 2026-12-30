@@ -16,6 +16,8 @@ extends RefCounted
 ##   has.<item>                  how many are in the bag and the cupboards
 ##   built.<upgrade>, door.<name key>  levels; share of its strength a door has left
 ##   note.<text key>             he has read it
+##   deed.<id>, today.<id>       how often he did something, in all and since this morning, see DeedsComponent
+##   skill.<id>                  how good he is at it, 0 to 5
 ##   days.<mark>                 how many days ago the story made a mark, -1 if it did not
 ##   gift.<item>, moment.<id>, since.<id>  what she got, how often and how many hours ago
 
@@ -113,7 +115,7 @@ static func is_known(name: String) -> bool:
 	const NAMES: Array[String] = ["hour", "day", "part", "chapter", "storm", "outside", "weather", "dark", "outdoors", "storey", "horde", "horde_hours", "home", "away", "alone_hours", "house", "fire", "fire_hours", "zombies_near",
 		"her_food", "her_warmth", "her_health", "her_joy", "her_fear", "her_energy", "her_illness", "bond", "doing", "asleep",
 		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings", "broken_windows", "he_stays", "he_rests", "he_does"]
-	const LISTS: Array[String] = ["flag", "count", "has", "built", "door", "gift", "moment", "since", "note", "days"]
+	const LISTS: Array[String] = ["flag", "count", "has", "built", "door", "gift", "moment", "since", "note", "days", "deed", "today", "skill"]
 	return name in NAMES or name.get_slice(".", 0) in LISTS and name.contains(".")
 
 
@@ -138,6 +140,11 @@ func _get_from_list(list: String, id: StringName) -> Variant:
 		"note":
 			var player := _node.get_tree().get_first_node_in_group(&"player") as Player
 			return player != null and String(id) in player.notes_read
+		"deed", "today", "skill":
+			var player := _node.get_tree().get_first_node_in_group(&"player") as Player
+			if player == null:
+				return 0
+			return player.deeds.get_total(id) if list == "deed" else player.deeds.get_today(id) if list == "today" else player.skills.get_level(id)
 		"days":
 			var story := Story.find(_node)
 			var clock := GameClock.find(_node)

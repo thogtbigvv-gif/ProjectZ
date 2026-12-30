@@ -2,8 +2,8 @@ extends TestSuite
 ## What can be seen of the survivor's state: what he wears and carries, his wounds, and how he
 ## stands and walks when he is not well. None of it may change what he can do.
 
-const LAYERS: Array[NodePath] = [^"Animator/LegWound", ^"Animator/Coat", ^"Animator/Hat", ^"Animator/Bag", ^"Animator/ArmWound", ^"Animator/HeldItem"]
-const SLOTS := {ItemDefinition.Slot.BACK: ^"Animator/Bag", ItemDefinition.Slot.HEAD: ^"Animator/Hat", ItemDefinition.Slot.BODY: ^"Animator/Coat"}
+const LAYERS: Array[NodePath] = [^"Animator/LegWound", ^"Animator/Boots", ^"Animator/Coat", ^"Animator/Gloves", ^"Animator/Hat", ^"Animator/Bag", ^"Animator/ArmWound", ^"Animator/HeldItem"]
+const SLOTS := {ItemDefinition.Slot.BACK: ^"Animator/Bag", ItemDefinition.Slot.HEAD: ^"Animator/Hat", ItemDefinition.Slot.BODY: ^"Animator/Coat", ItemDefinition.Slot.HANDS: ^"Animator/Gloves", ItemDefinition.Slot.FEET: ^"Animator/Boots"}
 
 
 func _layer(player: Player, path: NodePath) -> OverlaySprite:
@@ -16,7 +16,7 @@ func _wear(player: Player, id: StringName) -> void:
 
 
 func _dress_fully(player: Player) -> void:
-	for id: StringName in [&"hiking_pack", &"fur_hat", &"winter_deel", &"crowbar"]:
+	for id: StringName in [&"hiking_pack", &"fur_hat", &"winter_deel", &"mittens", &"felt_boots", &"crowbar"]:
 		_wear(player, id)
 
 
@@ -68,9 +68,9 @@ func test_everything_worn_is_drawn_in_every_movement() -> void:
 
 func test_every_weapon_that_looks_different_is_different() -> void:
 	var looks := {}
-	for id: StringName in [&"frying_pan", &"hammer", &"steel_pipe", &"crowbar", &"wooden_plank", &"axe"]:
+	for id: StringName in [&"frying_pan", &"hammer", &"steel_pipe", &"crowbar", &"wooden_plank", &"axe", &"nailed_club", &"spear", &"hatchet"]:
 		looks[(ItemDatabase.get_item(id).find(WeaponProperties) as WeaponProperties).look] = id
-	check(looks.size() == 6, "six weapons, six pictures: %s" % [looks])
+	check(looks.size() == 9, "nine weapons, nine pictures: %s" % [looks])
 
 
 # --- what he wears ------------------------------------------------------------------------------------
@@ -79,7 +79,7 @@ func test_what_he_wears_is_what_is_seen() -> void:
 	var player := add_player()
 	await seconds(0.1)
 	check(LAYERS.all(func(path: NodePath) -> bool: return not _layer(player, path).visible), "nothing on, nothing drawn")
-	for id: StringName in [&"rucksack", &"hiking_pack", &"fur_hat", &"hard_hat", &"leather_jacket", &"winter_deel"]:
+	for id: StringName in [&"rucksack", &"hiking_pack", &"fur_hat", &"hard_hat", &"leather_jacket", &"winter_deel", &"plated_jacket", &"mittens", &"felt_boots"]:
 		var path: NodePath = SLOTS[ItemDatabase.get_item(id).slot]
 		_wear(player, id)
 		check(_layer(player, path).visible and _look(player, path) == id, "at once: %s" % _look(player, path))

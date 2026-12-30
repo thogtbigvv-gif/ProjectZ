@@ -837,3 +837,15 @@ HIM_CRATE_3,"Another crate. Flour, bandages, maybe batteries. Before it gets dar
 HER_CRATE_1,A plane! Did they see us? Did they wave?,Онгоц! Тэд биднийг харсан уу? Гараа даллав уу?
 HIM_SALVAGE_1,Nobody drives it any more. The house needs it more than the road does.,Үүнийг хэн ч унахгүй. Замаас илүү манай гэрт хэрэгтэй.
 HIM_SALVAGE_2,Father would have had this apart in ten minutes. And back together.,"Аав үүнийг арван минутад задалчихаад, буцаагаад угсарчихдаг байсан."
+HIM_LEARNED_ENDURANCE_1,A week ago I was out of breath at the kiosk. Not today.,Долоо хоногийн өмнө мухлаг хүрээд л амьсгаа хүрдэггүй байсан. Өнөөдөр зүгээр.
+HIM_LEARNED_ENDURANCE_2,My legs know the way now. They hardly complain.,Хөл минь замаа мэддэг болж. Бараг гомдоллохоо больжээ.
+HIM_LEARNED_FIGHT_1,I don’t close my eyes any more when I strike. I don’t know if that is good.,"Цохихдоо нүдээ анихаа больжээ. Сайн ч юм уу, мэдэхгүй."
+HIM_LEARNED_FIGHT_2,"Wait, step, strike. Like wrestling with uncle Bat, only nobody laughs.","Хүлээ, алх, цохи. Бат ахтай барилддаг шиг. Зүгээр л хэн ч инээхгүй."
+HIM_LEARNED_QUIET_1,The snow only cracks if you let it. Heel last.,Цас чи л зөвшөөрвөл хяхатнана. Өсгийгөө хамгийн сүүлд.
+HIM_LEARNED_QUIET_2,Father said: hunters are the ones the hare does not write home about.,Аав хэлдэг байсан: туулай сонсоогүй нь л анчин.
+HIM_LEARNED_SEARCH_1,"Behind the drawer, not in it. That is where people keep what matters.","Шургуулганд биш, цаана нь. Хүн чухал юмаа тэнд хадгалдаг."
+HIM_LEARNED_SEARCH_2,I see it from the door by now: here somebody was in a hurry.,Одоо хаалганаас л харчихдаг боллоо: энд нэг хүн яарч байж.
+HIM_LEARNED_CRAFT_1,"Straight. Father would only have grunted, and that was praise.",Тэгшхэн болжээ. Аав “хм” гээд л өнгөрөх байсан. Тэр нь магтаал.
+HIM_LEARNED_CRAFT_2,The nail goes in and stays in. My thumb thanks me.,"Хадаас орлоо, тогтлоо. Эрхий хуруу минь баярлаж байна."
+HIM_LEARNED_CARE_1,Mother could do six things at once. I am at three.,Ээж зургаан юм зэрэг хийдэг байсан. Би гуравт нь хүрлээ.
+HIM_LEARNED_CARE_2,She ate all of it. All of it!,Тэр бүгдийг нь идчихлээ. Бүгдийг нь!

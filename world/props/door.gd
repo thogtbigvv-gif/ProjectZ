@@ -217,6 +217,8 @@ func _on_interacted(by: Node2D) -> void:
 		return
 	if set_open(not is_open):
 		Sounds.play(StringName("door_%s_%s" % [style, "open" if is_open else "close"]), get_centre(), by)
+		if is_open and by is Player and (by as Player).is_crouching:
+			(by as Player).deeds.add(&"open_door")
 	elif by is Player:
 		(by as Player).noticed.emit("NOTICE_DOORWAY")
 

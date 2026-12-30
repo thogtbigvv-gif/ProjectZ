@@ -55,7 +55,7 @@ const SALVAGE := {
 ## Trees one can fell: [toughness, firewood].
 const TREES := {tree_a = [260.0, 5], tree_b = [260.0, 5], pine_a = [340.0, 7], pine_b = [340.0, 7]}
 ## What waits for uninvited guests: [kind, damage, impact, how many it is good for]. See Trap.
-const TRAPS := {nail_board = ["nails", 24.0, 90.0, 6], tin_line_x = ["tins", 0.0, 0.0, 0], tin_line_y = ["tins", 0.0, 0.0, 0]}
+const TRAPS := {spike_row = ["spikes", 38.0, 100.0, 5], nail_board = ["nails", 24.0, 90.0, 6], tin_line_x = ["tins", 0.0, 0.0, 0], tin_line_y = ["tins", 0.0, 0.0, 0]}
 ## Things that have a story, see Memento: [id, name].
 const MEMENTOS := {
 	family_photos_w = ["photos", "MEMENTO_PHOTOS"], telephone = ["telephone", "MEMENTO_TELEPHONE"], coat_rack = ["coats", "MEMENTO_COATS"],
@@ -70,6 +70,10 @@ const STAIRS := {stair_block = [1, true], stairs_up = [1, false], stairs_down = 
 ## Vehicles whose battery may have survived the frost, see CarAlarm.
 const RADIOS := ["radio_table_x", "radio_table_y", "ham_desk"]
 const ALARMS := ["car_blue_x", "car_blue_y", "car_white_x", "car_white_y", "car_red_y", "van_x", "van_y"]
+## What takes its time: [item it wants, what is left of that, what it gives, how many, hours, action], see Ripener.
+const RIPENING := {
+	drying_rack = ["raw_hare", "hare_pelt", "borts", 3, 20.0, "ACTION_HANG_UP"], onion_jars = ["water_bottle", "empty_bottle", "onion", 3, 36.0, "ACTION_WATER_ONIONS"],
+}
 ## Parts of buildings, see BuildingBaker.bake_ger().
 const PARTS := ["house_roof", "ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
 
@@ -83,7 +87,7 @@ func run() -> bool:
 	_debris_origin = BakeUtil.vec(props.debris_wood.origin)
 	for prop_name: String in props:
 		var info: Dictionary = props[prop_name]
-		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood", "supply_crate", "branches"] or prop_name in PARTS or prop_name.ends_with("_stripped") or props.has(prop_name.trim_suffix("_open")) and prop_name.ends_with("_open"):
+		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood", "supply_crate", "branches"] or prop_name in PARTS or prop_name.ends_with("_full") or prop_name.ends_with("_stripped") or props.has(prop_name.trim_suffix("_open")) and prop_name.ends_with("_open"):
 			continue
 		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info, BakeUtil.vec(props.stairs_up.origin))
 		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
@@ -177,6 +181,8 @@ func _solid(prop_name: String, info: Dictionary, props_origin := Vector2.ZERO) -
 		catch.visible = false
 		BakeUtil.add(root, catch, "Catch")
 		_touchable(root, Snare.new(), "Snare", 0.45)
+	if RIPENING.has(prop_name):
+		_ripener(root, prop_name, size)
 	if prop_name == "oil_lamp":
 		_lamp(root)
 	if prop_name == "street_lamp":
@@ -238,6 +244,22 @@ func _touchable(root: Node2D, thing: Interactable, node_name: String, radius_m: 
 	var area := CollisionPolygon2D.new()
 	area.polygon = Iso.ground_circle(radius_m)
 	BakeUtil.add(thing, area, "Shape")
+
+
+## Has a second picture for when there is something to see.
+func _ripener(root: Node2D, prop_name: String, size: Vector2) -> void:
+	var full := _sliced(BakeUtil.prop_texture(prop_name + "_full"), BakeUtil.vec(BakeUtil.get_props()[prop_name + "_full"].origin), 0.5, Vector2(0.5, 0.5) * size.x * PX_PER_AXIS_M, 0.0)
+	full.visible = false
+	BakeUtil.add(root, full, "Full")
+	var ripener := Ripener.new()
+	var info: Array = RIPENING[prop_name]
+	ripener.wants = StringName(info[0])
+	ripener.leaves = StringName(info[1])
+	ripener.gives = StringName(info[2])
+	ripener.count = info[3]
+	ripener.hours = info[4]
+	ripener.action_key = info[5]
+	_touchable(root, ripener, "Ripener", 0.5)
 
 
 func _trap(root: Node2D, info: Array, size: Vector2) -> void:

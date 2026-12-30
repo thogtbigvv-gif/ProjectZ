@@ -33,8 +33,8 @@ func _needed_somewhere() -> Array[StringName]:
 	var result: Array[StringName] = [&"battery"]             # for the radio
 	for upgrade in Home.get_upgrades():
 		result.append_array(upgrade.costs.keys())
-	for file in ResourceLoader.list_directory(HomeStove.RECIPES):
-		result.append_array((load(HomeStove.RECIPES + file) as Recipe).costs.keys())
+	for recipe in Recipe.get_all([Recipe.Place.STOVE, Recipe.Place.BENCH, Recipe.Place.ANYWHERE]):
+		result.append_array(recipe.costs.keys())
 	for number in range(2, 6):                                # behind some doors of the block
 		var storey := (load("res://world/buildings/baked/apartment_floor_%d.tscn" % number) as PackedScene).instantiate()
 		for door: Door in storey.find_children("*", "Door", true, false):

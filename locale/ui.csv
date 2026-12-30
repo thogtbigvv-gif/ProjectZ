@@ -349,3 +349,85 @@ AT_EAST,"in the east, by the road","зүүн талд, замын дэргэд"
 AT_WEST,in the west,баруун талд
 AT_NORTH,"in the north, by the forest","хойд талд, ойн дэргэд"
 AT_SOUTH,"in the south, among the gers","урд талд, гэрүүдийн дунд"
+SKILL_ENDURANCE,Endurance,Тэвчээр
+SKILL_ENDURANCE_TEXT,"Running, long ways on foot, felling and chopping, hours in a storm","Гүйх, хол алхах, мод унагаах, хагалах, шуурганд явах"
+SKILL_FIGHT,Fighting,Тулаан
+SKILL_FIGHT_TEXT,"Blows that land, and those who fall. Dodging in time","Оносон цохилт, унасан зомби, цагт нь бултах"
+SKILL_QUIET,Stealth,Чимээгүй алхаа
+SKILL_QUIET_TEXT,"Sneaking, opening doors while crouched, striking somebody who suspects nothing","Бөхийж сэмхэн алхах, хаалга сэм онгойлгох, мэдээгүй байгаа зомбиг цохих"
+SKILL_SEARCH,Scavenging,Эрэл
+SKILL_SEARCH_TEXT,"Searching cupboards, crates from the air, taking cars apart","Шүүгээ нэгжих, унасан хайрцаг олох, машин задлах"
+SKILL_CRAFT,Craft,Урлал
+SKILL_CRAFT_TEXT,"Building, repairing, making and mending things","Барих, засах, эд зүйл хийх, нөхөх"
+SKILL_CARE,Care,Халамж
+SKILL_CARE_TEXT,"Cooking, feeding Nomin, time spent with her, dressing wounds","Хоол хийх, Номинг хооллох, хамт байх, шарх боох"
+EFFECT_STAMINA,Strength,Тамир
+EFFECT_CAPACITY,Can carry,Даах жин
+EFFECT_CHOP,Chopping,Мод цавчих
+EFFECT_HARDY,Bears cold,Хүйтэн тэсвэр
+EFFECT_DAMAGE,Damage,Цохилтын хүч
+EFFECT_EFFORT,Effort of a blow,Цохилтод зарцуулах тамир
+EFFECT_WEAR,Wear of weapons,Зэвсгийн элэгдэл
+EFFECT_CRITICAL,Critical hits,Онц цохилт
+EFFECT_NOISE,Noise,Чимээ
+EFFECT_SNEAK,Sneaking speed,Сэмхэн алхах хурд
+EFFECT_SEARCH_TIME,Time to search,Нэгжих хугацаа
+EFFECT_EXTRA_FIND,Chance of one more find,Нэмж олох магадлал
+EFFECT_WORK_TIME,Time of work,Ажлын хугацаа
+EFFECT_QUALITY,Quality of what he makes,Хийсэн зүйлийн чанар
+EFFECT_HEALING,Healing,Эдгээх хүч
+EFFECT_EXTRA_PORTION,Chance of one more portion,Нэмэлт порц гарах магадлал
+EFFECT_JOY,Joy he brings her,Номинд өгөх баяр
+NOTICE_LEARNED,He has got better: %s %d,Тэр чадваржлаа: %s %d
+NOTICE_EXTRA_FIND,"Something more, behind the rest.",Цаана нь бас нэг юм байна.
+NEEDS_SKILL,needs %s %d,шаардлага: %s %d
+NEEDS_UPGRADE,needs: %s,хэрэгтэй: %s
+NEEDS_TOOL,needs a tool: %s,багаж хэрэгтэй: %s
+ACTION_MAKE,Make,Хийх
+ACTION_MEND,Mend,Нөхөх
+STAT_TEACHES,Teaches: %s,Заана: %s
+NOTICE_MADE,Made: %s,Хийлээ: %s
+NOTICE_MENDED,Mended: %s,Нөхлөө: %s
+NOTICE_TAKEN_APART,Taken apart: %s,Задаллаа: %s
+NOTICE_KNOWN,He knows it by heart by now.,Үүнийг цээжээр мэддэг болсон.
+MEND_TEXT,Condition %d%%. As good as %d%% again.,Байдал %d%%. Нөхвөл %d%% болно.
+APART_TEXT,Gives: %s,Гарах зүйл: %s
+PAGE_HOUSE,House,Байшин
+PAGE_MAKE,Make,Хийх
+PAGE_MEND,Mend,Нөхөх
+PAGE_APART,Take apart,Задлах
+CRAFT_TITLE,With his own hands,Өөрийн гараар
+CRAFT_LEVEL,Craft %d of %d,Урлал %d/%d
+CRAFT_QUALITY,What he makes is as good as %d%%,Хийсэн зүйл нь %d%% чанартай
+CRAFT_AT_BENCH,More can be made at father’s workbench.,Аавын ажлын ширээн дээр илүү олныг хийж болно.
+MEND_NOTHING,Nothing here is worn enough to be mended.,Нөхөх шаардлагатай юм алга.
+MEND_SUMMARY,What is worn hits less hard and breaks in the end.,"Элэгдсэн зэвсэг сул цохиж, эцэст нь хугардаг."
+APART_NOTHING,Nothing here is worth taking apart.,Задалчихаар юм алга.
+APART_SUMMARY,"Old things give cloth, wire and metal. Cars and barrels outside give more.","Хуучин юмнаас даавуу, утас, төмөр гарна. Гаднах машин, торхноос илүү их."
+TASK_MAKE,Making,Хийж байна
+TASK_MEND,Mending,Нөхөж байна
+SLOT_HANDS,Gloves,Бээлий
+SLOT_FEET,Feet,Хөл
+ACTION_CRAFT,Make things,Юм хийх
+COST_TOOL,tool,багаж
+CONTROL_CRAFT,Make things,Юм хийх
+UPGRADE_BENCH,Proper workbench,Ажлын ширээ
+UPGRADE_BENCH_TEXT,"Father’s corner put in order. What he makes lasts longer, and he can work iron and leather.","Аавын булан цэгцэрнэ. Хийсэн зүйл удаан эдэлгээтэй, төмөр, савхиар ч ажиллаж чадна."
+UPGRADE_RACK,Drying rack,Мах хатаагч
+UPGRADE_RACK_TEXT,A hare hung up here becomes three pieces of borts by the next day.,Энд өлгөсөн туулай маргааш гэхэд гурван хэсэг борц болно.
+UPGRADE_JARS,Onions in jars,Шилэнд ургуулсан сонгино
+UPGRADE_JARS_TEXT,On a stool in the light. A bottle of water gives three onions a day and a half later.,Гэрэлтэй газар сандал дээр. Нэг лонх уснаас хоног хагасын дараа гурван сонгино гарна.
+UPGRADE_SPIKES,Stakes,Шорон хашаа
+UPGRADE_SPIKES_TEXT,"Sharpened poles in the snow before the gates. Five of them learn, then they need new wood.",Хаалганы өмнөх цасанд үзүүрлэсэн модод. Тав дахь дараа нь шинэ мод хэрэгтэй.
+ACTION_HANG_UP,Hang up a hare,Туулай өлгөх
+ACTION_WATER_ONIONS,Water the onions,Сонгино услах
+ACTION_TAKE_RIPE,Take: %s x%d,Авах: %s x%d
+RIPE_NEEDS,%s: needs %s,%s: %s хэрэгтэй
+RIPE_IN,%s: in %d h,%s: %d цагийн дараа
+NOTICE_NOT_RIPE,It is not ready yet.,Арай болоогүй байна.
+NOTICE_NOTHING_FOR_IT,There is nothing here for it.,Үүнд хийх юм алга.
+WORK_SWEEP_FLUE,Sweep the flue,Яндан хөөлөх
+WORK_SWEEP_FLUE_TEXT,"Days of smoke have left their soot. It draws badly, and the house gets less of the warmth.","Олон хоногийн хөө тогтжээ. Таталт муудаж, дулаан нь гэрт бага хүрнэ."
+ACTION_SWEEP,Sweep,Хөөлөх
+STOVE_TOO_HOT,Only when the fire is out.,Гал унтарсан үед л болно.
+STOVE_SOOTY,The flue is full of soot,Яндан хөөгөөр дүүрчээ

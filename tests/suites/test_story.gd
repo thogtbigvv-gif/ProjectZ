@@ -13,7 +13,8 @@ const TOPICS: Array[StringName] = [&"talk", &"tale", &"tale_end", &"do_wrap_up",
 	&"race_start", &"race_her_good", &"race_her_none", &"race_his_good", &"race_his_none", &"race_won", &"race_lost", &"race_let", &"nightmare", &"scared_noise", &"scared_intruder", &"neighbour",
 	&"radio", &"radio_dead", &"hare",
 	&"shots", &"shots_signal", &"blast", &"steps_above", &"steps_below", &"behind_the_wall", &"in_that_house", &"pane", &"lamp", &"lost_things",
-	&"horde_signs", &"horde_here", &"horde_over", &"crate", &"salvaged"]
+	&"horde_signs", &"horde_here", &"horde_over", &"crate", &"salvaged",
+	&"learned_endurance", &"learned_fight", &"learned_quiet", &"learned_search", &"learned_craft", &"learned_care"]
 
 
 func before_each() -> void:

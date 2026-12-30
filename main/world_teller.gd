@@ -53,4 +53,6 @@ func _on_horde_passed(fallen: int, number: int) -> void:
 	var key := "NOTICE_HORDE_ALL" if fallen >= number else "NOTICE_HORDE_SOME" if fallen > 0 else "NOTICE_HORDE_OVER"
 	_main.notices.show_toast(_main.tr(key).format({fallen = fallen, number = number}))
 	_main.story.add(&"hordes")
+	if _main.player.is_alive():
+		_main.player.deeds.add(&"horde")
 	_main.story.remark(&"horde_over")

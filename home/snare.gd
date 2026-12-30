@@ -39,6 +39,7 @@ func interact(by: Node2D) -> void:
 		return
 	has_catch = false
 	_apply()
+	(by as Player).deeds.add(&"hare")
 	var hare := ItemDatabase.make(&"raw_hare")
 	if not (by as Player).inventory.grid.add(hare):
 		(by as Player).item_use.left_over.emit(hare)

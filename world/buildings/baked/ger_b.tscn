@@ -27,7 +27,7 @@ region = Rect2(544, 744, 164, 81)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8qrio"]
 atlas = ExtResource("2_n37bb")
-region = Rect2(825, 1093, 164, 48)
+region = Rect2(0, 1145, 164, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_epe25"]
 atlas = ExtResource("2_n37bb")
@@ -39,19 +39,19 @@ region = Rect2(784, 0, 168, 137)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ron7a"]
 atlas = ExtResource("2_n37bb")
-region = Rect2(531, 1144, 52, 46)
+region = Rect2(696, 1145, 52, 46)
 
-[node name="GerB" type="Node2D" unique_id=777438103]
+[node name="GerB" type="Node2D" unique_id=1107145646]
 y_sort_enabled = true
 script = ExtResource("1_1t8c3")
 
-[node name="Floor" type="Sprite2D" parent="." unique_id=2027842126]
+[node name="Floor" type="Sprite2D" parent="." unique_id=886909856]
 z_index = -17
 texture = SubResource("AtlasTexture_nx5xg")
 centered = false
 offset = Vector2(-81, -41)
 
-[node name="BackWalls" type="Sprite2D" parent="." unique_id=1287627029]
+[node name="BackWalls" type="Sprite2D" parent="." unique_id=1797188346]
 visible = false
 modulate = Color(1, 1, 1, 0)
 position = Vector2(0, -40.8)
@@ -59,95 +59,95 @@ texture = SubResource("AtlasTexture_hbx7x")
 centered = false
 offset = Vector2(-82, -40.2)
 
-[node name="FrontStubs" type="Sprite2D" parent="." unique_id=1360914479]
+[node name="FrontStubs" type="Sprite2D" parent="." unique_id=1614820389]
 position = Vector2(0, 40.8)
 texture = SubResource("AtlasTexture_8qrio")
 centered = false
 offset = Vector2(-82, -47.8)
 
-[node name="Upper" type="Node2D" parent="." unique_id=1210994473]
+[node name="Upper" type="Node2D" parent="." unique_id=93363566]
 y_sort_enabled = true
 
-[node name="Shadow" type="Sprite2D" parent="Upper" unique_id=1066719314]
+[node name="Shadow" type="Sprite2D" parent="Upper" unique_id=401346835]
 z_index = -10
 texture = SubResource("AtlasTexture_epe25")
 centered = false
 offset = Vector2(-82, -51)
 
-[node name="Tent" type="Sprite2D" parent="Upper" unique_id=1629721026]
+[node name="Tent" type="Sprite2D" parent="Upper" unique_id=122080104]
 texture = SubResource("AtlasTexture_8sv50")
 centered = false
 offset = Vector2(-84, -96)
 
-[node name="Walls" type="StaticBody2D" parent="." unique_id=226477823]
+[node name="Walls" type="StaticBody2D" parent="." unique_id=19510703]
 collision_layer = 17
 collision_mask = 0
 
-[node name="Wall" type="CollisionPolygon2D" parent="Walls" unique_id=1817775281]
+[node name="Wall" type="CollisionPolygon2D" parent="Walls" unique_id=297780973]
 polygon = PackedVector2Array(42.96745, 32.78856, 45.59811, 34.79602, 20.889254, 40.26748, 19.684105, 37.944355)
 
-[node name="Wall2" type="CollisionPolygon2D" parent="Walls" unique_id=1919742910]
+[node name="Wall2" type="CollisionPolygon2D" parent="Walls" unique_id=2143494158]
 polygon = PackedVector2Array(19.684105, 37.944355, 20.889254, 40.26748, -6.0233574, 41.490837, -5.6758575, 39.097137)
 
-[node name="Wall3" type="CollisionPolygon2D" parent="Walls" unique_id=1042134008]
+[node name="Wall3" type="CollisionPolygon2D" parent="Walls" unique_id=102325885]
 polygon = PackedVector2Array(-5.6758575, 39.097137, -6.0233574, 41.490837, -32.30052, 38.337044, -30.43703, 36.125298)
 
-[node name="Wall4" type="CollisionPolygon2D" parent="Walls" unique_id=1594390531]
+[node name="Wall4" type="CollisionPolygon2D" parent="Walls" unique_id=2114680917]
 polygon = PackedVector2Array(-30.43703, 36.125298, -32.30052, 38.337044, -55.170082, 31.13881, -51.987198, 29.342342)
 
-[node name="Wall5" type="CollisionPolygon2D" parent="Walls" unique_id=295591869]
+[node name="Wall5" type="CollisionPolygon2D" parent="Walls" unique_id=804697371]
 polygon = PackedVector2Array(-51.987198, 29.342342, -55.170082, 31.13881, -72.21937, 20.655527, -68.052864, 19.463863)
 
-[node name="Wall6" type="CollisionPolygon2D" parent="Walls" unique_id=235913776]
+[node name="Wall6" type="CollisionPolygon2D" parent="Walls" unique_id=1331703612]
 polygon = PackedVector2Array(-68.052864, 19.463863, -72.21937, 20.655527, -81.649734, 7.993147, -76.93917, 7.5320015)
 
-[node name="Wall7" type="CollisionPolygon2D" parent="Walls" unique_id=703759704]
+[node name="Wall7" type="CollisionPolygon2D" parent="Walls" unique_id=241542848]
 polygon = PackedVector2Array(-76.93917, 7.5320015, -81.649734, 7.993147, -82.46629, -5.51248, -77.70863, -5.1944523)
 
-[node name="Wall8" type="CollisionPolygon2D" parent="Walls" unique_id=1511631736]
+[node name="Wall8" type="CollisionPolygon2D" parent="Walls" unique_id=1825693392]
 polygon = PackedVector2Array(-77.70863, -5.1944523, -82.46629, -5.51248, -74.582924, -18.436562, -70.28007, -17.372917)
 
-[node name="Wall9" type="CollisionPolygon2D" parent="Walls" unique_id=96453249]
+[node name="Wall9" type="CollisionPolygon2D" parent="Walls" unique_id=558341304]
 polygon = PackedVector2Array(-70.28007, -17.372917, -74.582924, -18.436562, -58.83128, -29.415644, -55.43717, -27.718588)
 
-[node name="Wall10" type="CollisionPolygon2D" parent="Walls" unique_id=1012255077]
+[node name="Wall10" type="CollisionPolygon2D" parent="Walls" unique_id=618476330]
 polygon = PackedVector2Array(-55.43717, -27.718588, -58.83128, -29.415644, -36.87313, -37.29146, -34.745834, -35.140034)
 
-[node name="Wall11" type="CollisionPolygon2D" parent="Walls" unique_id=50958075]
+[node name="Wall11" type="CollisionPolygon2D" parent="Walls" unique_id=2115315293]
 polygon = PackedVector2Array(-34.745834, -35.140034, -36.87313, -37.29146, -11.02496, -41.233147, -10.388908, -38.854313)
 
-[node name="Wall12" type="CollisionPolygon2D" parent="Walls" unique_id=2121719397]
+[node name="Wall12" type="CollisionPolygon2D" parent="Walls" unique_id=2131754989]
 polygon = PackedVector2Array(-10.388908, -38.854313, -11.02496, -41.233147, 15.98629, -40.824867, 15.064001, -38.469585)
 
-[node name="Wall13" type="CollisionPolygon2D" parent="Walls" unique_id=1148950638]
+[node name="Wall13" type="CollisionPolygon2D" parent="Walls" unique_id=1017909955]
 polygon = PackedVector2Array(15.064001, -38.469585, 15.98629, -40.824867, 41.311066, -36.109676, 38.92774, -34.02643)
 
-[node name="Wall14" type="CollisionPolygon2D" parent="Walls" unique_id=1040591213]
+[node name="Wall14" type="CollisionPolygon2D" parent="Walls" unique_id=21379154]
 polygon = PackedVector2Array(38.92774, -34.02643, 41.311066, -36.109676, 62.277622, -27.58504, 58.68469, -25.993597)
 
-[node name="Wall15" type="CollisionPolygon2D" parent="Walls" unique_id=900232467]
+[node name="Wall15" type="CollisionPolygon2D" parent="Walls" unique_id=898408843]
 polygon = PackedVector2Array(58.68469, -25.993597, 62.277622, -27.58504, 76.67409, -16.150269, 72.25058, -15.21852)
 
-[node name="Wall16" type="CollisionPolygon2D" parent="Walls" unique_id=1302143407]
+[node name="Wall16" type="CollisionPolygon2D" parent="Walls" unique_id=40238746]
 polygon = PackedVector2Array(72.25058, -15.21852, 76.67409, -16.150269, 82.98168, -3.011673, 78.19428, -2.8379211)
 
-[node name="Wall17" type="CollisionPolygon2D" parent="Walls" unique_id=1854111182]
+[node name="Wall17" type="CollisionPolygon2D" parent="Walls" unique_id=542922502]
 polygon = PackedVector2Array(78.19428, -2.8379211, 82.98168, -3.011673, 80.53496, 10.444627, 75.88871, 9.842052)
 
-[node name="Wall18" type="CollisionPolygon2D" parent="Walls" unique_id=1373452221]
+[node name="Wall18" type="CollisionPolygon2D" parent="Walls" unique_id=2073714179]
 polygon = PackedVector2Array(75.88871, 9.842052, 80.53496, 10.444627, 69.59206, 22.799051, 65.577126, 21.48372)
 
-[node name="Furniture" type="Node2D" parent="." unique_id=1155457228]
+[node name="Furniture" type="Node2D" parent="." unique_id=1755481267]
 y_sort_enabled = true
 
-[node name="GerStove" type="StaticBody2D" parent="Furniture" unique_id=897304010 instance=ExtResource("3_0n0gb")]
+[node name="GerStove" type="StaticBody2D" parent="Furniture" unique_id=2123805379 instance=ExtResource("3_0n0gb")]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("4_cdjtj")
 entity_id = &"ger_stove@0.00,0.00"
 cover_rect = Rect2(-13, -72, 26, 77)
 
-[node name="BedX" type="StaticBody2D" parent="Furniture" unique_id=111117911 instance=ExtResource("5_aa6l8")]
+[node name="BedX" type="StaticBody2D" parent="Furniture" unique_id=974682492 instance=ExtResource("5_aa6l8")]
 y_sort_enabled = true
 position = Vector2(31.36, -18.880001)
 collision_mask = 0
@@ -155,7 +155,7 @@ script = ExtResource("4_cdjtj")
 entity_id = &"bed_x@-0.10,-1.08"
 cover_rect = Rect2(-34, -40, 68, 57)
 
-[node name="BedX2" type="StaticBody2D" parent="Furniture" unique_id=1792131590 instance=ExtResource("5_aa6l8")]
+[node name="BedX2" type="StaticBody2D" parent="Furniture" unique_id=1330368833 instance=ExtResource("5_aa6l8")]
 y_sort_enabled = true
 position = Vector2(-37.760002, 15.68)
 collision_mask = 0
@@ -163,7 +163,7 @@ script = ExtResource("4_cdjtj")
 entity_id = &"bed_x@-0.10,1.08"
 cover_rect = Rect2(-34, -40, 68, 57)
 
-[node name="CabinetY" type="StaticBody2D" parent="Furniture" unique_id=816877579 instance=ExtResource("6_yndj7")]
+[node name="CabinetY" type="StaticBody2D" parent="Furniture" unique_id=1798262923 instance=ExtResource("6_yndj7")]
 y_sort_enabled = true
 position = Vector2(-45.44, -22.72)
 collision_mask = 0
@@ -173,7 +173,7 @@ cover_rect = Rect2(-19, -32, 38, 41)
 open_picture = SubResource("AtlasTexture_ron7a")
 open_origin = Vector2(19, 32)
 
-[node name="GerShelfY" type="StaticBody2D" parent="Furniture" unique_id=484269455 instance=ExtResource("7_ome3t")]
+[node name="GerShelfY" type="StaticBody2D" parent="Furniture" unique_id=248826364 instance=ExtResource("7_ome3t")]
 y_sort_enabled = true
 position = Vector2(-7.6800003, -31.36)
 collision_mask = 0
@@ -182,7 +182,7 @@ entity_id = &"ger_shelf_y@-1.10,-0.86"
 cover_rect = Rect2(-14, -37, 28, 44)
 stock = 0.6
 
-[node name="Crates" type="StaticBody2D" parent="Furniture" unique_id=1392159508 instance=ExtResource("8_igndq")]
+[node name="Crates" type="StaticBody2D" parent="Furniture" unique_id=1409033279 instance=ExtResource("8_igndq")]
 y_sort_enabled = true
 position = Vector2(55.68, 4.799999)
 collision_mask = 0
@@ -191,15 +191,15 @@ entity_id = &"crates@1.02,-0.72"
 cover_rect = Rect2(-23, -38, 46, 47)
 loot = ExtResource("9_k871t")
 
-[node name="PlaceGer" type="Node" parent="." unique_id=876016897]
+[node name="PlaceGer" type="Node" parent="." unique_id=1482860278]
 script = ExtResource("10_lwyug")
 id = &"ger"
 kind = ExtResource("11_xd333")
 
-[node name="Doors" type="Node2D" parent="." unique_id=1300150121]
+[node name="Doors" type="Node2D" parent="." unique_id=1576071981]
 y_sort_enabled = true
 
-[node name="DoorGerW" type="Node2D" parent="Doors" unique_id=911885386 instance=ExtResource("12_ov72u")]
+[node name="DoorGerW" type="Node2D" parent="Doors" unique_id=695147397 instance=ExtResource("12_ov72u")]
 y_sort_enabled = true
 position = Vector2(76.41521, 22.207602)
 script = ExtResource("13_xb01m")
@@ -208,7 +208,7 @@ axis = "w"
 boards = ExtResource("14_3d1r2")
 braces = ExtResource("15_cl6rj")
 
-[node name="Climate" type="Node2D" parent="." unique_id=1964273201]
+[node name="Climate" type="Node2D" parent="." unique_id=900639928]
 script = ExtResource("16_pj7g8")
 rooms = Array[Rect2i]([Rect2i(-2, -2, 4, 4)])
 areas = PackedFloat32Array(10.214103)

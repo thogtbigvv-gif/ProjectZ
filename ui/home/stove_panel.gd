@@ -35,6 +35,8 @@ func _get_summary() -> Array[Condition.Line]:
 	var night := _get_night_line(stove)
 	if night != null:
 		lines.insert(1, night)
+	if stove.needs_sweeping():
+		lines.append(Condition.Line.new(tr("STOVE_SOOTY"), Condition.Level.WARN))
 	var stores := Stores.around(_player)
 	lines.append(Condition.Line.new(tr("STOVE_WOOD_LEFT") % [stores.count(&"firewood"), Condition.get_duration_text(stove.get_fuel_hours(stores))]))
 	return lines

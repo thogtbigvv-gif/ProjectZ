@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://home/recipe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hiking_pack"
+order = 40
+place = 1
+costs = Dictionary[StringName, int]({&"rucksack": 1, &"rag": 3, &"wire": 2})
+makes = &"hiking_pack"
+seconds = 10.0
+tool = &"cut"
+level = 4
+upgrade = &"bench"

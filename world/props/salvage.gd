@@ -88,6 +88,7 @@ func interact(by: Node2D) -> void:
 			if not player.inventory.grid.add(stack):
 				player.item_use.left_over.emit(stack)
 	done += 1
+	player.deeds.add(&"salvage")
 	Tools.wear(player, tool, WEAR)
 	Sounds.play(&"container_metal", global_position, player, NOISE_M)
 	_show()

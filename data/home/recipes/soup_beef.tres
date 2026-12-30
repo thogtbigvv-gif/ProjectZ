@@ -10,6 +10,6 @@ order = 2
 costs = Dictionary[StringName, int]({&"canned_beef": 1, &"water_bottle": 1})
 makes = &"hot_soup"
 count = 3
-leaves = &"empty_bottle"
+leaves = Dictionary[StringName, int]({&"empty_bottle": 1})
 fuel_minutes = 20.0
 seconds = 4.0

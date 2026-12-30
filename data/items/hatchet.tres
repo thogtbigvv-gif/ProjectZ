@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/hatchet.png" id="4"]
+[ext_resource type="Script" path="res://items/properties/weapon_properties.gd" id="weapon"]
+
+[sub_resource type="Resource" id="weapon_"]
+script = ExtResource("weapon")
+damage_min = 30.0
+damage_max = 44.0
+critical_chance = 0.09
+reach = 1.2
+half_angle_deg = 50.0
+max_targets = 1
+knockback_speed = 1.8
+stagger_time = 0.45
+impact = 45.0
+stamina = 11.0
+hit_time = 0.23
+total_time = 0.66
+noise = 5.0
+door_damage = 42.0
+look = &"hatchet"
+stance = &"ready"
+blow = &"swing"
+hit_sound = &"hit_blade"
+
+[resource]
+script = ExtResource("1")
+id = &"hatchet"
+name_key = "ITEM_HATCHET"
+description_key = "ITEM_HATCHET_DESC"
+category = 3
+rarity = 1
+icon = ExtResource("4")
+weight_kg = 1.2
+grid_size = Vector2i(1, 2)
+max_durability = 45
+slot = 1
+properties = Array[ExtResource("3")]([SubResource("weapon_")])
+mended_with = Dictionary[StringName, int]({&"wire": 1})
+mending_tool = &"hammer"
