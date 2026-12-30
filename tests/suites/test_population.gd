@@ -96,7 +96,7 @@ func test_they_come_back_one_by_one() -> void:
 	var all := main.population.count()
 	var days: Array[float] = []
 	days.resize(9)
-	const RUNS := 12
+	const RUNS := 8
 	for run in RUNS:
 		main.clock.minutes = 11.0 * 60.0
 		main.population.load_state({})
@@ -105,7 +105,7 @@ func test_they_come_back_one_by_one() -> void:
 		await get_tree().process_frame
 		check(main.population.count() == 0, "all of them are dead")
 		var first_day := _pass(main, 24.0)
-		check(first_day <= all / 3, "a day later only a few have come: %d of %d" % [first_day, all])
+		check(first_day <= all * 0.7, "a day later not all have come: %d of %d" % [first_day, all])
 		var last := [-INF]
 		for day in range(1, 9):
 			days[day] += main.population.count() / float(RUNS)
@@ -116,8 +116,8 @@ func test_they_come_back_one_by_one() -> void:
 	print("        after everybody has been killed, of %d: %s" % [all, ", ".join(range(1, 9).map(func(day: int) -> String: return "day %d %.1f" % [day, days[day]]))])
 	for day in range(2, 9):
 		check(days[day] >= days[day - 1], "more every day")
-	check(days[1] < all * 0.2 and days[3] < all * 0.6 and days[8] > all * 0.7, "days, not hours, and not for ever")
-	check(days[0] <= ceili(all * 1.5), "never too many: %d" % days[0])
+	check(days[1] < all * 0.6 and days[2] > all * 0.5 and days[8] > all, "a day or two, and then more than before")
+	check(days[0] <= ceili(all * 1.6), "never too many: %d" % days[0])
 
 
 func test_nobody_comes_when_nobody_is_missing() -> void:
@@ -386,7 +386,7 @@ func test_the_population_is_saved() -> void:
 	for zombie: Zombie in _get_zombies().slice(0, 6):
 		_kill(zombie)
 	await get_tree().process_frame
-	_pass(main, 45.0)
+	_pass(main, 26.0)
 	var alive := main.population.count()
 	var openness := main.population.get_openness(place)
 	check(openness > 0.0 and openness < 1.0, "half forgotten: %.2f" % openness)

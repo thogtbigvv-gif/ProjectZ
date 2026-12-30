@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## All of them return false, with nothing changed, if there is no place for it at the moment.
 
-const WORDS: Array[String] = ["shots", "blast", "weather", "voice", "trail", "door", "leave", "herd", "steps", "behind_the_wall", "indoors", "pane", "lamp"]
+const WORDS: Array[String] = ["shots", "blast", "weather", "voice", "trail", "door", "leave", "herd", "steps", "behind_the_wall", "indoors", "pane", "lamp", "crate"]
 ## How far a shot at the end of the road reaches, and a blast behind the hills.
 const SHOT_HEARD_M := 60.0
 const BLAST_HEARD_M := 100.0
@@ -59,6 +59,7 @@ func run(word: String, value := "") -> bool:
 		"behind_the_wall": return _behind_the_wall()
 		"indoors": return _indoors()
 		"pane": return _pane()
+		"crate": return _crate()
 		"lamp": return _lamp(_rng.randf_range(float(words[0]), float(words[1])))
 	return false
 
@@ -107,6 +108,30 @@ func _blast(side: String) -> bool:
 ## It has a direction, but it comes from further away than anybody can walk.
 func _play_far(sound: StringName, at: Vector2) -> void:
 	Sounds.play_around(sound, Iso.to_ground(at - _get_ground_point()).angle(), SoundBank.get_event(sound).range_m * 0.45)
+
+
+## An aeroplane, a chute, and somebody who hopes that there is anybody left. It hits the ground out of
+## his sight, and all of them have heard it.
+func _crate() -> bool:
+	const LEAST_M := 24.0
+	const MOST_M := 60.0
+	const FALLS_SECONDS := 9.0
+	const HEARD_M := 34.0
+	var drops := ItemDrops.find(_events)
+	if drops == null or _events.get_tree().get_nodes_in_group(&"ground_piles").any(func(pile: GroundPile) -> bool: return pile.kind == &"crate"):
+		return false
+	var here := _get_ground_point()
+	var at := _find_open_place(here, LEAST_M, MOST_M)
+	if at == Vector2.INF:
+		return false
+	var pile := drops.create_pile(at, &"", &"crate")
+	_play_far(&"far_plane", at)
+	var tween := _begin()
+	tween.tween_callback(func() -> void:
+		Sounds.play_around(&"body_fall", Iso.to_ground(at - here).angle(), 14.0)
+		NoiseBus.emit_noise(at, HEARD_M, _events)
+		_events.crate_fell.emit(pile)).set_delay(FALLS_SECONDS)
+	return true
 
 
 func _weather(type: StringName, hours: float) -> bool:

@@ -528,6 +528,19 @@ def far_blast(rng):
     return band(echo(rng, mix(s, (0, 1.0, push), (0.02, 0.9, air), (0.3, 0.5, late)), 5.5, 0.55, 25, 260), 24, 420)
 
 
+def far_plane(rng):
+    """Four propellers, low over the hills: comes, passes, goes."""
+    s = 11.0
+    t = np.arange(span(s)) / RATE
+    near = swell(s, 0.42, 1.8)
+    fall = curve([(0, 1.06), (0.40, 1.05), (0.55, 0.95), (1, 0.93)], s)          # Doppler
+    phase = 2 * np.pi * np.cumsum(fall) / RATE
+    drone = sum(level * np.sin(phase * f + i) for i, (f, level) in enumerate([(56, 1.0), (57.3, 0.8), (112, 0.6), (113.9, 0.45), (168, 0.3), (225, 0.18)]))
+    drone *= 1.0 + 0.35 * np.sin(2 * np.pi * 1.3 * t)
+    wash = noise(rng, s, 60, 700) * 0.35
+    return band(echo(rng, (drone * 0.4 + wash) * near, 2.0, 0.35, 40, 900), 35, 1500)
+
+
 def far_groan(rng):
     return band(echo(rng, zombie_groan(rng), 2.2, 0.55, 100, 1100), 90, 1000)
 
@@ -620,7 +633,7 @@ SOUNDS = {
     "rustle": (rustle, 3), "equip": (equip, 2), "pickup": (pickup, 2), "drop": (drop, 2), "container_wood": (container_wood, 2), "container_metal": (container_metal, 2),
     "eat": (eat, 2), "drink": (drink, 1), "bandage": (bandage, 1), "repair": (repair, 1), "switch": (switch, 1), "ui_click": (ui_click, 1), "ui_refuse": (ui_refuse, 1),
     "fire_light": (fire_light, 1), "fire_feed": (fire_feed, 2), "fire_out": (fire_out, 1),
-    "far_dog": (far_dog, 3), "far_howl": (far_howl, 2), "far_raven": (far_raven, 2), "far_metal": (far_metal, 2), "far_shot": (far_shot, 3), "far_blast": (far_blast, 1), "far_groan": (far_groan, 2),
+    "far_dog": (far_dog, 3), "far_howl": (far_howl, 2), "far_raven": (far_raven, 2), "far_metal": (far_metal, 2), "far_shot": (far_shot, 3), "far_blast": (far_blast, 1), "far_plane": (far_plane, 1), "far_groan": (far_groan, 2),
     "house_creak": (house_creak, 2), "house_pipes": (house_pipes, 2), "wind_gust": (wind_gust, 2),
     "wind_loop": (wind_loop, 1), "storm_loop": (storm_loop, 1), "room_loop": (room_loop, 1), "fire_loop": (fire_loop, 1), "hum_loop": (hum_loop, 1),
 }

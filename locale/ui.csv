@@ -324,3 +324,28 @@ CONTAINER_SUITCASE,Suitcase,Чемодан
 CONTAINER_TV_STAND,Television cabinet,Зурагтын тавиур
 CONTAINER_HAM_DESK,Radio desk,Радиогийн ширээ
 NOTICE_SQUALL_OVER,The squall has passed,Цасан шуурхай өнгөрлөө
+SETTING_HORDES,Nights of the horde,Зомбины дайралт
+SETTING_RENEWAL,New finds,Шинэ олдворууд
+WOKE_HORDE,So many of them … they are here,Тэд маш олуулаа … ирчихлээ
+NOTICE_HORDE_TONIGHT,Many of them will come here tonight. Get the house ready,Өнөө шөнө тэд олуулаа ирнэ. Гэрээ бэлд
+NOTICE_HORDE_HERE,"They are coming, %s",Тэд %s ирж байна
+FROM_EAST,"from the east, along the road","зүүн талаас, зам дагуу"
+FROM_WEST,from the west,баруун талаас
+FROM_NORTH,from the forest in the north,хойт ойгоос
+FROM_SOUTH,from the south,урд талаас
+NOTICE_HORDE_ALL,It is over. None of them moved on,Дууслаа. Тэднээс нэг нь ч цааш яваагүй
+NOTICE_HORDE_SOME,"It is over. {fallen} of {number} stay in the snow, the others move on","Дууслаа. {number} зомбиос {fallen} нь цасанд үлдэж, бусад нь цааш явлаа"
+NOTICE_HORDE_OVER,It is over. They move on,Дууслаа. Тэд цааш явлаа
+ACTION_TAKE_APART,Take apart,Задлах
+TASK_TAKE_APART,Taking it apart,Задалж байна
+SALVAGE_DONE,nothing left on it,юу ч үлдээгүй
+SALVAGE_NEEDS,needs: %s,хэрэгтэй: %s
+NOTICE_SALVAGE_NEEDS,Not with bare hands. A crowbar or a hammer,Нүцгэн гараар болохгүй. Лоом юм уу алх хэрэгтэй
+OR,or,эсвэл
+CONTAINER_CRATE,Supply crate,Тусламжийн хайрцаг
+CONTAINER_BRANCHES,Fallen branches,Унасан мөчрүүд
+NOTICE_CRATE,"A crate has come down %s. They have heard it, too",Тусламжийн хайрцаг %s буулаа. Тэд бас сонссон
+AT_EAST,"in the east, by the road","зүүн талд, замын дэргэд"
+AT_WEST,in the west,баруун талд
+AT_NORTH,"in the north, by the forest","хойд талд, ойн дэргэд"
+AT_SOUTH,"in the south, among the gers","урд талд, гэрүүдийн дунд"

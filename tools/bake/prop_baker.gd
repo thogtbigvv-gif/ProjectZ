@@ -45,6 +45,13 @@ const BREAKABLES := {
 	ger_shelf_x = [50.0, 1, 0, 0], ger_shelf_y = [50.0, 1, 0, 0], bench = [70.0, 2, 0, 0], doghouse = [70.0, 2, 0, 0],
 	chair_x = [30.0, 1, 0, 0], chair_y = [30.0, 1, 0, 0],
 }
+## What one gets out of cars and barrels, one line for every piece of work. See Salvage.
+const CAR := ["wire 1, battery 0.6", "rag 2, felt 0.5", "sheet_metal 1, nails 2"]
+const VAN := ["wire 2, battery 0.6", "rag 2, felt 1", "sheet_metal 1, nails 3", "sheet_metal 1, steel_pipe 0.5"]
+const SALVAGE := {
+	car_blue_x = CAR, car_blue_y = CAR, car_white_x = CAR, car_white_y = CAR, car_red_y = CAR, car_wreck_x = ["wire 1", "sheet_metal 1, nails 2"],
+	van_x = VAN, van_y = VAN, barrel = ["sheet_metal 1"],
+}
 ## Trees one can fell: [toughness, firewood].
 const TREES := {tree_a = [260.0, 5], tree_b = [260.0, 5], pine_a = [340.0, 7], pine_b = [340.0, 7]}
 ## What waits for uninvited guests: [kind, damage, impact, how many it is good for]. See Trap.
@@ -76,7 +83,7 @@ func run() -> bool:
 	_debris_origin = BakeUtil.vec(props.debris_wood.origin)
 	for prop_name: String in props:
 		var info: Dictionary = props[prop_name]
-		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood"] or prop_name in PARTS or props.has(prop_name.trim_suffix("_open")) and prop_name.ends_with("_open"):
+		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood", "supply_crate", "branches"] or prop_name in PARTS or prop_name.ends_with("_stripped") or props.has(prop_name.trim_suffix("_open")) and prop_name.ends_with("_open"):
 			continue
 		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info, BakeUtil.vec(props.stairs_up.origin))
 		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
@@ -96,7 +103,8 @@ func run() -> bool:
 		braces.name = "Braces"
 		ok = BakeUtil.save_scene(braces, DIR + "door_braces_%s.tscn" % axis) and ok
 		braces.free()
-	ok = BakeUtil.save(BakeUtil.prop_texture("item_pile"), DIR + "item_pile.tres") and ok
+	for pile: String in ["item_pile", "supply_crate", "branches"]:
+		ok = BakeUtil.save(BakeUtil.prop_texture(pile), DIR + pile + ".tres") and ok
 	var letter := _letter_in_van()
 	ok = BakeUtil.save_scene(letter, DIR + "letter_in_van.tscn") and ok
 	letter.free()
@@ -148,6 +156,8 @@ func _solid(prop_name: String, info: Dictionary, props_origin := Vector2.ZERO) -
 		_rest_spot(root, REST_SPOTS[prop_name])
 	if BREAKABLES.has(prop_name):
 		_breakable(root, BREAKABLES[prop_name], _debris_origin)
+	if SALVAGE.has(prop_name):
+		_salvage(root, prop_name, size)
 	if TREES.has(prop_name):
 		var tree: Array = TREES[prop_name]
 		_breakable(root, [tree[0], tree[1], 0, 0], _debris_origin)
@@ -265,6 +275,17 @@ func _rest_spot(root: Node2D, info: Array) -> void:
 	var area := CollisionPolygon2D.new()
 	area.polygon = Iso.ground_circle(0.5)
 	BakeUtil.add(spot, area, "Shape")
+
+
+## Cars turn their nose towards the end of their longer side, and that is where one begins.
+func _salvage(root: Node2D, prop_name: String, size: Vector2) -> void:
+	var salvage := Salvage.new()
+	salvage.steps.assign(SALVAGE[prop_name])
+	salvage.stripped_picture = BakeUtil.prop_texture(prop_name + "_stripped")
+	salvage.stripped_origin = BakeUtil.vec(BakeUtil.get_props()[prop_name + "_stripped"].origin)
+	if prop_name != "barrel":
+		salvage.position = Iso.tile_to_screen((Vector2(0, size.y * 0.5 + 0.12) if prop_name.ends_with("_y") else Vector2(size.x * 0.5 + 0.12, 0)) / Iso.TILE_SIDE_M)
+	_touchable(root, salvage, "Salvage", 0.6)
 
 
 func _breakable(root: Node2D, info: Array, origin: Vector2) -> void:

@@ -137,6 +137,8 @@ func start_story() -> Main:
 	await wait_for(func() -> bool: return main.card.visible, 1.0)
 	main.card.close()
 	main.events.is_paused = true                   # test_events is about those
+	main.horde.is_paused = true                    # and test_horde about them
+	main.renewal.is_paused = true                  # test_renewal
 	await remove_zombies(main)
 	return main
 

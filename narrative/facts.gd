@@ -6,6 +6,7 @@ extends RefCounted
 ##
 ##   hour, day, part (morning, afternoon, evening, night), chapter, storm, outside (°C)
 ##   weather (clear, overcast, snowfall, squall, snowstorm), dark, outdoors, storey (of the block, 0 = elsewhere)
+##   horde (quiet, coming, here), horde_hours (until it comes)
 ##   home, away (is he in the house), alone_hours, house (°C), fire, fire_hours, zombies_near
 ##   her_food, her_warmth, her_health, her_joy, her_fear, her_energy, her_illness, bond, doing, asleep
 ##   his_food, his_water, his_health, his_rest
@@ -61,6 +62,12 @@ func get_value(name: String) -> Variant:
 		"dark": return Daylight.brightness_at(_node) < HomeLamp.DARK_BELOW
 		"outdoors": return player != null and Storeys.level_of(player, player.global_position) == 0 and District.building_at(player) == null
 		"storey": return _get_storey(player)
+		"horde":
+			var horde := Horde.find(_node)
+			return "quiet" if horde == null else ["quiet", "coming", "here"][horde.phase]
+		"horde_hours":
+			var horde := Horde.find(_node)
+			return horde.get_hours_left() if horde != null else 0.0
 		"outside":
 			var weather := Weather.find(_node)
 			return weather.outdoor_temperature if weather != null else 0.0
@@ -103,7 +110,7 @@ func get_value(name: String) -> Variant:
 
 ## True if get_value() knows the name. For the tests.
 static func is_known(name: String) -> bool:
-	const NAMES: Array[String] = ["hour", "day", "part", "chapter", "storm", "outside", "weather", "dark", "outdoors", "storey", "home", "away", "alone_hours", "house", "fire", "fire_hours", "zombies_near",
+	const NAMES: Array[String] = ["hour", "day", "part", "chapter", "storm", "outside", "weather", "dark", "outdoors", "storey", "horde", "horde_hours", "home", "away", "alone_hours", "house", "fire", "fire_hours", "zombies_near",
 		"her_food", "her_warmth", "her_health", "her_joy", "her_fear", "her_energy", "her_illness", "bond", "doing", "asleep",
 		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings", "broken_windows", "he_stays", "he_rests", "he_does"]
 	const LISTS: Array[String] = ["flag", "count", "has", "built", "door", "gift", "moment", "since", "note", "days"]

@@ -7,13 +7,13 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1pbjx"]
 atlas = ExtResource("2_lvi3n")
-region = Rect2(503, 729, 156, 67)
+region = Rect2(830, 828, 156, 67)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vjktj"]
 atlas = ExtResource("2_lvi3n")
 region = Rect2(176, 243, 106, 116)
 
-[node name="BusStop" type="StaticBody2D" unique_id=665373231]
+[node name="BusStop" type="StaticBody2D" unique_id=774766870]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -21,32 +21,32 @@ script = ExtResource("1_63n66")
 fades = true
 cover_rect = Rect2(-53, -89, 106, 116)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=547180600]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1194282218]
 z_index = -10
 texture = SubResource("AtlasTexture_1pbjx")
 centered = false
 offset = Vector2(-53, -40)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1497738122]
+[node name="Visual" type="Node2D" parent="." unique_id=369348452]
 y_sort_enabled = true
 script = ExtResource("3_65oul")
 texture = SubResource("AtlasTexture_vjktj")
 origin = Vector2(53, 89)
 span = Vector2(-38.46658, 38.46658)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1272451864]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1707451083]
 polygon = PackedVector2Array(-23.758787, -26.587215, 53.17443, 11.879394, 50.459137, 13.2370405, -26.474081, -25.229568)
 
-[node name="Shape2" type="CollisionPolygon2D" parent="." unique_id=946390554]
+[node name="Shape2" type="CollisionPolygon2D" parent="." unique_id=1847545193]
 polygon = PackedVector2Array(-23.758787, -26.587215, -21.043497, -25.229568, -50.459137, -10.521749, -53.17443, -11.879394)
 
-[node name="Shape3" type="CollisionPolygon2D" parent="." unique_id=230780152]
+[node name="Shape3" type="CollisionPolygon2D" parent="." unique_id=1971887024]
 polygon = PackedVector2Array(50.459137, 10.521749, 53.17443, 11.879394, 23.758787, 26.587215, 21.043497, 25.229568)
 
-[node name="Shape4" type="CollisionPolygon2D" parent="." unique_id=1991229857]
+[node name="Shape4" type="CollisionPolygon2D" parent="." unique_id=1366445549]
 polygon = PackedVector2Array(-18.101934, -20.364676, 31.678385, 4.525484, 23.532515, 8.598419, -26.247805, -16.29174)
 
-[node name="Rest" type="Area2D" parent="." unique_id=383440724]
+[node name="Rest" type="Area2D" parent="." unique_id=102093848]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
@@ -60,5 +60,5 @@ faces = 3
 gesture = &""
 arm_m = 0.5
 
-[node name="Shape" type="CollisionPolygon2D" parent="Rest" unique_id=691678386]
+[node name="Shape" type="CollisionPolygon2D" parent="Rest" unique_id=516454733]
 polygon = PackedVector2Array(16, 0, 13.856406, 4, 7.9999995, 6.9282036, -6.993822e-07, 8, -8.000001, 6.928203, -13.856406, 4.0000005, -16, -6.993822e-07, -13.856406, -3.9999998, -7.9999986, -6.9282036, 1.9079809e-07, -8, 7.9999986, -6.9282036, 13.856405, -4.0000014)

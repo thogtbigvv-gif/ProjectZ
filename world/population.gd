@@ -104,6 +104,13 @@ func let_in() -> Zombie:
 	return zombie
 
 
+## Loses interest, and goes to live somewhere else in the settlement.
+func send_away(zombie: Zombie) -> void:
+	_walk_in(zombie)
+	zombie.perception.forget()
+	zombie.change_state(&"roam")
+
+
 ## Whoever comes from outside is on the way to somewhere in the settlement.
 func _walk_in(zombie: Zombie) -> void:
 	var district := _get_district()

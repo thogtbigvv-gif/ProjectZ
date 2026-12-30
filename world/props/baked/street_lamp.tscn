@@ -7,7 +7,7 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_nftus"]
 atlas = ExtResource("2_uw86c")
-region = Rect2(0, 1201, 94, 27)
+region = Rect2(222, 1311, 94, 27)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1frds"]
 atlas = ExtResource("2_uw86c")
@@ -20,27 +20,27 @@ light_mode = 1
 blend_mode = 1
 light_mode = 1
 
-[node name="StreetLamp" type="StaticBody2D" unique_id=1316131995]
+[node name="StreetLamp" type="StaticBody2D" unique_id=1749845065]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_ivjux")
 cover_rect = Rect2(-8, -121, 16, 123)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1719302900]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1242574591]
 z_index = -10
 texture = SubResource("AtlasTexture_nftus")
 centered = false
 offset = Vector2(-4, -25)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=186518231]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1095809342]
 texture = SubResource("AtlasTexture_1frds")
 centered = false
 offset = Vector2(-8, -121)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=636088028]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1213308549]
 polygon = PackedVector2Array(4.8, 0, 4.156922, 1.2, 2.3999999, 2.0784612, -2.0981467e-07, 2.4, -2.4000003, 2.078461, -4.156922, 1.2000002, -4.8, -2.0981467e-07, -4.156922, -1.1999999, -2.3999996, -2.0784612, 5.723943e-08, -2.4, 2.3999996, -2.0784612, 4.156922, -1.2000005)
 
-[node name="Light" type="PointLight2D" parent="." unique_id=1686504666]
+[node name="Light" type="PointLight2D" parent="." unique_id=2055410606]
 position = Vector2(0, 15)
 enabled = false
 color = Color(1, 0.9411765, 0.76862746, 1)
@@ -52,14 +52,14 @@ radius_m = 7.5
 strength = 1.0
 flicker = 0.06
 
-[node name="Glow" type="Polygon2D" parent="Light" unique_id=572061499]
+[node name="Glow" type="Polygon2D" parent="Light" unique_id=532824915]
 visible = false
 material = SubResource("CanvasItemMaterial_giu4n")
 position = Vector2(0, -126)
 color = Color(0.95686275, 0.9647059, 0.85490197, 1)
 polygon = PackedVector2Array(-4, -1, 4, -1, 3, 1, -3, 1)
 
-[node name="Halo" type="Sprite2D" parent="Light/Glow" unique_id=1878468313]
+[node name="Halo" type="Sprite2D" parent="Light/Glow" unique_id=954471568]
 modulate = Color(1, 0.9411765, 0.76862746, 0.35)
 material = SubResource("CanvasItemMaterial_hd8g6")
 scale = Vector2(0.32, 0.544)

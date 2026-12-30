@@ -379,5 +379,22 @@
 	{"id": "HER_DRAWN_WITH_1", "topic": "drawn_together", "rest": 0},
 	{"id": "HER_DRAWN_WITH_2", "topic": "drawn_together", "rest": 0},
 	{"id": "HER_DRAWN_WITH_3", "topic": "drawn_together", "rest": 0},
-	{"id": "HER_DRAWN_WITH_4", "topic": "drawn_together", "rest": 0, "when": ["chapter >= 2"]}
+	{"id": "HER_DRAWN_WITH_4", "topic": "drawn_together", "rest": 0, "when": ["chapter >= 2"]},
+	{"id": "HIM_HORDE_SIGNS_1", "topic": "horde_signs", "when": ["not asleep or away"], "rest": 0},
+	{"id": "HIM_HORDE_SIGNS_2", "topic": "horde_signs", "rest": 0},
+	{"id": "HIM_HORDE_SIGNS_3", "topic": "horde_signs", "when": ["count.hordes >= 1"], "rest": 0},
+	{"id": "HIM_HORDE_SIGNS_4", "topic": "horde_signs", "rest": 0},
+	{"id": "HIM_HORDE_HERE_1", "topic": "horde_here", "when": ["home"], "rest": 0},
+	{"id": "HIM_HORDE_HERE_2", "topic": "horde_here", "when": ["home", "count.hordes >= 1"], "rest": 0},
+	{"id": "HIM_HORDE_HERE_3", "topic": "horde_here", "when": ["away"], "rest": 0},
+	{"id": "HER_HORDE_HERE_1", "topic": "horde_here", "when": ["home", "not asleep"], "rest": 0},
+	{"id": "HIM_HORDE_OVER_1", "topic": "horde_over", "when": ["home"], "rest": 0},
+	{"id": "HIM_HORDE_OVER_2", "topic": "horde_over", "rest": 0},
+	{"id": "HER_HORDE_OVER_1", "topic": "horde_over", "when": ["home", "not asleep"], "rest": 0},
+	{"id": "HIM_CRATE_1", "topic": "crate", "rest": 0},
+	{"id": "HIM_CRATE_2", "topic": "crate", "rest": 0},
+	{"id": "HIM_CRATE_3", "topic": "crate", "when": ["count.crates >= 1"], "rest": 0},
+	{"id": "HER_CRATE_1", "topic": "crate", "when": ["home", "not asleep"], "rest": 0},
+	{"id": "HIM_SALVAGE_1", "topic": "salvaged", "rest": 40},
+	{"id": "HIM_SALVAGE_2", "topic": "salvaged", "rest": 40}
 ]

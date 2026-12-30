@@ -7,13 +7,13 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yesja"]
 atlas = ExtResource("2_pndtq")
-region = Rect2(218, 991, 131, 49)
+region = Rect2(486, 1093, 131, 49)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_nd1mj"]
 atlas = ExtResource("2_pndtq")
-region = Rect2(156, 463, 80, 91)
+region = Rect2(677, 471, 80, 91)
 
-[node name="StairsUp" type="StaticBody2D" unique_id=111899174]
+[node name="StairsUp" type="StaticBody2D" unique_id=2117631794]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -21,13 +21,13 @@ script = ExtResource("1_ujyn1")
 fades = true
 cover_rect = Rect2(-43, -70, 80, 91)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1661748290]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1308922583]
 z_index = -10
 texture = SubResource("AtlasTexture_yesja")
 centered = false
 offset = Vector2(-42, -28)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1182536755]
+[node name="Visual" type="Node2D" parent="." unique_id=934952191]
 y_sort_enabled = true
 script = ExtResource("3_k4shi")
 texture = SubResource("AtlasTexture_nd1mj")
@@ -35,10 +35,10 @@ origin = Vector2(43, 70)
 slope = -0.5
 span = Vector2(-29.641891, 29.641891)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1235392041]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=622248179]
 polygon = PackedVector2Array(15.612917, -21.835457, 43.670914, -7.8064585, -15.612917, 21.835457, -43.670914, 7.8064585)
 
-[node name="Stairs" type="Area2D" parent="." unique_id=1605242384]
+[node name="Stairs" type="Area2D" parent="." unique_id=413676342]
 position = Vector2(-31.904657, 15.952329)
 collision_layer = 8
 collision_mask = 0
@@ -48,5 +48,5 @@ label_height = 40.0
 gesture = &""
 arm_m = 0.95
 
-[node name="Shape" type="CollisionPolygon2D" parent="Stairs" unique_id=962973687]
+[node name="Shape" type="CollisionPolygon2D" parent="Stairs" unique_id=1567449672]
 polygon = PackedVector2Array(16, 0, 13.856406, 4, 7.9999995, 6.9282036, -6.993822e-07, 8, -8.000001, 6.928203, -13.856406, 4.0000005, -16, -6.993822e-07, -13.856406, -3.9999998, -7.9999986, -6.9282036, 1.9079809e-07, -8, 7.9999986, -6.9282036, 13.856405, -4.0000014)

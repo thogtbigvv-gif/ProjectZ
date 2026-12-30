@@ -6,13 +6,14 @@ const WINDOWS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1024, 768), Vect
 ## What Story.run() and StoryTeller understand, with the number of words that have to follow.
 const EFFECTS := {"flag": 1, "unflag": 1, "count": 1, "mark": 1, "joy": 1, "fear": 1, "bond": 1, "energy": 1, "illness": 1, "moment": 1, "remark": 1,
 	"note": 1, "card": 1, "notice": 1, "storm": 1, "give": 1, "nightmare": 0,
-	"shots": 2, "blast": 1, "weather": 3, "voice": 2, "trail": 2, "door": 1, "leave": 3, "herd": 1, "steps": 0, "behind_the_wall": 0, "indoors": 0, "pane": 0, "lamp": 2, "later": 3}
+	"shots": 2, "blast": 1, "weather": 3, "voice": 2, "trail": 2, "door": 1, "leave": 3, "herd": 1, "steps": 0, "behind_the_wall": 0, "indoors": 0, "pane": 0, "lamp": 2, "crate": 0, "later": 3}
 ## Topics that the code asks for by name; those it puts together are tested below.
 const TOPICS: Array[StringName] = [&"talk", &"tale", &"tale_end", &"do_wrap_up", &"ask_yes", &"ask_no", &"comfort", &"comfort_calm", &"together", &"fed", &"fed_warm", &"fed_full", &"gift",
 	&"medicine", &"left", &"greet", &"greet_late", &"harmed", &"built", &"drawing_done", &"visitor", &"tins", &"fire_low", &"helped_him", &"promise_kept", &"promise_late", &"spotted", &"looked_in", &"scared_window", &"drawn_together",
 	&"race_start", &"race_her_good", &"race_her_none", &"race_his_good", &"race_his_none", &"race_won", &"race_lost", &"race_let", &"nightmare", &"scared_noise", &"scared_intruder", &"neighbour",
 	&"radio", &"radio_dead", &"hare",
-	&"shots", &"shots_signal", &"blast", &"steps_above", &"steps_below", &"behind_the_wall", &"in_that_house", &"pane", &"lamp", &"lost_things"]
+	&"shots", &"shots_signal", &"blast", &"steps_above", &"steps_below", &"behind_the_wall", &"in_that_house", &"pane", &"lamp", &"lost_things",
+	&"horde_signs", &"horde_here", &"horde_over", &"crate", &"salvaged"]
 
 
 func before_each() -> void:
@@ -47,7 +48,7 @@ func test_every_condition_can_be_answered() -> void:
 		for part: Array in Conditions.parse(condition):
 			check(Facts.is_known(part[0]), "nobody knows '%s' in '%s'" % [part[0], condition])
 			var value: Variant = facts.get_value(part[0])
-			check(value != null and (value is String) == (part[0] in ["part", "doing", "weather", "he_does"]), "%s is %s" % [part[0], value])
+			check(value != null and (value is String) == (part[0] in ["part", "doing", "weather", "he_does", "horde"]), "%s is %s" % [part[0], value])
 		Conditions.is_met(condition, facts)
 	var words := _all_words("flag.")
 	var is_set := _all_effects().filter(func(effect: String) -> bool: return effect.begins_with("flag ")).map(func(effect: String) -> String: return effect.trim_prefix("flag "))

@@ -22,6 +22,10 @@ var is_familiar := false:
 		is_familiar = value
 		_show_doors(false)
 
+## How often others have put something into it since it was emptied, see Renewal. Every time it is
+## something else.
+var refills := 0
+
 var _grid: InventoryGrid
 var _room_in_front := Room.UNKNOWN
 
@@ -147,11 +151,24 @@ func is_opened() -> bool:
 	return _grid != null
 
 
+## Somebody has been here. Nobody knows yet what they left: it looks like one that was never searched.
+func refill() -> void:
+	refills += 1
+	_grid = null
+	_show_doors(false)
+
+
 func save_state() -> Dictionary:
-	return {items = _grid.to_array()} if _grid != null else {}
+	var state := {items = _grid.to_array()} if _grid != null else {}
+	if refills > 0:
+		state.refills = refills
+	return state
 
 
 func load_state(state: Dictionary) -> void:
+	refills = int(state.get("refills", 0))
+	if refills > 0 and not state.has("items"):
+		return
 	_grid = InventoryGrid.new(type.columns, type.rows, type.capacity_kg)
 	_grid.load_array(state.get("items", []))
 	_show_doors(false)
@@ -172,9 +189,12 @@ func _fill() -> void:
 ## What stands in a flat or a street is decided together, see LootPlace.
 func _find_contents() -> Array[ItemStack]:
 	var place := LootPlace.of(self)
-	if place != null:
-		return place.get_contents(self)
 	var settings := SandboxSettings.active
 	var rng := RandomNumberGenerator.new()
+	if refills > 0:
+		rng.seed = settings.seed_for("%s/%d" % [EntityId.of(self), refills])
+		return get_loot().roll(rng, settings.loot_amount * minf(settings.renewal, 1.0) * Renewal.SHARE, LootOdds.new(place.kind) if place != null else null)
+	if place != null:
+		return place.get_contents(self)
 	rng.seed = settings.seed_for(EntityId.of(self))
 	return get_loot().roll(rng, settings.loot_amount * stock)

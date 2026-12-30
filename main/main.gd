@@ -48,6 +48,8 @@ var _is_over := false
 @onready var story: Story = $Story
 @onready var home_watch: HomeWatch = $HomeWatch
 @onready var population: Population = $Population
+@onready var horde: Horde = $Horde
+@onready var renewal: Renewal = $Renewal
 @onready var events: WorldEvents = $Events
 @onready var debug: DebugOverlay = $Debug
 @onready var menu: GameMenu = $GameMenu
@@ -169,6 +171,10 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	population.load_state({})
 	events.load_state({})
 	events.is_paused = not has_story
+	horde.load_state({})
+	horde.is_paused = not has_story
+	renewal.load_state({})
+	renewal.is_paused = not has_story
 	EntityId.next_number = 1
 	district = district_scene.instantiate() as District
 	district.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -367,6 +373,7 @@ func _spawn_sister() -> void:
 	story.is_paused = not has_story
 	home_watch.is_paused = not has_story
 	StoryTeller.new(self).follow(sister, home)
+	WorldTeller.new(self).follow(player)
 
 
 # --- the two of them -----------------------------------------------------------------------

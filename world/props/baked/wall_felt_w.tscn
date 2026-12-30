@@ -5,14 +5,14 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yb5ex"]
 atlas = ExtResource("2_a0hxc")
-region = Rect2(927, 805, 33, 62)
+region = Rect2(228, 971, 33, 62)
 
-[node name="WallFeltW" type="Node2D" unique_id=47983715]
+[node name="WallFeltW" type="Node2D" unique_id=26253284]
 y_sort_enabled = true
 script = ExtResource("1_6gmgw")
 base_offset = Vector2(-32, -71)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=204411102]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1778014804]
 position = Vector2(0, 9)
 texture = SubResource("AtlasTexture_yb5ex")
 centered = false

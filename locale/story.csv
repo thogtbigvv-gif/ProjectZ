@@ -820,3 +820,20 @@ SHAGAI_HORSE,horse,морь
 SHAGAI_CAMEL,camel,тэмээ
 SHAGAI_SHEEP,sheep,хонь
 SHAGAI_GOAT,goat,ямаа
+HIM_HORDE_SIGNS_1,The dogs beyond the river stopped barking all at once. Something big is on the move.,Голын цаадах ноход зэрэг чимээгүй болчихлоо. Олуулаа хөдөлж байна.
+HIM_HORDE_SIGNS_2,"Crows over the pass, circling. They follow a crowd. It will be here tonight.",Даваан дээр хэрээнүүд эргэлдэж байна. Олныг дагадаг юм. Өнөө шөнө энд ирнэ.
+HIM_HORDE_SIGNS_3,"That hum in the wind … I know it now. Boards, nails, wood. We have until evening.","Салхинд тэр нүргээн … би одоо танина. Банз, хадаас, түлээ. Орой болтол цаг байна."
+HIM_HORDE_SIGNS_4,The snow on the road trembles. I have to look at every door today.,Зам дээрх цас чичирч байна. Өнөөдөр бүх хаалгаа шалгах ёстой.
+HIM_HORDE_HERE_1,Not a sound now. Not a light. Let them pass.,"Одоо чимээ ч үгүй, гэрэл ч үгүй. Өнгөрөг."
+HIM_HORDE_HERE_2,"Come on, then. This is our house.",За ир. Энэ бол бидний гэр.
+HIM_HORDE_HERE_3,Nomin! I have to get back. Now.,Номин! Би буцах ёстой. Яг одоо.
+HER_HORDE_HERE_1,(She takes your sleeve and doesn't let go.),(Тэр ханцуйнаас чинь барьсаар тавихгүй байна.)
+HIM_HORDE_OVER_1,Quiet. We are still here. Both of us.,Чимээгүй боллоо. Бид энд байна. Хоёулаа.
+HIM_HORDE_OVER_2,They are moving on. Tomorrow I look at what is left of the doors.,Тэд цааш явж байна. Маргааш хаалганууд юу болсныг харъя.
+HER_HORDE_OVER_1,Did we win? … I held on to the horse the whole time.,Бид ялсан уу? … Би тэр чигтээ тоглоом морио тэвэрсэн.
+HIM_CRATE_1,An aeroplane! … And a chute. Somebody still flies.,Онгоц! … Шүхэр ч байна. Хэн нэгэн нисээд л байгаа юм байна.
+HIM_CRATE_2,"Propellers. If I heard them, so did they. I have to be quicker.",Сэнсний чимээ. Би сонссон юм чинь тэд ч сонссон. Би түрүүлэх ёстой.
+HIM_CRATE_3,"Another crate. Flour, bandages, maybe batteries. Before it gets dark.","Дахиад нэг хайрцаг. Гурил, боолт, магадгүй зай хураагуур. Харанхуй болохоос өмнө."
+HER_CRATE_1,A plane! Did they see us? Did they wave?,Онгоц! Тэд биднийг харсан уу? Гараа даллав уу?
+HIM_SALVAGE_1,Nobody drives it any more. The house needs it more than the road does.,Үүнийг хэн ч унахгүй. Замаас илүү манай гэрт хэрэгтэй.
+HIM_SALVAGE_2,Father would have had this apart in ten minutes. And back together.,"Аав үүнийг арван минутад задалчихаад, буцаагаад угсарчихдаг байсан."

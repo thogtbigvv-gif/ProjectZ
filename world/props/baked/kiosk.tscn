@@ -8,13 +8,13 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rljp8"]
 atlas = ExtResource("2_k7kbp")
-region = Rect2(219, 934, 131, 54)
+region = Rect2(475, 1035, 131, 54)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3r06p"]
 atlas = ExtResource("2_k7kbp")
-region = Rect2(0, 360, 85, 102)
+region = Rect2(333, 360, 85, 102)
 
-[node name="Kiosk" type="StaticBody2D" unique_id=1699171631]
+[node name="Kiosk" type="StaticBody2D" unique_id=310139606]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -22,23 +22,23 @@ script = ExtResource("1_x27vk")
 fades = true
 cover_rect = Rect2(-42, -84, 85, 102)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=851123523]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1855088164]
 z_index = -10
 texture = SubResource("AtlasTexture_rljp8")
 centered = false
 offset = Vector2(-38, -35)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1555164546]
+[node name="Visual" type="Node2D" parent="." unique_id=1446991000]
 y_sort_enabled = true
 script = ExtResource("3_icaks")
 texture = SubResource("AtlasTexture_3r06p")
 origin = Vector2(42, 84)
 span = Vector2(-22.6274, 22.6274)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=84709859]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1560668606]
 polygon = PackedVector2Array(-5.6568527, -19.79899, 39.59798, 2.8284264, 5.6568527, 19.79899, -39.59798, -2.8284264)
 
-[node name="Container" type="Area2D" parent="." unique_id=1307684400]
+[node name="Container" type="Area2D" parent="." unique_id=1290530865]
 position = Vector2(-19.685854, 9.842927)
 collision_layer = 8
 collision_mask = 0
@@ -46,5 +46,5 @@ monitoring = false
 script = ExtResource("4_y70t6")
 type = ExtResource("5_6qoqq")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1690795290]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1215480702]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
