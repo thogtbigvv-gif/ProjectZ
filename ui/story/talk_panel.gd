@@ -15,11 +15,14 @@ var _texts: Array[String] = []
 var _index := 0
 var _has_answered := false
 var _heading := ""
+## What he has answered.
+var _answer: DialogueLine.Choice
 var _from := Vector2.ZERO
 var _story: Story
 
 @onready var _speaker: Section = %Speaker
 @onready var _text: Label = %Text
+@onready var _face: SisterFace = %Face
 @onready var _next: Button = %Next
 @onready var _choices: VBoxContainer = %Choices
 
@@ -41,7 +44,9 @@ func bind_story(story: Story) -> void:
 
 
 func set_touch(enabled: bool) -> void:
-	_text.custom_minimum_size.x = WIDTH_TOUCH if enabled else WIDTH_PC
+	_touch = enabled
+	_face.set_size_factor(2 if enabled else 1)
+	_fit_text()
 	super(enabled)
 
 
@@ -52,6 +57,7 @@ func show_line(new_line: DialogueLine, title: String) -> void:
 	_index = 0
 	_has_answered = line.choices.is_empty()
 	_heading = title
+	_answer = null
 	_from = _player.global_position
 	_thing = null
 	_open_at(_player)
@@ -74,6 +80,7 @@ func go_on() -> void:
 func answer(number: int) -> void:
 	var choice := line.choices[number]
 	_has_answered = true
+	_answer = choice
 	_texts = [choice.text] as Array[String] + choice.then
 	_index = 0
 	_story.run(choice.does)
@@ -93,6 +100,7 @@ func _show_text() -> void:
 	_speaker.text = tr(speaker if not speaker.is_empty() and not _heading.begins_with("MEMENTO_") or speaker == "SPEAKER_RADIO" else _heading)
 	_speaker.visible = not _speaker.text.is_empty()
 	_text.text = tr(key)
+	_show_face(speaker)
 	var is_question := _index == _texts.size() - 1 and not _has_answered
 	_next.visible = not is_question
 	_next.text = tr("TALK_NEXT" if _index < _texts.size() - 1 else "TALK_END")
@@ -100,6 +108,28 @@ func _show_text() -> void:
 	if is_question:
 		_show_choices()
 	_shrink()
+
+
+## She is there as long as they talk: also while he speaks, and while he tells her a story.
+func _show_face(speaker: String) -> void:
+	var sister := Sister.find(self)
+	_face.visible = sister != null and (speaker == "SPEAKER_HER" or _heading in ["SPEAKER_HER", "TALE_TITLE"])
+	_fit_text()
+	if not _face.visible:
+		return
+	if _answer != null:
+		if speaker == "SPEAKER_HER":             # she has heard it
+			_face.expression = _answer.get_face()
+	else:
+		_face.expression = line.face if not line.face.is_empty() else SisterReport.get_expression(sister)
+	if speaker == "SPEAKER_HER":
+		_face.speak(_text.text)
+
+
+## The panel is as wide with her face as without.
+func _fit_text() -> void:
+	var width := WIDTH_TOUCH if _touch else WIDTH_PC
+	_text.custom_minimum_size.x = width - (_face.custom_minimum_size.x + 10.0 if _face.visible else 0.0)
 
 
 func _show_choices() -> void:

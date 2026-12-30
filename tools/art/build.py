@@ -18,6 +18,8 @@ import items
 import props
 import sheet
 import tiles
+import portraits
+import together
 import ui
 import works
 
@@ -38,6 +40,8 @@ if __name__ == "__main__":
         footprints.sheet().save(OUT / "fx/footprints.png", optimize=True)
     if "ui" in parts:
         works.build_all(OUT / "ui/works")
+        together.build_all(OUT / "ui/together")
+        portraits.build(OUT / "ui")
         ui.build_all(OUT / "ui", ROOT / "assets/icon", OUT / "fx")
     if parts & {"props", "tiles", "sheet"}:
         sheet.build(OUT)

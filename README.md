@@ -5,7 +5,7 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.7.3.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.7.4.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, a clinic, a warehouse, gers and garages, some of them looted before you, past zombies that hear you,
 search for you and call each other. The five-storey block can be explored up to the fifth floor, and things happen in the settlement
@@ -128,7 +128,11 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
 - **Food, warmth, sleep, joy, calm, health.** You see all of it when you are with her. From elsewhere you only know whether
   the fire is still burning and how long she has been alone. Cold and hunger make her ill, and illness costs health. If she dies, the story is over: load the last save.
 - **Food** she takes from the kitchen cupboards herself. Something hot, cooked on the stove, does more than something out of a tin.
-- **Talk, hug, tell a story, sit together, give her something** to play or draw with. The same thing twice in a row means less.
+- **One can see how she is.** Cold, she has a blanket round her shoulders; sad, hungry or ill, she walks with her head down. Well, she hums.
+- **Talk, hug, give her something, do something together:** sit by the fire, tell a story, draw a picture (it needs crayons), or race the horses with four ankle bones.
+  Every bone that falls as a horse brings one's own one step ahead. You may let her win. She may notice. The same thing twice in a row means less.
+- **She comes to you** when you are at home, and what you do together goes faster. When you come back she runs to meet you, and she remembers what you promised.
+- **Ask her to keep watch,** and she tells you from the window how many there are, and on which side of the house.
 - **Fill the stove before you go to bed.** It warms the children's room through the wall. The stove tells whether it lasts until morning, and how much wood is missing.
 - **Every morning** one line tells how things stand: how cold it is, and for how long there is food and wood.
 - When the fire is out and she is cold, she goes under her blankets. She tells you before it goes out, if you are there to hear it.

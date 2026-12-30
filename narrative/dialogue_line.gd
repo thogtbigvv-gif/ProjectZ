@@ -12,11 +12,24 @@ class Choice:
 	## See Story.run().
 	var does: Array[String] = []
 
+	## What is in her face when she has heard it, as far as it matters to her.
+	func get_face() -> StringName:
+		var joy := 0.0
+		var fear := 0.0
+		for effect in does:
+			if effect.begins_with("joy "):
+				joy += float(effect.get_slice(" ", 1))
+			elif effect.begins_with("fear "):
+				fear += float(effect.get_slice(" ", 1))
+		return &"laugh" if joy >= 7.0 else &"happy" if joy >= 3.0 else &"sad" if joy < 0.0 else &"afraid" if fear > 0.0 else &"calm"
+
 
 var id: String
 var topic: StringName
 ## Translation keys, one after the other. Who speaks is in the name: see get_speaker().
 var texts: Array[String] = []
+## Her face meanwhile, see SisterFace. Empty = the way she is just now.
+var face: StringName
 ## See Conditions.
 var when := []
 var weight := 1.0
@@ -43,6 +56,7 @@ static func from_dict(data: Dictionary) -> DialogueLine:
 	line.id = data.id
 	line.topic = StringName(data.topic)
 	line.texts.assign(data.get("say", [data.id]))
+	line.face = StringName(data.get("face", ""))
 	line.when = data.get("when", [])
 	line.weight = data.get("weight", 1.0)
 	line.rest_hours = data.get("rest", 30.0)

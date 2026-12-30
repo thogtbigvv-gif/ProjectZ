@@ -1,5 +1,51 @@
 # Development log
 
+## 2026-12-30 · Nomin
+
+Version 0.7.4. Only about her. She was watched for four parts of a day before anything was written; what was seen, and what was decided, is in the [plan](PHASE_7_4_PLAN.md).
+
+![Nomin](screenshots/nomin.png)
+
+### Decisions
+
+- **Her body says it first.** There were six bars and thirty sentences about how she is, and a girl who looked the same with a fever as on her birthday. Now the bars are what one looks at to know more.
+- **Two people, one picture.** A hug cannot be put together from two that were drawn alone. Both are modelled together, and each sheet leaves out what the other one covers. So he keeps his own clothes, in all of them.
+- **She comes to him.** Whoever lives with somebody is not visited at the shelf with the toys. What he does goes faster with her at his side, not because he needs the help.
+- **Watching costs her something.** At the window she tells what is out there. It is what he would see himself, not more, and it does not make her happier.
+- **The game with the bones is a real one.** "Racing the horses" is played in Mongolia with the ankle bones of sheep, with these rules, and the youngest begins. The dice of the game are its luck; what one can decide is whether to let her win,
+  and that is worth something once or twice. Then she sees through it.
+- **One face, ten expressions.** She has it where she speaks and where one looks after her. He has none: it is his eyes one looks through.
+- **Humming is no signal, silence is.** Nothing in the interface mentions it.
+- **No new number.** Everything new gives what a hug or a story gave, and counts less the second time. There is no reason to play with her but her.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| A bright line between the two at night | The moon lights every edge of a figure, and where the other one covers it there is an edge in the sheet | Those pixels have an alpha of 254, and the shader takes that for "not an edge" |
+| The two breathed out of step | He was a frame ahead: her process ran before his | She runs last (`process_priority`), and copies his frame |
+| In the middle of a hug one was told to press E for Nomin | She is the nearest thing there is | `InteractionDetector.is_idle` |
+| The race hid the two who play it | The panel was in the middle of the screen, like all of them | It keeps to the right edge |
+| An empty dark plate over the panel on the phone | The words of the clock give way to a panel, the plate behind them did not | It goes with the last of its words |
+| Ankle bones looked like clouds | They were put together from balls | Drawn from a height map, with the ridge of the horse, the groove of the camel, the belly of the sheep and the hollow of the goat |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| Body | `tools/art/characters.py`, `survivor_hands.py`, `assets/prototype/characters/`, `tools/bake/art_baker.gd`, `fx/moonlit.gdshader`, `entities/sister/sister.gd` | Cold, low, waving, jumping, yawning; the two of them |
+| Hug | `entities/sister/sister_hold.gd` (new), `components/interaction_detector.gd` | Puts her where the pictures fit |
+| Life | `sister_company.gd`, `sister_lookout.gd`, `sister_hum.gd` (new), `sister_mind.gd`, `sister_senses.gd`, `data/sister/activities.json`, `world/props/window_view.gd`, `main/story_teller.gd` | At his side, at the window, at the door |
+| Together | `horse_race.gd`, `ui/sister/race_panel.gd`, `race_track.gd` (new), `sister_care.gd`, `ui/sister/sister_panel.gd` | A page of its own, drawing, the race |
+| Face, pictures | `tools/art/portraits.py`, `tools/art/together.py`, `ui/sister/sister_face.gd` (new), `ui/story/talk_panel.gd`, `narrative/dialogue_line.gd` | Expressions, blinking, a mouth |
+| Words | `data/story/lines.json`, `locale/story.csv`, `narrative/facts.gd` | LINES |
+| Sound | `tools/audio/build.py`, `data/sounds/hum.tres`, `bones.tres` (new) | Three tunes of our own on five notes, and four bones |
+| Tests | `test_together.gd` (new), `test_sister.gd`, `test_story.gd`, `capture.gd` | See below |
+
+### Testing
+
+TESTING
+
 ## 2026-12-29 · What is there, better
 
 Version 0.7.3. No new system: six things that were only half there, taken from the list of known gaps. The [plan](PHASE_7_3_PLAN.md) holds what was found and what was decided.

@@ -19,79 +19,301 @@
       "frames": 6,
       "fps": 4,
       "loop": true,
-      "speed": 0
+      "speed": 0,
+      "mouth": [
+        0.13,
+        1.03
+      ]
     },
     "walk": {
       "frames": 8,
       "fps": 11,
       "loop": true,
-      "speed": 1.1
+      "speed": 1.1,
+      "mouth": [
+        0.14,
+        1.02
+      ]
     },
     "run": {
       "frames": 8,
       "fps": 14,
       "loop": true,
-      "speed": 2.4
+      "speed": 2.4,
+      "mouth": [
+        0.22,
+        0.99
+      ]
     },
     "sit": {
       "frames": 6,
       "fps": 3,
       "loop": true,
-      "speed": 0
+      "speed": 0,
+      "mouth": [
+        0.15,
+        0.7
+      ]
     },
     "read": {
       "frames": 6,
       "fps": 2,
       "loop": true,
-      "speed": 0
+      "speed": 0,
+      "mouth": [
+        0.18,
+        0.65
+      ]
     },
     "draw": {
       "frames": 6,
       "fps": 5,
       "loop": true,
-      "speed": 0
+      "speed": 0,
+      "mouth": [
+        0.32,
+        0.56
+      ]
     },
     "play": {
       "frames": 6,
       "fps": 5,
       "loop": true,
-      "speed": 0
+      "speed": 0,
+      "mouth": [
+        0.22,
+        0.66
+      ]
     },
     "perch": {
       "frames": 6,
       "fps": 4,
       "loop": true,
-      "speed": 0
+      "speed": 0,
+      "mouth": [
+        0.15,
+        0.77
+      ]
     },
     "eat": {
       "frames": 6,
       "fps": 4,
       "loop": true,
-      "speed": 0
+      "speed": 0,
+      "mouth": [
+        0.18,
+        0.75
+      ]
     },
     "sleep": {
       "frames": 4,
       "fps": 1.5,
       "loop": true,
-      "speed": 0
+      "speed": 0,
+      "mouth": [
+        -0.51,
+        0.21
+      ]
     },
     "hide": {
       "frames": 4,
       "fps": 6,
       "loop": true,
-      "speed": 0
+      "speed": 0,
+      "mouth": [
+        0.36,
+        0.51
+      ]
     },
-    "hug": {
+    "embrace": {
       "frames": 4,
       "fps": 2,
       "loop": true,
-      "speed": 0
+      "speed": 0,
+      "from_him": [
+        [
+          13,
+          0
+        ],
+        [
+          9,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          -9,
+          5
+        ],
+        [
+          -13,
+          0
+        ],
+        [
+          -9,
+          -5
+        ],
+        [
+          0,
+          -6
+        ],
+        [
+          9,
+          -5
+        ]
+      ],
+      "turn": 4,
+      "mouth": [
+        0.18,
+        1.01
+      ]
+    },
+    "nestle": {
+      "frames": 4,
+      "fps": 2,
+      "loop": true,
+      "speed": 0,
+      "from_him": [
+        [
+          2,
+          -6
+        ],
+        [
+          10,
+          -4
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          -2,
+          6
+        ],
+        [
+          -10,
+          4
+        ],
+        [
+          -12,
+          -1
+        ],
+        [
+          -7,
+          -5
+        ]
+      ],
+      "turn": 0,
+      "mouth": [
+        0.13,
+        0.62
+      ]
     },
     "sweep": {
       "frames": 6,
       "fps": 5,
       "loop": true,
-      "speed": 0
+      "speed": 0,
+      "mouth": [
+        0.19,
+        1.0
+      ]
+    },
+    "idle_cold": {
+      "frames": 12,
+      "fps": 9,
+      "loop": true,
+      "speed": 0,
+      "mouth": [
+        0.19,
+        0.99
+      ]
+    },
+    "walk_cold": {
+      "frames": 8,
+      "fps": 9,
+      "loop": true,
+      "speed": 0.75,
+      "mouth": [
+        0.2,
+        0.99
+      ]
+    },
+    "sit_cold": {
+      "frames": 12,
+      "fps": 9,
+      "loop": true,
+      "speed": 0,
+      "mouth": [
+        0.23,
+        0.61
+      ]
+    },
+    "idle_low": {
+      "frames": 6,
+      "fps": 3,
+      "loop": true,
+      "speed": 0,
+      "mouth": [
+        0.2,
+        0.96
+      ]
+    },
+    "walk_low": {
+      "frames": 8,
+      "fps": 8,
+      "loop": true,
+      "speed": 0.65,
+      "mouth": [
+        0.21,
+        0.96
+      ]
+    },
+    "sit_low": {
+      "frames": 6,
+      "fps": 2,
+      "loop": true,
+      "speed": 0,
+      "mouth": [
+        0.29,
+        0.52
+      ]
+    },
+    "yawn": {
+      "frames": 8,
+      "fps": 6,
+      "loop": false,
+      "speed": 0,
+      "mouth": [
+        0.08,
+        1.05
+      ]
+    },
+    "wave": {
+      "frames": 6,
+      "fps": 9,
+      "loop": true,
+      "speed": 0,
+      "mouth": [
+        0.12,
+        1.04
+      ]
+    },
+    "jump": {
+      "frames": 7,
+      "fps": 11,
+      "loop": false,
+      "speed": 0,
+      "mouth": [
+        0.16,
+        1.11
+      ]
     }
   }
 }

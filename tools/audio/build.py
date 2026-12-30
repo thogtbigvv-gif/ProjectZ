@@ -334,6 +334,49 @@ def trap_tins(rng):
     return mix(1.7, *clinks)
 
 
+def bones(rng):
+    """Four ankle bones out of one hand: they click against each other, land on boards and roll out."""
+    layers = [(0.0, 0.5, noise(rng, 0.10, 500, 2600) * hit(0.10, 0.02, 0.08))]
+    for at in np.sort(rng.uniform(0.04, 0.30, 9)):
+        f = rng.uniform(1300, 2500)
+        layers.append((float(at), rng.uniform(0.35, 1.0) * (1.0 - at), ring(rng, 0.10, [(f, 0.030, 1), (f * 1.72, 0.018, 0.6), (f * 2.9, 0.008, 0.3)])))
+        layers.append((float(at), 0.35, ring(rng, 0.12, [(rng.uniform(210, 330), 0.05, 1)])))
+    return mix(0.62, *layers)
+
+
+# Tunes of our own on the five notes of the old songs. [note, beats], notes counted from A3.
+HUMS = [
+    [(7, 1), (10, 1), (12, 2), (10, 1), (7, 1), (5, 2), (7, 1), (5, 1), (3, 1), (0, 3)],
+    [(12, 1.5), (10, 0.5), (12, 1), (15, 2), (12, 1), (10, 1), (7, 2), (10, 1), (7, 1), (5, 3)],
+    [(0, 1), (3, 1), (5, 1), (7, 3), (5, 0.5), (7, 0.5), (10, 1), (7, 1), (5, 1), (3, 1), (5, 3)],
+]
+
+
+def hum(rng, tune):
+    """A child hums while it does something else: lips closed, not quite in time, and a breath between."""
+    beat = 0.36
+    total = sum(b for _, b in tune) * beat + 0.5
+    n = span(total)
+    pitch, loud = np.full(n, 220.0), np.zeros(n)
+    at = 0.05
+    for i, (note, beats) in enumerate(tune):
+        s = beats * beat * rng.uniform(0.94, 1.07)
+        a, b = span(at), min(span(at + s), n)
+        pitch[a:b] = 220.0 * 2 ** ((note + rng.normal(0, 0.10)) / 12)
+        loud[a:b] = curve([(0, 0.35), (0.18, 1.0), (0.7, 0.8), (1, 0.30)], (b - a) / RATE)[:b - a] if b > a else 0
+        at += s
+    pitch[span(at):] = pitch[max(span(at) - 1, 0)]
+    loud[span(at):] = 0
+    k = np.ones(span(0.055)) / span(0.055)                  # she slides from note to note
+    pitch = np.convolve(np.pad(pitch, len(k), mode="edge"), k, "same")[len(k):-len(k)]
+    loud = np.convolve(loud, k, "same")
+    t = times(total)[:n]
+    pitch = pitch * (1 + 0.006 * np.sin(2 * np.pi * 5.1 * t + rng.random() * 6))
+    x = voice(rng, pitch, [(300, 130, 1.0), (1050, 160, 0.10), (2300, 300, 0.03)], 0.10, 0.04)[:n]
+    x = 0.75 * x / (np.std(x) + 1e-9) * 0.25 + 0.45 * sweep(pitch) * 0.4        # through the nose: hardly any overtones
+    return band(x * loud, 150, 2600) * curve([(0, 1), (0.93, 1), (1, 0)], total)[:n]
+
+
 def radio_noise(rng):
     """Between two stations: hiss, crackle, and a whistle that slides through."""
     s = 1.6
@@ -570,7 +613,7 @@ SOUNDS = {
     "door_wood_open": (door_wood_open, 2), "door_wood_close": (door_wood_close, 2), "door_steel_open": (door_steel_open, 1), "door_steel_close": (door_steel_close, 1),
     "door_hit_wood": (door_hit_wood, 3), "door_hit_steel": (door_hit_steel, 3), "door_break_wood": (door_break_wood, 1), "door_break_steel": (door_break_steel, 1),
     "glass_break": (glass_break, 3), "window_hit": (window_hit, 3), "door_locked": (door_locked, 1), "door_bolt": (door_bolt, 1), "body_fall": (body_fall, 2), "pry": (pry, 2), "paper": (paper, 2), "door_knock": (door_knock, 2), "build": (build, 2), "cook": (cook, 2),
-    "trap_nails": (trap_nails, 2), "trap_tins": (trap_tins, 2), "radio_noise": (radio_noise, 2), "radio_voice": (radio_voice, 4), "steps_above": (steps_above, 2), "car_alarm": (car_alarm, 1),
+    "trap_nails": (trap_nails, 2), "trap_tins": (trap_tins, 2), "radio_noise": (radio_noise, 2), "radio_voice": (radio_voice, 4), "steps_above": (steps_above, 2), "bones": (bones, 3), "hum": (hum, len(HUMS)), "car_alarm": (car_alarm, 1),
     "swing": (swing, 3), "hit_blunt": (hit_blunt, 3), "punch": (punch, 3), "hit_blade": (hit_blade, 3), "shove": (shove, 2), "weapon_break": (weapon_break, 1),
     "zombie_groan": (zombie_groan, 5), "zombie_growl": (zombie_growl, 3), "zombie_attack": (zombie_attack, 3), "zombie_hurt": (zombie_hurt, 3), "zombie_death": (zombie_death, 2),
     "player_hurt": (player_hurt, 3), "player_death": (player_death, 1), "shiver": (shiver, 2), "pant": (pant, 2),
@@ -587,7 +630,7 @@ def make(job):
     name, number = job
     function = SOUNDS[name][0]
     rng = np.random.default_rng([zlib.crc32(name.encode()), number])
-    x = function(rng)
+    x = function(rng, HUMS[number - 1]) if name == "hum" else function(rng)
     loop = name.endswith("_loop")
     x = finish(x, fade=0) if loop else finish(trim(x))
     rate = LOOP_RATE if loop else RATE

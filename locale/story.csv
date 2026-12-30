@@ -613,3 +613,210 @@ RADIO_LAMP,"“… there was a light. In the street, for some minutes. I saw it 
 RADIO_KIOSK,"“… could not carry it all. There is a bag behind the kiosk, by the crossing. For whoever comes after us. It is not much …”","«… бүгдийг авч явж чадсангүй. Уулзварын дэргэд, ТҮЦ-ийн ард нэг цүнх бий. Араас ирэх хүнд. Их зүйл биш …»"
 RADIO_CASE,"“… the doctor’s case is still at the clinic, on the other side of the road. She ran. Where she is now she does not need …”","«… эмчийн цүнх эмнэлгийн тэнд, замын нөгөө талд байгаа. Тэр гүйсэн. Одоо байгаа газарт нь түүнд хэрэггүй …»"
 RADIO_FLOORS,"“… the grey block, fifth floor. He had the only good aerial in the settlement and answered every night. Since the sixteenth nobody …”","«… саарал байр, тавдугаар давхар. Суурингийн ганц сайн антен түүнд байсан, шөнө бүр хариулдаг байсан. Арван зургаанаас хойш хэн ч …»"
+HER_COMPANY_1,What are you doing? Can I watch?,Юу хийж байгаа юм бэ? Харж болох уу?
+HER_COMPANY_2,I'm not following you. We are just going the same way.,Би ахыг дагаагүй ээ. Бид зүгээр л нэг зүг явж байна.
+HER_COMPANY_3,Tell me if I'm in the way. … I'm not in the way.,Саад болвол хэлээрэй. … Би саад болохгүй байгаа.
+HER_COMPANY_4,I'm holding the lamp. Is it good like that?,Би дэнг барьж өгье. Ингээд болж байна уу?
+HER_COMPANY_5,"I hand you the nails, you hit them. That's fair.","Би хадаас өгнө, ах цохино. Тэгвэл шударга."
+HER_COMPANY_6,Can I stir? I only stir. I don't taste.,Би хутгаж болох уу? Зүгээр л хутгана. Амсахгүй.
+HER_COMPANY_7,"If you're looking for the tea, it's behind the flour.",Цай хайж байгаа бол гурилны ард байгаа.
+HER_COMPANY_8,Does it hurt when you stand like that?,Ингэж зогсоход өвдөж байна уу?
+HER_COMPANY_9,I've finished with everything. Now I'm doing you.,Би бүх ажлаа дуусгасан. Одоо ахтай хамт байя.
+HER_BY_HIM_1,Move over a bit.,Жоохон цаашаа суугаач.
+HER_BY_HIM_2,"When you sit down, the whole house sits down.",Ахыг суухаар гэр тэр чигээрээ суучихдаг юм шиг.
+HER_BY_HIM_3,You can close your eyes. I'll keep mine open.,Ах нүдээ аниж болно. Би нүдээ анихгүй.
+HER_SEEK_1,Are they gone? … Really gone?,Тэд явчихсан уу? … Үнэхээр явсан уу?
+HER_SEEK_2,I was very quiet. Did you notice?,Би маш чимээгүй байсан. Ах анзаарсан уу?
+HER_SEEK_3,Can I stay with you for a bit?,Ахын хажууд жаахан байж болох уу?
+HER_HELPED_1,We made that. You and I.,Үүнийг бид хийлээ. Ах бид хоёр.
+HER_HELPED_2,One nail is left over. It's mine now.,Нэг хадаас илүү гарлаа. Одоо минийх.
+HER_HELPED_3,"Was that faster because of me? It was, wasn't it?",Миний ачаар хурдан болсон уу? Тийм биз дээ?
+HER_WATCH_1,I'm the lookout now. Nobody gets past me.,Одоо би харуул. Намайг өнгөрч хэн ч орохгүй.
+HER_WATCH_2,"If I see one, I'll tell you where.",Нэгийг нь харвал хаана байгааг нь хэлнэ.
+HER_SPOTTED_1,There! Somebody's there!,Тэнд! Тэнд хэн нэгэн байна!
+HER_SPOTTED_2,There's one again. He walks like a broken clock.,Дахиад нэг нь байна. Эвдэрсэн цаг шиг алхаж байна.
+HER_SPOTTED_3,"I'm talking quietly, so that they don't hear me: there.",Тэдэнд сонсогдохгүй гэж аяархан хэлье: тэнд.
+HER_LOOKED_IN_1,That's you! I can see your nose!,Ах байна! Хамар чинь харагдаж байна!
+HER_LOOKED_IN_2,(She breathes on the glass and draws a sun.),(Тэр шил рүү амьсгалаад нар зурлаа.)
+HER_LOOKED_IN_3,"The door is over there, big brother.","Хаалга тэр талд байгаа шүү дээ, ахаа."
+HER_WINDOW_1,The window! The window!,Цонх! Цонх!
+HER_WINDOW_2,The glass is broken! They're coming in!,Шил хагарчихлаа! Тэд орж ирэх нь!
+HER_LEFT_5,Look round when you're at the gate. I'll be at the window.,Хашааны хаалган дээр хүрээд эргэж хараарай. Би цонхон дээр байна.
+HER_LEFT_6,You're still hurt. Walk slowly.,Ахын шарх эдгээгүй байна. Аажуухан яваарай.
+HER_LEFT_7,Cover your ears! It's biting out there.,Чихээ хаагаарай! Гадаа хазмаар хүйтэн байна.
+HER_LEFT_8,I won't open to anybody. Not even if he says please.,Би хэнд ч хаалга онгойлгохгүй. Гуйлаа гэсэн ч.
+HER_GREET_5,You smell of snow.,Ахаас цас үнэртэж байна.
+HER_GREET_6,What have they done to you? Sit down. Sit down!,Тэд ахыг яачихсан юм бэ? Суу. Суугаач!
+HER_GREET_7,I saw you from the window. You were only as big as a thumb.,Би ахыг цонхоор харсан. Эрхий хуруу шиг л жижигхэн байсан.
+HER_GREET_8,"I didn't open to anybody. Nobody knocked, either.",Би хэнд ч онгойлгоогүй. Хэн ч тогшоогүй л дээ.
+HER_GREET_LATE_4,You have been out so long that the tea has gone cold twice.,Ах их удсан болохоор цай хоёр удаа хөрчихлөө.
+HER_GREET_LATE_5,I've practised what I would say if you didn't come. Now I don't have to.,Ах ирэхгүй бол юу гэж хэлэхээ бэлдсэн. Одоо хэрэггүй боллоо.
+HER_PROMISE_KEPT,"Before dark! You said it, and you did it.",Харанхуй болохоос өмнө! Ах хэлсэндээ хүрлээ.
+HER_PROMISE_LATE,It's dark. You said before dark. … But you're here.,Харанхуй болчихлоо. Харанхуй болохоос өмнө гэсэн. … Гэхдээ ах ирлээ.
+HER_DO_NAP_2,I'm only lying down so that the bed isn't lonely.,Ор уйдчихна гэж л хэвтэж байгаа юм.
+HER_DO_NAP_3,Wake me when something happens. Something nice.,Ямар нэг юм болвол сэрээгээрэй. Сайхан юм болвол.
+HER_DO_WRAP_UP_3,I'm a dumpling now. Don't open me.,Би одоо банш. Битгий задлаарай.
+HER_DO_WARM_3,First the hands. Then the nose.,Эхлээд гараа. Дараа нь хамраа.
+HER_DO_WARM_4,"If one looks in for long enough, there are horses in there.",Удаан харвал дотор нь морьд харагддаг.
+HER_DO_READ_3,The hero is called Temuulen here. I've changed it.,Энд баатрыг Тэмүүлэн гэдэг. Би өөрчилчихсөн.
+HER_DO_READ_4,I already know the end. I'm reading it for the middle.,Төгсгөлийг нь мэднэ. Дундах хэсгийг нь л уншиж байгаа юм.
+HER_DO_DRAW_3,I'm drawing our house. The way it is when everybody is in it.,Би манай гэрийг зурж байна. Бүгдээрээ байгаа үеийнхийг нь.
+HER_DO_DRAW_4,How many legs has a horse when it runs?,Морь давхихдаа хэдэн хөлтэй байдаг вэ?
+HER_DO_PLAY_3,They have to be home before the storm. All of them.,Тэд бүгдээрээ шуурганаас өмнө гэртээ харих ёстой.
+HER_DO_PLAY_4,This one is you. That one's me. I'm in front.,Энэ нь ах. Тэр нь би. Би түрүүлж явна.
+HER_DO_LOOK_3,Somebody has walked there. Or it's an old track.,Тэнд хэн нэгэн алхсан байна. Эсвэл хуучин мөр.
+HER_DO_LOOK_4,A raven! It's looking in just as I'm looking out.,"Хэрээ! Би гадагшаа, тэр дотогшоо харж байна."
+HER_DO_LOOK_5,It's snowing upwards. Look!,Цас дээшээ орж байна. Хараач!
+HER_DO_PHOTOS_2,"Good morning, mother. Good morning, father.","Өглөөний мэнд, ээж ээ. Өглөөний мэнд, аав аа."
+HER_DO_PHOTOS_3,"If I stand here, mother looks at me. If I stand there, too.",Энд зогсвол ээж над руу харна. Тэнд зогссон ч бас.
+HER_DO_SWEEP_2,You carry in half the street on your boots.,Ах гутлаараа гудамжны талыг нь оруулаад ирчихдэг.
+HER_DO_SWEEP_3,I'm sweeping round you. Lift your foot!,Би ахыг тойроод шүүрдэж байна. Хөлөө өргөөрэй!
+HER_DO_HELP_2,"Two bowls. I've put out four, and put two back again.","Хоёр аяга. Би дөрвийг гаргаад, хоёрыг нь буцааж тавилаа."
+HER_DO_HELP_3,I've sorted the spoons. By how much I like them.,Би халбагануудыг ялгачихсан. Хэр их дуртайгаараа.
+HER_DRAWN_4,"That's all of us at the lake. I've drawn the lake frozen, because of the season.",Энэ бүгдээрээ нуур дээр. Одоо өвөл болохоор нуурыг нь хөлдүү зурсан.
+HER_HUNGRY_3,I've drunk water. It isn't the same.,Би ус уусан. Гэхдээ адилхан биш юм.
+HER_COLD_3,I can't feel my toes. Are they still there?,Хөлийн хуруугаа мэдрэхгүй байна. Байгаа болов уу?
+HER_TIRED_2,My eyes are doing it by themselves.,Нүд минь өөрөө аниад байна.
+HER_TIRED_3,I'm not going to sleep. I'm only putting my head down.,Унтахгүй ээ. Толгойгоо л тавьж байна.
+HER_ILL_2,Is it warm in here or is it me?,"Гэр халуун байна уу, би халуурч байна уу?"
+HER_WEAK_2,I'll get up in a minute. In two minutes.,Нэг минутын дараа босъё. Хоёр минутын дараа.
+HER_SAD_2,Nothing is wrong. I'm just looking at the floor.,Юу ч болоогүй. Зүгээр л шал харж байна.
+HER_SAD_3,Do you think they've forgotten the way?,Тэд замаа мартчихсан болов уу?
+HER_AFRAID_2,I'm holding on to the table. It isn't moving. Good.,Би ширээнээс барьчихлаа. Хөдлөхгүй байна. Сайн байна.
+HER_AFRAID_3,Talk about something. Anything.,Ямар нэг юм яриач. Юу ч хамаагүй.
+HER_VISITOR_2,There's one at the fence. Don't put the light on.,Хашааны дэргэд нэг нь байна. Гэрэл битгий асаагаарай.
+HER_TINS_2,It's clinking! That isn't the wind!,Жингэнэж байна! Энэ салхи биш!
+HER_FIRE_LOW_4,It has only got one red eye left.,Ганц улаан нүд нь л үлджээ.
+HER_FED_4,I'll eat the edge first and the middle last. The middle is the best.,"Эхлээд захыг нь, сүүлд нь голыг нь иднэ. Гол нь хамгийн амттай."
+HER_FED_5,You are looking at it like that. Take a bite. That's an order.,Ах ингэж хараад байна. Нэг хазаач. Энэ тушаал шүү.
+HER_FED_FULL_2,"Not one more spoon fits in. Look, it stops here.","Нэг халбага ч багтахгүй. Хараач, энд хүртэл дүүрсэн."
+HER_MEDICINE_2,I took it without making a face. Did you see?,Би нүүрээ үрчийлгэхгүйгээр уучихлаа. Харсан уу?
+HER_GIFT_3,I'll give it a name. Tomorrow. That needs time.,Би түүнд нэр өгнө. Маргааш. Яарах хэрэггүй.
+HER_GIFT_4,You went out there and thought of me.,Ах тэнд яваад намайг боджээ.
+HER_COMFORT_4,Hold me a bit tighter. … Yes. Like that.,Жоохон чанга тэврээч. … Тийм. Яг ингэж.
+HER_COMFORT_5,I'm still shaking. That's only the outside of me.,Би чичирсээр байна. Зөвхөн гадна тал минь.
+HER_COMFORT_CALM_2,You smell of smoke and of outside. I like it.,"Ахаас утаа, гадаа үнэртэж байна. Би дуртай."
+HER_COMFORT_CALM_3,I'll let go when I've counted to ten. … Three. … Three and a half.,Арав хүртэл тоолоод тавина. … Гурав. … Гурав хагас.
+HER_COMFORT_CALM_4,This time I'm hugging you. You just hold still.,Энэ удаа би ахыг тэвэрч байна. Ах зүгээр хөдлөхгүй байж бай.
+HER_TOGETHER_4,(She puts her head on your shoulder and gets heavier and heavier.),"(Тэр толгойгоо мөрөн дээр чинь тавиад, улам хүнд болсоор байна.)"
+HER_TOGETHER_5,(She counts the knots in the floorboards. You help her with the big ones.),(Тэр шалны банзны мөчрийг тоолно. Томыг нь чи тоолж өгнө.)
+HER_TOGETHER_6,(The wind goes round the house and finds no way in.),"(Салхи гэрийг тойрч, орох газар олохгүй байна.)"
+HER_ASK_YES_3,On my way!,Одоохон!
+HER_ASK_YES_4,Because it's you.,Ах болохоор л шүү.
+HER_ASK_NO_4,Ask me again when I've stopped being sad.,Гуниглахаа болихоор минь дахиад асуугаарай.
+TALE_MOUSE_1,"“Whoever sees the sun first tomorrow gets the last place among the years,” said the sky. The camel laughed: he was the tallest.","«Маргааш нарыг хэн түрүүлж харна, тэр арван хоёр жилийн сүүлчийн байрыг авна» гэжээ. Тэмээ хамгийн өндөр болохоор инээв."
+TALE_MOUSE_2,"“May I sit on your hump, so that I'm not trodden on?” asked the mouse. The camel looked to the east. The mouse looked to the west, at the mountain tops.",«Гишгүүлчихгүйн тулд бөхөн дээр чинь сууж болох уу?» гэж хулгана асуув. Тэмээ зүүн зүг рүү харав. Хулгана баруун зүгийн уулын орой руу харав.
+TALE_MOUSE_3,"The light touches the mountain tops first. “I see it!” cried the mouse. So he got his year. And the camel got a little from every one of the twelve: look at him, it's all there.","Нарны туяа эхлээд уулын оройд тусдаг. «Би харлаа!» гэж хулгана хашгирав. Ингээд жилээ авчээ. Харин тэмээнд арван хоёр амьтны шинж бүгд бий: хараарай, бүгд байгаа."
+TALE_ARCHER_1,"Once there were seven suns, and the earth dried out. Erkhii Mergen, the best of archers, said: “I'll shoot them down with seven arrows.”","Эрт цагт долоон нар гарч, дэлхий хатжээ. Хамгийн мэргэн харваач Эрхий мэргэн «Би долоон сумаар долуулангий нь унагана» гэв."
+TALE_ARCHER_2,"Six he hit. In front of the seventh a swallow flew past, and the arrow split its tail. The last sun was frightened and went down behind the mountains.","Зургааг нь унагажээ. Долоо дахийнх нь өмнүүр хараацай нисэн өнгөрч, сум сүүлийг нь салаалав. Сүүлчийн нар айгаад уулын цаагуур орчихов."
+TALE_ARCHER_3,"Since then there is night, and in the morning the sun looks carefully whether he's gone. And the swallow still has the arrow's mark in its tail.",Түүнээс хойш шөнө гэж бий болжээ. Нар өглөө бүр түүнийг явсан эсэхийг болгоомжтой хардаг. Хараацайн сүүл одоо ч салаатай.
+HER_TALK_S18,I've put everything you brought me in a row. It's a long row.,Ахын авчирсан бүхнийг эгнүүлээд тавьчихсан. Урт эгнээ болсон.
+HER_TALK_S19,There's no room left on the wall. I'm thinking about the ceiling.,Ханан дээр зай үлдээгүй. Таазны тухай бодож байна.
+HER_TALK_S20,"Where the window was, there's a little hill of snow. I've put a flag on it.",Цонхны доор жижигхэн цасан толгод бий болсон. Би дээр нь туг босгочихсон.
+HER_TALK_S21,I've been thinking: the stag could at least write a letter.,Би бодоод байсан юм: тэр буга ядаж захиа бичиж болох л байсан.
+HER_TALK_S22,I'm not scared of the dark. I'm scared of what's standing in it.,Би харанхуйгаас айдаггүй. Дотор нь зогсож байгаа юмнаас айдаг.
+HER_TALK_S23,Yesterday was nice. We sat there and nothing happened.,Өчигдөр сайхан байсан. Бид хамт суугаад юу ч болоогүй.
+HER_TALK_S24,You always keep your promise. I've made a line for each time.,Ах амласандаа үргэлж хүрдэг. Би болгонд нь нэг зураас зурсан.
+HER_TALK_S25,Father I always beat. With you I have to try. I think he let me win.,Аавыг би үргэлж хождог байсан. Ахтай тоглоход хичээх хэрэгтэй. Аав надад зориуд хожигддог байсан байх.
+HER_TALK_S26,"If I keep watch, do I get a badge?",Харуулд гарвал тэмдэг авах уу?
+HIM_TALK_BIG_A,Keep watch at the window. I need somebody with good eyes.,Цонхоор харуулд гар. Надад хурц нүдтэй хүн хэрэгтэй.
+HER_TALK_BIG_A,I'll say it quietly when I see one. With my hand like that.,Нэгийг нь харвал аяархан хэлнэ. Гараараа ингэж байгаад.
+HIM_TALK_BIG_B,Be my sister. That's a lot of work.,Миний дүү бай. Энэ их ажил шүү.
+HER_TALK_BIG_B,It is. I never get a day off.,Тийм ээ. Надад нэг ч амралтын өдөр байдаггүй.
+HER_TALK_BIG,I'm not that small any more. What can I do?,Би тийм ч жаахан биш болсон. Би юу хийж болох вэ?
+HIM_TALK_COUNT_A,Then you know better than I do which day it is.,Тэгвэл өнөөдөр хэддэх өдөр болохыг чи надаас сайн мэднэ.
+HER_TALK_COUNT_A,Today's line is yellow. It was a good one.,Өнөөдрийн зураас шар өнгөтэй. Сайхан өдөр байсан.
+HIM_TALK_COUNT_B,Let's not count any more.,Одоо тоолохоо болъё.
+HER_TALK_COUNT_B,I have to. Somebody has to know.,Би тоолох ёстой. Хэн нэгэн мэдэж байх хэрэгтэй.
+HER_TALK_COUNT,"I've made a line on the wall for every day. By the bed, where nobody looks.","Би өдөр бүрд нэг зураас зурсан. Орны хажууд, хэн ч хардаггүй газар."
+HIM_TALK_WINDOW_A,"Mine neither, for a moment. Then I thought of you.",Миний хөл ч эхлээд хөдлөөгүй. Дараа нь чамайг бодсон.
+HER_TALK_WINDOW_A,Next time I'll think of you. Then they'll run.,Дараагийн удаа би ахыг бодно. Тэгвэл хөл минь гүйнэ.
+HIM_TALK_WINDOW_B,"You hide, I nail it shut. That's how we do it.","Чи нуугд, би хадна. Бид ингэж хийнэ."
+HER_TALK_WINDOW_B,All right. I hide and you nail. Not the other way round.,"За. Би нуугдана, ах хадна. Эсрэгээр нь биш."
+HER_TALK_WINDOW,"When the glass broke, I couldn't move. My legs just didn't.",Шил хагарахад би хөдөлж чадаагүй. Хөл минь зүгээр л хөдлөөгүй.
+HIM_TALK_GROWN_A,"Come to the door frame. We'll make a mark, so that they can see how much.",Хаалганы дэргэд ир. Хэр өссөнийг чинь харуулах тэмдэг тавья.
+HER_TALK_GROWN_A,"That's not me, that's my hair! … All right. With the hair.","Энэ би биш, үс минь! … За яах вэ. Үстэй нь."
+HIM_TALK_GROWN_B,They'd know you with their eyes shut.,Тэд нүдээ аниад ч чамайг танина.
+HER_TALK_GROWN_B,"By what? … By my laugh? I'll keep it, then.",Юугаар? … Инээдээр минь үү? Тэгвэл хадгалж байя.
+HER_TALK_GROWN,"When they come, will they know me? Look at my sleeves. I've grown.",Тэд ирэхээрээ намайг таних болов уу? Ханцуйг минь хараач. Би том болчихсон.
+HIM_TALK_REPLY_A,I'll put it where the grey van stands. With a stone on it.,Саарал фургоны тэнд тавья. Дээр нь чулуу дарна.
+HER_TALK_REPLY_A,A heavy one. The wind reads everything.,Хүнд чулуу шүү. Салхи бүгдийг уншчихдаг.
+HIM_TALK_REPLY_B,"We keep it here, and you read it to them yourself.","Энд хадгалъя, чи өөрөө тэдэнд уншиж өгнө."
+HER_TALK_REPLY_B,Then I'll write one every week. That will be a long evening.,Тэгвэл долоо хоног бүр бичнэ. Урт орой болно доо.
+HER_TALK_REPLY,I've written back. It's two pages and a horse. How do we send it?,"Би хариу бичсэн. Хоёр хуудас, бас нэг морь. Яаж явуулах вэ?"
+HIM_TALK_SPRING_A,Open all the windows. All at once.,Бүх цонхоо онгойлгоно. Бүгдийг зэрэг.
+HER_TALK_SPRING_A,And I take my boots off and walk in the mud.,Тэгээд би гутлаа тайлаад шаварт гүйнэ.
+HIM_TALK_SPRING_B,Plant potatoes.,Төмс тарина.
+HER_TALK_SPRING_B,And one flower. One that's no use at all.,Бас нэг цэцэг. Ямар ч хэрэггүй нэгийг.
+HER_TALK_SPRING,What do we do first when it's spring?,Хавар болохоор бид хамгийн түрүүнд юу хийх вэ?
+HIM_TALK_VOICE_A,She sings a little too high. Listen. …,Ээж жаахан өндөр дуулдаг. Сонс. …
+HER_TALK_VOICE_A,"Yes! Like that. … Don't sing any more, big brother. But yes.","Тийм! Яг ингэж. … Одоо битгий дуулаарай, ахаа. Гэхдээ тийм."
+HIM_TALK_VOICE_B,"You laugh like her. When you laugh, she's there.",Чи ээж шиг инээдэг. Чамайг инээхэд ээж энд байдаг.
+HER_TALK_VOICE_B,Ha. … Ha ha. … Oh. Yes.,Ха. … Ха ха. … Өө. Тийм байна.
+HER_TALK_VOICE,Sometimes I can't remember what mother's voice is like. Only for a second.,Заримдаа ээжийн хоолойг санахгүй байх үе гардаг. Ганцхан хором.
+HIM_TALK_CHILDREN_A,One day you'll show it your toys.,Нэг өдөр чи тоглоомоо түүнд үзүүлнэ.
+HER_TALK_CHILDREN_A,It can have the horse. To borrow.,Морио өгнө. Зээлээр.
+HIM_TALK_CHILDREN_B,Then there are at least two of you.,Тэгвэл та нар ядаж хоёулаа болж байна.
+HER_TALK_CHILDREN_B,Then I'm the big one. I've never been the big one.,Тэгвэл би том нь болно. Би хэзээ ч том нь байгаагүй.
+HER_TALK_CHILDREN,On the radio they said a child was born. In the middle of all this.,Радиогоор хүүхэд төрсөн гэсэн. Ийм юмны дунд.
+HIM_TALK_THANKS_A,You do.,Чи.
+HER_TALK_THANKS_A,"I thought so. Then hold still, there's a thread hanging from your sleeve.","Тэгж бодсон юм. Тэгвэл хөдлөхгүй бай, ханцуйнаас чинь утас унжиж байна."
+HIM_TALK_THANKS_B,I manage.,Би болгоно.
+HER_TALK_THANKS_B,"That's what father says, too. And then mother sews on his button.",Аав бас тэгж хэлдэг. Тэгээд ээж товчийг нь хадаж өгдөг.
+HER_TALK_THANKS,"Who looks after you, actually?",Ер нь ахыг хэн хардаг юм бэ?
+ASK_WATCH,… keep watch at the window,… цонхоор харуулдаарай
+DOING_COMPANY,She is keeping you company.,Тэр чамтай хамт байна.
+DOING_SIT_BY_HIM,She is sitting beside you.,Тэр хажууд чинь сууж байна.
+DOING_SEEK,She is staying close to you.,Тэр чиний дэргэдээс холдохгүй байна.
+DOING_WATCH,She is keeping watch at the window.,Тэр цонхоор харуулдаж байна.
+DOING_GOODBYE,She is waving at the window.,Тэр цонхон дээрээс даллаж байна.
+NOTICE_WATCH_ONE,Nomin sees one of them {where},Номин {where} нэгийг нь харлаа
+NOTICE_WATCH_SOME,Nomin sees {number} of them {where},Номин {where} тэднээс {number}-ийг харлаа
+SIDE_ROAD,on the road,зам дээр
+SIDE_WOODPILE,by the woodpile,түлээний дэргэд
+SIDE_SWING,by the swing,савлуурын дэргэд
+SIDE_BACK,behind the house,байшингийн ард
+HER_RACE_START_1,The youngest begins. That's me. That's always me.,Хамгийн бага нь эхэлнэ. Тэр нь би. Үргэлж би.
+HER_RACE_START_2,Red is mine. Yours is the slow one.,Улаан нь минийх. Ахынх удаан нь.
+HER_RACE_START_3,"Blow on them first. Father does that, too.",Эхлээд үлээгээрэй. Аав ч бас тэгдэг.
+HER_RACE_GOOD_1,Did you see that? Did you see?,Харсан уу? Харсан уу?
+HER_RACE_GOOD_2,Giddy-up!,Чүү!
+HER_RACE_GOOD_3,They like me.,Тэд надад дуртай.
+HER_RACE_NONE_1,He's eating grass.,Миний морь өвс идэж байна.
+HER_RACE_NONE_2,All sheep. What am I to do with sheep?,Дандаа хонь. Би хоньтой яах юм бэ?
+HER_RACE_NONE_3,"That one didn't count. … Yes, it did.","Энэ тоологдохгүй. … За, тоологдоно."
+HER_RACE_HIS_GOOD_1,Hey! Not so fast!,Хөөе! Арай удаан!
+HER_RACE_HIS_GOOD_2,How do you do that with your wrist?,Бугуйгаараа яаж тэгдэг юм бэ?
+HER_RACE_HIS_GOOD_3,My horse has seen that. Now he's angry.,Миний морь харчихлаа. Одоо уурлаж байна.
+HER_RACE_HIS_NONE_1,Yours has lain down. Poor thing.,Ахын морь хэвтчихлээ. Хөөрхий.
+HER_RACE_HIS_NONE_2,You have to ask them nicely.,Тэднээс эелдгээр гуйх хэрэгтэй.
+HER_RACE_HIS_NONE_3,Take your time. I'll wait at the finish.,Яарах хэрэггүй. Би барианд хүлээж байя.
+HER_RACE_WON_1,First! I'm first! Tell everybody! … Tell the dog.,Түрүүллээ! Би түрүүллээ! Бүгдэд хэлээрэй! … Нохойд хэлээрэй.
+HER_RACE_WON_2,My horse gets sugar now. I'll eat it for him.,Одоо миний морь чихэр авна. Би түүний өмнөөс иднэ.
+HER_RACE_WON_3,"Don't be sad, big brother. Yours was very brave.","Ахаа, битгий гуниглаарай. Ахын морь их зоригтой байсан."
+HER_RACE_LOST_1,Once more. That was only the practice.,Дахиад нэг. Энэ зүгээр л сургуулилт байсан.
+HER_RACE_LOST_2,Well ridden. Father says one has to say that.,Сайхан уралдлаа. Ингэж хэлэх ёстой гэж аав хэлдэг.
+HER_RACE_LOST_3,My horse wanted to look at the view.,Миний морь эргэн тойрноо харахыг хүссэн юм.
+HER_RACE_LET_1,You did that on purpose! I saw it! … Do it again.,Ах зориуд тэгсэн! Би харсан! … Дахиад тэг.
+HER_RACE_LET_2,Nobody throws that badly. Not even you.,Тийм муу хүн орхидоггүй. Ах ч гэсэн.
+HER_DRAWN_WITH_1,"You did the mountains, I did everything that lives there.","Ах уулыг нь зурсан, би тэнд амьдардаг бүхнийг зурлаа."
+HER_DRAWN_WITH_2,That's supposed to be a horse? … It's a very kind table.,Энэ морь юм уу? … Их эелдэг ширээ байна.
+HER_DRAWN_WITH_3,We'll write both our names on it. Mine first.,Хоёулангийнхаа нэрийг бичье. Эхлээд минийхийг.
+HER_DRAWN_WITH_4,"This is the door, and here they are coming in. All of them.","Энэ нь хаалга, энд тэд орж ирж байна. Бүгдээрээ."
+HER_WITH,Do something together,Хамт юм хийх
+HER_DO_DRAW_WITH,Draw a picture together,Хамт зураг зурах
+HER_DO_RACE,Race the horses,Морь уралдуулах
+HER_ABOUT_DRAW,"One sheet, two people. It hangs on the wall afterwards.","Нэг хуудас, хоёр хүн. Дараа нь ханан дээр өлгөнө."
+HER_ABOUT_RACE,"Four ankle bones are thrown. For every horse, one's own goes one step ahead.",Дөрвөн шагай орхино. Морь буух тоогоор өөрийн морь урагшилна.
+HER_NO_CRAYONS,There are no crayons,Өнгийн харандаа алга
+HER_NO_SHAGAI,There are no ankle bones,Шагай алга
+TASK_DRAW,Drawing together,Хамт зурж байна
+RACE_TITLE,Racing the horses,Морь уралдуулах
+RACE_THROW,Throw,Орхих
+RACE_GENTLY,Let her win,Хожуулах
+RACE_AGAIN,Once more,Дахиад нэг
+RACE_ENOUGH,Enough for now,Одоохондоо болъё
+SHAGAI_HORSE,horse,морь
+SHAGAI_CAMEL,camel,тэмээ
+SHAGAI_SHEEP,sheep,хонь
+SHAGAI_GOAT,goat,ямаа

@@ -42,6 +42,7 @@ var _is_over := false
 @onready var stove_panel: StovePanel = $StovePanel
 @onready var work_panel: WorkPanel = $WorkPanel
 @onready var talk_panel: TalkPanel = $TalkPanel
+@onready var race_panel: RacePanel = $RacePanel
 @onready var speech: Speech = $Speech
 @onready var card: StoryCard = $StoryCard
 @onready var story: Story = $Story
@@ -371,7 +372,7 @@ func _spawn_sister() -> void:
 # --- the two of them -----------------------------------------------------------------------
 
 func _get_panels() -> Array[WorldPanel]:
-	return [rest_panel, sister_panel, stove_panel, work_panel, talk_panel]
+	return [rest_panel, sister_panel, stove_panel, work_panel, talk_panel, race_panel]
 
 
 ## False if none was open.
@@ -398,17 +399,18 @@ func _on_panel_toggled(is_open: bool, panel: WorldPanel) -> void:
 
 ## Something is more urgent than talking to her.
 func break_off_talk() -> void:
-	for panel: WorldPanel in [sister_panel, talk_panel]:
+	for panel: WorldPanel in [sister_panel, talk_panel, race_panel]:
 		panel.close()
 
 
 ## Nobody is talking to her any more: she goes on with her day.
 func _let_her_go() -> void:
-	if is_instance_valid(sister) and not sister_panel.is_open() and not talk_panel.is_open() and not player.task.is_busy():
+	if is_instance_valid(sister) and not sister_panel.is_open() and not talk_panel.is_open() and not race_panel.is_open() and not player.task.is_busy():
 		sister.mind.release()
 
 
 func _connect_story() -> void:
+	sister_panel.race_wanted.connect(race_panel.open)
 	talk_panel.bind_story(story)
 	story.card_wanted.connect(_show_card)
 	story.chapter_began.connect(func(chapter: StoryBook.Chapter) -> void:

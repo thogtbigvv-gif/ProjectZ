@@ -13,6 +13,11 @@ signal died
 
 const WALK_SPEED := 1.1
 const RUN_SPEED := 2.4
+## Whoever is cold or low goes slowly. The same as in her sheet.
+const BEARING_SPEEDS: Dictionary[StringName, float] = {&"": WALK_SPEED, &"cold": 0.75, &"low": 0.65}
+## In air colder than this she takes a blanket along, and puts it away above the other.
+const BLANKET_BELOW := 6.0
+const NO_BLANKET_ABOVE := 8.5
 const ACCELERATION := 9.0
 ## From here on she sits down instead of walking.
 const SEAT_REACH_M := 0.9
@@ -29,6 +34,9 @@ var facing: int = Facing.S
 var is_running := false
 ## Item IDs of the toys and books she was given.
 var gifts: Array[StringName] = []
+## How she carries herself: "cold", "low", or empty if she is well. Some of what she does has a
+## picture of its own for that, "walk_cold" for example.
+var bearing: StringName = &""
 ## How often her brother did something with her, by what: "talk", "comfort", "story", ...
 var moments: Dictionary[StringName, int] = {}
 ## Game minutes of the last time, by the same names.
@@ -41,6 +49,9 @@ var _is_seated := false
 var _pose: StringName = &"idle"
 var _velocity := Vector2.ZERO
 var _seat: Tween
+## A yawn or a wave, and how long it still takes. Nothing else happens meanwhile.
+var _gesture: StringName = &""
+var _gesture_left := 0.0
 var _step_distance := 0.0
 var _harm := 0.0
 var _harm_told := 0.0
@@ -48,6 +59,9 @@ var _harm_told := 0.0
 @onready var needs: SisterNeeds = $Needs
 @onready var senses: SisterSenses = $Senses
 @onready var mind: SisterMind = $Mind
+@onready var hold: SisterHold = $Hold
+@onready var company: SisterCompany = $Company
+@onready var lookout: SisterLookout = $Lookout
 @onready var animator: DirectionalAnimator = $Animator
 @onready var interactable: Interactable = $Interactable
 
@@ -57,6 +71,7 @@ func _ready() -> void:
 	home = Home.find(self)
 	needs.rate = SandboxSettings.active.needs_rate
 	needs.died.connect(func() -> void: died.emit())
+	needs.changed.connect(update_bearing)
 	var clock := GameClock.find(self)
 	if clock != null and home != null:
 		clock.ticked.connect(_feel_the_air)
@@ -74,6 +89,13 @@ func get_brother() -> Player:
 
 
 func _physics_process(delta: float) -> void:
+	if hold.is_active():
+		return
+	if _gesture_left > 0.0:
+		_gesture_left -= delta
+		if _gesture_left <= 0.0:
+			_end_gesture()
+		return
 	if _is_on_the_way:
 		_walk(delta)
 	if not _is_seated:
@@ -82,11 +104,13 @@ func _physics_process(delta: float) -> void:
 
 # --- moving -------------------------------------------------------------------------------------
 
-func go_to(spot: ActivitySpot) -> void:
+func go_to(spot: ActivitySpot, in_a_hurry := false) -> void:
 	_stand_up()
 	_target = spot
 	_is_on_the_way = true
-	is_running = needs.fear > 65.0
+	is_running = in_a_hurry or needs.fear > 65.0
+	if is_running:
+		_end_gesture()
 	_path.go_to(PathFollower.nearest_walkable(self, spot.global_position))
 
 
@@ -110,8 +134,8 @@ func turn_to_brother() -> void:
 	if brother == null or home == null or Iso.distance(global_position, brother.global_position) > GLANCE_M or not home.is_inside(brother.global_position):
 		return
 	facing = Facing.from_ground(Iso.direction(global_position, brother.global_position), facing)
-	if _is_seated:
-		animator.show_action(_pose, facing)
+	if _is_seated and _gesture.is_empty():
+		_show(_pose)
 
 
 ## Puts down what she has in her hands, but stays where she sits. On the floor she turns to him.
@@ -135,7 +159,8 @@ func settle(spot: ActivitySpot, pose: StringName) -> void:
 	facing = spot.facing
 	_velocity = Vector2.ZERO
 	ground_velocity = Vector2.ZERO
-	animator.show_action(pose, facing)
+	_end_gesture()
+	_show(pose)
 	if _seat != null:
 		_seat.kill()
 	_seat = create_tween().set_parallel()
@@ -149,7 +174,48 @@ func show_pose(pose: StringName) -> void:
 	_is_on_the_way = false
 	_is_seated = true
 	_pose = pose
-	animator.show_action(pose, facing)
+	_end_gesture()
+	_show(pose)
+
+
+## Once, with nothing else in her hands: "yawn", "wave", "jump". `seconds` is for those that go on.
+func make_gesture(action: StringName, seconds := 0.0) -> void:
+	if needs.is_asleep or hold.is_active() or get_pose() != &"idle" or is_running and _is_on_the_way:
+		return
+	_gesture = action
+	_gesture_left = seconds if seconds > 0.0 else animator.get_length(action) / animator.get_fps(action)
+	_velocity = Vector2.ZERO
+	ground_velocity = Vector2.ZERO
+	animator.trigger(action, facing)
+
+
+## The yawn, the wave or the jump that can be seen right now, or empty.
+func get_gesture() -> StringName:
+	return _gesture
+
+
+func _end_gesture() -> void:
+	_gesture_left = 0.0
+	if not _gesture.is_empty():
+		_gesture = &""
+		_show(_pose)
+
+
+## The picture of `action` for how she is, if there is one.
+func _show(action: StringName, speed := 1.0) -> void:
+	var own := StringName("%s_%s" % [action, bearing])
+	animator.show_action(own if not bearing.is_empty() and animator.has_action(own) else action, facing, speed)
+
+
+## What one sees from the other end of the room.
+func update_bearing() -> void:
+	var is_chilly := not needs.is_paused and (needs.get_level(&"cold") != Condition.Level.FINE or needs.air < (NO_BLANKET_ABOVE if bearing == &"cold" else BLANKET_BELOW))
+	var is_low := not needs.is_paused and [&"hungry", &"ill", &"weak", &"sad"].any(func(trouble: StringName) -> bool: return needs.get_level(trouble) != Condition.Level.FINE)
+	var now := &"cold" if is_chilly else &"low" if is_low else &""
+	if now != bearing:
+		bearing = now
+		if _is_seated and _gesture.is_empty() and not hold.is_active():
+			_show(_pose)
 
 
 ## Is there at once, as after loading.
@@ -160,10 +226,13 @@ func appear_at(spot: ActivitySpot) -> void:
 
 
 func get_pose() -> StringName:
+	if hold.is_active():
+		return hold.pose
 	return _pose if _is_seated else &"idle"
 
 
 func _stand_up() -> void:
+	hold.end()
 	if not _is_seated:
 		return
 	_is_seated = false
@@ -188,7 +257,7 @@ func _walk(delta: float) -> void:
 		_velocity = Vector2.ZERO
 		ground_velocity = Vector2.ZERO
 		return
-	var speed := RUN_SPEED if is_running else WALK_SPEED
+	var speed := RUN_SPEED if is_running else BEARING_SPEEDS[bearing]
 	_velocity = _velocity.move_toward(direction * speed, ACCELERATION * delta)
 	move_on_ground(_velocity, delta)
 	if not direction.is_zero_approx():
@@ -213,11 +282,11 @@ func _open_doors(direction: Vector2) -> void:
 func _animate() -> void:
 	var speed := ground_velocity.length()
 	if speed < 0.12:
-		animator.show_action(&"idle", facing)
+		_show(&"idle")
 	elif is_running:
 		animator.show_action(&"run", facing, clampf(speed / RUN_SPEED, 0.6, 1.3))
 	else:
-		animator.show_action(&"walk", facing, clampf(speed / WALK_SPEED, 0.6, 1.5))
+		_show(&"walk", clampf(speed / BEARING_SPEEDS[bearing], 0.6, 1.5))
 
 
 func _feel_the_air() -> void:

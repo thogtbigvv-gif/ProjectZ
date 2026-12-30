@@ -28,9 +28,13 @@ func follow(sister: Sister, home: Home) -> void:
 	_home = home
 	sister.set_meta(&"teller", self)             # lives as long as she does
 	sister.senses.startled.connect(_on_startled)
-	sister.senses.brother_left.connect(func() -> void: _remark(&"left"))
+	sister.senses.brother_left.connect(func() -> void:
+		_remark(&"left")
+		sister.mind.see_him_off())
 	sister.senses.brother_came.connect(_on_brother_came)
 	sister.needs.trouble_changed.connect(_on_trouble)
+	sister.company.brother_looked_in.connect(_on_looked_in)
+	sister.lookout.spotted.connect(_on_spotted)
 	sister.mind.began.connect(func(activity: SisterActivity) -> void:
 		if not activity.says.is_empty() and sister.senses.is_with_brother:
 			_remark(activity.says))
@@ -53,6 +57,7 @@ func follow(sister: Sister, home: Home) -> void:
 		door.broken.connect(_warn_of.bind("NOTICE_DOOR_BROKEN", door, Condition.Level.DANGER))
 	for window in home.get_windows():
 		window.failing.connect(func(_by: Node2D) -> void: _call_out("NOTICE_BOARDS_FAILING", Condition.Level.WARN))
+		window.smashed.connect(_on_window_smashed)
 		window.entered.connect(func(_who: Zombie) -> void: _call_out("NOTICE_IN_THE_WINDOW", Condition.Level.DANGER))
 	for trap: Trap in _main.get_tree().get_nodes_in_group(&"traps"):
 		_watch_trap(trap)
@@ -68,6 +73,11 @@ func follow(sister: Sister, home: Home) -> void:
 	_connect(_main.story.objective_done, func(objective: StoryBook.Objective) -> void:
 		_main.notices.show_toast(_main.tr("NOTICE_OFF_HIS_MIND") % _main.tr(objective.text)))
 	_connect(_main.home_watch.visited, _on_visited)
+	_connect(_main.player.worked, func(_work: Work) -> void:
+		if sister.company.is_helping():
+			sister.needs.cheer(3.0)
+			sister.needs.trust(1.0)
+			_remark(&"helped_him"))
 	_connect(_main.talk_panel.finished, _on_talk_finished)
 
 
@@ -159,9 +169,54 @@ func _on_brother_came(hours: float) -> void:
 	needs.trust(minf(hours * 0.5, 2.0))
 	if needs.is_asleep:
 		return
-	_remark(&"greet_late" if hours > 5.0 else &"greet")
+	if not _is_promise_due(hours):
+		_remark(&"greet_late" if hours > 5.0 else &"greet")
+	elif _is_dark():
+		_remark(&"promise_late")
+	else:
+		_remark(&"promise_kept")
 	if _sister.mind.activity == null or _sister.mind.activity.id != &"hide":
 		_sister.mind.begin(&"greet")
+
+
+## He said that he would be back before dark, and went out that day.
+func _is_promise_due(hours: float) -> bool:
+	if not _main.story.has_flag(&"will_be_back"):
+		return false
+	var left_on := floori((_main.clock.minutes - hours * 60.0) / GameClock.MINUTES_PER_DAY) + 1
+	if left_on == _main.story.marks.get(&"will_be_back", 0):
+		return true
+	_main.story.set_flag(&"will_be_back", false)  # that was another day
+	return false
+
+
+func _is_dark() -> bool:
+	return Daylight.brightness_at(_sister) < HomeLamp.DARK_BELOW
+
+
+## His face at the glass. Whoever is in bed or under it does not see it.
+func _on_looked_in() -> void:
+	var is_there := _sister.mind.activity == null or _sister.mind.activity.id != &"hide"
+	if _sister.needs.is_asleep or not is_there or _sister.senses.has_intruder:
+		return
+	_sister.make_gesture(&"wave")
+	_remark(&"looked_in")
+
+
+## What she sees from the window, for him as long as he can hear her.
+func _on_spotted(number: int, side: StringName) -> void:
+	if not _sister.senses.is_with_brother or _main.player.sleep.is_active():
+		return
+	_remark(&"spotted")
+	_main.story.add(&"spotted")
+	var text := _main.tr("NOTICE_WATCH_ONE" if number == 1 else "NOTICE_WATCH_SOME")
+	_main.notices.show_toast(text.format({number = number, where = _main.tr("SIDE_" + side.to_upper())}), Condition.Level.WARN)
+
+
+func _on_window_smashed(by: Node2D) -> void:
+	if by is Zombie:
+		_main.story.set_flag(&"window_broke")
+		_sister.senses.hear_window_break()
 
 
 func _on_trouble(trouble: StringName, level: Condition.Level) -> void:

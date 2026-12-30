@@ -6,6 +6,8 @@ extends StaticBody2D
 ## Only blows meet this body (layer BREAKABLE). Walking into the wall is up to the tiles.
 
 signal broken
+## The same, but only when it happens and not when a game is loaded.
+signal smashed(by: Node2D)
 ## The boards will not hold much longer.
 signal failing(by: Node2D)
 ## Somebody climbs in.
@@ -73,8 +75,10 @@ func receive_hit(amount: float, source: Node2D) -> void:
 		Sounds.play(&"door_hit_wood" if _boards_left > 0.0 else &"door_break_wood", get_centre(), source)
 		if _boards_left <= 0.0:
 			_break()
+			smashed.emit(source)
 		return
 	_break()
+	smashed.emit(source)
 	var towards := Iso.to_screen(Iso.direction(source.global_position, get_centre())).normalized() if source != null else Vector2.UP
 	Burst.spawn(get_parent(), position + _middle(), towards, GLINT, 22)
 	Sounds.play(&"glass_break", get_centre(), source)

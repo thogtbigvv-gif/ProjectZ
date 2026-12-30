@@ -122,8 +122,14 @@ const SHOTS := {
 	warehouse_inside = {tile = Vector2(20.4, 3.6)},
 	sister = {tile = Vector2(45.6, 31.9), stage = "sister"},
 	sister_give = {tile = Vector2(45.6, 31.9), stage = "sister_give"},
+	sister_with = {tile = Vector2(45.6, 31.9), stage = "sister_with"},
+	race = {tile = Vector2(45.6, 31.9), stage = "race"},
 	sister_ask = {tile = Vector2(45.6, 31.9), hour = 17.0, stage = "sister_ask"},
 	talk = {tile = Vector2(45.6, 31.9), hour = 18.5, stage = "talk"},
+	her_hug = {tile = Vector2(45.6, 32.3), hour = 18.5, stage = "her_hug"},
+	her_nestle = {tile = Vector2(45.6, 32.3), hour = 18.5, stage = "her_nestle"},
+	her_cold = {tile = Vector2(45.6, 32.3), hour = 11.0, stage = "her_cold"},
+	her_low = {tile = Vector2(45.6, 32.3), hour = 11.0, stage = "her_low"},
 	tracks = {tile = Vector2(19.8, 5.8), stage = "tracks"},
 	tracks_of_zombies = {tile = Vector2(20.4, 7.4), stage = "tracks_of_zombies"},
 	tracks_yard = {tile = Vector2(12.6, 14.6), stage = "tracks"},
@@ -276,7 +282,7 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(8)
 		"stairs":
 			(main.get_tree().get_first_node_in_group(&"stairs") as Stairs).clear()
-		"sister", "sister_give", "sister_ask", "talk":
+		"sister", "sister_give", "sister_ask", "sister_with", "race", "talk":
 			for id: StringName in [&"canned_beef", &"chocolate", &"crayons", &"toy_horse", &"aaruul", &"boortsog", &"hot_soup"]:
 				main.player.inventory.grid.add(ItemDatabase.make(id))
 			main.sister.mind.begin(&"read")
@@ -307,6 +313,29 @@ func _stage(main: Main, stage: String) -> void:
 				main.sister_panel.press("give_crayons")
 			elif stage == "sister_ask":
 				main.sister_panel.press("ask")
+			elif stage in ["sister_with", "race"]:
+				main.sister.gifts.append(&"shagai")
+				main.sister_panel.press("together")
+				if stage == "race":
+					main.sister_panel.press("race")
+					while main.race_panel.get_phase() != RacePanel.Phase.HIS_TURN:
+						await get_tree().process_frame
+		"her_hug", "her_nestle":
+			await _put_her_beside_him(main)
+			main.sister.hold.begin(&"embrace" if stage == "her_hug" else &"nestle")
+			await _frames(60)
+		"her_cold", "her_low":
+			await _put_her_beside_him(main)
+			if stage == "her_cold":
+				main.sister.home.get_stove().load_state({fuel = 0.0})
+				main.sister.needs.warmth = 30.0
+			else:
+				main.sister.needs.joy = 10.0
+				main.sister.needs.air = 15.0
+			main.sister.needs.refresh()
+			main.sister.stand()
+			main.speech.clear()
+			await _frames(20)
 		"use":
 			main.player.try_interact()
 			await _frames(50)
@@ -635,3 +664,14 @@ func _make_tracks(player: Player) -> void:
 func _frames(count: int) -> void:
 	for _i in count:
 		await get_tree().physics_frame
+
+
+func _put_her_beside_him(main: Main) -> void:
+	main.sister.mind.hold()
+	main.player.global_position = PathFollower.nearest_walkable(main.player, main.sister.home.building.to_global(Iso.tile_to_screen(Vector2(4.1, 4.3))))
+	main.player.reset_physics_interpolation()
+	main.sister.global_position = PathFollower.nearest_walkable(main.player, main.player.global_position + Iso.to_screen(Vector2(0.9, 0.5)))
+	main.sister.reset_physics_interpolation()
+	main.camera.snap_to_target()
+	await _frames(4)
+	main.speech.clear()

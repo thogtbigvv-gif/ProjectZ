@@ -6,6 +6,7 @@ extends RefCounted
 const COMFORT_SECONDS := 3.0
 const TOGETHER_SECONDS := 6.0
 const TUCK_IN_SECONDS := 2.0
+const DRAW_SECONDS := 8.0
 ## Doing the same thing again within this time means much less.
 const FRESH_AFTER_HOURS := 5.0
 const FULL_ABOVE := 92.0
@@ -36,32 +37,26 @@ func comfort() -> bool:
 		sister.needs.cheer(5.0 * share)
 		sister.needs.trust((2.5 if was_afraid else 1.0) * share)
 		sister.remember_moment(&"comfort")
-		story.tell(&"comfort" if was_afraid else &"comfort_calm", "SPEAKER_HER"), &"", INF, &"kneel") and _hug()
+		story.tell(&"comfort" if was_afraid else &"comfort_calm", "SPEAKER_HER"), &"", INF, SisterHold.READY) and sister.hold.begin(&"embrace")
 
 
 func sit_together() -> bool:
 	sister.mind.hold()
-	if not player.begin_task("TASK_TOGETHER", TOGETHER_SECONDS, func() -> void:
-			var share := _freshness(&"together")
-			sister.needs.fear = maxf(sister.needs.fear - 18.0 * share, 0.0)
-			sister.needs.cheer(9.0 * share)
-			sister.needs.trust(2.0 * share)
-			sister.needs.warmth = minf(sister.needs.warmth + 6.0, SisterNeeds.MAXIMUM)
-			player.rest.set_value(minf(player.rest.value + 1.5, RestComponent.MAXIMUM))
-			sister.remember_moment(&"together")
-			story.tell(&"together", "SPEAKER_HER"), &"", INF, &"kneel"):
-		return false
-	if sister.get_pose() == &"idle":
-		sister.look_at_brother()
-		sister.show_pose(&"sit")
-	return true
+	return player.begin_task("TASK_TOGETHER", TOGETHER_SECONDS, func() -> void:
+		var share := _freshness(&"together")
+		sister.needs.fear = maxf(sister.needs.fear - 18.0 * share, 0.0)
+		sister.needs.cheer(9.0 * share)
+		sister.needs.trust(2.0 * share)
+		sister.needs.warmth = minf(sister.needs.warmth + 6.0, SisterNeeds.MAXIMUM)
+		player.rest.set_value(minf(player.rest.value + 1.5, RestComponent.MAXIMUM))
+		sister.remember_moment(&"together")
+		story.tell(&"together", "SPEAKER_HER"), &"", INF, SisterHold.READY) and sister.hold.begin(&"nestle")
 
 
 ## The tale is told page by page in the panel; it counts when it has been told to the end.
 func read_story() -> void:
 	sister.mind.hold()
-	if sister.get_pose() == &"idle":
-		sister.show_pose(&"sit")
+	sister.hold.begin(&"nestle")
 	story.tell(&"tale", "TALE_TITLE")
 
 
@@ -74,6 +69,57 @@ func finish_story() -> void:
 	sister.remember_moment(&"story")
 
 
+## Something they can do something with: she has it, or it is in the bag or a cupboard.
+func has_thing(id: StringName) -> bool:
+	return id in sister.gifts or Stores.around(player).count(id) > 0
+
+
+func draw_together() -> bool:
+	if not has_thing(&"crayons"):
+		return false
+	sister.mind.hold()
+	return player.begin_task("TASK_DRAW", DRAW_SECONDS, func() -> void:
+		var share := _freshness(&"draw")
+		sister.needs.cheer(11.0 * share)
+		sister.needs.trust(2.5 * share)
+		sister.needs.fear = maxf(sister.needs.fear - 10.0 * share, 0.0)
+		sister.home.add_drawing()
+		sister.remember_moment(&"draw")
+		story.tell(&"drawn_together", "SPEAKER_HER"), &"", INF, SisterHold.READY) and sister.hold.begin(&"nestle")
+
+
+## Both on the floor, the bones before them. False if there are none or he has his hands full.
+func sit_down_to_play() -> bool:
+	if not has_thing(&"shagai") or not player.is_free():
+		return false
+	sister.mind.hold()
+	return sister.hold.begin(&"nestle")
+
+
+## What a game was worth. Returns what it is that she talks about now.
+func finish_race(race: HorseRace) -> StringName:
+	var share := _freshness(&"race")
+	var has_won := race.get_winner() == HorseRace.Who.HER
+	var is_let := has_won and race.is_seen_through()
+	sister.needs.cheer((9.0 + (3.0 if has_won and not is_let else 0.0)) * share)
+	sister.needs.trust(2.5 * share)
+	sister.needs.fear = maxf(sister.needs.fear - 12.0 * share, 0.0)
+	sister.remember_moment(&"race")
+	story.add(&"shagai_played")
+	if has_won:
+		story.add(&"shagai_won")
+	return &"race_let" if is_let else &"race_won" if has_won else &"race_lost"
+
+
+## Something she says in a panel of its own, or null if all of it was said just now.
+func pick_words(topic: StringName) -> DialogueLine:
+	var line := story.book.pick(topic, Facts.of(sister), story.get_minutes())
+	if line != null:
+		story.book.remember(line, story.get_minutes())
+		story.run(line.does)
+	return line
+
+
 func tuck_in() -> bool:
 	return player.begin_task("TASK_TUCK_IN", TUCK_IN_SECONDS, func() -> void:
 		var share := _freshness(&"tuck_in")
@@ -81,7 +127,7 @@ func tuck_in() -> bool:
 		sister.needs.fear = maxf(sister.needs.fear - 25.0, 0.0)
 		sister.needs.trust(1.5 * share)
 		sister.remember_moment(&"tuck_in")
-		player.noticed.emit("NOTICE_TUCKED_IN"), &"", INF, &"kneel")
+		player.noticed.emit("NOTICE_TUCKED_IN"), &"", INF, SisterHold.READY)
 
 
 ## Food, medicine and presents that are there, in the bag or in the cupboards.
@@ -132,12 +178,6 @@ func ask(id: StringName) -> bool:
 ## 1 if it has been a while, less if it was only just now.
 func _freshness(moment: StringName) -> float:
 	return clampf(sister.get_hours_since(moment) / FRESH_AFTER_HOURS, 0.15, 1.0)
-
-
-func _hug() -> bool:
-	sister.stand()
-	sister.show_pose(&"hug")
-	return true
 
 
 func _feed(item: ItemDefinition, food: ConsumableProperties) -> void:

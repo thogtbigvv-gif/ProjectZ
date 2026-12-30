@@ -80,8 +80,12 @@ python3 tools/art/characters.py assets/prototype/characters --pack survivor
 - `tools/art/survivor_moves.py` holds the poses: where hips, hands and feet are, and `survivor_hands.py` those for using things. Knees and elbows follow.
   `tests/film.tscn` films them in the game.
 
-The sister (`characters/sister/`) uses the same cells and rows. She is about 36 px tall: idle, walk, run, sit, read, draw, play, perch (on a chair), eat, sleep, hide, hug, sweep. Frames
+The sister (`characters/sister/`) uses the same cells and rows. She is about 36 px tall: idle, walk, run, sit, read, draw, play, perch (on a chair), eat, sleep, hide, sweep, wave, jump, yawn. Frames
 and speeds are in her `sheet.json`.
+
+- **How she is:** idle, walk and sit exist three times: as they are, `_cold` (a blanket round her shoulders, shivering) and `_low` (head and shoulders down). `Sister.bearing` chooses.
+- **The two of them:** `embrace` and `nestle` exist for her and for him, and `PAIRS` in `characters.py` says how far apart and how turned they are. Each sheet leaves out what the other one covers, so the two fit
+  together however they are sorted, as long as she stands exactly where `sheet.json` says. Where one is cut off by the other the alpha is 254 instead of 255: `moonlit.gdshader` draws no edge of light there. Final art has to keep to that, or have both on one sheet.
 
 #### What lies over him
 
@@ -128,6 +132,10 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 - `items/*.png`: 32x32 px per grid cell, so a 1x3 weapon is 32x96. The file name is the item ID.
 
 - `ui/works/*.png`: 24x24, the works at the bench and the repairs (`mend_*`), from `tools/art/works.py`. A `HomeUpgrade` names its own.
+
+- `ui/nomin_faces.png`: her face, 48x48. A row for every expression (`SisterFace.EXPRESSIONS`), and three columns: eyes open, blinking, mouth open. From `tools/art/portraits.py`.
+
+- `ui/together/*.png`: 24x24, a picture for every entry of her panel, named like the entry; `bone_*.png` (28x20) the four sides of an ankle bone, `racer_*.png` the two dyed ones on the course. From `tools/art/together.py`.
 
 ## Interface icons
 

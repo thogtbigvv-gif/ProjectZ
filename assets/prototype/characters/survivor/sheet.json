@@ -546,6 +546,26 @@
         1.03
       ]
     },
+    "embrace": {
+      "frames": 4,
+      "fps": 2,
+      "loop": true,
+      "speed": 0,
+      "mouth": [
+        0.24,
+        1.03
+      ]
+    },
+    "nestle": {
+      "frames": 4,
+      "fps": 2,
+      "loop": true,
+      "speed": 0,
+      "mouth": [
+        0.13,
+        0.81
+      ]
+    },
     "to_eat": {
       "frames": 2,
       "fps": 14,

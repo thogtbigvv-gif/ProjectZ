@@ -27,14 +27,23 @@ func _ready() -> void:
 	z_index = 1
 
 
+## Whose breath it is, what they feel of the cold and how fast they breathe.
+func get_animator() -> DirectionalAnimator:
+	return player.animator
+
+
 func is_visible_in_air() -> bool:
 	return player.is_alive() and player.body_temperature.air < VISIBLE_BELOW
+
+
+func get_gap() -> float:
+	return GAP_EXHAUSTED if player.stamina.is_exhausted else GAP_RUNNING if player.is_running else GAP_CALM
 
 
 func _process(delta: float) -> void:
 	_until_next -= delta
 	if _until_next <= 0.0:
-		_until_next = GAP_EXHAUSTED if player.stamina.is_exhausted else GAP_RUNNING if player.is_running else GAP_CALM
+		_until_next = get_gap()
 		if is_visible_in_air():
 			_begin()
 	if _time < SECONDS:
@@ -43,14 +52,14 @@ func _process(delta: float) -> void:
 
 
 func _begin() -> void:
-	_towards = Iso.to_screen(Facing.to_ground(player.facing)).normalized()
-	_from = player.global_position + get_mouth()
+	_towards = Iso.to_screen(Facing.to_ground(get_animator().facing)).normalized()
+	_from = (get_parent() as Node2D).global_position + get_mouth()
 	_time = 0.0
 
 
 ## Where the mouth is, from the feet, in pixels: lower for somebody who crouches or gasps for air.
 func get_mouth() -> Vector2:
-	var animator := player.animator
+	var animator := get_animator()
 	var mouths: Dictionary = animator.sprite_frames.get_meta(&"mouths", {})
 	var at: Vector2 = mouths.get(animator.action, MOUTH)
 	return animator.position + Iso.to_screen(Facing.to_ground(animator.facing) * at.x) - Vector2(0, at.y * Iso.PX_PER_M_UP)

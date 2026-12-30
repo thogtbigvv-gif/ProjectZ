@@ -10,6 +10,13 @@
 [ext_resource type="Script" path="res://entities/sister/sister_mind.gd" id="9"]
 [ext_resource type="Script" path="res://components/interactable.gd" id="10"]
 
+[ext_resource type="Script" path="res://entities/sister/sister_hold.gd" id="11"]
+[ext_resource type="Script" path="res://entities/sister/sister_breath.gd" id="12"]
+
+[ext_resource type="Script" path="res://entities/sister/sister_company.gd" id="13"]
+[ext_resource type="Script" path="res://entities/sister/sister_lookout.gd" id="14"]
+[ext_resource type="Script" path="res://entities/sister/sister_hum.gd" id="15"]
+
 [sub_resource type="ConvexPolygonShape2D" id="reach"]
 points = PackedVector2Array(12.000, 0.000, 8.485, 4.243, 0.000, 6.000, -8.485, 4.243, -12.000, 0.000, -8.485, -4.243, 0.000, -6.000, 8.485, -4.243)
 
@@ -42,6 +49,21 @@ script = ExtResource("8")
 
 [node name="Mind" type="Node" parent="."]
 script = ExtResource("9")
+
+[node name="Hold" type="Node" parent="."]
+script = ExtResource("11")
+
+[node name="Company" type="Node" parent="."]
+script = ExtResource("13")
+
+[node name="Lookout" type="Node" parent="."]
+script = ExtResource("14")
+
+[node name="Hum" type="Node" parent="."]
+script = ExtResource("15")
+
+[node name="Breath" type="Node2D" parent="."]
+script = ExtResource("12")
 
 [node name="Interactable" type="Area2D" parent="."]
 collision_layer = 8

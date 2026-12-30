@@ -5,6 +5,7 @@ extends RefCounted
 ## After so many hours alone he starts to worry, and then to worry a lot.
 const LONG_HOURS := 5.0
 const TOO_LONG_HOURS := 9.0
+const HAPPY_ABOVE := 65.0
 
 
 ## What one sees when one looks at her: every trouble in a sentence, the worst first.
@@ -14,8 +15,19 @@ static func get_lines(sister: Sister) -> Array[Condition.Line]:
 		var level := sister.needs.get_level(trouble)
 		lines.append(Condition.Line.new(_tr("HER_STATE_%s%s" % [String(trouble).to_upper(), "_BAD" if level == Condition.Level.DANGER else ""]), level))
 	if lines.is_empty():
-		lines.append(Condition.Line.new(_tr("HER_STATE_WELL" if sister.needs.joy < 65.0 else "HER_STATE_HAPPY")))
+		lines.append(Condition.Line.new(_tr("HER_STATE_WELL" if sister.needs.joy < HAPPY_ABOVE else "HER_STATE_HAPPY")))
 	return lines
+
+
+## What is in her face, see SisterFace: her worst trouble, or how glad she is.
+static func get_expression(sister: Sister) -> StringName:
+	const FACES: Dictionary[StringName, StringName] = {&"hungry": &"sad", &"cold": &"cold", &"weak": &"ill", &"ill": &"ill", &"afraid": &"afraid", &"tired": &"tired", &"sad": &"sad"}
+	if sister.needs.is_asleep:
+		return &"asleep"
+	var troubles := sister.needs.get_troubles()
+	if not troubles.is_empty():
+		return FACES[troubles[0]]
+	return &"happy" if sister.needs.joy >= HAPPY_ABOVE else &"calm"
 
 
 ## "Nomin is drawing."

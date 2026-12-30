@@ -96,6 +96,26 @@ def kneel(t):
     return replace(k, hand_l=reach(k, 0.38, -0.13, -0.16 + 0.015 * sin(t)), hand_r=reach(k, 0.38, 0.13, -0.16 - 0.015 * sin(t)))
 
 
+# --- with his little sister ---------------------------------------------------------------------------
+# Where she is meanwhile and what covers what is up to characters.PAIRS.
+_HOLD = _at(_KNEE, lean=0.20, head=(0.12, 0.24, 0.16), elbow_l=(-0.1, -0.9, -0.4), elbow_r=(-0.1, 0.9, -0.4))
+
+
+def embrace(t):
+    """On one knee, both arms around her, his head beside hers."""
+    k = breathe(_HOLD, t, 0.8, 0.8)
+    return replace(k, hand_l=reach(k, 0.47, 0.03, -0.10 + 0.010 * sin(t)), hand_r=reach(k, 0.45, -0.05, -0.22 - 0.010 * sin(t)))
+
+
+_BY_HER = _at(STAND, hip=(-0.10, 0.0, 0.155), lean=0.06, roll=0.06, head=(0.10, 0.20, -0.10), foot_l=(0.52, -0.10, 0), foot_r=(0.40, 0.17, 0), elbow_l=(-0.9, -0.4, -0.2), elbow_r=(-0.2, 0.8, -0.5))
+
+
+def nestle(t):
+    """On the floor beside her, an arm around her shoulders, the other one on his knee."""
+    k = breathe(_BY_HER, t, 1.0, 0.0)
+    return replace(k, hip=_BY_HER.hip, hand_l=reach(k, 0.10, -0.42, -0.16), hand_r=reach(k, 0.31, 0.16, -0.10))
+
+
 # --- food, drink and bandages ------------------------------------------------------------------------
 def _to_mouth(t):
     """0 at the belt, 1 at the mouth. It stays there for a while."""
@@ -217,6 +237,7 @@ HANDS = {
     "to_look": (_into(look, 0.40, 0.80), 2, 14, False, 0, {}), "look": (look, 4, 3, True, 0, {}),
     "to_peer": (_into(peer, 0.40, 0.80), 2, 14, False, 0, {}), "peer": (peer, 8, 3.5, True, 0, {}),
     "to_kneel": (_into(kneel, 0.32, 0.64, 0.90), 3, 16, False, 0, {}), "search_low": (search_low, 8, 9, True, 0, {}), "kneel": (kneel, 4, 3, True, 0, {}),
+    "embrace": (embrace, 4, 2, True, 0, {}), "nestle": (nestle, 4, 2, True, 0, {}),
     "to_eat": (_into(eat, 0.40, 0.80), 2, 14, False, 0, {}), "eat": (eat, 8, 7, True, 0, {}),
     "to_drink": (_into(drink, 0.40, 0.80), 2, 14, False, 0, {}), "drink": (drink, 8, 5, True, 0, {}),
     "to_treat": (_into(treat, 0.40, 0.80), 2, 14, False, 0, {}), "treat": (treat, 6, 8, True, 0, {}), "use_low": (use_low, 8, 7, True, 0, {}),

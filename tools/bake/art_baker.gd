@@ -35,6 +35,8 @@ func _frames(character: String) -> bool:
 	var strides := {}
 	var hits := {}
 	var mouths := {}
+	var from_him := {}
+	var turns := {}
 	for action: String in sheet.actions:
 		var info: Dictionary = sheet.actions[action]
 		if info.has("stride"):
@@ -43,6 +45,9 @@ func _frames(character: String) -> bool:
 			hits[StringName(action)] = int(info.hit)
 		if info.has("mouth"):
 			mouths[StringName(action)] = Vector2(info.mouth[0], info.mouth[1])
+		if info.has("from_him"):
+			from_him[StringName(action)] = (info.from_him as Array).map(func(at: Array) -> Vector2: return Vector2(at[0], at[1]))
+			turns[StringName(action)] = int(info.turn)
 		var texture := load(dir + (character if is_packed else action) + ".png") as Texture2D
 		for row in Facing.COUNT:
 			var animation := _add_animation(frames, action, row, info.fps, info.loop)
@@ -52,7 +57,11 @@ func _frames(character: String) -> bool:
 	if not strides.is_empty():
 		frames.set_meta(&"strides", strides)          # metres per cycle, see PlayerAnimation
 		frames.set_meta(&"hits", hits)                # the frame on which a blow lands
+	if not mouths.is_empty():
 		frames.set_meta(&"mouths", mouths)            # metres ahead and above the ground, see Breath
+	if not from_him.is_empty():
+		frames.set_meta(&"from_him", from_him)        # pixels from his feet to hers, see SisterHold
+		frames.set_meta(&"turns", turns)
 	return BakeUtil.save(frames, dir + character + "_frames.tres")
 
 

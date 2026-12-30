@@ -298,6 +298,12 @@ SisterCare: what he can do for her     SisterReport: how she is, in words
 - `SisterCare` holds the rules for everything he can do for her. Doing the same again within some hours counts for much less.
 - **Danger:** zombies still know only one prey. They come for the house, `SisterSenses` notices them, she hides. Someone inside, close to her for too long,
   harms her (`Sister.harmed`); it is told in words and never shown.
+- **How she is can be seen:** `Sister.bearing` is `cold`, `low` or nothing, from her worst trouble, and every animation that has a sheet with that ending uses it. `SisterReport.get_expression()` is the same for her face.
+- **`SisterHold`** is the hug and the sitting side by side: it puts her on the pixel where the two pictures fit, keeps their breath in step, and lets go when one of them moves. Meanwhile there is nothing to use (`InteractionDetector.is_idle`).
+- **`SisterCompany`** knows what he is doing and where one would sit beside him: the `ActivitySpot` "him" goes along with him. Activities with that place are the ones with him; how often she wants them depends on trust. `get_work_factor()` is what her help is worth.
+- **`SisterLookout`** counts who is out there, when she was asked to keep watch. She sees what `WindowView` sees, and no more: the same question as when he looks out.
+- **`HorseRace`** holds the rules of the game with the ankle bones and nothing else, `RacePanel` shows it, `SisterCare.finish_race()` knows what it meant to her.
+- `SisterHum` lets her hum while she does something with half a mind, if nothing is wrong. Zombies do not hear it.
 - What he knows about her from elsewhere is only what he can know: how long she has been alone and whether the fire went out (`SisterReport.get_alert`).
 
 ## The home
@@ -475,6 +481,7 @@ Player components ──> Condition (reads, puts into levels and words) ──> 
 - `ControlsList` shows the keys from the input map, or the buttons of the phone with their pictures (`InputNames.TOUCH_CONTROLS`).
 - `Mark` is one of the small icons, tinted. `Condition.ICONS` and `UiStyle.CATEGORIES` say which one belongs to a trouble or to a kind of item, so that a word, a gauge and an item share it.
 - `Condition.Line` is a statement with a level, and may have an icon and a number at the right. `ReportLine` draws one, `ConditionReport` several.
+- `SisterFace` is her portrait: an expression, blinking, and a mouth that moves for as long as a sentence takes. In a talk the expression is the line's own (`face` in `lines.json`), then how she takes his answer (`DialogueLine.Choice.get_face()`), otherwise how she is.
 - `ListPanel` shows `Entry`s as `ListRow`s, in sections. For a `Work` it makes them itself (`_make_entry`): possible or not, and why not. `ItemDetails` is the same for the item chosen in the bag.
 - **A panel that closes keeps its second click:** `Main._make_room` tells the player (`Player.ignore_second_click`), or a double click on a button would end in a blow.
 - `Interactable` answers the questions of the prompt: `get_action()` (what happens now, empty if nothing does), `get_subject()` (what it is), `is_spent()`

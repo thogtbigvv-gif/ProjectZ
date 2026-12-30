@@ -104,6 +104,11 @@ func _on_noise(position: Vector2, radius_m: float, source: Node) -> void:
 		_startle(&"scared_noise", 22.0)
 
 
+## Glass or boards of the house gave way.
+func hear_window_break() -> void:
+	_startle(&"scared_window", 40.0)
+
+
 func _startle(reason: StringName, amount: float) -> void:
 	if _until_startled > 0.0 or _sister.needs.is_paused:
 		return
