@@ -1,5 +1,78 @@
 # Development log
 
+## 2026-12-30 · Temuulen, and always something to do
+
+Version 0.7.5. The question was what one does once the zombies have dwindled and everything has been picked up. So the first step was to count, for 30 days of the game; the numbers and what was decided are in the [plan](PHASE_7_5_PLAN.md).
+
+![Temuulen](screenshots/temuulen.png)
+
+### Decisions
+
+- **Three things had run dry at once,** the zombies, the finds and the reasons. Giving back only one of them would not have helped.
+- **What comes back has a cause.** Others pass through and leave things, a storm breaks branches, an aeroplane drops a crate and everybody hears it. Near him nothing changes, and never while he looks.
+- **A horde is an appointment.** The signs come on the morning before, so the day has a purpose. It uses the same zombies, the same doors and windows as every other night, only more of them.
+- **He learns by doing, not by points.** Only deeds are counted and saved, and everything else follows from them. Level 0 is as he was in 0.7.4, and no level makes him somebody else: at most a quarter more damage, half the time for a cupboard, a third less noise.
+- **Plans, not missions.** Three each morning, by what the day needs, never the same kind twice. What is left undone is forgotten the next day. Nobody scolds him.
+- **The neighbour stays behind her door.** She asks for something every other day and pays with something one cannot find easily. It is still a basket and a voice.
+- **What he makes is as good as he is,** and never quite as good as what is found, until he is a master. A tool can be mended before it breaks, not after.
+- **He has a face now.** In 0.7.4 he had none, "because it is his eyes one looks through". But one looks after him just as he looks after her, and two people who talk are two faces.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Meat on the rack was gone after loading | New kinds of things are only saved if they stand in `SessionState.PLACE`, and the rack did not | It does, and a test saves and loads a house with everything in it |
+| A cold stove forgot its soot | Stoves without fuel were left out of the save | `_is_worth_saving` asks for soot too |
+| Dulmaa could pay with less than she had promised | A stack that is made for more than fits into it is simply full | She lays down as many stacks as it takes, and beside the basket if there is no room |
+| Lists of things to make were three times as high as before | The new items cover several cells, and their pictures as well | Items of several cells have a small picture for lists |
+| On the phone the pages lay over the cross that closes them | Two more buttons in the head of the bag, two more lines on the page | Shorter there, and both buttons are hidden beside a chest |
+| Two new movements take six minutes to draw | Every hat, coat and tool is drawn again for every action, 24 looks in all | Not solved: new movements are best drawn together, in one go |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| Hordes, newcomers | `world/horde.gd` (new), `world/population.gd`, `main/world_teller.gd` | They do not run out |
+| Finds | `world/renewal.gd`, `world/props/salvage.gd` (new), `loot/loot_container.gd`, `world/ground_pile.gd` | The settlement gives again |
+| Learning | `entities/player/skill.gd`, `skills_component.gd`, `deeds_component.gd`, `main/hero_teller.gd` (new), `data/skills/` | Six skills |
+| Craft | `home/recipe.gd`, `home/crafting.gd` (new), `data/home/recipes/`, `items/item_definition.gd`, `ui/home/work_panel.gd`, `ui/list_panel.gd` | Making, mending, taking apart |
+| House | `home/ripener.gd` (new), `home/home_stove.gd`, `data/home/upgrades/` | Rack, jars, tool wall, stakes, flue |
+| Plans | `narrative/day_plan.gd` (new), `narrative/neighbour.gd`, `data/story/story.json`, `ui/hud/` | Something to do |
+| His page and face | `ui/hero/`, `ui/face_view.gd`, `game/hero_report.gd` (new), `tools/art/portraits.py`, `ui/story/talk_panel.gd` | How he is, what he can |
+| Body | `tools/art/survivor_hands.py`, `survivor_outfit.py`, `entities/player/player_animation.gd` | Gloves, boots, shivering, looking around |
+| Tests | `test_horde.gd`, `test_renewal.gd`, `test_skills.gd`, `test_crafting.gd`, `test_day_plan.gd` (new) and others | See below |
+
+### Testing
+
+All 41 suites pass on Godot 4.8 (100,489 checks) and on Godot 4.7.2 (100,486).
+
+**Five new suites:** `horde`, `renewal`, `skills`, `crafting` and `day_plan`. They make everything there is to make, take apart everything that can be taken apart, run every errand, let hordes come and go, and save and load in between. Every plan and every skill is checked for sense; only some plans are carried out from beginning to end.
+
+**Thirty days were simulated again,** with the same number of zombies felled every day. How many walk the streets in the evening:
+
+| Felled a day | 0.7.4 | 0.7.5 |
+| --- | --- | --- |
+| 4 | 8, 6, 4, 3, then 2 to 3 for ever | 11 to 12 at first, 14 to 20 from the second week on |
+| 8 | 4, 1, then 1 to 2 for ever | 3 to 8 for three weeks, then about 10 |
+| 14 | not measured | 0 to 10, mostly 3 to 8 |
+
+**Performance.** 0.7.4 and 0.7.5 were measured in turns, five times each, with 200 zombies, in milliseconds per frame:
+
+| | 0.7.4 | 0.7.5 |
+| --- | --- | --- |
+| calm | 2.5 to 2.9 | 2.6 to 2.7 |
+| after a blast that all of them hear | 3.1 to 3.7 | 3.2 to 3.3 |
+| all alerted at once | 3.4 to 3.6 | 3.5 to 3.6 |
+| all around the house, and all want to get in | 2.7 to 3.2 | 2.7 to 2.8 |
+
+The worst single frame was 10 ms before and 8 ms now.
+
+**Pictures** of the new screens were looked at on a PC (1280x720) and with the phone's interface (1600x720), mostly in Mongolian.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 18) were exported. The game data of both was started on Linux, saved, closed and started again. A game saved by 0.7.4 went on in 0.7.5 with the same bag, place and story.
+The game data has grown from 22 to 29 MB: gloves, boots and new weapons are drawn for every movement. Neither build has run on a real Windows PC or a real phone. Nobody has played thirty days by hand yet: whether three plans a day are fun, and
+whether a horde is frightening or only tiresome, only a player can say.
+
 ## 2026-12-30 · Nomin
 
 Version 0.7.4. Only about her. She was watched for four parts of a day before anything was written; what was seen, and what was decided, is in the [plan](PHASE_7_4_PLAN.md).

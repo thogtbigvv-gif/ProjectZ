@@ -42,6 +42,19 @@ as he was. He gets a face, a page of his own, gloves and boots, and he shows tha
 **5. Crafting is a trade.** The bench has four pages: the house, making, mending, taking apart. Weapons, warm clothes,
 bandages, a bag, toys for Nomin; what he can make depends on what he has learned. Small things he makes anywhere.
 
+## What came of it
+
+| Finding | 0.7.4 | 0.7.5 |
+| --- | --- | --- |
+| Zombies in the evening, 4 kills a day, 30 days | 8, 6, 4, 3, then 2 to 3 | 11 to 12 in the first days, 14 to 20 from the second week on |
+| 8 kills a day | 4, 1, then 1 to 2 | 3 to 8 for three weeks, then about 10 |
+| 14 kills a day | not measured | between 0 and 10, mostly 3 to 8 |
+| What can be built, made, mended, taken apart | 9, 0, 0, 0 | 13 upgrades, 14 things (and two new dishes on the stove), 10 tools and weapons, 11 kinds of things |
+| What there is to do after chapter 4 | nothing | three plans a day out of 25, errands, hordes, crates |
+| What he gets better at | nothing | six skills with five levels |
+
+Other than planned: the page of the house did not become a list of its own chores (sweeping the flue is on the stove, where one notices it), and he shivers but does not show hunger. The upper floors of the block are not filled again.
+
 ## Limits
 
 - Saves of 0.7.4 and before go on, format 3 stays. What is new is missing in them and begins at its beginning.

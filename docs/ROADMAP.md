@@ -224,7 +224,7 @@ After a [plan](PHASE_7_5_PLAN.md) that began with counting: in 0.7.4 the zombies
 - **The zombies do not run out.** Whoever falls is replaced sooner, and every few days a **horde** comes at night, with signs on the day before.
 - **The settlement gives again:** searched places far away hold a little after some days, storms bring branches down, crates fall from an aeroplane, and cars, wrecks and barrels can be taken apart.
 - **Temuulen learns by doing:** endurance, fighting, stealth, scavenging, craft, care, with five levels each. Books help.
-- **Crafting is a trade:** 16 recipes, mending of tools and weapons, taking old things apart. 14 new items, among them a nailed club, a spear, a hatchet, mittens and felt boots.
+- **Crafting is a trade:** 14 things to make and two new dishes, mending of tools and weapons, taking old things apart. 14 new items, among them a nailed club, a spear, a hatchet, mittens and felt boots.
 - **The house goes on:** a tool wall, a drying rack, onions in jars, stakes in front of the fence, more snares, and a flue that wants to be swept.
 - **Three plans every morning,** out of 25, chosen by how things stand, and errands for the neighbour behind the door.
 - **His own page and face,** with eight expressions, also in talks. He shivers, looks around, and thinks aloud when he is alone.
