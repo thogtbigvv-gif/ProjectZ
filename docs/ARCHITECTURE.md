@@ -75,6 +75,8 @@ InteractionDetector ─ which thing? ──> PlayerInteraction ──> Interacta
   as before; the half open picture is only a picture for 0.12 seconds.
 - **`WindowView`** is added by every whole `WindowPane`. Looking out leans the camera to the other side (`IsoCamera.glance()`), looking in opens the building to the eye (`Building.is_peeked`).
   What he says about it comes from the zombies that are really there and in sight, the snow and the dark. It changes nothing for zombies.
+- **Furniture opens** through `Interactable.begin()`, called when the hand is there. A baked prop that has a second picture holds it as `Prop.open_picture`; `LootContainer` opens it
+  while somebody looks into it and leaves it ajar once it `is_searched`. There is nothing to save about it.
 - **Searching** costs time once: `LootContainerType.search_seconds` runs through `TaskComponent`, and the contents are filled at the end, by the rules of loot. Stopped half way, nothing is filled and nothing lost.
   `LoosePile` puts a single thing that fits straight into the bag; a heap or a full bag opens the list.
 
@@ -172,6 +174,8 @@ settlement (0,0) ...            200 tiles away            400 tiles away
   instantiated, restored, caught up with the time that went by (rooms, fires), and the curtain opens. `Storeys.level_at(point)` tells the floor of a point, `fold()` the same spot on another one.
 - **`StairTraffic`** carries zombies between floors. Whoever hunts the player follows after the time it takes to walk there, as data, not as a node. A closed door between them and the stairs keeps them where they are. It also
   carries noise through ceilings: `THROUGH_CEILING` is left of it per floor, and those who hear it there may set out. At most `MOST` are under way.
+  If the player is at the landing, `ZombieStairsState` shows the last two metres: it lifts or lowers the picture along `Stairs.get_height()`, and `fx/moonlit.gdshader` (`cut_below`) cuts off what is still below the edge
+  of the stairwell. It appears that much earlier, so that it arrives when it would have arrived anyway. Whoever saves or leaves in the meantime finds it at the landing.
 - **`Veil`** keeps rooms dark to which there is no open way, and whoever is in them unseen.
 - **`SettlementView`** is the settlement below: a second viewport that looks at the same world, one pixel per art pixel. It exists only upstairs, and the district is not processed twice because of it.
 - **Saved** in `storeys`: the floor he is on, and the state of each floor he has been to. A save without it is a block whose stairs are still blocked.
@@ -229,6 +233,8 @@ place of the oldest, and the last 48 thin out before that, so a trail never ends
 - **They wear away on `GameClock.ticked`,** at a rate that `Weather.snowfall` and `Weather.wind` raise: 90 game minutes in calm weather, about 19 in snowfall, 6 in a storm. Between ticks nothing is
   calculated, and hours that pass in one frame are drawn once.
 - They are not saved, and end with the district.
+- **Zombies have a node of their own** (`ZombieFootprints`, `are_of_zombies`, 1024 places), so that a herd never takes his places. Every second step uses the row of the dragged foot. They step through
+  `Zombie._leave_footprint()`, outdoors and not when far away. `Footprints.find()` finds his only, so that no zombie follows another one.
 
 ## Winter
 
@@ -292,6 +298,12 @@ SisterCare: what he can do for her     SisterReport: how she is, in words
 - `SisterCare` holds the rules for everything he can do for her. Doing the same again within some hours counts for much less.
 - **Danger:** zombies still know only one prey. They come for the house, `SisterSenses` notices them, she hides. Someone inside, close to her for too long,
   harms her (`Sister.harmed`); it is told in words and never shown.
+- **How she is can be seen:** `Sister.bearing` is `cold`, `low` or nothing, from her worst trouble, and every animation that has a sheet with that ending uses it. `SisterReport.get_expression()` is the same for her face.
+- **`SisterHold`** is the hug and the sitting side by side: it puts her on the pixel where the two pictures fit, keeps their breath in step, and lets go when one of them moves. Meanwhile there is nothing to use (`InteractionDetector.is_idle`).
+- **`SisterCompany`** knows what he is doing and where one would sit beside him: the `ActivitySpot` "him" goes along with him. Activities with that place are the ones with him; how often she wants them depends on trust. `get_work_factor()` is what her help is worth.
+- **`SisterLookout`** counts who is out there, when she was asked to keep watch. She sees what `WindowView` sees, and no more: the same question as when he looks out.
+- **`HorseRace`** holds the rules of the game with the ankle bones and nothing else, `RacePanel` shows it, `SisterCare.finish_race()` knows what it meant to her.
+- `SisterHum` lets her hum while she does something with half a mind, if nothing is wrong. Zombies do not hear it.
 - What he knows about her from elsewhere is only what he can know: how long she has been alone and whether the fire went out (`SisterReport.get_alert`).
 
 ## The home
@@ -302,7 +314,7 @@ SisterCare: what he can do for her     SisterReport: how she is, in words
   recipes are all of this kind, and so is what only has to be put on the stove (`HomeStove.get_heating()` reads it from the `TransformProperties` of the items). So `WorkPanel` and `StovePanel` share `ListPanel` and
   the `TaskComponent` of bandaging and searching. `Player.worked` tells when one is finished, and the panel comes back for the next.
 - The house speaks through signals of its things (`HeatSource.burned_low`, `went_out`, `Door.failing`, `broken`); `StoryTeller` decides whether somebody is there to notice.
-- `HomeUpgrade` files say what an upgrade costs. `UpgradePart` nodes in the house show it, `Home.apply()` does what it does.
+- `HomeUpgrade` files say what an upgrade costs, and which picture it has. `UpgradePart` nodes in the house show it, `Home.apply()` does what it does.
 - **The stove stands in a wall:** `HeatSourceType.wall_share` is what the rooms behind it get. Only the family's stove has it.
 - `HomeWatch` sends visitors: as in `SleepComponent`, one of the zombies that really are nearby comes and searches. How likely that is depends on smoke,
   light, the hour, the weather and `Home.get_exposure()`. Nothing is spawned. If the player could see it turn up, it walks all the way from where it is.
@@ -370,6 +382,10 @@ Idle <-> Roam ──sees or hears──> Chase <-> Attack
 `Bash` belongs to Chase and Search: a zombie that has clearly seen the player, not only heard something,
 hammers on the closed door in its way, for 25 seconds at most.
 
+**`Climb`** is the way through a window. `Zombie.try_window()` asks `WindowWay.find()` for one when the way it is on is at least 2.5 m longer, when two others are at the door already, or when `Bash` has run out of
+patience. `WindowWay` measures real paths on both sides of the three nearest windows, counts boards as nine metres, and leads only to rooms from which the prey can be reached without opening a door.
+Then: go there, three blows for the glass (or as many as the boards take, `WindowPane.THROUGH_BOARDS`), 2.1 seconds across the sill. Whoever is hit or shoved there is outside again.
+
 - Each state is a small object in `entities/zombie/states/`.
 - `ZombiePerception` holds what the zombie *believes*: a cone of vision with line of sight,
   awareness that builds up faster at close range, and the last place it saw or heard something or found a footprint.
@@ -390,7 +406,7 @@ What keeps large groups cheap:
 - A zombie decides 8 times a second, or twice a second when it is more than 24 m away.
   Decisions are staggered. Only movement runs every physics frame, and far away and off the screen only every fourth.
 - Path queries share one queue: 6 per frame for everybody. Before that, 200 zombies hearing
-  the same noise froze the game for 194 ms.
+  the same noise froze the game for 194 ms. Looking for a way through a window needs several of them at once, so only one zombie per frame may do it.
 
 ## Walls and depth sorting
 
@@ -465,6 +481,7 @@ Player components ──> Condition (reads, puts into levels and words) ──> 
 - `ControlsList` shows the keys from the input map, or the buttons of the phone with their pictures (`InputNames.TOUCH_CONTROLS`).
 - `Mark` is one of the small icons, tinted. `Condition.ICONS` and `UiStyle.CATEGORIES` say which one belongs to a trouble or to a kind of item, so that a word, a gauge and an item share it.
 - `Condition.Line` is a statement with a level, and may have an icon and a number at the right. `ReportLine` draws one, `ConditionReport` several.
+- `SisterFace` is her portrait: an expression, blinking, and a mouth that moves for as long as a sentence takes. In a talk the expression is the line's own (`face` in `lines.json`), then how she takes his answer (`DialogueLine.Choice.get_face()`), otherwise how she is.
 - `ListPanel` shows `Entry`s as `ListRow`s, in sections. For a `Work` it makes them itself (`_make_entry`): possible or not, and why not. `ItemDetails` is the same for the item chosen in the bag.
 - **A panel that closes keeps its second click:** `Main._make_room` tells the player (`Player.ignore_second_click`), or a double click on a button would end in a blow.
 - `Interactable` answers the questions of the prompt: `get_action()` (what happens now, empty if nothing does), `get_subject()` (what it is), `is_spent()`
@@ -489,6 +506,10 @@ tools/art (Python)  ──> assets/prototype/*.png
 tools/audio (Python) ─> assets/prototype/audio/*.wav
 tools/bake (Godot)  ──> TileSets, SpriteFrames, prop, building and district scenes
 ```
+
+**One sheet for the world.** Godot draws neighbours in one call only if they share a texture, and what stands in a street is sorted by depth, so everything is a neighbour of everything.
+`tools/art/sheet.py` therefore puts walls and props on `world.png`, with the places in `props.json` and `tiles.json`, and the bakers cut their textures out of it. Whatever stands in the world belongs on it:
+one single picture beside it can cost dozens of calls. `test_performance` fails over anything that is not.
 
 The results are ordinary Godot files and are committed, so nobody needs Python to run or edit the game.
 Re-baking **overwrites** the baked scenes. Before editing one by hand, move it out of `baked/` or remove it from the baker.

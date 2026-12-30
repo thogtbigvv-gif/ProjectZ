@@ -197,7 +197,8 @@ def _shrunk(part: Part, size=CHILD) -> Part:
 
 def sister(p: Pose) -> list[Part]:
     """The little sister: knitted dress, felt boots, two braids with red ribbons.
-    `extra` may hold what she is busy with: blanket, book, toy, paper, bowl or broom."""
+    `extra` may hold what she is busy with: blanket, shawl (the same around her shoulders), book,
+    toy, paper, bowl or broom."""
     g = solve(p)
     j, tb, hb = g.f, g.torso_basis, g.head_basis
     head = g.neck + (g.head - g.neck) * 1.42
@@ -246,13 +247,20 @@ def sister(p: Pose) -> list[Part]:
     parts.append(Part(union(*hems, k=0.10), skirt))
     hands = (j["ha_l"] + j["ha_r"]) / 2
     fwd = np.array([1.0, 0, 0])
+
+    def patches(q, n, across=1):
+        c = (np.floor(q[:, 0] * 5.5) + np.floor(q[:, across] * 5.5)) % 3
+        return np.choose(c.astype(int), [pal.INDEX["red"], pal.INDEX["ornament"], pal.INDEX["straw"]]), np.full(len(q), 0.6)
     if prop == "blanket":
-        def patches(q, n):
-            c = (np.floor(q[:, 0] * 5.5) + np.floor(q[:, 1] * 5.5)) % 3
-            return np.choose(c.astype(int), [pal.INDEX["red"], pal.INDEX["ornament"], pal.INDEX["straw"]]), np.full(len(q), 0.6)
         lift = 0.03 * p.extra.get("breath", 0.0)
         parts.append(Part(moved(ellipsoid((0.98, 0.40, 0.25 + lift)), (0.30, 0, 0.09)), patches))
         parts.append(Part(moved(ellipsoid((0.24, 0.36, 0.10)), (-0.86, 0, 0.0)), "white"))
+    elif prop == "shawl":
+        # Hangs from the shoulders to the knees, or to the floor if she sits, and is open in front.
+        low = p.extra.get("hem", -0.24)
+        cape = union(moved(ellipsoid((0.235, 0.315, 0.21)), (0, 0, 0.43)), limb((-0.02, 0, 0.38), (-0.04, 0, low), 0.26, 0.285), k=0.06)
+        opening = moved(box((0.40, 0.13, 1.6)), (0.28, 0, 0.0))
+        parts.append(Part(cut(cape, opening), lambda q, n: patches(np.stack([q[:, 2] + 3, np.arctan2(q[:, 1], q[:, 0]) * 0.33 + 3, q[:, 2]], -1), n), g.pelvis, tb))
     elif prop == "book":
         open_book = union(*[lambda q, s=s: box((0.24, 0.19, 0.022))(np.stack([q[:, 0], q[:, 1] * 0.95 - s * 0.095 + 0 * q[:, 2], q[:, 2] - np.abs(q[:, 1]) * 0.30], -1)) for s in (-1, 1)])
         parts.append(Part(open_book, lambda q, n: (np.where(n[:, 2] > 0.3, pal.INDEX["white"], pal.INDEX["red"]), np.where(((q[:, 0] * 22) % 1) < 0.35, -0.2, 1.0)), hands + fwd * 0.07 + np.array([0, 0, 0.02])))
@@ -325,6 +333,17 @@ def zb_stagger(u):
                 elbows=(0.5, 0.6), spread=(0.55 * w + 0.1, 0.65 * w + 0.1), head_pitch=-0.25 * w, head_roll=0.2)
 
 
+def zb_climb(u):
+    """Over a window sill: hands on it, a knee up, lies across, goes down on its hands, gets up. The game lifts it."""
+    k = [dict(lean=0.30, hips=(0.25, -0.20), knees=(0.30, 0.15), shoulders=(1.75, 1.60), elbows=(0.45, 0.60), head_pitch=-0.20),
+         dict(lean=0.62, hips=(1.55, -0.30), knees=(1.75, 0.35), shoulders=(1.35, 1.20), elbows=(0.70, 0.85), head_pitch=-0.35),
+         dict(lean=1.15, hips=(0.55, -0.75), knees=(1.10, 0.50), shoulders=(1.60, 1.25), elbows=(0.35, 0.60), head_pitch=-0.45, roll=0.10),
+         dict(lean=1.50, hips=(0.20, -0.55), knees=(0.70, 0.85), shoulders=(1.35, 1.60), elbows=(0.15, 0.25), head_pitch=-0.30, roll=-0.10),
+         dict(lean=1.20, hips=(1.45, 0.95), knees=(1.95, 1.75), shoulders=(0.95, 1.20), elbows=(0.20, 0.30), head_pitch=0.10),
+         dict(lean=0.55, hips=(0.75, 0.10), knees=(1.10, 0.55), shoulders=(0.55, 0.70), elbows=(0.45, 0.60), head_pitch=0.15)][int(u)]
+    return Pose(**(dict(spread=(0.16, 0.16), head_roll=0.18) | k))
+
+
 # The little sister. Sitting means on the floor, legs in front; `perch` is for chairs.
 def si_idle(t):
     b = sin(t)
@@ -384,13 +403,78 @@ def si_hide(t):
     return Pose(lean=0.62, roll=shake, hips=(1.95, 1.95), knees=(2.35, 2.35), shoulders=(1.9, 1.9), elbows=(2.0, 2.0), spread=(0.30, 0.30), head_pitch=0.35, head_roll=shake)
 
 
-def si_hug(t):
-    return Pose(lean=0.14, roll=0.03 * sin(t), hips=(0.08, 0.02), shoulders=(1.25, 1.25), elbows=(0.55, 0.55), spread=(0.18, 0.18), head_pitch=0.02, head_roll=0.18)
+def si_embrace(t):
+    """In her brother's arms, hers around his neck."""
+    b = sin(t)
+    return Pose(lean=0.12, hips=(0.06, 0.0), shoulders=(1.72, 1.62), elbows=(0.30, 0.42), spread=(0.02, 0.02), head_pitch=0.10 + 0.02 * b, head_roll=0.24, extra={"asleep": True})
+
+
+def si_nestle(t):
+    """Beside him on the floor, her head on his shoulder."""
+    b = sin(t)
+    return _on_floor(lean=0.02 + 0.015 * b, roll=-0.26, hips=(1.50, 1.62), knees=(0.40, 0.75), shoulders=(0.42, 0.55), elbows=(0.55, 0.75), spread=(-0.10, -0.10), head_roll=-0.26, head_pitch=0.08)
 
 
 def si_sweep(t):
     s = sin(t)
     return Pose(lean=0.16, twist=0.25 * s, hips=(0.15, -0.12), shoulders=(0.75, 0.95), elbows=(0.55, 0.75), spread=(0.02, 0.02), head_pitch=0.18, extra={"with": "broom", "sweep": 0.20 * s})
+
+
+# How one sees that she is not well: "<action>_cold" and "<action>_low" take the place of "<action>".
+_WRAPPED = dict(shoulders=(0.42, 0.42), elbows=(2.05, 2.05), spread=(-0.12, -0.12), extra={"with": "shawl"})
+
+
+def _shiver(t):
+    """Every now and then, not all the time."""
+    return 0.05 * sin(t * 4) * (cos(t) > 0.2)
+
+
+def si_idle_cold(t):
+    s = _shiver(t)
+    return Pose(**(dict(lean=0.14, roll=s, hips=(0.05, 0.02), knees=(0.10, 0.06), head_pitch=0.22, head_roll=-s) | _WRAPPED))
+
+
+def si_walk_cold(t):
+    h, k = _gait(t, 0.36, 0.08, 0.60)
+    return Pose(**(dict(lean=0.18, roll=0.06 * sin(t), hips=h, knees=k, head_pitch=0.20, lift=0.02 * abs(cos(t))) | _WRAPPED))
+
+
+def si_sit_cold(t):
+    s = _shiver(t)
+    return _on_floor(**(dict(lean=0.24, roll=s, hips=(1.95, 1.95), knees=(2.05, 2.05), head_pitch=0.20, head_roll=-s) | _WRAPPED | dict(extra={"with": "shawl", "hem": 0.02})))
+
+
+def si_idle_low(t):
+    b = sin(t)
+    return Pose(lean=0.17, roll=0.02 * b, hips=(0.06, -0.02), knees=(0.10, 0.06), shoulders=(0.16, 0.16), elbows=(0.12, 0.12), spread=(0.10, 0.10), head_pitch=0.46 + 0.04 * b, head_roll=0.06)
+
+
+def si_walk_low(t):
+    h, k = _gait(t, 0.34, 0.06, 0.55)
+    return Pose(lean=0.20, roll=0.04 * sin(t), hips=h, knees=k, shoulders=(0.14 - 0.16 * sin(t), 0.14 + 0.16 * sin(t)), elbows=(0.12, 0.12), spread=(0.10, 0.10), head_pitch=0.42, lift=0.01 * abs(cos(t)))
+
+
+def si_sit_low(t):
+    """Knees drawn up, arms around them."""
+    b = sin(t)
+    return _on_floor(lean=0.40 + 0.03 * b, hips=(2.05, 2.05), knees=(2.15, 2.15), shoulders=(0.98, 0.98), elbows=(0.30, 0.30), spread=(-0.14, -0.14), head_pitch=0.46, head_roll=0.10)
+
+
+# What she does once: a yawn, a wave, and a jump because somebody has come home.
+def si_yawn(u):
+    """One hand before her mouth, the other arm stretched out sideways and up."""
+    w = [0.15, 0.55, 0.9, 1.0, 1.0, 0.85, 0.4, 0.1][int(u)]
+    return Pose(lean=0.02 - 0.14 * w, shoulders=(0.05, 0.05 + 0.45 * w), elbows=(0.3 + 2.5 * w, 0.3 + 2.1 * w), spread=(0.20 + 2.2 * w, 0.20 - 0.34 * w), head_pitch=-0.24 * w, head_roll=0.12 * w, extra={"asleep": w > 0.8})
+
+
+def si_wave(t):
+    s = sin(t)
+    return Pose(lean=0.0, roll=0.04 * s, hips=(0.03, -0.03), shoulders=(0.05, 2.75), elbows=(0.35, 0.20), spread=(0.20, 0.48 + 0.40 * s), head_roll=0.10 * s, head_pitch=-0.05)
+
+
+def si_jump(u):
+    knees, up, arms = [(0.75, 0.0, 0.0), (0.35, 0.10, 0.6), (0.25, 0.26, 1.0), (0.45, 0.30, 1.0), (0.25, 0.17, 0.9), (0.75, 0.0, 0.5), (0.30, 0.0, 0.15)][int(u)]
+    return Pose(lean=0.10, hips=(knees * 0.55, knees * 0.45), knees=(knees, knees), shoulders=(-0.1, -0.1), elbows=(0.4 + 2.4 * arms, 0.4 + 2.4 * arms), spread=(0.30 + 2.1 * arms, 0.30 + 2.1 * arms), head_pitch=-0.10, lift=up)
 
 
 CYC = 2 * pi
@@ -400,13 +484,41 @@ SETS = {
     "survivor": (survivor, moves.MOVES | hands.HANDS),
     "walker": (walker, {
         "idle": (zb_idle, 4, 3, True, 0), "walk": (zb_walk, 8, 6, True, 0.6), "chase": (zb_chase, 8, 9, True, 1.35),
-        "attack": (zb_attack, 6, 9, False, 0), "stagger": (zb_stagger, 4, 8, False, 0), "death": (zb_death, 6, 10, False, 0)}),
+        "attack": (zb_attack, 6, 9, False, 0), "stagger": (zb_stagger, 4, 8, False, 0), "death": (zb_death, 6, 10, False, 0),
+        "climb": (zb_climb, 6, 6, False, 0)}),
     "sister": (sister, {
         "idle": (si_idle, 6, 4, True, 0), "walk": (si_walk, 8, 11, True, 1.1), "run": (si_run, 8, 14, True, 2.4),
         "sit": (si_sit, 6, 3, True, 0), "read": (si_read, 6, 2, True, 0), "draw": (si_draw, 6, 5, True, 0), "play": (si_play, 6, 5, True, 0),
         "perch": (si_perch, 6, 4, True, 0), "eat": (si_eat, 6, 4, True, 0), "sleep": (si_sleep, 4, 1.5, True, 0), "hide": (si_hide, 4, 6, True, 0),
-        "hug": (si_hug, 4, 2, True, 0), "sweep": (si_sweep, 6, 5, True, 0)}),
+        "embrace": (si_embrace, 4, 2, True, 0), "nestle": (si_nestle, 4, 2, True, 0), "sweep": (si_sweep, 6, 5, True, 0),
+        "idle_cold": (si_idle_cold, 12, 9, True, 0), "walk_cold": (si_walk_cold, 8, 9, True, 0.75), "sit_cold": (si_sit_cold, 12, 9, True, 0),
+        "idle_low": (si_idle_low, 6, 3, True, 0), "walk_low": (si_walk_low, 8, 8, True, 0.65), "sit_low": (si_sit_low, 6, 2, True, 0),
+        "yawn": (si_yawn, 8, 6, False, 0), "wave": (si_wave, 6, 9, True, 0), "jump": (si_jump, 7, 11, False, 0)}),
 }
+
+# What the two do together: how far ahead of him and to his right she is, in metres, and how she is
+# turned, in eighths. They are drawn as one, and each keeps only what the other does not cover. So
+# both pictures fit together however they are sorted, if the game puts her exactly there: see
+# get_partner_offset(), which is also in her sheet.json.
+PAIRS = {"embrace": (0.40, 0.0, 4), "nestle": (0.06, -0.37, 0)}
+
+
+def get_partner_offset(action, d):
+    """Pixels from his feet to hers, if he looks towards `d`."""
+    ahead, right, _ = PAIRS[action]
+    at = np.array([ahead, right, 0.0]) @ yaw_basis(d * 45.0)
+    return round(float(at[0]) * 32.0), round(float(at[1]) * 16.0)
+
+
+def _partner(name, action, d, i):
+    """The other one of the two, as seen from `name`, who is drawn at the origin."""
+    turn = PAIRS[action][2]
+    his = d if name == "survivor" else (d - turn) % 8
+    x, y = get_partner_offset(action, his)
+    other, sign, od = ("sister", 1, (d + turn) % 8) if name == "survivor" else ("survivor", -1, his)
+    fn, n, *_ = SETS[other][1][action]
+    at = np.array([x / 32.0, y / 16.0, 0.0]) * sign
+    return [replace(q, pos=q.pos + at) for q in _turned(SETS[other][0](fn(i / n * CYC)), yaw_basis(od * 45.0))]
 
 
 # --- layers over the survivor ---------------------------------------------------------
@@ -538,6 +650,9 @@ def worn_frame(args):
     own, beside = outfit.LAYERS[outfit.LOOKS[look]]
     groups, parts = zip(*outfit.figure(g, pose.uses, look))
     parts = _turned(parts, basis)
+    if action in PAIRS:
+        her = _partner("survivor", action, d, i)
+        parts, groups = parts + her, (*groups, *["her"] * len(her))
     mine = [q for name, q in zip(groups, parts) if name == own]
     if not mine:
         return Image.new("RGBA", (CELL, CELL))
@@ -546,7 +661,8 @@ def worn_frame(args):
     whole = np.array(despeckle(res.image()))
     bare = _sheet(sheets / f"{action}.png")[d * CELL:(d + 1) * CELL, i * CELL:(i + 1) * CELL][top:bottom, left:right]
     group = np.array([*groups, ""])[res.part]
-    shaded = np.isin(group, beside) & (whole != bare).any(-1)
+    differs = (whole[..., :3] != bare[..., :3]).any(-1) | ((whole[..., 3] > 0) != (bare[..., 3] > 0))
+    shaded = np.isin(group, beside) & differs
     shaded[[0, -1]] = shaded[:, [0, -1]] = False           # at the edge of the window everything has an outline
     keep = (group == own) | shaded
     gone = (bare[..., 3] > 0) & (whole[..., 3] == 0)
@@ -625,16 +741,30 @@ def frame(args):
     fn, n, _, loop, *_ = actions[action]
     pose = fn(i / n * CYC if loop else i)
     basis = yaw_basis(d * 45.0)
-    parts = [replace(q, pos=q.pos @ basis, basis=q.basis @ basis) for q in build(pose)]
-    res = render(parts, CELL, CELL, *ORIGIN, **LOOK)
-    return despeckle(res.image())
+    parts = _turned(build(pose), basis)
+    if action not in PAIRS:
+        return despeckle(render(parts, CELL, CELL, *ORIGIN, **LOOK).image())
+    res = render(parts + _partner(name, action, d, i), CELL, CELL, *ORIGIN, **LOOK)
+    return _keep_only(despeckle(res.image()), res.part < len(parts))
 
 
-def _mouth(fn, n, loop):
+def _keep_only(image, mask):
+    """What belongs to one of two. Where the other one is above or to the left of it is no edge, see INNER."""
+    rgba = np.array(image)
+    other = (rgba[..., 3] > 0) & ~mask
+    rgba[~mask] = 0
+    inner = np.zeros_like(mask)
+    inner[1:] |= other[:-1]
+    inner[:, 1:] |= other[:, :-1]
+    rgba[mask & inner & (rgba[..., 3] > 0), 3] = INNER
+    return Image.fromarray(rgba, "RGBA")
+
+
+def _mouth(fn, n, loop, size=1.0):
     """Where the breath comes from, on average: metres ahead of the feet and above the ground."""
     rigs = [solve(fn(i / n * CYC if loop else i)) for i in range(n)]
     at = np.mean([g.head + g.head_basis[0] * 0.17 - g.head_basis[2] * 0.05 for g in rigs], 0)
-    return {"mouth": [round(float(at[0]), 2), round(float(at[2]), 2)]}
+    return {"mouth": [round(float(at[0]) * size, 2), round(float(at[2]) * size, 2)]}
 
 
 def build_all(out: Path, only=None, pool=None):
@@ -648,7 +778,9 @@ def build_all(out: Path, only=None, pool=None):
         sheets = out / name / "sheets" if name in PACKED else out / name
         sheets.mkdir(parents=True, exist_ok=True)
         for action, (fn, n, fps, loop, speed, *more) in actions.items():
-            meta["actions"][action] = {"frames": n, "fps": fps, "loop": loop, "speed": speed} | (more[0] if more else {}) | (_mouth(fn, n, loop) if name in PACKED else {})
+            if name == "sister" and action in PAIRS:
+                more = [{"from_him": [get_partner_offset(action, d) for d in range(8)], "turn": PAIRS[action][2]}]
+            meta["actions"][action] = {"frames": n, "fps": fps, "loop": loop, "speed": speed} | (more[0] if more else {}) | ({} if name == "walker" else _mouth(fn, n, loop, CHILD if name == "sister" else 1.0))
             if only and action not in only:
                 continue
             jobs = [(name, action, d, i) for d in range(8) for i in range(n)]

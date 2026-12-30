@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://ui/home/stove_panel.tscn" id="27"]
 [ext_resource type="PackedScene" path="res://ui/home/work_panel.tscn" id="28"]
 [ext_resource type="PackedScene" path="res://ui/story/talk_panel.tscn" id="29"]
+[ext_resource type="PackedScene" path="res://ui/sister/race_panel.tscn" id="race"]
 [ext_resource type="PackedScene" path="res://ui/story/speech.tscn" id="30"]
 [ext_resource type="PackedScene" path="res://ui/story/story_card.tscn" id="31"]
 
@@ -123,6 +124,8 @@ process_mode = 1
 process_mode = 1
 
 [node name="TalkPanel" parent="." instance=ExtResource("29")]
+
+[node name="RacePanel" parent="." instance=ExtResource("race")]
 process_mode = 1
 
 [node name="Speech" parent="." instance=ExtResource("30")]

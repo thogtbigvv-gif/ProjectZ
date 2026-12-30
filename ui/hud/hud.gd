@@ -47,6 +47,7 @@ var _alert_left := 0.0
 @onready var _weapon_bar: StatBar = %WeaponBar
 @onready var _alerts: Control = %Alerts
 @onready var _alert_rows: Control = %Alerts/Rows
+@onready var _time: Control = %Time
 @onready var _now: Control = $Safe/Time/Rows/Now
 @onready var _clock: Label = %Clock
 @onready var _air: Label = %Air
@@ -135,6 +136,8 @@ func refresh() -> void:
 		_show_mind()
 	for block: Control in [_needs, _weapon, _alerts, _now, _day, _light, _mind_row]:        # transparent, so that the rest stays in its place
 		block.modulate.a = 0.0 if _is_covered(block) else 1.0
+	var is_empty := [_now, _day, _light, _mind_row].all(func(row: Control) -> bool: return not row.visible or row.modulate.a == 0.0)
+	_time.self_modulate.a = 0.0 if is_empty else 1.0        # a plate without words
 
 
 ## The last thing that came to his mind, as long as nothing else is more important.

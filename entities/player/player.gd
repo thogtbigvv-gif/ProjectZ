@@ -54,6 +54,8 @@ var is_crouching := false
 var motion: PlayerMotion
 ## Translation keys of the notes read so far, in the order in which they were found.
 var notes_read: Array[String] = []
+## What he stays in for somebody beside him, as long as he does not walk off. See SisterHold.
+var company: StringName = &""
 
 var _state_time := 0.0
 ## What was asked for a moment too early, and how long that still counts.
@@ -302,6 +304,8 @@ func get_posture() -> StringName:
 	if item_use.is_busy():
 		var use := item_use.get_posture()
 		return LOW_POSTURES.get(use, use) if is_crouching else use
+	if not company.is_empty():
+		return company
 	return task.posture if task.is_busy() else interaction.posture
 
 

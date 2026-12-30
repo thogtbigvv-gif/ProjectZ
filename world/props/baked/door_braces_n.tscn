@@ -1,12 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="1_xk43c"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/door_n_braces.png" id="2_trn2u"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_trn2u"]
 
-[node name="Braces" type="Node2D" unique_id=1957233568]
+[sub_resource type="AtlasTexture" id="AtlasTexture_qqabc"]
+atlas = ExtResource("2_trn2u")
+region = Rect2(357, 872, 22, 59)
+
+[node name="Braces" type="Node2D" unique_id=1515188280]
 y_sort_enabled = true
 script = ExtResource("1_xk43c")
-texture = ExtResource("2_trn2u")
+texture = SubResource("AtlasTexture_qqabc")
 origin = Vector2(-5, 49)
 span = Vector2(0, 32)
 base_y = 1.0

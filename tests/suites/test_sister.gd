@@ -127,7 +127,7 @@ func test_everything_she_does_can_be_done() -> void:
 		var activity := SisterActivity.find(id)
 		check(sister.animator.has_action(activity.pose), "%s: no pictures for %s" % [id, activity.pose])
 		for spot in activity.spots:
-			check(not ActivitySpot.find_all(sister.home.building, spot).is_empty(), "%s: there is no %s in the house" % [id, spot])
+			check(spot == &"him" or not ActivitySpot.find_all(sister.home.building, spot).is_empty(), "%s: there is no %s in the house" % [id, spot])
 		sister.mind.begin(id, 60.0)
 		var took := await wait_for(func() -> bool: return sister.mind.phase == SisterMind.Phase.DO, 14.0)
 		check(took >= 0.0, "%s: she does not get there" % id)
@@ -211,7 +211,7 @@ func test_fear_sends_her_into_hiding() -> void:
 	check(sister.get_pose() == &"hide", "and does not come out for a word")
 	SisterCare.new(sister, main.player).comfort()
 	await seconds(SisterCare.COMFORT_SECONDS + 0.3)
-	check(sister.needs.fear < 70.0 and sister.get_pose() == &"hug", "but into his arms: %.0f" % sister.needs.fear)
+	check(sister.needs.fear < 70.0 and sister.get_pose() == &"embrace" and sister.hold.is_complete(), "but into his arms: %.0f" % sister.needs.fear)
 
 
 func test_what_frightens_her() -> void:
@@ -319,10 +319,11 @@ func test_she_turns_to_him() -> void:
 		var towards := Facing.from_ground(Iso.direction(sister.global_position, main.player.global_position), sister.facing)
 		check(sister.facing == towards and sister.animator.animation.ends_with("_" + Facing.SUFFIXES[towards]), "she looks at him: %s" % sister.animator.animation)
 	var before := sister.facing
-	main.player.global_position = sister.global_position + Iso.to_screen(Vector2(-6.0, 6.0))
+	main.player.global_position = sister.home.building.to_global(Iso.tile_to_screen(Vector2(6.4, 1.4)))
+	check(Iso.distance(main.player.global_position, sister.global_position) > Sister.GLANCE_M and sister.home.is_inside(main.player.global_position), "he is in another room")
 	await seconds(SisterMind.THINK_SECONDS + 0.2)
 	check(sister.facing == before, "not through half the house")
-	sister.mind.begin(&"look_out", 60.0)
+	sister.mind.call(&"_begin_at", &"look_out", 60.0, ActivitySpot.find_all(sister.home.building, &"window")[0])
 	await _until_doing(sister, &"look_out")
 	main.player.global_position = sister.global_position + Iso.to_screen(Vector2(-0.8, 0.8))
 	await seconds(SisterMind.THINK_SECONDS + 0.2)
@@ -418,6 +419,7 @@ func test_a_story_to_the_end() -> void:
 	var main := await start_story()
 	var sister := main.sister
 	main.sister_panel.open(sister)
+	main.sister_panel.press("together")
 	main.sister_panel.press("story")
 	check(main.talk_panel.is_open() and main.talk_panel.line.topic == &"tale", "he tells one")
 	var joy := sister.needs.joy
@@ -475,7 +477,7 @@ func test_leaving_and_coming_back() -> void:
 	main.player.global_position = sister.home.get_centre()
 	await seconds(0.7)
 	check(sister.needs.hours_alone == 0.0 and sister.needs.joy > joy + 5.0, "she is happy that he is back")
-	check(sister.mind.activity != null and sister.mind.activity.id in [&"greet", &"eat"], "and comes to the door: %s" % sister.mind.activity.id)
+	check(sister.mind.activity != null and sister.mind.activity.id in [&"greet", &"eat"], "and comes to him: %s" % sister.mind.activity.id)
 
 
 func test_what_he_knows_when_he_is_away() -> void:

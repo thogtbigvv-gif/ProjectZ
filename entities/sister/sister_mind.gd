@@ -19,6 +19,12 @@ const WAKE_UP_TIME := 7.0
 ## What she did lately counts this much less, and forgets it at this rate per hour.
 const BORED := 0.12
 const FORGET_PER_HOUR := 0.35
+## Under this she does not jump for anything.
+const SAD_BELOW := 30.0
+## What she leaves to see him off.
+const IDLE_THINGS: Array[StringName] = [&"sit", &"wander", &"look_out", &"company", &"sit_by_him", &"greet", &"seek", &"help"]
+## So many game minutes at one window, then at the other.
+const WATCH_MINUTES := 14.0
 
 var phase := Phase.IDLE
 var activity: SisterActivity
@@ -31,8 +37,10 @@ var meal: ItemDefinition
 var _think_left := 0.0
 var _interest: Dictionary[StringName, float] = {}
 var _last_spot: ActivitySpot
+var _minutes_here := 0.0
 ## What she was in the middle of when her brother spoke to her, and how long it would have taken.
 var _broken_off := &""
+var _comes_out_of_hiding := false
 var _broken_minutes := 0.0
 var _broken_spot: ActivitySpot
 
@@ -60,6 +68,13 @@ func _physics_process(delta: float) -> void:
 
 
 func think() -> void:
+	if activity != null and activity.is_with_him() and _sister.company.has_he_gone():
+		if _sister.company.is_here() and (activity.id == &"seek" or phase == Phase.GO and activity.is_hurried):
+			spot = _sister.company.get_place()               # after him
+			phase = Phase.GO
+			_sister.go_to(spot, activity.is_hurried)
+		else:
+			interrupt()
 	var urgent := get_urgent()
 	if not urgent.is_empty():
 		if activity == null or (activity.id != urgent and not _is_as_good(urgent)):
@@ -91,6 +106,10 @@ func is_bedtime() -> bool:
 
 ## Something she feels like doing.
 func choose() -> StringName:
+	if _comes_out_of_hiding:
+		_comes_out_of_hiding = false
+		if _sister.company.is_here():
+			return &"seek"
 	var clock := GameClock.find(self)
 	var hour := clock.hour if clock != null else 12.0
 	var facts := Facts.of(self)
@@ -103,6 +122,8 @@ func choose() -> StringName:
 		var weight: float = it.weight * _interest.get(id, 1.0)
 		if not it.likes.is_empty():
 			weight *= 1.0 + 0.5 * _sister.count_gifts(it.likes)
+		if it.is_with_him():
+			weight *= 0.2 + _sister.needs.bond / 55.0      # the more she trusts him, the more often
 		if it.joy > 0.0 and _sister.needs.joy < 25.0:
 			weight *= 0.4                    # sad children do not play
 		ids.append(id)
@@ -125,7 +146,15 @@ func _begin_at(id: StringName, minutes: float, wanted: ActivitySpot) -> void:
 	if id == &"eat":
 		meal = _find_meal()
 	phase = Phase.GO
-	_sister.go_to(spot)
+	_sister.go_to(spot, activity.is_hurried)
+	if id == &"sleep":
+		_sister.make_gesture(&"yawn")
+
+
+## He goes out: whoever has nothing better to do goes to the window and waves.
+func see_him_off() -> void:
+	if phase != Phase.HELD and get_urgent().is_empty() and (activity == null or activity.id in IDLE_THINGS):
+		begin(&"goodbye")
 
 
 ## Listens until release(). Whoever sits stays seated and looks up.
@@ -194,6 +223,10 @@ func _arrive() -> void:
 	phase = Phase.DO
 	_sister.settle(spot, activity.pose)
 	_sister.needs.is_asleep = activity.pose == &"sleep"
+	_sister.interactable.reluctance = 0.7 if activity.is_with_him() else 0.0        # what he is busy with comes first
+	if not activity.gesture.is_empty() and _sister.needs.joy > SAD_BELOW and _sister.bearing.is_empty():
+		_sister.turn_to_brother()
+		_sister.make_gesture(activity.gesture)
 	began.emit(activity)
 
 
@@ -207,6 +240,11 @@ func _on_ticked() -> void:
 		_sister.needs.joy = clampf(_sister.needs.joy + activity.joy * (1.0 + 0.4 * _sister.count_gifts(activity.likes)) * GameClock.TICK_MINUTES / 60.0, 0.0, SisterNeeds.MAXIMUM)
 	if activity.id == &"sleep" and is_bedtime() and _sister.needs.fear < AFRAID_ENOUGH_TO_HIDE:
 		return
+	if activity.id == &"watch" and minutes_left > 5.0:
+		_minutes_here += GameClock.TICK_MINUTES
+		if _minutes_here >= WATCH_MINUTES:
+			_change_window()
+			return
 	if minutes_left <= 0.0:
 		_end()
 		phase = Phase.IDLE
@@ -218,15 +256,29 @@ func _end() -> void:
 	if activity == null:
 		return
 	var done := activity
+	_comes_out_of_hiding = done.id == &"hide"
+	_sister.interactable.reluctance = 0.0
 	if phase == Phase.DO:
 		_interest[done.id] = BORED
 	var is_complete := phase == Phase.DO and minutes_left <= 0.0
 	activity = null
 	_sister.needs.is_asleep = false
+	if is_complete and done.id == &"sleep":
+		_sister.stand()
+		_sister.make_gesture(&"yawn")
 	if is_complete:
 		if done.id == &"eat":
 			_eat()
 		finished.emit(done)
+
+
+## Two windows and one pair of eyes.
+func _change_window() -> void:
+	var left := minutes_left
+	var next := _find_spot()
+	if next != spot:
+		_begin_at(&"watch", left, next)
+	_minutes_here = 0.0
 
 
 ## The food is gone when the plate is empty.
@@ -260,6 +312,9 @@ func _is_as_good(urgent: StringName) -> bool:
 func _get_spots(it: SisterActivity) -> Array[ActivitySpot]:
 	var result: Array[ActivitySpot] = []
 	for id in it.spots:
+		if id == &"him":
+			result.append(_sister.company.get_place())
+			continue
 		result.append_array(ActivitySpot.find_all(_sister.home.building, id))
 	return result
 

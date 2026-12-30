@@ -34,7 +34,7 @@ const PIVOT_FPS := 14.0
 const PANTING := 2.4
 ## What one can stay in, and the pictures that lead there, and backwards out of it.
 const LEADS: Dictionary[StringName, StringName] = {
-	&"search": &"to_search", &"search_low": &"to_kneel", &"kneel": &"to_kneel", &"look": &"to_look", &"peer": &"to_peer",
+	&"search": &"to_search", &"search_low": &"to_kneel", &"kneel": &"to_kneel", &"embrace": &"to_kneel", &"nestle": &"to_kneel", &"look": &"to_look", &"peer": &"to_peer",
 	&"pry": &"to_pry", &"work": &"to_work", &"sit": &"to_sit", &"lie": &"to_lie",
 	&"eat": &"to_eat", &"drink": &"to_drink", &"treat": &"to_treat", &"use_low": &"to_kneel",
 	&"winded": &"to_winded", &"nurse": &"to_nurse", &"weary": &"to_weary"}
@@ -171,7 +171,7 @@ func _advance_posture(is_walking: bool, delta: float) -> void:
 		wanted = &""                            # straightens up first
 	if not wanted.is_empty() and wanted != _posture:
 		var is_down := _player.is_crouching or _posture in [&"search_low", &"kneel", &"use_low"]
-		_into = 0.5 if is_down and LEADS[wanted] == &"to_kneel" else 0.0
+		_into = 1.0 if _posture == &"kneel" and wanted in [&"embrace", &"nestle"] else 0.5 if is_down and LEADS[wanted] == &"to_kneel" else 0.0
 		_posture = wanted
 		_posture_time = 0.0
 	_posture_time += delta

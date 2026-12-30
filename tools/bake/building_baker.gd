@@ -110,10 +110,10 @@ func bake(plan: Dictionary, path: String) -> bool:
 func bake_ger(plan: Dictionary, path: String) -> bool:
 	const RADIUS := 2.55
 	const HALF_DOOR := 0.52
-	var props := BakeUtil.read_json(BakeUtil.ART + "props/props.json")
+	var props := BakeUtil.get_props()
 	var picture := func(parent: Node, node_name: String, file: String, base_y := 0.0, suffix := "") -> Sprite2D:
 		var sprite := Sprite2D.new()
-		sprite.texture = load(BakeUtil.ART + "props/%s%s.png" % [file, suffix]) as Texture2D
+		sprite.texture = BakeUtil.prop_texture(file, suffix)
 		sprite.centered = false
 		sprite.position.y = base_y
 		sprite.offset = -BakeUtil.vec(props[file]["origin" + suffix]) - Vector2(0, base_y)
@@ -331,8 +331,8 @@ func _upper(root: Node, plan: Dictionary) -> void:
 ## sorts along its own side of the house.
 func _pitched_roof(root: Building, plan: Dictionary) -> void:
 	var size := Vector2(plan.size)
-	var info: Dictionary = BakeUtil.read_json(BakeUtil.ART + "props/props.json")[plan.roof]
-	var texture := load(BakeUtil.ART + "props/%s.png" % plan.roof) as Texture2D
+	var info: Dictionary = BakeUtil.get_props()[plan.roof]
+	var texture := BakeUtil.prop_texture(plan.roof)
 	var upper := _group(root, "Upper")
 	var left := Iso.tile_to_screen(Vector2(0, size.y))
 	var corner := Iso.tile_to_screen(size)

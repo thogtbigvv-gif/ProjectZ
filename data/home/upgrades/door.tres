@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="HomeUpgrade" format=3]
 
 [ext_resource type="Script" path="res://home/home_upgrade.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/door.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = &"door"
 name_key = "UPGRADE_DOOR"
 text_key = "UPGRADE_DOOR_TEXT"
+icon = ExtResource("2")
 order = 1
 levels = 1
 costs = Dictionary[StringName, int]({&"wooden_plank": 2, &"sheet_metal": 2, &"nails": 1})

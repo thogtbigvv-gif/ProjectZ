@@ -25,6 +25,10 @@ var likes: StringName
 var can_be_asked := false
 ## Topic of what she says when she begins, or empty.
 var says: StringName
+## A yawn, a wave or a jump when she gets there, if she is well.
+var gesture: StringName
+## She runs.
+var is_hurried := false
 ## Nothing keeps her eyes busy: she turns to her brother when he is near.
 var faces_him := false
 
@@ -46,6 +50,8 @@ static func get_all() -> Dictionary[StringName, SisterActivity]:
 			activity.likes = StringName(data.get("likes", ""))
 			activity.can_be_asked = data.get("ask", false)
 			activity.says = StringName(data.get("says", ""))
+			activity.gesture = StringName(data.get("gesture", ""))
+			activity.is_hurried = data.get("hurry", false)
 			activity.faces_him = data.get("faces_him", false)
 			_all[activity.id] = activity
 	return _all
@@ -58,6 +64,11 @@ static func find(wanted: StringName) -> SisterActivity:
 ## Translation key for "is drawing a picture".
 func get_name_key() -> String:
 	return "DOING_" + String(id).to_upper()
+
+
+## Done where her brother is, and over when he goes.
+func is_with_him() -> bool:
+	return &"him" in spots
 
 
 ## Not on her feet, but awake.

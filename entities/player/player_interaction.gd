@@ -242,6 +242,7 @@ func _touch() -> void:
 	_stay_left = LOOK_SECONDS if posture == &"look" else 0.0
 	_player.end_interaction()
 	touched.emit(target)
+	target.begin(_player)
 	var seconds := target.get_work_seconds()
 	if seconds <= 0.0:
 		_use()

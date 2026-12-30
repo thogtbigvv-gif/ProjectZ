@@ -81,8 +81,11 @@ func choose(id: String) -> void:
 	_chosen = id
 	_refresh()
 	var place := _entries.find(_find(id))
-	if place >= 0 and is_open():
-		_scroll.ensure_control_visible.call_deferred(_rows[place])
+	if place < 0 or not is_open():
+		return
+	await get_tree().process_frame               # until the rows know how high they are
+	if place < _rows.size() and _rows[place].is_visible_in_tree():
+		_scroll.ensure_control_visible(_rows[place])
 
 
 ## Starts `work` and steps aside. Afterwards one is back, with the same thing chosen if there

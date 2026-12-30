@@ -17,7 +17,10 @@ const FRONT_HALF_M := 0.5
 @export_range(0, 2) var stock := 1.0
 
 ## The family's own: nobody searches it, one knows what is in it.
-var is_familiar := false
+var is_familiar := false:
+	set(value):
+		is_familiar = value
+		_show_doors(false)
 
 var _grid: InventoryGrid
 var _room_in_front := Room.UNKNOWN
@@ -27,10 +30,22 @@ func _ready() -> void:
 	add_to_group(&"containers")
 
 
+## Its doors go open.
+func begin(_by: Node2D) -> void:
+	_show_doors(true)
+
+
+## Whoever searches a stranger's cupboard does not shut it again: one sees from afar where one has been.
+## At home one shuts the door behind oneself, and whoever is called away has not looked yet.
+func let_go(_by: Node2D) -> void:
+	_show_doors(false)
+
+
 ## Whoever searched it has heard it open already.
 func interact(by: Node2D) -> void:
 	var is_searched := get_work_seconds() > 0.0
 	super(by)
+	_show_doors(true)
 	if enabled and by is Player:
 		if not is_searched:
 			Sounds.play(type.open_sound, global_position, by)
@@ -139,6 +154,14 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	_grid = InventoryGrid.new(type.columns, type.rows, type.capacity_kg)
 	_grid.load_array(state.get("items", []))
+	_show_doors(false)
+
+
+## Open while a hand is in it, and for good once a stranger's has been searched.
+func _show_doors(is_in_use: bool) -> void:
+	var prop := get_parent() as Prop
+	if prop != null and prop.is_node_ready():
+		prop.set_open(is_in_use or (is_opened() and not is_familiar))
 
 
 func _fill() -> void:

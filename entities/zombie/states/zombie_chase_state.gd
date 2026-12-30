@@ -34,7 +34,7 @@ func think(elapsed: float) -> void:
 		if zombie.attack_ready_in <= 0.0:
 			zombie.change_state(&"attack")
 		return
-	if zombie.try_bash():
+	if zombie.try_bash() or zombie.try_window():
 		return
 	_stuck_time = _stuck_time + elapsed if zombie.path.is_stuck else 0.0
 	if (not zombie.path.is_active or zombie.path.is_straight) and not zombie.path.is_stuck and senses.sees_target and distance < STRAIGHT_M:

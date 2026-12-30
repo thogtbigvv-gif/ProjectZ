@@ -1,15 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_65ep8"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/sign_shop.png" id="2_6dqj7"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_6dqj7"]
 
-[node name="SignShop" type="Node2D" unique_id=181122062]
+[sub_resource type="AtlasTexture" id="AtlasTexture_bu65d"]
+atlas = ExtResource("2_6dqj7")
+region = Rect2(661, 555, 126, 83)
+
+[node name="SignShop" type="Node2D" unique_id=567795283]
 y_sort_enabled = true
 script = ExtResource("1_65ep8")
 base_offset = Vector2(0, -136)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=199451787]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1842444234]
 position = Vector2(0, 57)
-texture = ExtResource("2_6dqj7")
+texture = SubResource("AtlasTexture_bu65d")
 centered = false
 offset = Vector2(0, -136)

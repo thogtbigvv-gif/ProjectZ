@@ -1,38 +1,45 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_r5q12"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/wood_box_shadow.png" id="2_dhf0x"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/wood_box.png" id="3_kapo0"]
-[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_jo453"]
-[ext_resource type="Resource" path="res://data/containers/wood_box.tres" id="5_4l2m2"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_bk4yq"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_r5q12"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="3_dhf0x"]
+[ext_resource type="Resource" path="res://data/containers/wood_box.tres" id="4_kapo0"]
 
-[node name="WoodBox" type="StaticBody2D" unique_id=1925138951]
+[sub_resource type="AtlasTexture" id="AtlasTexture_jo453"]
+atlas = ExtResource("2_r5q12")
+region = Rect2(560, 1254, 40, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4l2m2"]
+atlas = ExtResource("2_r5q12")
+region = Rect2(256, 1201, 30, 27)
+
+[node name="WoodBox" type="StaticBody2D" unique_id=656061806]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_r5q12")
+script = ExtResource("1_bk4yq")
 cover_rect = Rect2(-15, -20, 30, 27)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1697632454]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1043599345]
 z_index = -10
-texture = ExtResource("2_dhf0x")
+texture = SubResource("AtlasTexture_jo453")
 centered = false
 offset = Vector2(-15, -10)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1019585352]
-texture = ExtResource("3_kapo0")
+[node name="Visual" type="Sprite2D" parent="." unique_id=928845949]
+texture = SubResource("AtlasTexture_4l2m2")
 centered = false
 offset = Vector2(-15, -20)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=996573101]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=213757489]
 polygon = PackedVector2Array(-4.5254836, -7.4670477, 14.934095, 2.2627418, 4.5254836, 7.4670477, -14.934095, -2.2627418)
 
-[node name="Container" type="Area2D" parent="." unique_id=1900092027]
+[node name="Container" type="Area2D" parent="." unique_id=1481168426]
 position = Vector2(-7.9195957, 3.9597979)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("4_jo453")
-type = ExtResource("5_4l2m2")
+script = ExtResource("3_dhf0x")
+type = ExtResource("4_kapo0")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=363320929]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1066229065]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

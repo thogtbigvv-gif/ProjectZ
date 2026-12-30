@@ -1,15 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_7to7m"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/wall_carpet_n.png" id="2_q672c"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_q672c"]
 
-[node name="WallCarpetN" type="Node2D" unique_id=246736873]
+[sub_resource type="AtlasTexture" id="AtlasTexture_yby3t"]
+atlas = ExtResource("2_q672c")
+region = Rect2(445, 1089, 27, 40)
+
+[node name="WallCarpetN" type="Node2D" unique_id=840105339]
 y_sort_enabled = true
 script = ExtResource("1_7to7m")
 base_offset = Vector2(2, -60)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1299424352]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1026589181]
 position = Vector2(0, 9)
-texture = ExtResource("2_q672c")
+texture = SubResource("AtlasTexture_yby3t")
 centered = false
 offset = Vector2(2, -60)

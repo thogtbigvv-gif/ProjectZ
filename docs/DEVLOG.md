@@ -1,5 +1,133 @@
 # Development log
 
+## 2026-12-30 · Nomin
+
+Version 0.7.4. Only about her. She was watched for four parts of a day before anything was written; what was seen, and what was decided, is in the [plan](PHASE_7_4_PLAN.md).
+
+![Nomin](screenshots/nomin.png)
+
+### Decisions
+
+- **Her body says it first.** There were six bars and thirty sentences about how she is, and a girl who looked the same with a fever as on her birthday. Now the bars are what one looks at to know more.
+- **Two people, one picture.** A hug cannot be put together from two that were drawn alone. Both are modelled together, and each sheet leaves out what the other one covers. So he keeps his own clothes, in all of them.
+- **She comes to him.** Whoever lives with somebody is not visited at the shelf with the toys. What he does goes faster with her at his side, not because he needs the help.
+- **Watching costs her something.** At the window she tells what is out there. It is what he would see himself, not more, and it does not make her happier.
+- **The game with the bones is a real one.** "Racing the horses" is played in Mongolia with the ankle bones of sheep, with these rules, and the youngest begins. The dice of the game are its luck; what one can decide is whether to let her win,
+  and that is worth something once or twice. Then she sees through it.
+- **One face, ten expressions.** She has it where she speaks and where one looks after her. He has none: it is his eyes one looks through.
+- **Humming is no signal, silence is.** Nothing in the interface mentions it.
+- **No new number.** Everything new gives what a hug or a story gave, and counts less the second time. There is no reason to play with her but her.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| A bright line between the two at night | The moon lights every edge of a figure, and where the other one covers it there is an edge in the sheet | Those pixels have an alpha of 254, and the shader takes that for "not an edge" |
+| The two breathed out of step | He was a frame ahead: her process ran before his | She runs last (`process_priority`), and copies his frame |
+| In the middle of a hug one was told to press E for Nomin | She is the nearest thing there is | `InteractionDetector.is_idle` |
+| The race hid the two who play it | The panel was in the middle of the screen, like all of them | It keeps to the right edge |
+| An empty dark plate over the panel on the phone | The words of the clock give way to a panel, the plate behind them did not | It goes with the last of its words |
+| Ankle bones looked like clouds | They were put together from balls | Drawn from a height map, with the ridge of the horse, the groove of the camel, the belly of the sheep and the hollow of the goat |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| Body | `tools/art/characters.py`, `survivor_hands.py`, `assets/prototype/characters/`, `tools/bake/art_baker.gd`, `fx/moonlit.gdshader`, `entities/sister/sister.gd` | Cold, low, waving, jumping, yawning; the two of them |
+| Hug | `entities/sister/sister_hold.gd` (new), `components/interaction_detector.gd` | Puts her where the pictures fit |
+| Life | `sister_company.gd`, `sister_lookout.gd`, `sister_hum.gd` (new), `sister_mind.gd`, `sister_senses.gd`, `data/sister/activities.json`, `world/props/window_view.gd`, `main/story_teller.gd` | At his side, at the window, at the door |
+| Together | `horse_race.gd`, `ui/sister/race_panel.gd`, `race_track.gd` (new), `sister_care.gd`, `ui/sister/sister_panel.gd` | A page of its own, drawing, the race |
+| Face, pictures | `tools/art/portraits.py`, `tools/art/together.py`, `ui/sister/sister_face.gd` (new), `ui/story/talk_panel.gd`, `narrative/dialogue_line.gd` | Expressions, blinking, a mouth |
+| Words | `data/story/lines.json`, `locale/story.csv`, `narrative/facts.gd` | 138 new lines, two tales, nine talks |
+| Sound | `tools/audio/build.py`, `data/sounds/hum.tres`, `bones.tres` (new) | Three tunes of our own on five notes, and four bones |
+| Tests | `test_together.gd` (new), `test_sister.gd`, `test_story.gd`, `capture.gd` | See below |
+
+### Testing
+
+All 36 suites pass on Godot 4.8 and on Godot 4.7.2, with 87,066 checks each.
+
+**The new suite `together`** has her come to him, help him, run to meet him, seek him after a fright, keep watch, hug and sit beside him, draw, play whole games with the bones (400 of them for the rules alone), and looks at her face in every state.
+
+**Her day was watched again,** with the finished state, for four to five hours at a time: with him in the house, with him away and back, in the evening, with presents, and with little and much trust. What it showed and what followed:
+she came to him once in five hours however much she trusted him, which is not what was meant. Now it is once or twice at the beginning and more often later, never more than two fifths of what she decides. Her mood ends where it ended before, between 63 and 70.
+
+**Performance.** 0.7.3 and 0.7.4 were measured in turns, five times each, with 200 zombies, in milliseconds per frame:
+
+| | 0.7.3 | 0.7.4 |
+| --- | --- | --- |
+| calm | 2.6 to 2.9 | 2.7 to 3.5 |
+| after a blast that all of them hear | 3.3 to 3.9 | 3.3 to 4.2 |
+| all alerted at once | 3.6 to 4.7 | 3.6 to 4.6 |
+| all around the house, and all want to get in | 2.7 to 3.6 | 2.7 to 3.8 |
+
+The worst single frame was 10 ms before and 13 ms now, once, and otherwise the same.
+
+**Pictures** of every new screen were looked at on a PC (1280x720) and with the phone's interface (1600x720), in English and in Mongolian.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 17) were exported. The game data of both was started on Linux, saved, closed and started again. A game saved by 0.7.3 went on in 0.7.4 with the
+same bag, place and story, and with Nomin as she was. Neither build has run on a real Windows PC or a real phone, and nobody has listened to the humming yet: its notes were checked by a program.
+
+## 2026-12-29 · What is there, better
+
+Version 0.7.3. No new system: six things that were only half there, taken from the list of known gaps. The [plan](PHASE_7_3_PLAN.md) holds what was found and what was decided.
+
+![Better](screenshots/better.png)
+
+### Decisions
+
+- **One sheet for the world.** What stands in a street is sorted by depth, so a wall is followed by a balcony, a car and another wall. With a picture for each that was a draw call for each. Now it is the same texture, and
+  the same picture, pixel by pixel.
+- **Open furniture says where he has been.** That it was searched has always been saved. Now it can be seen, also in games that were saved before.
+- **Glass had to stop being a wall.** A house in which only the door counts can be defended by standing behind the door. But a window must not be a trap either: three blows and two seconds across the sill are heard and seen,
+  and a shove ends them.
+- **Boards are worth their nails.** They used to be against light, cold and being found. One zombie loses patience before they give way. Two do not.
+- **On the stairs nobody is faster than before.** One sees them earlier; they arrive at the same moment.
+- **Their trail is told apart by one foot,** not by colour or size. It drags.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| It smashed the glass and then walked back to the door | Through the broken window it saw its prey, and seeing means chasing | Whoever is at a window and has its prey behind it stays there |
+| A third one at a crowded door went on hammering | It had asked for a window two seconds before, and may not ask all the time | The pause holds for whoever has another way, not for whoever has none |
+| Furniture jumped by some pixels when it opened | Another picture has another anchor, and the two were exchanged one after the other | Both versions are kept, and both values are set together |
+| The chosen work was half below the edge of the list | The list scrolled to it before the rows knew how high they are | One frame later |
+| With a whole crowd around the house single frames took up to 20 ms | Looking for a window costs as much as six ordinary ways, and any number of them could look at once. The old test did not notice: its player stands outdoors | One look per frame, whoever has to wait asks again at its next decision. A test of its own |
+| A zombie coming up was drawn over the corridor | It is sorted by where it stands, and that is on the floor below | The shader cuts off what is below the edge of the stairwell |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| One sheet | `tools/art/sheet.py` (new), `assets/prototype/world.png` (new), `props/pictures/`, `tiles/pictures/`, all bakers and baked scenes, `world/buildings/veil.gd` | Fewer draw calls |
+| Furniture | `tools/art/prop_kit.py`, the props, `world/props/prop.gd`, `components/interactable.gd`, `loot/loot_container.gd` | Open pictures, and when they are shown |
+| Windows | `states/zombie_climb_state.gd`, `entities/zombie/window_way.gd` (new), `states/zombie_bash_state.gd`, `zombie.gd`, `path_follower.gd`, `world/props/window_pane.gd`, `data/sounds/window_hit.tres` (new) | The way in, the blows, the climb |
+| Stairs | `states/zombie_stairs_state.gd` (new), `world/storeys/stair_traffic.gd`, `stairs.gd`, `fx/moonlit.gdshader` | The last two metres |
+| Footprints | `world/footprints/`, `tools/art/footprints.py`, `entities/zombie/zombie_voice.gd` | A second node, a dragged foot |
+| Works | `tools/art/works.py` (new), `assets/prototype/ui/works/` (new), `home/home_upgrade.gd`, `home/home.gd`, `ui/list_panel.gd`, `ui/list_row.gd` | Pictures |
+| Texts | `locale/` | Two calls, two descriptions, in both languages |
+| Tests | `test_windows.gd` (new); `test_floors.gd`, `test_footprints.gd`, `test_home.gd`, `test_interaction.gd`, `test_performance.gd`, `capture.gd` | See below |
+
+### Testing
+
+All 35 suites pass on Godot 4.8 (84,567 checks) and on Godot 4.7.2 (84,564 checks).
+
+**The new suite `windows`** has them choose between door and window, smash the glass, climb, be shoved back out, meet boards alone and in twos, stay out of closed houses, and be saved in the middle of it.
+
+**Performance.** 0.7.2 and 0.7.3 were measured in turns, four times each, with 200 zombies, in milliseconds per frame:
+
+| | 0.7.2 | 0.7.3 |
+| --- | --- | --- |
+| calm | 2.7 to 3.0 | 2.7 to 3.0 |
+| after a blast that all of them hear | 3.3 to 3.5 | 3.6 to 4.0 |
+| all alerted at once | 3.4 to 5.0 | 3.7 to 4.2 |
+| all around the house, and all want to get in | 3.7 to 5.2 | 4.0 to 4.6 |
+
+The worst single frame was 11 ms before and 13 ms now. Draw calls: courtyard 332 before, 77 now; at home 301 and 184; the upper floors 260 to 449 and 94 to 104. What that means for a phone has not been measured on one.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 16) were exported. The game data of both was started on Linux, saved, closed and started again. A game saved by 0.7.2 went on in 0.7.3 with the
+same bag, place and story. Neither build has run on a real Windows PC or a real phone.
+
 ## 2026-12-29 · The abandoned floors
 
 Version 0.7.2. Two systems: the five-storey block can be explored from the bottom to the top, and things happen in the settlement by themselves. The [plan](PHASE_7_2_PLAN.md) holds what was there and what was decided.

@@ -34,7 +34,7 @@ func enter() -> void:
 func think(elapsed: float) -> void:
 	if react_to_target():
 		return
-	if time < zombie.config.search_time and zombie.try_bash():
+	if time < zombie.config.search_time and (zombie.try_bash() or _step == Step.LEAD and zombie.try_window()):
 		return
 	if not _is_looking and zombie.path.is_active and not zombie.path.is_stuck:
 		if _step == Step.LEAD:

@@ -1,15 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_ik5t8"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/sign_bread.png" id="2_0djgr"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_0djgr"]
 
-[node name="SignBread" type="Node2D" unique_id=1677586952]
+[sub_resource type="AtlasTexture" id="AtlasTexture_03aow"]
+atlas = ExtResource("2_0djgr")
+region = Rect2(408, 729, 94, 67)
+
+[node name="SignBread" type="Node2D" unique_id=1416682751]
 y_sort_enabled = true
 script = ExtResource("1_ik5t8")
 base_offset = Vector2(-30, -120)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1405693756]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1140961618]
 position = Vector2(0, 9)
-texture = ExtResource("2_0djgr")
+texture = SubResource("AtlasTexture_03aow")
 centered = false
 offset = Vector2(-30, -120)

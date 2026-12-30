@@ -9,7 +9,8 @@ extends RefCounted
 ##   home, away (is he in the house), alone_hours, house (°C), fire, fire_hours, zombies_near
 ##   her_food, her_warmth, her_health, her_joy, her_fear, her_energy, her_illness, bond, doing, asleep
 ##   his_food, his_water, his_health, his_rest
-##   food_days, firewood, drawings
+##   he_stays (seconds in the same place at home), he_rests, he_does (work, stove, eat, search, treat, rest or nothing)
+##   food_days, firewood, drawings, broken_windows
 ##   flag.<id>, count.<id>       what the story remembers, see Story
 ##   has.<item>                  how many are in the bag and the cupboards
 ##   built.<upgrade>, door.<name key>  levels; share of its strength a door has left
@@ -77,6 +78,7 @@ func get_value(name: String) -> Variant:
 			"fire": return home.get_stove() != null and home.get_stove().is_burning
 			"fire_hours": return home.get_stove().get_minutes_left() / 60.0 if home.get_stove() != null else 0.0
 			"drawings": return home.drawings
+			"broken_windows": return home.get_windows().filter(func(window: WindowPane) -> bool: return window.is_broken).size()
 			"firewood": return _count(&"firewood")
 			"food_days": return _get_food_days(home, player)
 	if sister != null:
@@ -92,6 +94,9 @@ func get_value(name: String) -> Variant:
 			"alone_hours": return sister.needs.hours_alone
 			"zombies_near": return sister.senses.zombies_near
 			"asleep": return sister.needs.is_asleep
+			"he_stays": return sister.company.stays_for
+			"he_rests": return sister.company.is_he_resting()
+			"he_does": return sister.company.get_his_work()
 			"doing": return String(sister.mind.activity.id) if sister.mind.activity != null else ""
 	return 0
 
@@ -100,7 +105,7 @@ func get_value(name: String) -> Variant:
 static func is_known(name: String) -> bool:
 	const NAMES: Array[String] = ["hour", "day", "part", "chapter", "storm", "outside", "weather", "dark", "outdoors", "storey", "home", "away", "alone_hours", "house", "fire", "fire_hours", "zombies_near",
 		"her_food", "her_warmth", "her_health", "her_joy", "her_fear", "her_energy", "her_illness", "bond", "doing", "asleep",
-		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings"]
+		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings", "broken_windows", "he_stays", "he_rests", "he_does"]
 	const LISTS: Array[String] = ["flag", "count", "has", "built", "door", "gift", "moment", "since", "note", "days"]
 	return name in NAMES or name.get_slice(".", 0) in LISTS and name.contains(".")
 

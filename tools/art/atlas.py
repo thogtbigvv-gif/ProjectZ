@@ -18,7 +18,7 @@ def pack(frames: list[Image.Image], width: int) -> tuple[Image.Image, list[list[
         box = boxes[i]
         piece = frames[i].crop(box)
         w, h = piece.size
-        key = bytes(piece.size) + piece.tobytes()
+        key = b"%d %d " % piece.size + piece.tobytes()
         if key not in places:
             if x + w > width:
                 x, y, shelf = 0, y + shelf + GAP, 0

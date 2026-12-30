@@ -8,6 +8,8 @@ const REFRESH_SECONDS := 0.1
 
 @export var reach_m := 1.5
 
+## Has somebody in their arms and looks for nothing to do.
+var is_idle := false
 var focus: Interactable
 var look := Vector2.DOWN
 
@@ -44,7 +46,7 @@ func let_go() -> void:
 func refresh() -> void:
 	var best: Interactable = null
 	var best_score := INF
-	for area in get_overlapping_areas():
+	for area in get_overlapping_areas() if not is_idle else [] as Array[Area2D]:
 		var candidate := area as Interactable
 		if candidate == null or not candidate.enabled or not candidate.is_offered(global_position, look):
 			continue

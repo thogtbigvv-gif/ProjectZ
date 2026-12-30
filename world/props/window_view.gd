@@ -102,9 +102,7 @@ func get_pictures() -> Array[CanvasItem]:
 
 ## Unit ground direction from the glass to the side `from` is on.
 func _get_side(from: Vector2) -> Vector2:
-	var normal := Vector2(-1.0, 1.0) if _pane.axis == "n" else Vector2(1.0, 1.0)       # towards the front of the tile
-	normal = normal.normalized()
-	return normal if Iso.to_ground(from - global_position).dot(normal) >= 0.0 else -normal
+	return _pane.get_side(from)
 
 
 func _lean(offset_m: Vector2) -> void:
@@ -115,15 +113,30 @@ func _lean(offset_m: Vector2) -> void:
 
 ## What there is to say about it: whoever can be seen from here, or why nobody can.
 func _describe(towards: Vector2, looks_out: bool) -> String:
-	var weather := Weather.find(self)
 	var brightness := Daylight.brightness_at(self)
-	var sight := weather.sight if weather != null else 1.0
-	var reach := lerpf(RANGE_IN_THE_DARK_M, RANGE_M, brightness) * sight if looks_out else RANGE_M
+	var sight := _get_sight()
+	var is_high_up := _is_high_up()
+	var seen := find_in_view(global_position - Iso.to_screen(towards))
+	if not looks_out:
+		return "VIEW_IN_NOBODY" if seen.is_empty() else "VIEW_IN_ONE" if seen.size() == 1 else "VIEW_IN_SOME"
+	if not seen.is_empty():
+		if is_high_up:
+			return "VIEW_DOWN_ONE" if seen.size() == 1 else "VIEW_DOWN_SOME" if seen.size() < MANY else "VIEW_OUT_MANY"
+		var eye := global_position + Iso.to_screen(towards * FACE_M)
+		var is_close := seen.any(func(zombie: Zombie) -> bool: return Iso.distance(zombie.global_position, eye) < CLOSE_M)
+		return "VIEW_OUT_CLOSE" if is_close else "VIEW_OUT_ONE" if seen.size() == 1 else "VIEW_OUT_SOME" if seen.size() < MANY else "VIEW_OUT_MANY"
+	return "VIEW_OUT_SNOW" if sight < THICK else "VIEW_OUT_DARK" if brightness < DARK else "VIEW_DOWN_NOBODY" if is_high_up else "VIEW_OUT_NOBODY"
+
+
+## Everybody whom somebody at `from` sees on the other side of the glass.
+func find_in_view(from: Vector2) -> Array[Zombie]:
+	var towards := -_get_side(from)
+	var looks_out := _building.contains(from)
+	var reach := lerpf(RANGE_IN_THE_DARK_M, RANGE_M, Daylight.brightness_at(self)) * _get_sight() if looks_out else RANGE_M
 	var eye := global_position + Iso.to_screen(towards * FACE_M)
-	var number := 0
-	var nearest := INF
 	var storeys := Storeys.find(self)
-	var is_high_up := storeys != null and storeys.level_at(global_position) > 0
+	var is_high_up := _is_high_up()
+	var result: Array[Zombie] = []
 	if is_high_up:                               # over the fences, into the street
 		reach *= FROM_ABOVE
 		eye = storeys.fold(eye, 0)
@@ -135,12 +148,15 @@ func _describe(towards: Vector2, looks_out: bool) -> String:
 			continue
 		var ray := PhysicsRayQueryParameters2D.create(eye, zombie.global_position, CollisionLayers.SIGHT)
 		if is_high_up or get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
-			number += 1
-			nearest = minf(nearest, offset.length())
-	if not looks_out:
-		return "VIEW_IN_NOBODY" if number == 0 else "VIEW_IN_ONE" if number == 1 else "VIEW_IN_SOME"
-	if number > 0:
-		if is_high_up:
-			return "VIEW_DOWN_ONE" if number == 1 else "VIEW_DOWN_SOME" if number < MANY else "VIEW_OUT_MANY"
-		return "VIEW_OUT_CLOSE" if nearest < CLOSE_M else "VIEW_OUT_ONE" if number == 1 else "VIEW_OUT_SOME" if number < MANY else "VIEW_OUT_MANY"
-	return "VIEW_OUT_SNOW" if sight < THICK else "VIEW_OUT_DARK" if brightness < DARK else "VIEW_DOWN_NOBODY" if is_high_up else "VIEW_OUT_NOBODY"
+			result.append(zombie)
+	return result
+
+
+func _get_sight() -> float:
+	var weather := Weather.find(self)
+	return weather.sight if weather != null else 1.0
+
+
+func _is_high_up() -> bool:
+	var storeys := Storeys.find(self)
+	return storeys != null and storeys.level_at(global_position) > 0

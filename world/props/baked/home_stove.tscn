@@ -1,60 +1,67 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_6och1"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/home_stove_shadow.png" id="2_v806t"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_pa5dq"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/home_stove.png" id="4_e5gby"]
-[ext_resource type="Script" path="res://home/home_stove.gd" id="5_imrvx"]
-[ext_resource type="Resource" path="res://data/heat/home_stove.tres" id="6_c4bxr"]
-[ext_resource type="SpriteFrames" path="res://assets/prototype/fx/embers_frames.tres" id="7_65kw8"]
-[ext_resource type="Texture2D" path="res://assets/prototype/fx/light_pool.png" id="8_xc0h2"]
-[ext_resource type="Script" path="res://world/lights/world_light.gd" id="9_4ilua"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_ocqoi"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_6och1"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_v806t"]
+[ext_resource type="Script" path="res://home/home_stove.gd" id="4_pa5dq"]
+[ext_resource type="Resource" path="res://data/heat/home_stove.tres" id="5_e5gby"]
+[ext_resource type="SpriteFrames" path="res://assets/prototype/fx/embers_frames.tres" id="6_imrvx"]
+[ext_resource type="Texture2D" path="res://assets/prototype/fx/light_pool.png" id="7_c4bxr"]
+[ext_resource type="Script" path="res://world/lights/world_light.gd" id="8_65kw8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xc0h2"]
+atlas = ExtResource("2_6och1")
+region = Rect2(649, 1169, 94, 29)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4ilua"]
+atlas = ExtResource("2_6och1")
+region = Rect2(620, 555, 40, 85)
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_74nuw"]
 light_mode = 1
 
-[node name="HomeStove" type="StaticBody2D" unique_id=2007470667]
+[node name="HomeStove" type="StaticBody2D" unique_id=2064284152]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_6och1")
+script = ExtResource("1_ocqoi")
 cover_rect = Rect2(-20, -75, 40, 85)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=652279849]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1392023432]
 z_index = -10
-texture = ExtResource("2_v806t")
+texture = SubResource("AtlasTexture_xc0h2")
 centered = false
 offset = Vector2(-19, -19)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1830636393]
+[node name="Visual" type="Node2D" parent="." unique_id=25690556]
 y_sort_enabled = true
-script = ExtResource("3_pa5dq")
-texture = ExtResource("4_e5gby")
+script = ExtResource("3_v806t")
+texture = SubResource("AtlasTexture_4ilua")
 origin = Vector2(20, 75)
 span = Vector2(-13.010755, 13.010755)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1535751754]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1364511617]
 polygon = PackedVector2Array(-5.9962654, -10.012632, 20.025265, 2.9981327, 5.9962654, 10.012632, -20.025265, -2.9981327)
 
-[node name="Heat" type="Area2D" parent="." unique_id=1479920467]
+[node name="Heat" type="Area2D" parent="." unique_id=1486388243]
 position = Vector2(-9.72979, 4.864895)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("5_imrvx")
-type = ExtResource("6_c4bxr")
+script = ExtResource("4_pa5dq")
+type = ExtResource("5_e5gby")
 gesture = &"kneel"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Heat" unique_id=1935506700]
+[node name="Shape" type="CollisionPolygon2D" parent="Heat" unique_id=1388091857]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
 
-[node name="Flame" type="AnimatedSprite2D" parent="Heat" unique_id=550712261]
+[node name="Flame" type="AnimatedSprite2D" parent="Heat" unique_id=1304837157]
 visible = false
 material = SubResource("CanvasItemMaterial_74nuw")
 position = Vector2(-2, -11)
-sprite_frames = ExtResource("7_65kw8")
+sprite_frames = ExtResource("6_imrvx")
 offset = Vector2(0, -3)
 
-[node name="Light" type="PointLight2D" parent="Heat" unique_id=1020008060]
-texture = ExtResource("8_xc0h2")
-script = ExtResource("9_4ilua")
+[node name="Light" type="PointLight2D" parent="Heat" unique_id=14027129]
+texture = ExtResource("7_c4bxr")
+script = ExtResource("8_65kw8")
 is_lit = false

@@ -2,17 +2,21 @@
 
 [ext_resource type="Script" path="res://world/props/prop.gd" id="1_t04ob"]
 [ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="2_84pxy"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/bed_cover_x.png" id="3_ba8fu"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="3_ba8fu"]
 
-[node name="BedCoverX" type="StaticBody2D" unique_id=2009671747]
+[sub_resource type="AtlasTexture" id="AtlasTexture_jm3iw"]
+atlas = ExtResource("3_ba8fu")
+region = Rect2(895, 1169, 46, 28)
+
+[node name="BedCoverX" type="StaticBody2D" unique_id=1665533901]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_t04ob")
 cover_rect = Rect2(-16, -24, 46, 28)
 
-[node name="Visual" type="Node2D" parent="." unique_id=89456131]
+[node name="Visual" type="Node2D" parent="." unique_id=852944196]
 y_sort_enabled = true
 script = ExtResource("2_84pxy")
-texture = ExtResource("3_ba8fu")
+texture = SubResource("AtlasTexture_jm3iw")
 origin = Vector2(16, 24)
 span = Vector2(-22.6274, 22.6274)

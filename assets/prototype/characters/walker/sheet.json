@@ -50,6 +50,12 @@
       "fps": 10,
       "loop": false,
       "speed": 0
+    },
+    "climb": {
+      "frames": 6,
+      "fps": 6,
+      "loop": false,
+      "speed": 0
     }
   }
 }

@@ -31,6 +31,19 @@ const SHOTS := {
 	floor_5_sign = {level = 4, tile = Vector2(12.3, 5.3)},
 	floor_5_night = {level = 4, tile = Vector2(2.2, 1.4), hour = 22.0, stage = "flashlight"},
 	floor_4_storm = {level = 3, tile = Vector2(8.6, 4.8), weather = "snowstorm"},
+	# Furniture and vehicles that somebody has been through
+	searched_flat = {tile = Vector2(4.6, 5.6), stage = "searched"},
+	searched_yard = {tile = Vector2(10.0, 12.6), stage = "searched"},
+	searched_street = {tile = Vector2(20.0, 20.5), stage = "searched"},
+	searched_floor = {level = 1, tile = Vector2(9.6, 1.9), stage = "searched"},
+	searched_clinic = {tile = Vector2(40.4, 15.4), stage = "searched"},
+	# Somebody in the window of the family's living room, from inside and from the street
+	climbing = {tile = Vector2(46.4, 31.4), stage = "climbing"},
+	climbing_boards = {tile = Vector2(46.4, 31.4), stage = "climbing_boards"},
+	climbing_outside = {tile = Vector2(50.2, 34.6), stage = "climbing_outside"},
+	# Somebody on the stairs, from below and from above
+	from_below = {level = 2, tile = Vector2(8.2, 3.2), stage = "from_below"},
+	from_above = {level = 2, tile = Vector2(8.6, 3.4), stage = "from_above"},
 	# What happens by itself
 	event_lamp = {tile = Vector2(24.8, 20.6), hour = 21.0, stage = "event_lamp"},
 	event_lamp_above = {level = 2, tile = Vector2(4.6, 0.8), hour = 21.0, stage = "event_lamp"},
@@ -109,9 +122,16 @@ const SHOTS := {
 	warehouse_inside = {tile = Vector2(20.4, 3.6)},
 	sister = {tile = Vector2(45.6, 31.9), stage = "sister"},
 	sister_give = {tile = Vector2(45.6, 31.9), stage = "sister_give"},
+	sister_with = {tile = Vector2(45.6, 31.9), stage = "sister_with"},
+	race = {tile = Vector2(45.6, 31.9), stage = "race"},
 	sister_ask = {tile = Vector2(45.6, 31.9), hour = 17.0, stage = "sister_ask"},
 	talk = {tile = Vector2(45.6, 31.9), hour = 18.5, stage = "talk"},
+	her_hug = {tile = Vector2(45.6, 32.3), hour = 18.5, stage = "her_hug"},
+	her_nestle = {tile = Vector2(45.6, 32.3), hour = 18.5, stage = "her_nestle"},
+	her_cold = {tile = Vector2(45.6, 32.3), hour = 11.0, stage = "her_cold"},
+	her_low = {tile = Vector2(45.6, 32.3), hour = 11.0, stage = "her_low"},
 	tracks = {tile = Vector2(19.8, 5.8), stage = "tracks"},
+	tracks_of_zombies = {tile = Vector2(20.4, 7.4), stage = "tracks_of_zombies"},
 	tracks_yard = {tile = Vector2(12.6, 14.6), stage = "tracks"},
 	tracks_fading = {tile = Vector2(19.8, 5.8), stage = "tracks_fading"},
 	tracks_storm = {tile = Vector2(19.8, 5.8), weather = "snowstorm", stage = "tracks"},
@@ -262,7 +282,7 @@ func _stage(main: Main, stage: String) -> void:
 			await _frames(8)
 		"stairs":
 			(main.get_tree().get_first_node_in_group(&"stairs") as Stairs).clear()
-		"sister", "sister_give", "sister_ask", "talk":
+		"sister", "sister_give", "sister_ask", "sister_with", "race", "talk":
 			for id: StringName in [&"canned_beef", &"chocolate", &"crayons", &"toy_horse", &"aaruul", &"boortsog", &"hot_soup"]:
 				main.player.inventory.grid.add(ItemDatabase.make(id))
 			main.sister.mind.begin(&"read")
@@ -293,6 +313,30 @@ func _stage(main: Main, stage: String) -> void:
 				main.sister_panel.press("give_crayons")
 			elif stage == "sister_ask":
 				main.sister_panel.press("ask")
+			elif stage in ["sister_with", "race"]:
+				main.sister.gifts.append(&"shagai")
+				main.sister_panel.press("together")
+				if stage == "race":
+					main.sister_panel.press("race")
+					while main.race_panel.get_phase() != RacePanel.Phase.HIS_TURN:
+						await get_tree().process_frame
+		"her_hug", "her_nestle":
+			await _put_her_beside_him(main)
+			main.sister.hold.begin(&"embrace" if stage == "her_hug" else &"nestle")
+			await _frames(60)
+		"her_cold", "her_low":
+			await _put_her_beside_him(main)
+			if stage == "her_cold":
+				main.sister.home.get_stove().load_state({fuel = 0.0})
+				main.sister.needs.warmth = 30.0
+			else:
+				main.sister.needs.joy = 10.0
+				main.sister.needs.air = 15.0
+				main.sister.needs.warmth = 90.0
+			main.sister.needs.refresh()
+			main.sister.stand()
+			main.speech.clear()
+			await _frames(20)
 		"use":
 			main.player.try_interact()
 			await _frames(50)
@@ -459,6 +503,41 @@ func _stage(main: Main, stage: String) -> void:
 		"freezing":
 			main.player.body_temperature.set_value(32.4)
 			await _frames(30)
+		"climbing", "climbing_boards", "climbing_outside":
+			for zombie in main.get_tree().get_nodes_in_group(&"zombies"):
+				zombie.queue_free()
+			var house := Home.find(main).building
+			var somebody := main.spawn_zombie(house.to_global(Iso.tile_to_screen(Vector2(4.6, 7.2))), load("res://entities/zombie/walker.tres") as ZombieConfig)
+			await _frames(4)
+			if stage == "climbing_boards":
+				for window in Home.find(main).get_windows():
+					window.board_up()
+			main.player.face(Iso.direction(main.player.global_position, somebody.global_position))
+			somebody.perception.alert(house.to_global(Iso.tile_to_screen(Vector2(3.0, 4.5))))
+			somebody.try_window(true)
+			var climb := somebody.state as ZombieClimbState
+			if stage == "climbing_outside":              # he is watching, and it would rather have him
+				somebody.global_position = climb.outside
+				climb.window.receive_hit(1.0, somebody)
+				climb._climb()
+			for _i in 900:
+				await _frames(1)
+				if climb == null or climb._over > 0.42 or (stage == "climbing_boards" and climb._blows > 2 and climb._blow_time > 0.35):
+					break
+		"from_below", "from_above":
+			for zombie in main.get_tree().get_nodes_in_group(&"zombies"):
+				zombie.queue_free()
+			var block := main.district.storeys
+			var side := 1 if stage == "from_above" else -1
+			var coming := main.spawn_zombie(block.get_landing(block.level, block.level + side), load("res://entities/zombie/walker.tres") as ZombieConfig)
+			coming.come_over(block.traffic._find_stairs(block.level, block.level + side), &"chase")
+			await _frames(28)
+			coming.set_physics_process(false)
+		"searched":
+			for container: LootContainer in main.get_tree().get_nodes_in_group(&"containers"):
+				if not container.is_opened() and Iso.distance(container.global_position, at) < 14.0:
+					container.load_state({items = []})
+			await _frames(4)
 		"unpack", "unpack_kit":
 			main.player.inventory.load_dict({})
 			_fill_bag(main.player.inventory)
@@ -481,6 +560,17 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.needs.set_values(30.0, 65.0)
 			main.player.item_use.start(main.player.inventory.grid.stacks[0], main.player.inventory.grid)
 			await _frames(30)
+		"tracks_of_zombies":
+			for zombie in main.get_tree().get_nodes_in_group(&"zombies"):
+				zombie.queue_free()
+			var ways := [[Vector2(16.8, 5.2), Vector2(22.6, 6.4)], [Vector2(17.0, 7.6), Vector2(21.8, 4.4)]]
+			for way: Array in ways:
+				var walker := main.spawn_zombie(Iso.tile_to_screen(way[0]), config)
+				walker.config = config.duplicate()
+				walker.config.vision_range = 0.1
+				walker.change_state(&"roam")
+				walker.walk_to(Iso.tile_to_screen(way[1]), 1.3)
+			await _frames(330)
 		"tracks", "tracks_fading":
 			for zombie in get_tree().get_nodes_in_group(&"zombies"):
 				zombie.queue_free()
@@ -575,3 +665,14 @@ func _make_tracks(player: Player) -> void:
 func _frames(count: int) -> void:
 	for _i in count:
 		await get_tree().physics_frame
+
+
+func _put_her_beside_him(main: Main) -> void:
+	main.sister.mind.hold()
+	main.player.global_position = PathFollower.nearest_walkable(main.player, main.sister.home.building.to_global(Iso.tile_to_screen(Vector2(4.1, 4.3))))
+	main.player.reset_physics_interpolation()
+	main.sister.global_position = PathFollower.nearest_walkable(main.player, main.player.global_position + Iso.to_screen(Vector2(0.9, 0.5)))
+	main.sister.reset_physics_interpolation()
+	main.camera.snap_to_target()
+	await _frames(4)
+	main.speech.clear()

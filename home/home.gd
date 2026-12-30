@@ -19,6 +19,9 @@ const WARMTH_AT_START := 15.0
 const FUEL_AT_START := 70.0
 ## Blows that are left in it. Tape makes it last longer, as with any other tool.
 const AXE_AT_START := 28.0
+const PICTURE_MEND_DOOR := preload("res://assets/prototype/ui/works/mend_door.png")
+const PICTURE_MEND_WINDOW := preload("res://assets/prototype/ui/works/mend_window.png")
+const PICTURE_MEND_TRAP := preload("res://assets/prototype/ui/works/mend_trap.png")
 ## What doors, windows and nail boards are mended with.
 const REPAIR_WITH: Array[StringName] = [&"wooden_plank", &"nails"]
 ## Pictures on her wall, see the props "drawings_n_<stage>".
@@ -254,6 +257,7 @@ func get_work() -> Array[Work]:
 		work.short_title = tr(upgrade.name_key)
 		work.title = tr(upgrade.name_key) + ("  %d/%d" % [level, upgrade.levels] if upgrade.levels > 1 else "")
 		work.text = tr(upgrade.text_key)
+		work.icon = upgrade.icon
 		work.costs = upgrade.costs
 		work.seconds = upgrade.seconds
 		work.sound = upgrade.sound
@@ -282,6 +286,7 @@ func _repair_door(door: Door) -> Work:
 	work.id = "repair_" + door.get_parent().name + door.name + str(door.position)
 	work.title = tr("WORK_REPAIR") % tr(get_door_name(door))
 	work.short_title = tr(get_door_name(door))
+	work.icon = PICTURE_MEND_DOOR
 	work.text = tr("WORK_REPAIR_BROKEN" if door.is_broken else "WORK_REPAIR_DAMAGED")
 	work.action_key = "ACTION_REPAIR"
 	work.costs = {&"wooden_plank": 2 if door.is_broken else 1, &"nails": 1}
@@ -298,6 +303,7 @@ func _repair_window(window: WindowPane, number: int) -> Work:
 	work.id = "window"
 	work.title = tr("WORK_BOARD_WINDOW") + ("  %d" % number if number > 1 else "")
 	work.short_title = tr("WORK_BOARD_WINDOW")
+	work.icon = PICTURE_MEND_WINDOW
 	work.text = tr("WORK_BOARD_WINDOW_TEXT")
 	work.costs = {&"wooden_plank": 1, &"nails": 1}
 	work.seconds = 4.0
@@ -313,6 +319,7 @@ func _mend_trap(trap: Trap) -> Work:
 	work.id = "trap"
 	work.title = tr("WORK_REPAIR") % tr("UPGRADE_NAILS")
 	work.short_title = tr("UPGRADE_NAILS")
+	work.icon = PICTURE_MEND_TRAP
 	work.text = tr("WORK_REPAIR_TRAP")
 	work.action_key = "ACTION_REPAIR"
 	work.costs = {&"nails": 1}

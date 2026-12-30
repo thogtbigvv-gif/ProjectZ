@@ -116,6 +116,11 @@ func get_stand(from: Vector2) -> Vector2:
 	return handle + Iso.to_screen(Iso.direction(handle, from) * arm_m * 0.75)
 
 
+## The hand is there. What takes a while begins now, the rest happens in the same moment.
+func begin(_by: Node2D) -> void:
+	pass
+
+
 ## Seconds of work with both hands before anything comes of it. See TaskComponent.
 func get_work_seconds() -> float:
 	return 0.0

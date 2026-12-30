@@ -1,21 +1,25 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_u5yuf"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/photo_wall_n.png" id="2_4epx7"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_4epx7"]
 [ext_resource type="Script" path="res://narrative/memento.gd" id="3_jne6c"]
 
-[node name="PhotoWallN" type="Node2D" unique_id=215421418]
+[sub_resource type="AtlasTexture" id="AtlasTexture_cvrtg"]
+atlas = ExtResource("2_4epx7")
+region = Rect2(812, 1169, 23, 29)
+
+[node name="PhotoWallN" type="Node2D" unique_id=1647855362]
 y_sort_enabled = true
 script = ExtResource("1_u5yuf")
 base_offset = Vector2(4, -58)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=159417732]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1172224550]
 position = Vector2(0, 9)
-texture = ExtResource("2_4epx7")
+texture = SubResource("AtlasTexture_cvrtg")
 centered = false
 offset = Vector2(4, -58)
 
-[node name="Memento" type="Area2D" parent="." unique_id=1728936997]
+[node name="Memento" type="Area2D" parent="." unique_id=12856450]
 position = Vector2(8.080404, 11.959798)
 collision_layer = 8
 collision_mask = 0
@@ -28,5 +32,5 @@ prompt_key = "ACTION_LOOK_AT"
 label_height = 60.0
 gesture = &"look"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=1699937683]
+[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=876357589]
 polygon = PackedVector2Array(12.8, 0, 11.085125, 3.2, 6.3999996, 5.542563, -5.595058e-07, 6.4, -6.400001, 5.5425625, -11.085125, 3.2000005, -12.8, -5.595058e-07, -11.085125, -3.1999998, -6.399999, -5.542563, 1.5263848e-07, -6.4, 6.399999, -5.542563, 11.085124, -3.2000012)

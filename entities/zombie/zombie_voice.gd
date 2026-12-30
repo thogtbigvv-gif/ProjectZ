@@ -46,11 +46,12 @@ func on_state_changed(from: StringName, to: StringName) -> void:
 		say(_zombie.config.growl_sound)
 
 
-## Call every physics frame with the distance covered.
-func walk(metres: float) -> void:
+## Call every physics frame with the distance covered. True if that was a step.
+func walk(metres: float) -> bool:
 	_walked += metres
 	if _walked < _zombie.config.step_length:
-		return
+		return false
 	_walked = 0.0
 	if Sounds.is_audible(_zombie.global_position, STEP_RANGE_M):
 		Sounds.play(District.floor_at(_zombie).step_sound, _zombie.global_position, _zombie, 0.0, _zombie.config.step_loudness_db)
+	return true

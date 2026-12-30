@@ -1,42 +1,52 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_36krv"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/tree_a_shadow.png" id="2_pf3sp"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/tree_a.png" id="3_fyyyv"]
-[ext_resource type="Script" path="res://world/props/breakable.gd" id="4_fwfgx"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/debris_wood.png" id="5_wilvg"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_qp87v"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_fnc24"]
+[ext_resource type="Script" path="res://world/props/breakable.gd" id="3_36krv"]
 
-[node name="TreeA" type="StaticBody2D" unique_id=1023945238]
+[sub_resource type="AtlasTexture" id="AtlasTexture_pf3sp"]
+atlas = ExtResource("2_fnc24")
+region = Rect2(0, 872, 130, 61)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fyyyv"]
+atlas = ExtResource("2_fnc24")
+region = Rect2(91, 243, 84, 116)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fwfgx"]
+atlas = ExtResource("2_fnc24")
+region = Rect2(253, 1254, 30, 20)
+
+[node name="TreeA" type="StaticBody2D" unique_id=640704768]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_36krv")
+script = ExtResource("1_qp87v")
 cover_rect = Rect2(-21, -114, 84, 116)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1350491774]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1416545841]
 z_index = -10
-texture = ExtResource("2_pf3sp")
+texture = SubResource("AtlasTexture_pf3sp")
 centered = false
 offset = Vector2(-4, -49)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1638320532]
-texture = ExtResource("3_fyyyv")
+[node name="Visual" type="Sprite2D" parent="." unique_id=1565054088]
+texture = SubResource("AtlasTexture_fyyyv")
 centered = false
 offset = Vector2(-21, -114)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=576840033]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=31598248]
 polygon = PackedVector2Array(6.4, 0, 5.5425625, 1.6, 3.1999998, 2.7712815, -2.797529e-07, 3.2, -3.2000005, 2.7712812, -5.5425625, 1.6000003, -6.4, -2.797529e-07, -5.5425625, -1.5999999, -3.1999996, -2.7712815, 7.631924e-08, -3.2, 3.1999996, -2.7712815, 5.542562, -1.6000006)
 
-[node name="Breakable" type="Node" parent="." unique_id=468535637]
-script = ExtResource("4_fwfgx")
+[node name="Breakable" type="Node" parent="." unique_id=1513501601]
+script = ExtResource("3_36krv")
 toughness = 260.0
 yields = Dictionary[StringName, int]({
 &"firewood": 5
 })
 needs_axe = true
 
-[node name="Debris" type="Sprite2D" parent="." unique_id=1549401013]
+[node name="Debris" type="Sprite2D" parent="." unique_id=1950578628]
 visible = false
 z_index = -8
-texture = ExtResource("5_wilvg")
+texture = SubResource("AtlasTexture_fwfgx")
 centered = false
 offset = Vector2(-12, -13)

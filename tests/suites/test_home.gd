@@ -781,6 +781,23 @@ func test_waiting_at_home_draws_no_more_visitors() -> void:
 	main.player.sleep.set_physics_process(true)
 
 
+func test_every_work_has_a_picture() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	for door in home.get_doors():
+		door.receive_hit(door.health.maximum * 0.6, null)
+	home.get_windows()[0].receive_hit(1000.0, null)
+	_build(home, &"nails")
+	await seconds(0.1)
+	for trap: Trap in get_tree().get_nodes_in_group(&"traps"):
+		trap.load_state({uses = 0})
+	var pictures := {}
+	for work in home.get_work():
+		check(work.icon != null and work.icon.get_size() == Vector2(24, 24), "%s has one" % work.id)
+		pictures[work.icon] = true
+	check(pictures.size() >= Home.get_upgrades().size() + 2, "%d different ones" % pictures.size())
+
+
 func test_everything_has_words() -> void:
 	for locale: String in ["en", "mn"]:
 		TranslationServer.set_locale(locale)

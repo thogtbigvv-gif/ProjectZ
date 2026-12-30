@@ -1,41 +1,48 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_1r868"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/bookshelf_x_shadow.png" id="2_4d7pm"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_4fswx"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/bookshelf_x.png" id="4_8tlmm"]
-[ext_resource type="Script" path="res://loot/loot_container.gd" id="5_nt1r8"]
-[ext_resource type="Resource" path="res://data/containers/bookshelf.tres" id="6_mvtq3"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_wjcvg"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_1r868"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_4d7pm"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_4fswx"]
+[ext_resource type="Resource" path="res://data/containers/bookshelf.tres" id="5_8tlmm"]
 
-[node name="BookshelfX" type="StaticBody2D" unique_id=1285318121]
+[sub_resource type="AtlasTexture" id="AtlasTexture_nt1r8"]
+atlas = ExtResource("2_1r868")
+region = Rect2(396, 1229, 60, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mvtq3"]
+atlas = ExtResource("2_1r868")
+region = Rect2(498, 872, 28, 58)
+
+[node name="BookshelfX" type="StaticBody2D" unique_id=2046711969]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_1r868")
+script = ExtResource("1_wjcvg")
 cover_rect = Rect2(-14, -51, 28, 58)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=559131721]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=76462157]
 z_index = -10
-texture = ExtResource("2_4d7pm")
+texture = SubResource("AtlasTexture_nt1r8")
 centered = false
 offset = Vector2(-14, -16)
 
-[node name="Visual" type="Node2D" parent="." unique_id=149658891]
+[node name="Visual" type="Node2D" parent="." unique_id=1535201039]
 y_sort_enabled = true
-script = ExtResource("3_4fswx")
-texture = ExtResource("4_8tlmm")
+script = ExtResource("3_4d7pm")
+texture = SubResource("AtlasTexture_mvtq3")
 origin = Vector2(14, 51)
 span = Vector2(-10.408604, 10.408604)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=967500494]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1830330445]
 polygon = PackedVector2Array(-6.7882257, -7.0144997, 14.028999, 3.3941128, 6.7882257, 7.0144997, -14.028999, -3.3941128)
 
-[node name="Container" type="Area2D" parent="." unique_id=786651317]
+[node name="Container" type="Area2D" parent="." unique_id=203723752]
 position = Vector2(-6.3356767, 3.1678383)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("5_nt1r8")
-type = ExtResource("6_mvtq3")
+script = ExtResource("4_4fswx")
+type = ExtResource("5_8tlmm")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=123063179]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1813108989]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

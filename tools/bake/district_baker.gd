@@ -94,6 +94,10 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 	await tree.physics_frame
 	nav.navigation_polygon = _bake_navigation(root, size)
 	tree.root.remove_child(root)
+	var of_zombies := Footprints.new()
+	of_zombies.are_of_zombies = true
+	of_zombies.most = 1024
+	BakeUtil.add(root.get_node(^"Decals"), of_zombies, "ZombieFootprints")
 	BakeUtil.add(root.get_node(^"Decals"), Footprints.new(), "Footprints")
 	await _storeys(tree, root)
 	# Saved without playing: _ready() may have switched states meanwhile.

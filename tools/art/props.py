@@ -1,4 +1,5 @@
-"""World props. Each prop writes <name>.png, <name>_shadow.png and a props.json entry.
+"""World props. Each prop writes pictures/<name>.png, <name>_shadow.png and a props.json entry.
+sheet.py puts the pictures together.
 
 Tile-aligned axes: local x follows tile +x (screen down-right), local y follows
 tile +y (screen down-left). `size` is the solid footprint in metres on those axes.
@@ -17,8 +18,9 @@ import props_block
 import props_family
 import props_homes
 import props_street
-from prop_kit import I, _axis_part, _front, mat, n3, rusty, text_mask, wall_prop
+from prop_kit import I, _axis_part, _front, drawer, drawn, hollow, inside, leaf, mat, n3, rusty, text_mask, wall_prop, with_open
 from render import TILE, Part, box, cone, cut, cylinder, despeckle, ellipsoid, limb, moved, render, tile_part, union, yaw_basis
+from sheet import PICTURES
 from tiles import DOOR_H, DOOR_W, FENCE_H, THICK, WALL_H
 
 
@@ -136,7 +138,35 @@ def ger_floor():
 
 
 # --- vehicles ---------------------------------------------------------------------------
-def hatchback(axis, paint, seed=1, wreck=False):
+def _gap(m, wid, x0, x1):
+    """What one sees through the open door of a car: a dark seat."""
+    def f(q, n):
+        r, b = m(q, n)
+        k = (np.abs(q[:, 1]) < wid / 2 - 0.10) & (q[:, 0] > x0 - 0.02) & (q[:, 0] < x1 + 0.02) & (q[:, 2] < 1.36)
+        r[k], b[k] = I["dark"], -0.6 + (q[k, 2] < 0.70) * 1.4
+        return r, b
+    return f
+
+
+def _car_door(axis, side, wid, x0, x1, z0, z1, sill, paint):
+    """The front door on the side one sees, open. It hangs at its front edge."""
+    a = np.radians(80)
+    along, w = np.array([-np.cos(a), side * np.sin(a)]), x1 - x0
+
+    def turn(q):
+        x, y = q[:, 0] - x1, q[:, 1] - side * (wid / 2 - 0.04)
+        return np.stack([x * along[0] + y * along[1] - w / 2, -x * along[1] + y * along[0], q[:, 2] - (z0 + z1) / 2], -1)
+
+    def m(q, n):
+        r, b = paint(q, n)
+        u, z = turn(q)[:, 0], q[:, 2]
+        pane = (z > sill) & (z < z1 - 0.06) & (np.abs(u) < w / 2 - 0.08)
+        r[pane], b[pane] = I["glass"], 0.2 + (np.abs(u[pane] + z[pane] - sill - 0.2) < 0.05) * 1.2
+        return r, b
+    return [_axis_part(axis, lambda q: box((w, 0.07, z1 - z0), 0.02)(turn(q)), m)]
+
+
+def hatchback(axis, paint, seed=1, wreck=False, is_open=False):
     lng, wid = 4.05, 1.68
     lower = union(moved(box((lng, wid, 0.52), 0.13), (0, 0, 0.55)), moved(box((lng - 0.9, wid, 0.2), 0.08), (-0.1, 0, 0.80)), k=0.06)
     cab = moved(box((2.55, wid - 0.16, 0.62), 0.16), (-0.42, 0, 1.12))
@@ -178,11 +208,17 @@ def hatchback(axis, paint, seed=1, wreck=False):
         d = np.minimum(np.hypot(q[:, 0] - 1.24, q[:, 2] - 0.31), np.hypot(q[:, 0] + 1.24, q[:, 2] - 0.31))
         return np.where(d < 0.17, I["metal"], I["dark"]), np.where(d < 0.17, -0.4, 0.2)
     arch = union(*[moved(lambda q: cylinder(0.37, 0.6)(q[:, [0, 2, 1]]), (sx * 1.24, sy * wid / 2, 0.30)) for sx in (-1, 1) for sy in (-1, 1)])
-    parts = [_axis_part(axis, cut(lower, arch), body), _axis_part(axis, cabin, glass), _axis_part(axis, union(*wheel), tyre)]
+    door = []
+    if is_open:
+        side, x0, x1 = 1 if axis == "x" else -1, -0.43, 0.53
+        gap = moved(box((x1 - x0, 0.9, 0.96)), ((x0 + x1) / 2, side * (wid / 2 - 0.25), 0.88))
+        lower, cabin = cut(lower, gap), cut(cabin, gap)
+        door, body, glass = _car_door(axis, side, wid, x0, x1, 0.40, 1.34, 0.92, rusty(paint, seed + 5, 0.40 if wreck else 0.72)), _gap(body, wid, x0, x1), _gap(glass, wid, x0, x1)
+    parts = door + [_axis_part(axis, cut(lower, arch), body), _axis_part(axis, cabin, glass), _axis_part(axis, union(*wheel), tyre)]
     return dict(parts=parts, size=(lng, wid) if axis == "x" else (wid, lng), slice=axis, height=1.45, sight=False)
 
 
-def van(axis, paint="greywood", seed=5):
+def van(axis, paint="greywood", seed=5, is_open=False):
     """Loaf-shaped utility van, the kind that runs every countryside route."""
     lng, wid = 4.35, 1.88
     shell = moved(box((lng, wid, 1.62), 0.26), (0, 0, 1.17))
@@ -218,7 +254,14 @@ def van(axis, paint="greywood", seed=5):
     def tyre(q, n):
         d = np.minimum(np.hypot(q[:, 0] - 1.30, q[:, 2] - 0.37), np.hypot(q[:, 0] + 1.30, q[:, 2] - 0.37))
         return np.where(d < 0.18, I["white"], I["dark"]), np.where(d < 0.18, -1.2, 0.2)
-    parts = [_axis_part(axis, cut(body_sdf, arch), body), _axis_part(axis, union(*wheel), tyre)]
+    door = []
+    if is_open:
+        side, x0, x1 = 1 if axis == "x" else -1, -0.02, 0.84
+        gap = moved(box((x1 - x0, 1.2, 1.22)), ((x0 + x1) / 2, side * (wid / 2 - 0.40), 1.12))
+        solid_body = body_sdf
+        body_sdf = cut(solid_body, gap)
+        door, body = _car_door(axis, side, wid, x0, x1, 0.52, 1.72, 1.22, rusty(paint, seed + 5, 0.70)), _gap(body, wid, x0, x1)
+    parts = door + [_axis_part(axis, cut(body_sdf, arch), body), _axis_part(axis, union(*wheel), tyre)]
     return dict(parts=parts, size=(lng, wid) if axis == "x" else (wid, lng), slice=axis, height=2.0, sight=True)
 
 
@@ -291,7 +334,7 @@ def utility_pole():
     return dict(parts=[tile_part(pole, mat("wood", 1.0, 7, bias=-0.3)), tile_part(arm, mat("wood", 0.8, 8, snow_top=0.7)), tile_part(caps, "white")], circle=0.17, height=4.7, sight=False)
 
 
-def dumpster():
+def dumpster(is_open=False):
     body = moved(box((1.55, 0.95, 0.95), 0.04), (0, 0, 0.58))
     lid = moved(box((1.62, 1.02, 0.09), 0.03), (0, 0, 1.10))
 
@@ -302,7 +345,13 @@ def dumpster():
         return r, b
     feet = union(*[moved(cylinder(0.09, 0.14), (x * 0.62, y * 0.34, 0.07)) for x in (-1, 1) for y in (-1, 1)])
     bags = union(moved(ellipsoid((0.30, 0.27, 0.24)), (1.02, 0.25, 0.20)), moved(ellipsoid((0.24, 0.26, 0.20)), (1.0, -0.22, 0.17)))
-    return dict(parts=[tile_part(body, m), tile_part(lid, mat("green", 0.6, 3, snow_top=0.62, bias=-0.7)), tile_part(feet, "dark"), tile_part(bags, mat("dark", 0.8, 5, snow_top=0.4, bias=0.8))],
+    rubbish = []
+    if is_open:                         # the lid leans against the back
+        body = cut(body, moved(box((1.42, 0.82, 0.60)), (0, 0, 0.98)))
+        lid = lambda q: box((1.62, 0.07, 1.00), 0.03)(np.stack([q[:, 0], (q[:, 1] + 0.62) * 0.97 + (q[:, 2] - 1.50) * 0.24, -(q[:, 1] + 0.62) * 0.24 + (q[:, 2] - 1.50) * 0.97], -1))
+        rubbish = [tile_part(union(moved(ellipsoid((0.30, 0.26, 0.16)), (-0.36, 0, 0.78)), moved(ellipsoid((0.26, 0.28, 0.15)), (0.18, 0.08, 0.76))), mat("dark", 0.8, 7, bias=0.7)),
+                   tile_part(moved(box((0.34, 0.26, 0.16), 0.01), (0.46, -0.12, 0.82)), mat("pack", 0.8, 8, bias=0.1))]
+    return dict(parts=rubbish + [tile_part(body, m), tile_part(lid, mat("green", 0.6, 3, snow_top=0.62, bias=-0.7)), tile_part(feet, "dark"), tile_part(bags, mat("dark", 0.8, 5, snow_top=0.4, bias=0.8))],
                 size=(1.6, 1.0), slice="x", height=1.15, sight=False)
 
 
@@ -363,7 +412,7 @@ def woodpile():
     return dict(parts=[tile_part(union(*logs), m)], size=(1.95, 0.85), slice="x", height=0.9, sight=False)
 
 
-def outhouse():
+def outhouse(is_open=False):
     def planks(q, n):
         r = np.full(len(q), I["wood"])
         k = np.where(np.abs(n[:, 1]) > 0.5, q[:, 0], q[:, 1])
@@ -375,7 +424,12 @@ def outhouse():
         r[moon], b[moon] = I["dark"], -1
         return r, b
     roof = lambda q: box((1.45, 1.45, 0.08))(np.stack([q[:, 0], q[:, 1], q[:, 2] - 2.06 + q[:, 1] * 0.16], -1)) * 0.9
-    return dict(parts=[tile_part(moved(box((1.15, 1.15, 2.0)), (0, 0, 1.0)), planks), tile_part(roof, mat("rust", 0.8, 4, snow_top=0.72))], size=(1.2, 1.2), height=2.1, sight=True)
+    body, door, m = moved(box((1.15, 1.15, 2.0)), (0, 0, 1.0)), [], planks
+    if is_open:
+        holes = [(-0.33, 0.33, 0.04, 1.73)]
+        door = [tile_part(leaf("x", 1.15, -0.34, 0.67, 0.04, 1.73, 0.045), mat("wood", 0.9, 8, bias=0.2)), tile_part(moved(box((0.66, 0.45, 0.42)), (0, -0.30, 0.21)), mat("wood", 0.7, 9, bias=-0.9))]
+        body, m = hollow(body, 1.15, holes), inside(planks, 1.15, holes, "wood", -2.2)
+    return dict(parts=door + [tile_part(body, m), tile_part(roof, mat("rust", 0.8, 4, snow_top=0.72))], size=(1.2, 1.2), height=2.1, sight=True)
 
 
 def road_block():
@@ -421,7 +475,7 @@ def counter(axis):
                 size=(lng, 0.62) if axis == "x" else (0.62, lng), slice=axis, height=1.0, sight=False)
 
 
-def fridge():
+def fridge(is_open=False):
     def m(q, n):
         r = np.full(len(q), I["white"])
         b = (n3(q, 4, 3) - 0.5) * 1.0 - 0.2
@@ -432,7 +486,16 @@ def fridge():
         rust = (q[:, 2] < 0.24) & (n3(q, 8, 5) > 0.5)
         r[rust], b[rust] = I["rust"], 0
         return r, b
-    return dict(parts=[tile_part(moved(box((0.66, 0.66, 1.68), 0.03), (0, 0, 0.85)), m)], size=(0.68, 0.68), height=1.7, sight=False)
+    spec = dict(size=(0.68, 0.68), height=1.7, sight=False)
+    body = moved(box((0.66, 0.66, 1.68), 0.03), (0, 0, 0.85))
+    if not is_open:
+        return dict(parts=[tile_part(body, m)], **spec)
+    holes = [(-0.28, 0.28, 0.14, 1.16), (-0.28, 0.28, 1.25, 1.62)]
+    racks = union(*[moved(box((0.56, 0.46, 0.02)), (0, -0.02, z)) for z in (0.45, 0.72, 0.98)])
+    left = union(moved(cylinder(0.05, 0.16, 0.01), (-0.12, 0.05, 0.54)), moved(box((0.20, 0.14, 0.08), 0.01), (0.08, 0.05, 0.77)))
+    doors = union(leaf("x", 0.66, -0.33, 0.66, 0.06, 1.18, 0.07), leaf("x", 0.66, -0.33, 0.66, 1.22, 1.69, 0.07))
+    return dict(parts=[tile_part(hollow(body, 0.66, holes), inside(m, 0.66, holes, "white", -1.5)), tile_part(racks, mat("metal", 0.2, 4, bias=-0.4)),
+                       tile_part(left, mat("ornament", 0.4, 5, bias=-0.4)), tile_part(doors, mat("white", 0.6, 6, bias=-0.1))], **spec)
 
 
 def bed(axis):
@@ -456,7 +519,7 @@ def table():
     return dict(parts=[tile_part(top, mat("wood", 0.7, 3, bias=0.4)), tile_part(legs, mat("wood", 0.5, 4, bias=-0.4)), tile_part(stuff, mat("ornament", 0.5, 5, bias=0.4))], size=(1.05, 0.75), height=0.75, sight=False)
 
 
-def cabinet(axis):
+def cabinet(axis, is_open=False):
     """Orange-lacquered painted chest (avdar)."""
     lng, dep, h = 1.20, 0.50, 0.78
 
@@ -472,11 +535,17 @@ def cabinet(axis):
         r[orn], b[orn] = I["ornament"], 0.7
         return r, b
     pics = union(moved(box((0.24, 0.05, 0.30)), (-0.25, -0.1, h + 0.15)), moved(box((0.18, 0.05, 0.22)), (0.18, -0.1, h + 0.11)))
-    return dict(parts=[_front(axis, moved(box((lng, dep, h), 0.02), (0, 0, h / 2)), m), _front(axis, pics, mat("sash", 0.8, 4, bias=-0.6))],
+    body, doors = moved(box((lng, dep, h), 0.02), (0, 0, h / 2)), []
+    if is_open:
+        holes = [(-0.51, 0.51, 0.13, 0.65)]
+        doors = [_front(axis, union(leaf(axis, dep, -0.54, 0.53, 0.11, 0.67), leaf(axis, dep, 0.54, -0.53, 0.11, 0.67)), mat("orange", 0.7, 9, bias=-0.5)),
+                 _front(axis, union(moved(box((0.36, 0.30, 0.14), 0.03), (-0.26, 0, 0.21)), moved(box((0.30, 0.28, 0.09), 0.03), (-0.24, 0, 0.32))), mat("felt", 0.7, 5, bias=-0.7))]
+        body, m = hollow(body, dep, holes), inside(m, dep, holes)
+    return dict(parts=doors + [_front(axis, body, m), _front(axis, pics, mat("sash", 0.8, 4, bias=-0.6))],
                 size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=0.8, sight=False)
 
 
-def kitchen_cabinet(axis):
+def kitchen_cabinet(axis, is_open=False):
     """Low unit with a sink; stands under windows."""
     lng, dep, h = 1.22, 0.54, 0.86
 
@@ -493,12 +562,19 @@ def kitchen_cabinet(axis):
     top = cut(moved(box((lng + 0.05, dep + 0.05, 0.05), 0.01), (0, 0, h + 0.02)), moved(box((0.42, 0.32, 0.2), 0.03), (0.28, 0.02, h + 0.10)))
     tap = union(limb((0.28, -0.20, h), (0.28, -0.20, h + 0.24), 0.022), limb((0.28, -0.20, h + 0.24), (0.28, -0.06, h + 0.22), 0.02))
     things = union(moved(cylinder(0.11, 0.12, 0.01), (-0.34, -0.04, h + 0.10)), moved(box((0.10, 0.10, 0.20), 0.01), (-0.10, -0.12, h + 0.14)))
-    return dict(parts=[_front(axis, moved(box((lng, dep, h), 0.01), (0, 0, h / 2)), m), _front(axis, top, mat("metal", 0.4, 4, bias=0.5)),
+    body, doors = moved(box((lng, dep, h), 0.01), (0, 0, h / 2)), []
+    if is_open:
+        holes = [(-0.57, -0.23, 0.13, 0.62), (0.23, 0.57, 0.13, 0.62)]
+        doors = [_front(axis, union(leaf(axis, dep, -0.60, 0.38, 0.11, 0.63), leaf(axis, dep, 0.60, -0.38, 0.11, 0.63)), mat("ornament", 0.6, 6, bias=0.5)),
+                 _front(axis, drawer(dep, -0.18, 0.18, 0.66, 0.80, 0.24), drawn(m, dep, 0.24)),
+                 _front(axis, union(moved(cylinder(0.09, 0.15, 0.02), (-0.40, 0.02, 0.21)), moved(cylinder(0.06, 0.22, 0.01), (0.42, 0.04, 0.24))), mat("metal", 0.4, 8, bias=-0.3))]
+        body, m = hollow(body, dep, holes), inside(m, dep, holes)
+    return dict(parts=doors + [_front(axis, body, m), _front(axis, top, mat("metal", 0.4, 4, bias=0.5)),
                        _front(axis, tap, mat("metal", 0.2, 4, bias=1.0)), _front(axis, things, mat("red", 0.6, 7, bias=0.4))],
                 size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=0.9, sight=False)
 
 
-def wardrobe(axis):
+def wardrobe(axis, is_open=False):
     lng, dep, h = 1.18, 0.56, 1.92
 
     def m(q, n):
@@ -515,11 +591,19 @@ def wardrobe(axis):
         return r, b
     trim = union(moved(box((lng + 0.08, dep + 0.06, 0.06), 0.01), (0, 0, h + 0.02)), moved(box((lng + 0.03, dep + 0.03, 0.09)), (0, 0, 0.045)))
     case = union(moved(box((0.56, 0.32, 0.20), 0.03), (-0.18, 0, h + 0.15)))
-    return dict(parts=[_front(axis, moved(box((lng, dep, h), 0.01), (0, 0, h / 2)), m), _front(axis, trim, mat("wood", 0.5, 4, bias=-0.7)), _front(axis, case, mat("pack", 0.8, 6))],
+    body, doors = moved(box((lng, dep, h), 0.01), (0, 0, h / 2)), []
+    if is_open:
+        holes = [(-0.54, 0.54, 0.37, 1.85)]
+        hung = union(*[moved(box((0.09, 0.34, z), 0.03), (x, 0.0, 1.68 - z / 2)) for x, z in ((-0.40, 0.92), (-0.27, 0.70), (0.02, 0.86), (0.36, 0.60))])
+        doors = [_front(axis, union(leaf(axis, dep, -0.58, 0.57, 0.35, 1.87), leaf(axis, dep, 0.58, -0.57, 0.35, 1.87)), mat("wood", 0.7, 9, bias=0.5)),
+                 _front(axis, union(limb((-0.55, 0, 1.72), (0.55, 0, 1.72), 0.018), *[limb((x, 0, 1.74), (x, 0, 1.66), 0.012) for x in (-0.14, 0.18, 0.27)]), mat("metal", 0.2, 5, bias=-0.2)),
+                 _front(axis, hung, mat("jeans", 0.9, 8, bias=-0.3)), _front(axis, drawer(dep, -0.54, 0.54, 0.12, 0.33, 0.16), drawn(m, dep, 0.16))]
+        body, m = hollow(body, dep, holes), inside(m, dep, holes)
+    return dict(parts=doors + [_front(axis, body, m), _front(axis, trim, mat("wood", 0.5, 4, bias=-0.7)), _front(axis, case, mat("pack", 0.8, 6))],
                 size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=1.95, sight=True)
 
 
-def medical_cabinet(axis):
+def medical_cabinet(axis, is_open=False):
     """White steel cabinet with glass doors. The sign is a green cross: the red one is
     a protected emblem."""
     lng, dep, h = 0.78, 0.42, 1.62
@@ -541,7 +625,20 @@ def medical_cabinet(axis):
         b[front & (np.abs(z - 0.60) < 0.014)] -= 1.6
         r[z < 0.07], b[z < 0.07] = I["dark"], 0.2
         return r, b
-    return dict(parts=[_front(axis, moved(box((lng, dep, h), 0.015), (0, 0, h / 2)), m)], size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=1.6, sight=False)
+    body, doors = moved(box((lng, dep, h), 0.015), (0, 0, h / 2)), []
+    if is_open:
+        holes = [(-0.35, 0.35, 0.64, 1.54)]
+        jars = union(*[moved(cylinder(0.035, 0.12, 0.01), (x, 0.05, z)) for x, z in ((-0.26, 0.72), (-0.10, 0.72), (0.20, 1.00), (-0.20, 1.28), (0.08, 1.28))])
+
+        def pane(q, n):
+            r, b = np.full(len(q), I["white"]), np.full(len(q), 0.2)
+            glass = (np.abs(q[:, 2] - 1.06) < 0.38) & (np.abs(q[:, 1] - dep / 2 - 0.18) < 0.13)
+            r[glass], b[glass] = I["glass"], 0.2
+            return r, b
+        doors = [_front(axis, union(leaf(axis, dep, -0.38, 0.37, 0.61, 1.56), leaf(axis, dep, 0.38, -0.37, 0.61, 1.56)), pane),
+                 _front(axis, union(*[moved(box((0.70, 0.30, 0.02)), (0, 0, z)) for z in (0.93, 1.21)]), mat("white", 0.3, 4, bias=-0.5)), _front(axis, jars, mat("rust", 0.4, 5, bias=0.3))]
+        body, m = hollow(body, dep, holes), inside(m, dep, holes, "white", -1.7)
+    return dict(parts=doors + [_front(axis, body, m)], size=(lng, dep) if axis == "x" else (dep, lng), slice=axis, height=1.6, sight=False)
 
 
 def item_pile():
@@ -759,18 +856,18 @@ def entrance_canopy(axis):
 
 CATALOGUE = {
     "ger_a": lambda: ger("y"), "ger_b": lambda: ger("x"), "ger_back": ger_back, "ger_front_a": lambda: ger_front("y"), "ger_front_b": lambda: ger_front("x"), "ger_floor": ger_floor,
-    "car_blue_x": lambda: hatchback("x", "blue", 2), "car_blue_y": lambda: hatchback("y", "blue", 2),
-    "car_white_x": lambda: hatchback("x", "white", 4), "car_white_y": lambda: hatchback("y", "white", 4),
-    "car_wreck_x": lambda: hatchback("x", "dark", 6, True), "car_red_y": lambda: hatchback("y", "red", 8),
-    "van_x": lambda: van("x"), "van_y": lambda: van("y", "green", 9),
+    **with_open("car_blue_x", lambda o: hatchback("x", "blue", 2, is_open=o)), **with_open("car_blue_y", lambda o: hatchback("y", "blue", 2, is_open=o)),
+    **with_open("car_white_x", lambda o: hatchback("x", "white", 4, is_open=o)), **with_open("car_white_y", lambda o: hatchback("y", "white", 4, is_open=o)),
+    **with_open("car_wreck_x", lambda o: hatchback("x", "dark", 6, True, o)), **with_open("car_red_y", lambda o: hatchback("y", "red", 8, is_open=o)),
+    **with_open("van_x", lambda o: van("x", is_open=o)), **with_open("van_y", lambda o: van("y", "green", 9, o)),
     "pine_a": lambda: pine(1, 4.4), "pine_b": lambda: pine(5, 3.5), "tree_a": lambda: bare_tree(3, 3.9), "tree_b": lambda: bare_tree(11, 3.3),
-    "street_lamp": street_lamp, "utility_pole": utility_pole, "dumpster": dumpster, "bench": bench, "swing_set": swing_set,
-    "crates": crates, "barrel": barrel, "woodpile": woodpile, "outhouse": outhouse, "road_block": road_block,
+    "street_lamp": street_lamp, "utility_pole": utility_pole, **with_open("dumpster", dumpster), "bench": bench, "swing_set": swing_set,
+    "crates": crates, "barrel": barrel, "woodpile": woodpile, **with_open("outhouse", outhouse), "road_block": road_block,
     "shelf_x": lambda: shelf("x"), "shelf_y": lambda: shelf("y"), "counter_x": lambda: counter("x"), "counter_y": lambda: counter("y"),
-    "fridge": fridge, "bed_x": lambda: bed("x"), "bed_y": lambda: bed("y"), "table": table,
-    "cabinet_x": lambda: cabinet("x"), "cabinet_y": lambda: cabinet("y"), "stove": stove, "ger_stove": ger_stove, "fireplace": fireplace, "fire_barrel": fire_barrel,
-    "kitchen_cabinet_x": lambda: kitchen_cabinet("x"), "wardrobe_x": lambda: wardrobe("x"), "wardrobe_y": lambda: wardrobe("y"),
-    "medical_cabinet_x": lambda: medical_cabinet("x"), "item_pile": item_pile,
+    **with_open("fridge", fridge), "bed_x": lambda: bed("x"), "bed_y": lambda: bed("y"), "table": table,
+    **with_open("cabinet_x", lambda o: cabinet("x", o)), **with_open("cabinet_y", lambda o: cabinet("y", o)), "stove": stove, "ger_stove": ger_stove, "fireplace": fireplace, "fire_barrel": fire_barrel,
+    **with_open("kitchen_cabinet_x", lambda o: kitchen_cabinet("x", o)), **with_open("wardrobe_x", lambda o: wardrobe("x", o)), **with_open("wardrobe_y", lambda o: wardrobe("y", o)),
+    **with_open("medical_cabinet_x", lambda o: medical_cabinet("x", o)), "item_pile": item_pile,
     "sign_shop": lambda: sign("n", "ДЭЛГҮҮР", 4, "red", "white"),
     "sign_bread": lambda: sign("w", "ХҮНС 24", 3, "ornament", "white"),
     "sign_block": lambda: sign("w", "14-р БАЙР", 3, "ornament", "white", 8, 0.42, 1.95),
@@ -803,13 +900,13 @@ def make(args):
         bb = im.getbbox()
         if bb is None:
             continue
-        im.crop(bb).save(Path(out) / f"{name}{suffix}.png", optimize=True)
+        im.crop(bb).save(Path(out) / PICTURES / f"{name}{suffix}.png", optimize=True)
         meta["origin" + suffix] = [ox - bb[0], oy - bb[1]]
     return name, meta
 
 
 def build_all(out: Path, only=None, pool=None):
-    out.mkdir(parents=True, exist_ok=True)
+    (out / PICTURES).mkdir(parents=True, exist_ok=True)
     path = out / "props.json"
     metas = json.loads(path.read_text()) if path.exists() and only else {}
     names = [n for n in CATALOGUE if not only or any(n.startswith(o) for o in only)]

@@ -72,11 +72,11 @@ var _debris_origin := Vector2.ZERO
 
 func run() -> bool:
 	var ok := true
-	var props := BakeUtil.read_json(BakeUtil.ART + "props/props.json")
+	var props := BakeUtil.get_props()
 	_debris_origin = BakeUtil.vec(props.debris_wood.origin)
 	for prop_name: String in props:
 		var info: Dictionary = props[prop_name]
-		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood"] or prop_name in PARTS:
+		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood"] or prop_name in PARTS or props.has(prop_name.trim_suffix("_open")) and prop_name.ends_with("_open"):
 			continue
 		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info, BakeUtil.vec(props.stairs_up.origin))
 		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
@@ -86,16 +86,17 @@ func run() -> bool:
 			ok = BakeUtil.save_scene(root, DIR + prop_name + "_far.tscn") and ok
 		root.free()
 	for axis: String in ["n", "w"]:
-		var boards := _sliced(_texture("door_%s_boards" % axis), BakeUtil.vec(props["door_%s_boards" % axis].origin),
+		var boards := _sliced(BakeUtil.prop_texture("door_%s_boards" % axis), BakeUtil.vec(props["door_%s_boards" % axis].origin),
 				0.5 if axis == "n" else -0.5, Vector2(0, 32) if axis == "n" else Vector2(-32, 0), 1.0)
 		boards.name = "Boards"
 		ok = BakeUtil.save_scene(boards, DIR + "door_boards_%s.tscn" % axis) and ok
 		boards.free()
-		var braces := _sliced(_texture("door_%s_braces" % axis), BakeUtil.vec(props["door_%s_braces" % axis].origin),
+		var braces := _sliced(BakeUtil.prop_texture("door_%s_braces" % axis), BakeUtil.vec(props["door_%s_braces" % axis].origin),
 				0.5 if axis == "n" else -0.5, Vector2(0, 32) if axis == "n" else Vector2(-32, 0), 1.0)
 		braces.name = "Braces"
 		ok = BakeUtil.save_scene(braces, DIR + "door_braces_%s.tscn" % axis) and ok
 		braces.free()
+	ok = BakeUtil.save(BakeUtil.prop_texture("item_pile"), DIR + "item_pile.tres") and ok
 	var letter := _letter_in_van()
 	ok = BakeUtil.save_scene(letter, DIR + "letter_in_van.tscn") and ok
 	letter.free()
@@ -114,10 +115,10 @@ func _solid(prop_name: String, info: Dictionary, props_origin := Vector2.ZERO) -
 	root.collision_layer = CollisionLayers.WORLD | (CollisionLayers.SIGHT if info.get("sight", false) else 0)
 	root.collision_mask = 0
 	if info.has("origin_shadow"):
-		var shadow := _sprite(_texture(prop_name + "_shadow"), BakeUtil.vec(info.origin_shadow))
+		var shadow := _sprite(BakeUtil.prop_texture(prop_name, "_shadow"), BakeUtil.vec(info.origin_shadow))
 		shadow.z_index = SHADOW_Z
 		BakeUtil.add(root, shadow, "Shadow")
-	var texture := _texture(prop_name)
+	var texture := BakeUtil.prop_texture(prop_name)
 	var origin := BakeUtil.vec(info.origin)
 	var visual: Node2D
 	if info.has("slice"):
@@ -127,6 +128,9 @@ func _solid(prop_name: String, info: Dictionary, props_origin := Vector2.ZERO) -
 	else:
 		visual = _sprite(texture, origin)
 	BakeUtil.add(root, visual, "Visual")
+	if BakeUtil.get_props().has(prop_name + "_open"):
+		root.open_picture = BakeUtil.prop_texture(prop_name + "_open")
+		root.open_origin = BakeUtil.vec(BakeUtil.get_props()[prop_name + "_open"].origin)
 	for outline in _outlines(info):
 		var shape := CollisionPolygon2D.new()
 		shape.polygon = outline
@@ -186,7 +190,7 @@ func _stairs(root: Node2D, info: Array, length: float, clear_origin: Vector2) ->
 	stairs.position = Iso.tile_to_screen(Vector2(0, length * 0.5 + 0.1) / Iso.TILE_SIDE_M)
 	_touchable(root, stairs, "Stairs", 0.5)
 	if stairs.is_blocked:
-		var clear := _sliced(_texture("stairs_up"), clear_origin, -0.5, Vector2(-0.5, 0.5) * length * PX_PER_AXIS_M, 0.0)
+		var clear := _sliced(BakeUtil.prop_texture("stairs_up"), clear_origin, -0.5, Vector2(-0.5, 0.5) * length * PX_PER_AXIS_M, 0.0)
 		clear.visible = false
 		BakeUtil.add(root, clear, "Clear")
 
@@ -270,7 +274,7 @@ func _breakable(root: Node2D, info: Array, origin: Vector2) -> void:
 		if info[i + 1] > 0:
 			breakable.yields[[&"firewood", &"wooden_plank", &"rag"][i]] = info[i + 1]
 	BakeUtil.add(root, breakable, "Breakable")
-	var debris := _sprite(_texture("debris_wood"), origin)
+	var debris := _sprite(BakeUtil.prop_texture("debris_wood"), origin)
 	debris.visible = false
 	debris.z_index = RUBBLE_Z
 	BakeUtil.add(root, debris, "Debris")
@@ -380,7 +384,7 @@ func _mounted(prop_name: String, info: Dictionary) -> Node2D:
 	var reach := 22.0 if prop_name.begins_with("canopy") else 9.0
 	if info.wall == "n":
 		reach += (int(info.get("tiles", 1)) - 1) * Iso.HALF_TILE.y
-	var visual := _sprite(_texture(prop_name), BakeUtil.vec(info.origin))
+	var visual := _sprite(BakeUtil.prop_texture(prop_name), BakeUtil.vec(info.origin))
 	visual.position.y = reach
 	visual.offset.y -= reach
 	root.base_offset = visual.offset
@@ -405,26 +409,26 @@ func _door(style: String, axis: String, props: Dictionary) -> Node2D:
 	var north := axis == "n"
 	var closed_name := "door_%s_%s_closed" % [style, axis]
 	var open_name := "door_%s_%s_open" % [style, axis]
-	var closed := _sliced(_texture(closed_name), BakeUtil.vec(props[closed_name].origin),
+	var closed := _sliced(BakeUtil.prop_texture(closed_name), BakeUtil.vec(props[closed_name].origin),
 			0.5 if north else -0.5, Vector2(0, 32) if north else Vector2(-32, 0), 0.0)
 	BakeUtil.add(root, closed, "Closed")
-	var open := _sliced(_texture(open_name), BakeUtil.vec(props[open_name].origin),
+	var open := _sliced(BakeUtil.prop_texture(open_name), BakeUtil.vec(props[open_name].origin),
 			-0.5 if north else 0.5, Vector2(5.6, 26.4) if north else Vector2(-47.2, -26.4), 5.6 if north else 26.4)
 	open.visible = false
 	BakeUtil.add(root, open, "Open")
 	# On its way it lies straight across the screen on one axis and points straight up on the other.
 	var half_name := "door_%s_%s_half" % [style, axis]
-	var half := _sliced(_texture(half_name), BakeUtil.vec(props[half_name].origin), 0.0,
+	var half := _sliced(BakeUtil.prop_texture(half_name), BakeUtil.vec(props[half_name].origin), 0.0,
 			Vector2(5.6, 34.0) if north else Vector2(-29.0, -24.0), 2.8 if north else 8.0)
 	half.visible = false
 	BakeUtil.add(root, half, "Half")
 	var damaged_name := "door_%s_%s_damaged" % [style, axis]
-	var damaged := _sliced(_texture(damaged_name), BakeUtil.vec(props[damaged_name].origin),
+	var damaged := _sliced(BakeUtil.prop_texture(damaged_name), BakeUtil.vec(props[damaged_name].origin),
 			0.5 if north else -0.5, Vector2(0, 32) if north else Vector2(-32, 0), 0.0)
 	damaged.visible = false
 	BakeUtil.add(root, damaged, "Damaged")
 	var broken_name := "door_%s_%s_broken" % [style, axis]
-	var broken := _sprite(_texture(broken_name), BakeUtil.vec(props[broken_name].origin))
+	var broken := _sprite(BakeUtil.prop_texture(broken_name), BakeUtil.vec(props[broken_name].origin))
 	broken.visible = false
 	broken.z_index = RUBBLE_Z
 	BakeUtil.add(root, broken, "Broken")
@@ -450,10 +454,6 @@ func _door(style: String, axis: String, props: Dictionary) -> Node2D:
 	area.polygon = Iso.ground_circle(0.45)
 	BakeUtil.add(interactable, area, "Shape")
 	return root
-
-
-func _texture(file: String) -> Texture2D:
-	return load(BakeUtil.ART + "props/" + file + ".png") as Texture2D
 
 
 func _sprite(texture: Texture2D, origin: Vector2) -> Sprite2D:

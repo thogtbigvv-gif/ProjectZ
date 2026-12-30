@@ -1,58 +1,74 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_u5eet"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/cabinet_x_shadow.png" id="2_uq5tg"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_s8jn5"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/cabinet_x.png" id="4_enqew"]
-[ext_resource type="Script" path="res://loot/loot_container.gd" id="5_fufum"]
-[ext_resource type="Resource" path="res://data/containers/chest.tres" id="6_x32dt"]
-[ext_resource type="Script" path="res://world/props/breakable.gd" id="7_w0cq8"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/debris_wood.png" id="8_6v5k3"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_7k0rx"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_qjd2f"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_u5eet"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_uq5tg"]
+[ext_resource type="Resource" path="res://data/containers/chest.tres" id="5_s8jn5"]
+[ext_resource type="Script" path="res://world/props/breakable.gd" id="6_enqew"]
 
-[node name="CabinetX" type="StaticBody2D" unique_id=1373499192]
+[sub_resource type="AtlasTexture" id="AtlasTexture_fufum"]
+atlas = ExtResource("2_qjd2f")
+region = Rect2(803, 934, 52, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x32dt"]
+atlas = ExtResource("2_qjd2f")
+region = Rect2(768, 1201, 54, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w0cq8"]
+atlas = ExtResource("2_qjd2f")
+region = Rect2(506, 1041, 38, 45)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6v5k3"]
+atlas = ExtResource("2_qjd2f")
+region = Rect2(253, 1254, 30, 20)
+
+[node name="CabinetX" type="StaticBody2D" unique_id=972494824]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_u5eet")
+script = ExtResource("1_7k0rx")
 cover_rect = Rect2(-19, -36, 38, 45)
+open_picture = SubResource("AtlasTexture_fufum")
+open_origin = Vector2(33, 36)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=2076453078]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1848490822]
 z_index = -10
-texture = ExtResource("2_uq5tg")
+texture = SubResource("AtlasTexture_x32dt")
 centered = false
 offset = Vector2(-18, -14)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1517809872]
+[node name="Visual" type="Node2D" parent="." unique_id=1533643993]
 y_sort_enabled = true
-script = ExtResource("3_s8jn5")
-texture = ExtResource("4_enqew")
+script = ExtResource("3_u5eet")
+texture = SubResource("AtlasTexture_w0cq8")
 origin = Vector2(19, 36)
 span = Vector2(-13.57644, 13.57644)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=473095585]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1219883571]
 polygon = PackedVector2Array(-7.919597, -9.6166525, 19.233305, 3.9597986, 7.919597, 9.6166525, -19.233305, -3.9597986)
 
-[node name="Container" type="Area2D" parent="." unique_id=1572437799]
+[node name="Container" type="Area2D" parent="." unique_id=1310845412]
 position = Vector2(-8.372145, 4.1860723)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("5_fufum")
-type = ExtResource("6_x32dt")
+script = ExtResource("4_uq5tg")
+type = ExtResource("5_s8jn5")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=826500023]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1313836537]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
 
-[node name="Breakable" type="Node" parent="." unique_id=1960578971]
-script = ExtResource("7_w0cq8")
+[node name="Breakable" type="Node" parent="." unique_id=1091675851]
+script = ExtResource("6_enqew")
 toughness = 90.0
 yields = Dictionary[StringName, int]({
 &"firewood": 2,
 &"wooden_plank": 1
 })
 
-[node name="Debris" type="Sprite2D" parent="." unique_id=1039773557]
+[node name="Debris" type="Sprite2D" parent="." unique_id=1710888652]
 visible = false
 z_index = -8
-texture = ExtResource("8_6v5k3")
+texture = SubResource("AtlasTexture_6v5k3")
 centered = false
 offset = Vector2(-12, -13)

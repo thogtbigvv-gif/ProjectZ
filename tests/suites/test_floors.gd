@@ -500,9 +500,51 @@ func test_hunters_take_the_stairs() -> void:
 	check(took > 3.0, "it takes a while: %.1f s" % took)
 	check(came.size() == 1 and came[0].entity_id == id, "the one who saw him")
 	if not came.is_empty():
-		check(came[0].state_id in Zombie.HUNTING and Iso.distance(came[0].global_position, storeys.get_landing(2, 1)) < 1.0, "at the head of the stairs, after him")
+		await _watch_on_stairs(came[0], storeys.get_landing(2, 1), false)
 	await _climb_to(1)
 	check(_find(&"zombies", String(id_of_other)) != null, "the other one never got through the door")
+
+
+## Seen on the stairs, then on its feet before them, after him.
+func _watch_on_stairs(zombie: Zombie, landing: Vector2, is_above: bool) -> void:
+	var rest_y := -54.0
+	check(zombie.state_id == &"stairs" and zombie.state_id in Zombie.HUNTING, "on the stairs: %s" % zombie.state_id)
+	check(zombie.animator.offset.y < rest_y - 15.0 if is_above else zombie.animator.offset.y > rest_y + 15.0, "higher up or further down: %.1f" % zombie.animator.offset.y)
+	check(is_above or (zombie.animator.material as ShaderMaterial).get_shader_parameter(&"cut_below") == 1.0, "the floor hides what is below it")
+	check(Iso.distance(SaveFile.unpack_point(zombie.save_state().position), landing) < 0.01, "a saved game has it before the stairs")
+	var usual := (load("res://entities/zombie/zombie.tscn") as PackedScene).instantiate() as Zombie
+	var took := await wait_for(func() -> bool: return zombie.state_id != &"stairs", 5.0)
+	check(took > 1.0 and took < 3.0, "it takes a moment: %.1f s" % took)
+	check(zombie.state_id in Zombie.HUNTING and Iso.distance(zombie.global_position, landing) < 0.7, "then before them, after him: %s, %.2f m" % [zombie.state_id, Iso.distance(zombie.global_position, landing)])
+	check(is_equal_approx(zombie.animator.offset.y, rest_y) and zombie.animator.material == (usual.get_node(^"Animator") as CanvasItem).material and (zombie.get_node(^"Shadow") as Node2D).position == Vector2.ZERO, "and looks like any other")
+	usual.free()
+
+
+## From above, and somebody who does not get to the end of the flight.
+func test_down_the_stairs() -> void:
+	await _start()
+	await _climb_to(3)
+	for blow: bool in [false, true]:
+		var hunter := main.spawn_zombie(storeys.get_landing(3, 2) + Iso.tile_to_screen(Vector2(0, 0.8)), ZombieConfig.find(&"walker"))
+		hunter.perception.set_lead(player.global_position)
+		hunter.change_state(&"chase")
+		var came := []
+		var note := func(zombie: Zombie) -> void: came.append(zombie)
+		storeys.traffic.arrived.connect(note)
+		await _climb_to(2)
+		_stand(storeys.get_point(2, Vector2(7.0, 3.6)))
+		await wait_for(func() -> bool: return not came.is_empty(), 12.0)
+		storeys.traffic.arrived.disconnect(note)
+		check(came.size() == 1, "it comes down after him")
+		if came.is_empty():
+			return
+		if not blow:
+			await _watch_on_stairs(came[0], storeys.get_landing(2, 3), true)
+		else:
+			(came[0] as Zombie).receive_shove(Vector2(0, 1), 300.0)
+			check(came[0].state_id == &"down" and Iso.distance(came[0].global_position, storeys.get_landing(2, 3)) < 0.4 and is_equal_approx(came[0].animator.offset.y, -54.0), "falls down the rest")
+		came[0].free()
+		await _climb_to(3)
 
 
 ## On the ground floor they have to walk to the stairs like everybody.

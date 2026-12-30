@@ -1,35 +1,42 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_hqw76"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/nail_board_shadow.png" id="2_afajv"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/nail_board.png" id="3_re26e"]
-[ext_resource type="Script" path="res://home/trap.gd" id="4_avbf6"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_og7iu"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_hqw76"]
+[ext_resource type="Script" path="res://home/trap.gd" id="3_afajv"]
 
-[node name="NailBoard" type="StaticBody2D" unique_id=2129235967]
+[sub_resource type="AtlasTexture" id="AtlasTexture_re26e"]
+atlas = ExtResource("2_hqw76")
+region = Rect2(492, 1254, 38, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_avbf6"]
+atlas = ExtResource("2_hqw76")
+region = Rect2(54, 1254, 36, 21)
+
+[node name="NailBoard" type="StaticBody2D" unique_id=1094269634]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_hqw76")
+script = ExtResource("1_og7iu")
 cover_rect = Rect2(-18, -12, 36, 21)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=754201955]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=408788415]
 z_index = -10
-texture = ExtResource("2_afajv")
+texture = SubResource("AtlasTexture_re26e")
 centered = false
 offset = Vector2(-18, -10)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1584491769]
-texture = ExtResource("3_re26e")
+[node name="Visual" type="Sprite2D" parent="." unique_id=1014105356]
+texture = SubResource("AtlasTexture_avbf6")
 centered = false
 offset = Vector2(-18, -12)
 
-[node name="Trap" type="Area2D" parent="." unique_id=466911923]
+[node name="Trap" type="Area2D" parent="." unique_id=1011211610]
 collision_layer = 0
 collision_mask = 132
 monitorable = false
-script = ExtResource("4_avbf6")
+script = ExtResource("3_afajv")
 damage = 24.0
 impact = 90.0
 uses = 6
 
-[node name="Shape" type="CollisionPolygon2D" parent="Trap" unique_id=1619025934]
+[node name="Shape" type="CollisionPolygon2D" parent="Trap" unique_id=1613902072]
 polygon = PackedVector2Array(-4.751757, -9.164104, 18.328209, 2.3758786, 4.751757, 9.164104, -18.328209, -2.3758786)

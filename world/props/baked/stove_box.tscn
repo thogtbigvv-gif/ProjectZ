@@ -1,22 +1,29 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_x8ucb"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/stove_box_shadow.png" id="2_jvsus"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/stove_box.png" id="3_px40v"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_57u22"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_x8ucb"]
 
-[node name="StoveBox" type="StaticBody2D" unique_id=192296344]
+[sub_resource type="AtlasTexture" id="AtlasTexture_jvsus"]
+atlas = ExtResource("2_x8ucb")
+region = Rect2(601, 1254, 41, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_px40v"]
+atlas = ExtResource("2_x8ucb")
+region = Rect2(840, 991, 17, 48)
+
+[node name="StoveBox" type="StaticBody2D" unique_id=2080460901]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_x8ucb")
+script = ExtResource("1_57u22")
 cover_rect = Rect2(-9, -44, 17, 48)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1470932748]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1031695522]
 z_index = -10
-texture = ExtResource("2_jvsus")
+texture = SubResource("AtlasTexture_jvsus")
 centered = false
 offset = Vector2(-7, -14)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=506412563]
-texture = ExtResource("3_px40v")
+[node name="Visual" type="Sprite2D" parent="." unique_id=322000634]
+texture = SubResource("AtlasTexture_px40v")
 centered = false
 offset = Vector2(-9, -44)

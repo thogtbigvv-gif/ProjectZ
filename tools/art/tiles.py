@@ -15,6 +15,7 @@ from PIL import Image
 import noise
 import palette as pal
 from render import TILE, Part, box, cut, moved, render, tile_part, union
+from sheet import PICTURES, PROPS_WIDTH
 
 TW, TH, PERIOD = 64, 32, 4
 I = pal.INDEX
@@ -234,7 +235,7 @@ def decal_atlas() -> tuple[Image.Image, list[str]]:
 WALL_H, STUB_H, FENCE_H, THICK = 2.60, 0.30, 1.55, 0.14
 DOOR_W, DOOR_H = 1.06, 2.05
 WCELL_W, WCELL_H, WBASE = 24, 104, 84     # half-tile cell; WBASE = row of the tile's top vertex
-WALLS_PER_BLOCK = 39                       # 39 rows of 104 px are just below 4096. See Building.wall_tile()
+WALLS_PER_BLOCK = 14                       # ten blocks of them fit beside the props, see sheet.py and Building.wall_tile()
 
 
 def _face(q):
@@ -659,11 +660,12 @@ def wall_set() -> dict:
 
 
 def wall_atlas() -> tuple[Image.Image, dict]:
-    """Rows of four half walls, in as many columns as it takes to stay below what every phone can show."""
+    """Rows of four half walls, in blocks side by side."""
     sets = wall_set()
     blocks = -(-len(sets) // WALLS_PER_BLOCK)
+    assert blocks <= 10, "no room left beside the props"
     img = Image.new("RGBA", (WCELL_W * 4 * blocks, WCELL_H * WALLS_PER_BLOCK))
-    meta = {"cell": [WCELL_W, WCELL_H], "base": WBASE, "columns": ["n_left", "n_right", "w_left", "w_right"], "per_block": WALLS_PER_BLOCK, "rows": {}}
+    meta = {"cell": [WCELL_W, WCELL_H], "base": WBASE, "columns": ["n_left", "n_right", "w_left", "w_right"], "per_block": WALLS_PER_BLOCK, "at": [PROPS_WIDTH, 0], "rows": {}}
     for row, (name, d) in enumerate(sets.items()):
         x, y = WCELL_W * 4 * (row // WALLS_PER_BLOCK), WCELL_H * (row % WALLS_PER_BLOCK)
         for i, axis in enumerate(("n", "w")):
@@ -683,7 +685,8 @@ def build_all(out: Path):
     decals, names = decal_atlas()
     decals.save(out / "decals.png", optimize=True)
     walls, meta = wall_atlas()
-    walls.save(out / "walls.png", optimize=True)
+    (out / PICTURES).mkdir(exist_ok=True)
+    walls.save(out / PICTURES / "walls.png", optimize=True)
     meta_all = {"ground_rows": list(GROUND), "period": PERIOD, "decals": names, "walls": meta}
     (out / "tiles.json").write_text(json.dumps(meta_all, indent=2) + "\n")
     print("tiles")

@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import noise
 import palette as pal
-from render import Part, tile_part
+from render import Part, box, cut, moved, tile_part, union
 from tiles import _wall_basis
 
 I = pal.INDEX
@@ -105,3 +105,57 @@ def solid(parts, size, height, axis=None, sight=False):
     if axis:
         spec["slice"] = axis
     return spec
+
+
+# --- things that have been opened -----------------------------------------------------------------
+# `holes` are openings in the front (+y) of a case: [(x0, x1, z0, z1), ...] in metres.
+
+def hollow(sdf, dep, holes):
+    return cut(sdf, union(*[moved(box((x1 - x0, dep, z1 - z0)), ((x0 + x1) / 2, 0.05, (z0 + z1) / 2)) for x0, x1, z0, z1 in holes]))
+
+
+def inside(m, dep, holes, lining="wood", dark=-1.9):
+    """The material of a case, and that of what one sees through the holes in it: the deeper, the darker."""
+    def f(q, n):
+        r, b = m(q, n)
+        for x0, x1, z0, z1 in holes:
+            k = (np.abs(q[:, 1]) < dep / 2 - 0.015) & (q[:, 0] > x0 - 0.01) & (q[:, 0] < x1 + 0.01) & (q[:, 2] > z0 - 0.01) & (q[:, 2] < z1 + 0.01)
+            r[k], b[k] = I[lining], dark + 1.2 * (q[k, 1] / dep) + (n3(q, 5, 11)[k] - 0.5) * 0.5
+        return r, b
+    return f
+
+
+def leaf(axis, dep, hinge, width, z0, z1, thick=0.035, angle=None):
+    """A door swung open. It hangs at x = `hinge` and reached to the right if `width` is positive, else to
+    the left. The one next to the viewer folds back further, or it would hide what is behind it."""
+    is_near = (width < 0) == (axis == "x")
+    a = np.radians(angle if angle is not None else 150 if is_near else 104)
+    along = np.array([np.cos(a) * np.sign(width), np.sin(a)])
+    w = abs(width)
+    flat = box((w, thick, z1 - z0), 0.004)
+
+    def f(q):
+        x, y = q[:, 0] - hinge, q[:, 1] - dep / 2
+        return flat(np.stack([x * along[0] + y * along[1] - w / 2, -x * along[1] + y * along[0], q[:, 2] - (z0 + z1) / 2], -1))
+    return f
+
+
+def drawer(dep, x0, x1, z0, z1, out):
+    """Pulled out by `out`, and open at the top."""
+    y = dep / 2 + out / 2
+    case = moved(box((x1 - x0, out + 0.02, z1 - z0)), ((x0 + x1) / 2, y, (z0 + z1) / 2))
+    return cut(case, moved(box((x1 - x0 - 0.05, out - 0.02, z1 - z0)), ((x0 + x1) / 2, y - 0.01, (z0 + z1) / 2 + 0.03)))
+
+
+def drawn(m, dep, out):
+    """The material of a drawer: its front is that of the case it belongs to, its inside lies in shadow."""
+    def f(q, n):
+        r, b = m(q, n)
+        b[(q[:, 1] < dep / 2 + out - 0.012) & (n[:, 2] > -0.5)] = -0.5
+        return r, b
+    return f
+
+
+def with_open(name, make):
+    """Catalogue entries of a thing and of the same thing opened: `make(is_open)`. It keeps its shadow."""
+    return {name: lambda: make(False), name + "_open": lambda: make(True) | {"no_shadow": True}}

@@ -1,46 +1,59 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_sfedo"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/car_white_y_shadow.png" id="2_cqydy"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_fn2i3"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/car_white_y.png" id="4_bo8ud"]
-[ext_resource type="Script" path="res://loot/loot_container.gd" id="5_tevwe"]
-[ext_resource type="Resource" path="res://data/containers/car.tres" id="6_ddcs3"]
-[ext_resource type="Script" path="res://world/props/car_alarm.gd" id="7_u6ojj"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_6ii76"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_sfedo"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_cqydy"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_fn2i3"]
+[ext_resource type="Resource" path="res://data/containers/car.tres" id="5_bo8ud"]
+[ext_resource type="Script" path="res://world/props/car_alarm.gd" id="6_tevwe"]
 
-[node name="CarWhiteY" type="StaticBody2D" unique_id=1063710384]
+[sub_resource type="AtlasTexture" id="AtlasTexture_ddcs3"]
+atlas = ExtResource("2_sfedo")
+region = Rect2(127, 555, 126, 89)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u6ojj"]
+atlas = ExtResource("2_sfedo")
+region = Rect2(298, 805, 139, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d83cb"]
+atlas = ExtResource("2_sfedo")
+region = Rect2(0, 555, 126, 89)
+
+[node name="CarWhiteY" type="StaticBody2D" unique_id=2043579360]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_sfedo")
+script = ExtResource("1_6ii76")
 cover_rect = Rect2(-63, -65, 126, 89)
+open_picture = SubResource("AtlasTexture_ddcs3")
+open_origin = Vector2(63, 65)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=343231238]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1587036707]
 z_index = -10
-texture = ExtResource("2_cqydy")
+texture = SubResource("AtlasTexture_u6ojj")
 centered = false
 offset = Vector2(-55, -36)
 
-[node name="Visual" type="Node2D" parent="." unique_id=2077625084]
+[node name="Visual" type="Node2D" parent="." unique_id=1884030652]
 y_sort_enabled = true
-script = ExtResource("3_fn2i3")
-texture = ExtResource("4_bo8ud")
+script = ExtResource("3_cqydy")
+texture = SubResource("AtlasTexture_d83cb")
 origin = Vector2(63, 65)
 slope = -0.5
 span = Vector2(-45.820484, 45.820484)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1552771579]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1527076333]
 polygon = PackedVector2Array(26.813492, -32.413776, 64.82755, -13.406746, -26.813492, 32.413776, -64.82755, 13.406746)
 
-[node name="Container" type="Area2D" parent="." unique_id=469150668]
+[node name="Container" type="Area2D" parent="." unique_id=1758182201]
 position = Vector2(21.72232, 10.86116)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("5_tevwe")
-type = ExtResource("6_ddcs3")
+script = ExtResource("4_fn2i3")
+type = ExtResource("5_bo8ud")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1780514030]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=310883031]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
 
-[node name="Alarm" type="Node2D" parent="." unique_id=848695278]
-script = ExtResource("7_u6ojj")
+[node name="Alarm" type="Node2D" parent="." unique_id=951347655]
+script = ExtResource("6_tevwe")

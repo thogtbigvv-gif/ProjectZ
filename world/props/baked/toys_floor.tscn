@@ -1,37 +1,44 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_vbji2"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/toys_floor_shadow.png" id="2_edf2y"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/toys_floor.png" id="3_h64wv"]
-[ext_resource type="Script" path="res://narrative/memento.gd" id="4_s2u3s"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_h132g"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_vbji2"]
+[ext_resource type="Script" path="res://narrative/memento.gd" id="3_edf2y"]
 
-[node name="ToysFloor" type="StaticBody2D" unique_id=113779134]
+[sub_resource type="AtlasTexture" id="AtlasTexture_h64wv"]
+atlas = ExtResource("2_vbji2")
+region = Rect2(268, 1276, 24, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s2u3s"]
+atlas = ExtResource("2_vbji2")
+region = Rect2(30, 1276, 23, 15)
+
+[node name="ToysFloor" type="StaticBody2D" unique_id=148536037]
 y_sort_enabled = true
 collision_mask = 0
-script = ExtResource("1_vbji2")
+script = ExtResource("1_h132g")
 cover_rect = Rect2(-11, -9, 23, 15)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1499744460]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=87606015]
 z_index = -10
-texture = ExtResource("2_edf2y")
+texture = SubResource("AtlasTexture_h64wv")
 centered = false
 offset = Vector2(-10, -5)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=70393285]
-texture = ExtResource("3_h64wv")
+[node name="Visual" type="Sprite2D" parent="." unique_id=1180335881]
+texture = SubResource("AtlasTexture_s2u3s")
 centered = false
 offset = Vector2(-11, -9)
 
-[node name="Memento" type="Area2D" parent="." unique_id=1836930341]
+[node name="Memento" type="Area2D" parent="." unique_id=2064944859]
 position = Vector2(-10.182338, 5.091169)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("4_s2u3s")
+script = ExtResource("3_edf2y")
 id = &"others_toys"
 name_key = "MEMENTO_OTHERS_TOYS"
 prompt_key = "ACTION_LOOK_AT"
 gesture = &"look"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=1592906560]
+[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=377201417]
 polygon = PackedVector2Array(12.8, 0, 11.085125, 3.2, 6.3999996, 5.542563, -5.595058e-07, 6.4, -6.400001, 5.5425625, -11.085125, 3.2000005, -12.8, -5.595058e-07, -11.085125, -3.1999998, -6.399999, -5.542563, 1.5263848e-07, -6.4, 6.399999, -5.542563, 11.085124, -3.2000012)

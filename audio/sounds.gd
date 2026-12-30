@@ -105,6 +105,13 @@ func play(id: StringName, at: Vector2, source: Node = null, noise_m := -1.0, gai
 	played.emit(event, at)
 
 
+## Breaks off what is still sounding of a kind, e.g. a tune when somebody is frightened.
+func hush(id: StringName) -> void:
+	for voice in _voices:
+		if voice.playing and voice.event.id == id:
+			voice.stop()
+
+
 ## Something far away, outside the map: it has a direction but no place, and nobody but
 ## the player hears it.
 func play_around(id: StringName, bearing: float, distance_m: float) -> void:

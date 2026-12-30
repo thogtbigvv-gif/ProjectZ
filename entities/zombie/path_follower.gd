@@ -86,6 +86,27 @@ func advance(speed: float, delta: float) -> Vector2:
 	return Iso.direction(position, points[_index])
 
 
+## Metres still to go, or 0 while the way is not known.
+func get_length() -> float:
+	if not is_active or _is_queued or _index >= points.size():
+		return 0.0
+	var length := Iso.distance(_body.global_position, points[_index])
+	for i in range(_index + 1, points.size()):
+		length += Iso.distance(points[i - 1], points[i])
+	return length
+
+
+## The same for a way nobody is on. INF if there is none. Answered at once: not for every frame.
+static func measure(body: Node2D, from: Vector2, to: Vector2) -> float:
+	var way := NavigationServer2D.map_get_path(body.get_world_2d().navigation_map, from, to, true)
+	if way.is_empty() or Iso.distance(way[-1], to) > WAYPOINT_REACHED_M:
+		return INF
+	var length := 0.0
+	for i in range(1, way.size()):
+		length += Iso.distance(way[i - 1], way[i])
+	return length
+
+
 ## Closest place somebody can stand to `point`, or `point` itself while the map is
 ## still being built: an empty map answers every query with the world origin.
 static func nearest_walkable(body: Node2D, point: Vector2) -> Vector2:

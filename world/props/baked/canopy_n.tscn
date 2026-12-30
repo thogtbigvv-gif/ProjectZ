@@ -1,15 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_vnq46"]
-[ext_resource type="Texture2D" path="res://assets/prototype/props/canopy_n.png" id="2_g6c1a"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_g6c1a"]
 
-[node name="CanopyN" type="Node2D" unique_id=620643137]
+[sub_resource type="AtlasTexture" id="AtlasTexture_7vbox"]
+atlas = ExtResource("2_g6c1a")
+region = Rect2(228, 360, 70, 98)
+
+[node name="CanopyN" type="Node2D" unique_id=1898311270]
 y_sort_enabled = true
 script = ExtResource("1_vnq46")
 base_offset = Vector2(-32, -90)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=611456149]
+[node name="Visual" type="Sprite2D" parent="." unique_id=548134603]
 position = Vector2(0, 22)
-texture = ExtResource("2_g6c1a")
+texture = SubResource("AtlasTexture_7vbox")
 centered = false
 offset = Vector2(-32, -90)

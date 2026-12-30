@@ -16,8 +16,8 @@ const REMEMBERED := 0.5
 var seen: Array[int] = []
 
 var _open: Array[int] = []
-## Tiles of every room, by its number in the RoomClimate.
-var _cells: Array[Array] = []
+## What lies over every room, by its number in the RoomClimate: four points for each tile.
+var _shapes: Array[PackedVector2Array] = []
 var _alphas := PackedFloat32Array()
 ## Things that stand or hang in a room, by its number.
 var _things: Array[Array] = []
@@ -28,13 +28,16 @@ var _check_left := 0.0
 
 
 func _ready() -> void:
+	var cells: Array[Array] = []
 	for room in _climate.rooms.size():
-		_cells.append([])
+		cells.append([])
 		_things.append([])
 		_alphas.append(UNKNOWN)
 	for y in _building.footprint.y:
 		for x in _building.footprint.x:
-			_cells[_room_at(Vector2(x + 0.5, y + 0.5))].append(Vector2i(x, y))
+			cells[_room_at(Vector2(x + 0.5, y + 0.5))].append(Vector2i(x, y))
+	for room in cells:
+		_shapes.append(_get_shape(room))
 	for path: NodePath in [^"Furniture", ^"Hangings"]:
 		var group := _building.get_node_or_null(path)
 		for thing: Node2D in group.get_children() if group != null else [] as Array[Node]:
@@ -94,24 +97,44 @@ func is_seen(point: Vector2) -> bool:
 	return _climate.get_room(point) in seen
 
 
+## All rooms in one go: a polygon for every tile would be a draw call for every tile.
 func _draw() -> void:
-	for room in _cells.size():
+	var points := PackedVector2Array()
+	var colours := PackedColorArray()
+	for room in _shapes.size():
 		if _alphas[room] <= 0.0:
 			continue
 		var colour := Color(DARK, _alphas[room])
-		for cell: Vector2i in _cells[room]:
-			var corner := Vector2(cell)
-			_quad(corner, corner + Vector2(1, 0), corner + Vector2(1, 1), corner + Vector2(0, 1), 0.0, colour)
-			if cell.y == 0:
-				_quad(corner, corner + Vector2(1, 0), corner + Vector2(1, 0), corner, Iso.STOREY_PX, colour)
-			if cell.x == 0:
-				_quad(corner, corner + Vector2(0, 1), corner + Vector2(0, 1), corner, Iso.STOREY_PX, colour)
+		points.append_array(_shapes[room])
+		for i in _shapes[room].size():
+			colours.append(colour)
+	if points.is_empty():
+		return
+	var order := PackedInt32Array()
+	@warning_ignore("integer_division")
+	for quad in points.size() / 4:
+		for corner: int in [0, 1, 2, 0, 2, 3]:
+			order.append(quad * 4 + corner)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), order, points, colours)
+
+
+## Four points for each tile of floor or wall there is in a room.
+func _get_shape(cells: Array) -> PackedVector2Array:
+	var shape := PackedVector2Array()
+	for cell: Vector2i in cells:
+		var corner := Vector2(cell)
+		shape.append_array(_quad(corner, corner + Vector2(1, 0), corner + Vector2(1, 1), corner + Vector2(0, 1), 0.0))
+		if cell.y == 0:
+			shape.append_array(_quad(corner, corner + Vector2(1, 0), corner + Vector2(1, 0), corner, Iso.STOREY_PX))
+		if cell.x == 0:
+			shape.append_array(_quad(corner, corner + Vector2(0, 1), corner + Vector2(0, 1), corner, Iso.STOREY_PX))
+	return shape
 
 
 ## Corners in tiles. The first two are drawn `up` pixels higher.
-func _quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, up: float, colour: Color) -> void:
+func _quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, up: float) -> PackedVector2Array:
 	var lift := Vector2(0, up)
-	draw_colored_polygon(PackedVector2Array([Iso.tile_to_screen(a) - lift, Iso.tile_to_screen(b) - lift, Iso.tile_to_screen(c), Iso.tile_to_screen(d)]), colour)
+	return PackedVector2Array([Iso.tile_to_screen(a) - lift, Iso.tile_to_screen(b) - lift, Iso.tile_to_screen(c), Iso.tile_to_screen(d)])
 
 
 func _get_wanted(room: int) -> float:

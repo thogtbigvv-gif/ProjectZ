@@ -43,7 +43,7 @@ func is_possible(stores: Stores) -> bool:
 func begin(player: Player, verb_key: String) -> bool:
 	if not is_possible(Stores.around(player)):
 		return false
-	return player.begin_task("%s: %s" % [tr(verb_key), get_short_title()], seconds, func() -> void:
+	return player.begin_task("%s: %s" % [tr(verb_key), get_short_title()], seconds * SisterCompany.get_work_factor(player), func() -> void:
 		var stores := Stores.around(player)
 		if stores.can_pay(costs):
 			stores.pay(costs)

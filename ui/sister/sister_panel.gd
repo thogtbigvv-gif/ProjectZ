@@ -2,7 +2,12 @@ class_name SisterPanel
 extends ListPanel
 ## Nomin: how she is, and what her brother can do for her. See SisterCare for what it does.
 
-enum Page { MAIN, GIVE, ASK }
+## He wants to play with her.
+signal race_wanted(sister: Sister)
+
+enum Page { MAIN, GIVE, TOGETHER, ASK }
+
+const PICTURES := "res://assets/prototype/ui/together/%s.png"
 
 const BARS: Array[Array] = [["satiety", "HER_NEED_FOOD", &"hungry"], ["warmth", "HER_NEED_WARMTH", &"cold"], ["energy", "HER_NEED_SLEEP", &"tired"],
 	["joy", "HER_NEED_JOY", &"sad"], ["calm", "HER_NEED_CALM", &"afraid"], ["health", "HER_NEED_HEALTH", &"weak"]]
@@ -12,6 +17,7 @@ var _care: SisterCare
 var _bars: Array[StatBar] = []
 var _labels: Array[Label] = []
 var _grid: GridContainer
+var _face: SisterFace
 
 
 func _ready() -> void:
@@ -32,8 +38,15 @@ func _ready() -> void:
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_grid.add_child(bar)
 		_bars.append(bar)
-	_side.add_child(_grid)
-	_side.move_child(_grid, 0)
+	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_theme_constant_override(&"separation", 8)
+	_face = SisterFace.new()
+	top.add_child(_face)
+	top.add_child(_grid)
+	_side.add_child(top)
+	_side.move_child(top, 0)
 	_head.went_back.connect(func() -> void:
 		_turn_to(Page.MAIN)
 		_refresh())
@@ -53,12 +66,13 @@ func open(sister: Sister) -> void:
 
 func set_touch(enabled: bool) -> void:
 	for bar in _bars:
-		bar.custom_minimum_size = Vector2(150, 7) if enabled else Vector2(96, 5)
+		bar.custom_minimum_size = Vector2(90, 7) if enabled else Vector2(60, 5)
+	_face.set_size_factor(2 if enabled else 1)
 	super(enabled)
 
 
 func _get_title() -> String:
-	return tr({Page.MAIN: "HER_NAME", Page.GIVE: "HER_GIVE", Page.ASK: "HER_ASK"}[_page])
+	return tr({Page.MAIN: "HER_NAME", Page.GIVE: "HER_GIVE", Page.TOGETHER: "HER_WITH", Page.ASK: "HER_ASK"}[_page])
 
 
 func _get_summary() -> Array[Condition.Line]:
@@ -72,6 +86,7 @@ func _refresh() -> void:
 	var sister := _thing as Sister if is_instance_valid(_thing) else null
 	if sister == null:
 		return
+	_face.expression = SisterReport.get_expression(sister)
 	for i in BARS.size():
 		_bars[i].level = sister.needs.get_level(BARS[i][2])
 		_labels[i].modulate = UiStyle.DIM if _bars[i].level == Condition.Level.FINE else UiStyle.color_of(_bars[i].level)
@@ -86,8 +101,14 @@ func _get_entries() -> Array[Entry]:
 	match _page:
 		Page.GIVE:
 			return _get_presents()
+		Page.TOGETHER:
+			return _with_pictures(_get_pastimes())
 		Page.ASK:
-			return _get_requests()
+			return _with_pictures(_get_requests())
+	return _with_pictures(_get_main())
+
+
+func _get_main() -> Array[Entry]:
 	var sister := _thing as Sister
 	var result: Array[Entry] = []
 	if sister.needs.is_asleep:
@@ -106,14 +127,47 @@ func _get_entries() -> Array[Entry]:
 		_care.comfort()
 		close()))
 	result.append(Entry.new("give", tr("HER_GIVE"), _turn_to.bind(Page.GIVE)))
+	result.append(Entry.new("together", tr("HER_WITH"), _turn_to.bind(Page.TOGETHER)))
+	result.append(Entry.new("ask", tr("HER_ASK"), _turn_to.bind(Page.ASK)))
+	return result
+
+
+func _get_pastimes() -> Array[Entry]:
+	var sister := _thing as Sister
+	var result: Array[Entry] = []
+	result.append(Entry.new("sit", tr("HER_DO_TOGETHER"), func() -> void:
+		_care.sit_together()
+		close()))
 	result.append(Entry.new("story", tr("HER_DO_STORY"), func() -> void:
 		close()
 		_care.read_story()))
-	result.append(Entry.new("together", tr("HER_DO_TOGETHER"), func() -> void:
-		_care.sit_together()
-		close()))
-	result.append(Entry.new("ask", tr("HER_ASK"), _turn_to.bind(Page.ASK)))
+	result.append(_needs_thing(Entry.new("draw", tr("HER_DO_DRAW_WITH"), func() -> void:
+		_care.draw_together()
+		close()), &"crayons", "HER_ABOUT_DRAW", "HER_NO_CRAYONS"))
+	result.append(_needs_thing(Entry.new("race", tr("HER_DO_RACE"), func() -> void:
+		close()
+		race_wanted.emit(sister)), &"shagai", "HER_ABOUT_RACE", "HER_NO_SHAGAI"))
 	return result
+
+
+## Without `thing` it stays in the list and says what is missing.
+func _needs_thing(entry: Entry, thing: StringName, about: String, refusal: String) -> Entry:
+	if not _care.has_thing(thing):
+		entry.is_dim = true
+		entry.note = tr(refusal)
+		entry.refusal = entry.note
+		entry.action = entry.text
+		entry.lines = [Condition.Line.new(tr(about))]
+	return entry
+
+
+## The picture is named after the entry.
+func _with_pictures(entries: Array[Entry]) -> Array[Entry]:
+	for entry in entries:
+		var path := PICTURES % entry.id.trim_prefix("ask_")
+		if ResourceLoader.exists(path):
+			entry.icon = load(path)
+	return entries
 
 
 func _get_presents() -> Array[Entry]:

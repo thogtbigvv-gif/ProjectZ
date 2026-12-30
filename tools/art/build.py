@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Regenerate every prototype asset: python3 tools/art/build.py [part ...]
 
-Parts: characters props items tiles ui. Without any, all of them.
+Parts: characters props items tiles ui sheet. Without any, all of them. "sheet" only puts the pictures
+of props and walls together again, for those who have drawn one of them by hand.
 
 Needs only numpy and Pillow. Output goes to assets/prototype/, which holds nothing
 but generated files. After running it, let Godot re-import, then rebuild the baked
@@ -15,14 +16,18 @@ import characters
 import footprints
 import items
 import props
+import sheet
 import tiles
+import portraits
+import together
 import ui
+import works
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/prototype"
 
 if __name__ == "__main__":
-    parts = set(sys.argv[1:]) or {"characters", "props", "items", "tiles", "ui"}
+    parts = set(sys.argv[1:]) or {"characters", "props", "items", "tiles", "ui", "sheet"}
     with Pool() as pool:
         if "characters" in parts:
             characters.build_all(OUT / "characters", pool=pool)
@@ -34,4 +39,9 @@ if __name__ == "__main__":
         tiles.build_all(OUT / "tiles")
         footprints.sheet().save(OUT / "fx/footprints.png", optimize=True)
     if "ui" in parts:
+        works.build_all(OUT / "ui/works")
+        together.build_all(OUT / "ui/together")
+        portraits.build(OUT / "ui")
         ui.build_all(OUT / "ui", ROOT / "assets/icon", OUT / "fx")
+    if parts & {"props", "tiles", "sheet"}:
+        sheet.build(OUT)
