@@ -62,7 +62,7 @@ NOTICE_LIMPING,You are badly wounded and slow,Хүнд шархадсан тул
 ITEM_WORN,Worn: its blows are %d%% weaker.,Элэгдсэн: цохилт нь %d%%-иар сул.
 NOTICE_WORN,%s is about to break,%s хугарах дөхлөө
 NOTICE_BROKE,%s broke,%s хугарлаа
-GAME_TITLE,LAST DAWN,СҮҮЛЧИЙН ҮҮР
+GAME_TAGLINE,WINTER SURVIVAL,СҮҮЛЧИЙН ҮҮР
 MENU_CONTINUE,Continue,Үргэлжлүүлэх
 MENU_SAVE,Save,Хадгалах
 MENU_SAVED,Saved,Хадгалсан

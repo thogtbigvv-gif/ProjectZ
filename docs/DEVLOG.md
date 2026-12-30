@@ -1,5 +1,35 @@
 # Development log
 
+## 2026-12-30 · The logo
+
+Version 0.7.7. The game got its logo. It replaces the written title on the title screen, the empty ground while the game loads, and the drawn icon of the app. Nothing in the game itself has changed.
+
+### Decisions
+
+- **The picture that was given stays as it is,** in `tools/art/brand/`, and a script cuts everything out of it. When there is a better one, only the script runs again.
+- **The logo for the title, the emblem for the icons.** Letters cannot be read at the size of an icon.
+- **The line below the name is written by the game,** because it is the only place where the name can be in Mongolian. In the loading picture it is part of the logo: the engine shows that before the game knows the language.
+- **Smooth, among hard pixels.** Reduced to the pixels of the game, neither the cracks in the letters nor the Soyombo could be recognized.
+- **Pause and death keep their written titles.** They say what has happened, and there is no room for both.
+
+### Files
+
+| Part | Files |
+| --- | --- |
+| Cutting out | `tools/art/logo.py`, `tools/art/brand/sheet.jpg` (new); `tools/art/ui.py` no longer draws an icon, `tools/art/build.py logo` |
+| Title screen | `ui/menu/game_menu.tscn`, `ui/menu/game_menu.gd`, `locale/ui.csv` (`GAME_TAGLINE` instead of `GAME_TITLE`) |
+| Loading and icons | `project.godot`, `export_presets.cfg`, `assets/logo/`, `assets/icon/` |
+| Tests | `test_save.gd`: all of the logo is seen, not stretched and covered by no button, in both languages, with mouse and touch, on four screens |
+
+### Testing
+
+All 42 suites pass on Godot 4.8 (101,278 checks) and on Godot 4.7.2 (101,281). Two hundred zombies take 2.9 to 3.8 ms per frame on 4.8, and 3.2 to 4.3 on 4.7.2.
+
+- On the first run, the title screen was 14 px too high for a phone with a notch and a bar for gestures. The logo gives way there now.
+- After that it was too small when the menu opened for the first time: how many lines a text takes is known only after it has been laid out. The size is now set again when that changes.
+- In the exported game, the loading picture was seen on 1280x720 and 1600x720, the icons were taken out of the APK and out of the .exe and looked at, and a game saved with 0.7.6 went on in 0.7.7.
+- Not tested: a real phone. How large the icon stands on the home screen is up to the phone.
+
 ## 2026-12-30 · Loot that lasts
 
 Version 0.7.6. The task was to find out why nearly everything is looted before day 3 and why there are still not enough resources, and to change only what causes it. Diagnosis, numbers, changes and what was left alone are in the [audit](LOOT_AUDIT_076.md).

@@ -21,9 +21,11 @@ const RULE_PC := 120.0
 ## Behind the menu: how much of the world is left.
 const SHADES: Dictionary[Mode, Color] = {
 	Mode.START: Color("0d0e1440"), Mode.PAUSED: Color("0d0e14b8"), Mode.DEAD: Color("1a0c0ec4")}
-const TITLES: Dictionary[Mode, String] = {Mode.START: "GAME_TITLE", Mode.PAUSED: "PAUSED_TITLE", Mode.DEAD: "DEATH_TITLE"}
-## Sizes at which the font has whole pixels.
-const TITLE_SIZES: Array[int] = [64, 56, 48, 40, 32]
+## At the start the name stands in the logo, and only what is below it is written.
+const TITLES: Dictionary[Mode, String] = {Mode.START: "GAME_TAGLINE", Mode.PAUSED: "PAUSED_TITLE", Mode.DEAD: "DEATH_TITLE"}
+const TITLE_SIZE := 32
+const TAGLINE_PC := 8
+const TAGLINE_TOUCH := 16
 ## Whoever dies is still hammering on the attack button. Nothing can be chosen for so long.
 const GRACE_SECONDS := 1.0
 ## So many things on his mind are named at most.
@@ -60,6 +62,7 @@ var _sure_left := 0.0
 @onready var _page: Control = %Page
 @onready var _card: Control = %Card
 @onready var _column: Control = %Column
+@onready var _logo: TextureRect = %Logo
 @onready var _title: Label = %Title
 @onready var _subtitle: Label = %Subtitle
 @onready var _hint: Label = %Hint
@@ -116,6 +119,7 @@ func _ready() -> void:
 	UiStyle.add_sounds(self)
 	set_touch(false)
 	get_viewport().size_changed.connect(_fit)
+	_column.minimum_size_changed.connect(_fit_logo)
 	_fit()
 
 
@@ -134,7 +138,9 @@ func open(mode: Mode, describe: Callable) -> void:
 	_version.visible = mode == Mode.START
 	_ornament.visible = mode != Mode.PAUSED or not _touch       # six buttons need the height
 	_ornament.color = DAWN if mode == Mode.START else Ornament.QUIET
-	_title.modulate = UiStyle.DANGER if mode == Mode.DEAD else Color.WHITE
+	_logo.visible = mode == Mode.START
+	_title.modulate = UiStyle.DANGER if mode == Mode.DEAD else UiStyle.DIM if mode == Mode.START else Color.WHITE
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if mode == Mode.START else HORIZONTAL_ALIGNMENT_LEFT
 	_continue.visible = mode != Mode.DEAD
 	_save.visible = mode == Mode.PAUSED
 	_save.text = "MENU_SAVE"
@@ -340,19 +346,24 @@ func _fit() -> void:
 	_side.size = Vector2(width, get_viewport().get_visible_rect().size.y)
 	var left := _safe.size.x - column - 6.0 * (%Margin as Control).get_theme_constant(&"margin_left")
 	_card.custom_minimum_size.x = minf(left, CARD_TOUCH if _touch else CARD_PC)
+	_fit_logo()
 
 
-## The name of the game stands in letters as large as the column allows, one word to a line.
+## The logo is as wide as the buttons, or as large as the height allows: a phone with a notch and a
+## bar for gestures has less of it. Again whenever the rest of the column needs another height, which
+## is known only after it has been laid out once.
+func _fit_logo() -> void:
+	if not _logo.visible:
+		return
+	var rest := _column.get_combined_minimum_size().y - _logo.custom_minimum_size.y
+	var whole := roundf(_column.custom_minimum_size.x * _logo.texture.get_height() / _logo.texture.get_width())
+	_logo.custom_minimum_size.y = clampf(floorf(_safe.size.y - rest), 0.0, whole)
+
+
 ## Returns how wide the title is.
 func _fit_title() -> float:
-	var lines := tr(TITLES[_mode]).split(" ") if _mode == Mode.START else PackedStringArray([tr(TITLES[_mode])])
-	_title.text = "\n".join(lines)
-	var longest := 0.0
-	for size: int in TITLE_SIZES if _mode == Mode.START else [TITLE_SIZES[-1]]:
-		_title.add_theme_font_size_override(&"font_size", size)
-		longest = 0.0
-		for line in lines:
-			longest = maxf(longest, _title.get_theme_font(&"font").get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
-		if longest <= _column.custom_minimum_size.x:
-			break
-	return longest
+	var tagline := TAGLINE_TOUCH if _touch else TAGLINE_PC
+	var font_size := tagline if _mode == Mode.START else TITLE_SIZE
+	_title.text = tr(TITLES[_mode])
+	_title.add_theme_font_size_override(&"font_size", font_size)
+	return _title.get_theme_font(&"font").get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x

@@ -239,7 +239,14 @@ After an [audit](LOOT_AUDIT_076.md): whoever was quick had searched everything b
 - **Warehouse and garages** hold material and tools, less food.
 - **A test lives through the week** as three different players, every time the tests run.
 
+## 0.7.7, the logo: done
+
+- **The game has its logo:** on the title screen, while it loads, and as the icon on Android (round, square and in one colour) and on Windows.
+- The name in it is always *LAST DAWN*. In Mongolian, the line below it says *Сүүлчийн үүр*.
+
 ## Known gaps
+
+- The logo comes from a small picture with a ground of its own. A larger one would make the icons sharper.
 
 - Only the block has floors above the ground. The far side of a floor cannot be looked at from behind: the camera does not turn.
 - Zombies are seen on the last two metres of the stairs. The survivor himself takes them behind a dark curtain.

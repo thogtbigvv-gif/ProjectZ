@@ -588,11 +588,40 @@ func test_the_menu_fits_every_screen() -> void:
 			_button(main, "NewGame").pressed.emit()
 			await get_tree().process_frame
 			await get_tree().process_frame
+			check(not (main.menu.get_node(^"%Logo") as Control).visible, "the logo stands on the title screen only")
 			var rules := (main.menu.get_node(^"%Rules") as Control).get_global_rect()
 			for button: Button in main.menu.get_node(^"%Choices").find_children("*", "Button", false, false):
 				check(button.get_theme_font(&"font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x < button.size.x - 6.0, "'%s' fits its button" % button.text)
 			check(screen.encloses(rules), "rules at %s, %s: %s in %s" % [window, touch_mode, rules, screen])
 			main.set_paused(false)
+	get_window().size = Vector2i(1280, 720)
+
+
+func test_the_logo_on_the_title_screen() -> void:
+	var main := await start_game()
+	main.save_game()
+	var logo := main.menu.get_node(^"%Logo") as TextureRect
+	var tagline := main.menu.get_node(^"%Title") as Label
+	for language: String in ["en", "mn"]:
+		TranslationServer.set_locale(language)
+		for touch_mode: bool in [false, true]:
+			main.set_touch_mode(touch_mode)
+			for window: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1024, 768), Vector2i(2400, 1080)]:
+				get_window().size = window
+				main.set_paused(true, GameMenu.Mode.START)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var where := "%s, %s, %s" % [language, window, touch_mode]
+				var screen := main.get_viewport().get_visible_rect()
+				var rect := logo.get_global_rect()
+				check(logo.is_visible_in_tree() and screen.grow(-4.0).encloses(rect), "all of it can be seen at %s: %s in %s" % [where, rect, screen])
+				check_near(rect.size.x / rect.size.y, float(logo.texture.get_width()) / logo.texture.get_height(), 0.02, "as wide as the buttons, not smaller, at %s" % where)
+				check(rect.end.y <= tagline.get_global_rect().position.y + 0.5 and tagline.text == tr("GAME_TAGLINE"), "the line stands below it at %s" % where)
+				for button_name: String in ["Continue", "NewGame", "Settings", "Quit"]:
+					var button := _button(main, button_name).get_global_rect()
+					check(screen.encloses(button) and not button.intersects(rect), "%s at %s: %s" % [button_name, where, button])
+				main.set_paused(false)
+	TranslationServer.set_locale("en")
 	get_window().size = Vector2i(1280, 720)
 
 
