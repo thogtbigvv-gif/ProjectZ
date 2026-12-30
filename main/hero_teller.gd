@@ -51,6 +51,8 @@ func follow(player: Player) -> void:
 		var searched := player.deeds.get_total(&"search")
 		if searched > _searched and container.get_grid().stacks.is_empty():        # not what he has emptied himself
 			_think(&"empty")
+		elif searched > _searched and container.refills > 0:
+			_think(&"been_here")
 		_searched = searched)
 	player.deeds.done.connect(func(deed: StringName, _amount: float) -> void:
 		if deed == &"make":

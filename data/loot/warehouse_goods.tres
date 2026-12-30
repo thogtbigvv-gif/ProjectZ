@@ -11,41 +11,45 @@
 [ext_resource type="Resource" path="res://data/items/coal.tres" id="coal"]
 [ext_resource type="Resource" path="res://data/items/jam_jar.tres" id="jam_jar"]
 [ext_resource type="Resource" path="res://data/items/empty_bottle.tres" id="empty_bottle"]
+[ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
+[ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="duct_tape"]
+[ext_resource type="Resource" path="res://data/items/hammer.tres" id="hammer"]
+[ext_resource type="Resource" path="res://data/items/steel_pipe.tres" id="steel_pipe"]
 
 [sub_resource type="Resource" id="entry_canned_peas"]
 script = ExtResource("entry")
 item = ExtResource("canned_peas")
-weight = 2.0
+weight = 1.0
 count_max = 3
 
 [sub_resource type="Resource" id="entry_canned_beef"]
 script = ExtResource("entry")
 item = ExtResource("canned_beef")
-weight = 2.5
+weight = 1.5
 count_max = 2
 
 [sub_resource type="Resource" id="entry_instant_noodles"]
 script = ExtResource("entry")
 item = ExtResource("instant_noodles")
-weight = 2.0
+weight = 1.0
 count_min = 2
 count_max = 3
 
 [sub_resource type="Resource" id="entry_flour"]
 script = ExtResource("entry")
 item = ExtResource("flour")
-weight = 2.5
+weight = 1.5
 
 [sub_resource type="Resource" id="entry_soda_can"]
 script = ExtResource("entry")
 item = ExtResource("soda_can")
-weight = 1.5
+weight = 0.7
 count_max = 3
 
 [sub_resource type="Resource" id="entry_water_bottle"]
 script = ExtResource("entry")
 item = ExtResource("water_bottle")
-weight = 3.0
+weight = 1.5
 
 [sub_resource type="Resource" id="entry_coal"]
 script = ExtResource("entry")
@@ -57,7 +61,7 @@ count_max = 3
 [sub_resource type="Resource" id="entry_jam_jar"]
 script = ExtResource("entry")
 item = ExtResource("jam_jar")
-weight = 1.5
+weight = 0.5
 count_max = 2
 
 [sub_resource type="Resource" id="entry_empty_bottle"]
@@ -65,9 +69,30 @@ script = ExtResource("entry")
 item = ExtResource("empty_bottle")
 weight = 1.0
 
+[sub_resource type="Resource" id="entry_felt"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+weight = 2.0
+count_max = 2
+
+[sub_resource type="Resource" id="entry_duct_tape"]
+script = ExtResource("entry")
+item = ExtResource("duct_tape")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_hammer"]
+script = ExtResource("entry")
+item = ExtResource("hammer")
+weight = 1.2
+
+[sub_resource type="Resource" id="entry_steel_pipe"]
+script = ExtResource("entry")
+item = ExtResource("steel_pipe")
+weight = 1.2
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.1
 rolls_min = 2
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_instant_noodles"), SubResource("entry_flour"), SubResource("entry_soda_can"), SubResource("entry_water_bottle"), SubResource("entry_coal"), SubResource("entry_jam_jar"), SubResource("entry_empty_bottle")])
+entries = Array[ExtResource("entry")]([SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_instant_noodles"), SubResource("entry_flour"), SubResource("entry_soda_can"), SubResource("entry_water_bottle"), SubResource("entry_coal"), SubResource("entry_jam_jar"), SubResource("entry_empty_bottle"), SubResource("entry_felt"), SubResource("entry_duct_tape"), SubResource("entry_hammer"), SubResource("entry_steel_pipe")])

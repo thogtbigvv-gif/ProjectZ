@@ -29,7 +29,8 @@ count_max = 2
 [sub_resource type="Resource" id="entry_wooden_plank"]
 script = ExtResource("entry")
 item = ExtResource("wooden_plank")
-weight = 2.0
+weight = 3.0
+count_max = 2
 
 [sub_resource type="Resource" id="entry_hammer"]
 script = ExtResource("entry")

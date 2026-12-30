@@ -41,27 +41,54 @@ func _empty(container: LootContainer) -> void:
 
 # --- emptied places -------------------------------------------------------------------------------------
 
+func _is_closed(one: LootContainer) -> bool:
+	return not one.is_opened()
+
+
 func test_others_leave_something_where_he_took_everything() -> void:
 	var main := await _begin()
 	var places := _get_places()
 	check(places.size() > 60, "%d places that others can get at" % places.size())
-	for one in places:
-		_empty(one)
+	places.map(_empty)
 	for day in main.renewal.empty_days:
 		main.renewal.dawn()
-		check(places.all(func(one: LootContainer) -> bool: return one.is_spent()), "nothing after %d days" % day)
+		check(not places.any(_is_closed), "nothing after %d days" % day)
 	var back: Array[int] = []
-	for _day in 8:
+	for _day in 12:
 		main.renewal.dawn()
-		back.append(places.filter(func(one: LootContainer) -> bool: return not one.is_opened()).size())
-	check(back[0] > 0 and back[0] < places.size() / 2, "then some, not all at once: %s" % [back])
-	check(back[7] > places.size() * 0.6, "and most of them in time: %d of %d" % [back[7], places.size()])
-	var filled := places.filter(func(one: LootContainer) -> bool: return not one.is_opened())
+		back.append(places.filter(_is_closed).size())
+	check(back[0] >= 8 and back[0] <= main.renewal.most_places, "then some, not all at once: %s" % [back])
+	check(range(1, 12).all(func(day: int) -> bool: return back[day] - back[day - 1] <= main.renewal.most_places), "never more than that in one night: %s" % [back])
+	check(back[11] > places.size() * 0.6, "and most of them in time: %d of %d" % [back[11], places.size()])
+	var filled := places.filter(_is_closed)
 	check(filled.all(func(one: LootContainer) -> bool: return not (one.get_parent() as Prop).is_open and one.get_work_seconds() > 0.0), "one has to search them again, and sees that")
 	var finds := 0
 	for one: LootContainer in filled:
 		finds += one.get_grid().stacks.size()
-	check(finds > filled.size() * 0.3 and finds < filled.size() * 1.6, "a little in each: %d in %d" % [finds, filled.size()])
+		check(not one.get_grid().is_empty(), "whoever was here left something: %s" % EntityId.of(one))
+	check(finds < filled.size() * 1.7, "a little in each: %d in %d" % [finds, filled.size()])
+
+
+## Not for ever: less every time, and then nobody comes any more.
+func test_it_comes_to_an_end() -> void:
+	var main := await _begin()
+	var places := _get_places()
+	var rounds: Array[float] = [0.0, 0.0, 0.0, 0.0]
+	var most_food := 0.0
+	places.map(_empty)
+	for _day in 60:
+		main.renewal.dawn()
+		var food := 0.0
+		for one: LootContainer in places.filter(_is_closed):
+			for stack in one.get_grid().stacks:
+				var eaten := stack.item.find(ConsumableProperties) as ConsumableProperties
+				food += maxf(eaten.satiety, 0.0) * stack.count if eaten != null else 0.0
+				rounds[one.refills] += stack.count
+			_empty(one)
+		most_food = maxf(most_food, food)
+	check(places.all(func(one: LootContainer) -> bool: return one.is_spent() and one.refills <= main.renewal.most_times), "after two months nothing comes back anywhere")
+	check(rounds[1] > rounds[2] * 1.05 and rounds[2] > rounds[3], "less every time: %s" % [rounds])
+	check(most_food < 1.5 * 185.0, "food for the two of them for %.1f days on the best day" % (most_food / 185.0))
 
 
 func test_what_stays_as_it_is() -> void:
@@ -72,12 +99,82 @@ func test_what_stays_as_it_is() -> void:
 		elif container.get_loot() != null and not container.get_loot().certain.is_empty():
 			check(not Renewal.can_refill(container), "what the story needs is there once: %s" % EntityId.of(container))
 	var places := _get_places()
-	var half_full := places[0]
-	half_full.get_grid().add(ItemDatabase.make(&"rag"))
+	var stock := places[0]
+	_empty(stock)
+	for id: StringName in [&"rag", &"nails", &"lighter"]:
+		stock.get_grid().add(ItemDatabase.make(id))
 	for _day in 30:
 		main.renewal.dawn()
-	check(half_full.refills == 0, "where he left something, nobody adds to it")
+	check(stock.refills == 0 and stock.is_opened(), "where he keeps things, nobody goes")
 	check(places[1].refills == 0 and not places[1].is_opened(), "nor where he has never been")
+
+
+## The thing he did not want used to keep a cupboard searched for ever.
+func test_what_he_left_does_not_keep_others_away() -> void:
+	var main := await _begin()
+	var place := _get_places()[0]
+	_empty(place)
+	place.get_grid().add(ItemDatabase.make(&"rag_doll"))
+	var said: Array[String] = []
+	main.story.remarked.connect(func(_who: StringName, key: String) -> void: said.append(key))
+	place.interact(main.player)
+	main.inventory_screen.close()
+	check(said.is_empty(), "he knows it: %s" % [said])
+	for _day in 4:
+		main.renewal.dawn()
+	check(not place.is_opened() and place.refills == 1, "somebody was there")
+	var state: Dictionary = JSON.parse_string(JSON.stringify(SessionState.capture(main)))
+	var id := EntityId.of(place)
+	main.start_session(SandboxSettings.from_dict(state.settings), state)
+	place = _get_places().filter(func(one: LootContainer) -> bool: return EntityId.of(one) == id)[0]
+	check(not place.is_opened() and place.refills == 1, "still closed after loading")
+	main.story.is_paused = false
+	place.interact(main.player)
+	main.inventory_screen.close()
+	check(said.size() == 1 and said[0].begins_with("HIM_BEEN_"), "he sees that somebody was there: %s" % [said])
+	var grid := place.get_grid()
+	check(grid.count_of(&"rag_doll") == 1 and grid.stacks.size() > 1, "what he left is there, and something else: %d" % grid.stacks.size())
+	place.load_state({refills = 1})
+	check(not place.is_opened(), "a save of 0.7.5 knows closed ones without contents")
+	place.load_state({refills = 1, items = []})
+	check(place.is_spent(), "and such as he has been through")
+
+
+## The floors above are not there while he is not on them, and were empty for ever.
+func test_upper_floors_too() -> void:
+	var main := await _begin()
+	var storeys := main.district.storeys
+	storeys.go_to(main.player, 2)
+	await seconds(0.2)
+	var get_here := func() -> Array:
+		return get_tree().get_nodes_in_group(&"containers").filter(func(one: LootContainer) -> bool:
+			return not one.is_queued_for_deletion() and Storeys.level_of(one, one.global_position) == 2 and Renewal.can_refill(one))
+	var here: Array = get_here.call()
+	check(here.size() >= 6, "%d places on the second floor" % here.size())
+	here.map(_empty)
+	for _day in 5:
+		main.renewal.dawn()
+	check(here.all(func(one: LootContainer) -> bool: return one.is_spent()), "nothing as long as he is up there")
+	storeys.go_to(main.player, 0)
+	await seconds(0.2)
+	for _day in 6:
+		main.renewal.dawn()
+	var state: Dictionary = JSON.parse_string(JSON.stringify(SessionState.capture(main)))
+	storeys.go_to(main.player, 2)
+	await seconds(0.2)
+	var closed := (get_here.call() as Array).filter(_is_closed)
+	check(closed.size() >= 3, "others have been up here: %d of %d" % [closed.size(), here.size()])
+	var found := {}
+	for one: LootContainer in closed:
+		check(not one.get_grid().is_empty(), "and left something: %s" % EntityId.of(one))
+		found[EntityId.of(one)] = one.get_grid().to_array()
+	main.start_session(SandboxSettings.from_dict(state.settings), state)
+	main.district.storeys.go_to(main.player, 2)
+	await seconds(0.2)
+	for one: LootContainer in (get_here.call() as Array).filter(_is_closed):
+		check(found.has(EntityId.of(one)) and JSON.stringify(one.get_grid().to_array()) == JSON.stringify(found[EntityId.of(one)]), "the same after loading: %s" % EntityId.of(one))
+		found.erase(EntityId.of(one))
+	check(found.is_empty(), "all of them: %s" % [found.keys()])
 
 
 func test_never_before_his_eyes() -> void:
@@ -106,7 +203,6 @@ func test_it_happens_at_dawn() -> void:
 	_empty(place)
 	main.renewal.is_paused = false
 	main.renewal.empty_days = 0
-	main.renewal.refill_chance = 1.0
 	main.clock.minutes = (24.0 + 4.9) * 60.0
 	main.renewal._on_ticked()
 	check(place.is_spent(), "not in the night")

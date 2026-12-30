@@ -229,6 +229,16 @@ After a [plan](PHASE_7_5_PLAN.md) that began with counting: in 0.7.4 the zombies
 - **Three plans every morning,** out of 25, chosen by how things stand, and errands for the neighbour behind the door.
 - **His own page and face,** with eight expressions, also in talks. He shivers, looks around, and thinks aloud when he is alone.
 
+## 0.7.6, loot that lasts: done
+
+After an [audit](LOOT_AUDIT_076.md): whoever was quick had searched everything by the evening of day 2, and found nothing at all on days 3 and 4.
+
+- **What others leave behind** comes sooner, also on the upper floors, near home and where something unwanted was left lying. At most 14 places a night, less every time, and after about a month it is over.
+- **A place that is closed again is never empty,** and he says that somebody has been there.
+- **Planks** are found where timber is kept, and "two planks" are two. There is not more food or medicine than before.
+- **Warehouse and garages** hold material and tools, less food.
+- **A test lives through the week** as three different players, every time the tests run.
+
 ## Known gaps
 
 - Only the block has floors above the ground. The far side of a floor cannot be looked at from behind: the camera does not turn.
@@ -273,13 +283,13 @@ After a [plan](PHASE_7_5_PLAN.md) that began with counting: in 0.7.4 the zombies
 - The survivor cannot climb through a window. Only the windows and doors of the family house can be repaired or boarded up.
 - Cold does nothing to zombies. A fire attracts them only at the family house.
 - Quitting in the middle of a sound, such as a burning stove, writes a "resources still in use" line to the log. It has no effect.
-- The upper floors of the block are not filled again. What has been taken there is gone.
+- The whole settlement can still be searched in two days by somebody who does nothing else.
 - Nobody is seen refilling the cupboards, and the aeroplane is only heard.
 - Whoever comes from the edge of the map appears there. It is out of sight, but nobody walks in from beyond it.
 - Zombies cannot open doors, only break them.
 - There is one save slot. After death the last save can be loaded, so death is not final.
 - No firearms, electricity or graphics settings except full screen.
-- Upper storeys cannot be entered. Vehicles can be searched, not driven.
+- Vehicles can be searched, not driven.
 - Only the walker exists. There is one player look.
 - The whole map is loaded at once. That is fine for 40x40 tiles, not for a city.
 
@@ -290,5 +300,5 @@ After a [plan](PHASE_7_5_PLAN.md) that began with counting: in 0.7.4 the zombies
    and the frame rate, above all in a snowstorm. Watch somebody who has never seen the game: do they find Nomin, the stove and the bench without help, and do they care?
 2. **Have the Mongolian read by a native speaker,** now that there is a story in it: how a brother and a sister really talk.
 3. **Chapter 5, "Beyond the Village":** a second map with map streaming, and a reason to be away for a night. The question it asks is already there: who stays with her?
-4. **Upper floors that change again,** and wet clothes that have to be dried at the stove.
+4. **Wet clothes** that have to be dried at the stove.
 5. Later: Nomin in the yard, for a snowman or the swing, once it is safe enough; firearms, more zombie types.

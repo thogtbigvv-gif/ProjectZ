@@ -467,5 +467,8 @@
 	{"id": "HIM_MADE_4", "topic": "made", "rest": 30, "when": ["deed.make >= 4"]},
 	{"id": "HIM_MENDED_1", "topic": "mended", "rest": 30},
 	{"id": "HIM_MENDED_2", "topic": "mended", "rest": 30},
-	{"id": "HIM_MENDED_3", "topic": "mended", "rest": 30}
+	{"id": "HIM_MENDED_3", "topic": "mended", "rest": 30},
+	{"id": "HIM_BEEN_1", "topic": "been_here", "rest": 24},
+	{"id": "HIM_BEEN_2", "topic": "been_here", "rest": 30},
+	{"id": "HIM_BEEN_3", "topic": "been_here", "rest": 40}
 ]

@@ -8,7 +8,7 @@ extends Node
 enum State { UNTOUCHED, SEARCHED, PLUNDERED }
 
 ## How much is left, by State.
-const LEFT: Array[float] = [1.45, 1.0, 0.4]
+const LEFT: Array[float] = [1.4, 0.95, 0.3]
 ## Limits for LootOdds.quality, so that luck stays luck.
 const WORST := 0.35
 const BEST := 1.5

@@ -6,6 +6,8 @@ extends RefCounted
 ## Whoever came first took the best. Below 1 rare things are rarer still, above 1 there are
 ## more of them. Counts once per step of ItemDefinition.Rarity.
 var quality := 1.0
+## The same for food: hungry people leave everything else behind.
+var food := 1.0
 
 var _kind: LootPlaceKind
 var _found: Dictionary[StringName, int] = {}
@@ -20,7 +22,7 @@ func get_chance(item: ItemDefinition) -> float:
 	var found: int = _found.get(item.id, 0)
 	if found > 0 and (item.rarity >= ItemDefinition.Rarity.RARE and found >= _kind.most_rare or is_lasting(item) and found >= _kind.most_lasting):
 		return 0.0
-	return pow(quality, item.rarity) * pow(_kind.repeat, found)
+	return pow(quality, item.rarity) * pow(_kind.repeat, found) * (food if item.category == ItemDefinition.Category.FOOD else 1.0)
 
 
 func count(item: ItemDefinition) -> void:

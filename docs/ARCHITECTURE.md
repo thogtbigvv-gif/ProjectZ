@@ -130,7 +130,8 @@ what is in all of them at once, in an order that is another one in every world.
 - `LootPlaceKind` (`data/places/`) says how likely the place is untouched, searched or plundered. Whatever takes a tool to get into is of the kind `cache`, which is never plundered.
 - `LootOdds` changes the weights of a table while a place is being filled: rare things are likelier in an untouched place and nearly gone from a plundered one,
   every further one of the same item is less likely, and lasting and rare things have a limit.
-- A table gives no line twice to one container, except those marked `may_repeat`, such as firewood.
+- A table gives no line twice to one container, except those marked `may_repeat`, such as firewood. A line can fill several stacks: two planks lie side by side.
+- An amount below 1 means fewer finds. It does not raise `empty_chance` as well.
 - Nothing about it is saved. When a game is loaded, `LootPlace.decide_all()` runs before broken furniture is taken away, or its neighbours would hold something else.
 - Corpses, things on the ground and the family's own cupboards belong to no place.
 
@@ -359,7 +360,12 @@ whoever does something ─> DeedsComponent (counts, in all and today) ─> Skill
 ## Hordes and what comes back
 
 - `Horde` has three phases: quiet, coming (signs all day), here (from the evening on, in waves). It uses the same zombies and the same ways into the house as everybody else. How many come grows with the days.
-- `Renewal` fills searched containers again once he has been far away for days, lets branches fall after a storm, and drops crates. A refilled container has a number (`refills`) that goes into its random seed, so a loaded game holds the same.
+- `Renewal` works at dawn: others leave something in places that he has cleared, and branches fall, more of them after a storm. The rules for the places, all of them constants or exports of the class:
+  - cleared means searched, with at most `LEFTOVERS` things in it. What lies there stays there.
+  - not at home, not what belongs to the story, not within `keep_away_m` or in sight, and not on the upper floor he is on.
+  - after `empty_days`, at most `most_places` a night, and at most `most_times` per place, each time with less in it (`get_share()`). So it comes to an end.
+- A container that others have been in (`LootContainer.refill()`) counts as closed until he opens it. Only then are the finds added, from a random seed with the number `refills` in it, so a loaded game holds the same. In a save it has the word `fresh`.
+- Upper floors do not exist while he is away. `Renewal` writes `refills` and `fresh` into what `Storeys.get_left_floors()` knows about them; what must not be filled again is sorted out when the container is loaded.
 - `Salvage` is a thing that can be taken apart in steps. `Ripener` is a thing at home that needs time: meat on the rack, onions in jars.
 
 ## Breaking things

@@ -71,6 +71,8 @@ func test_every_kind_of_building_has_its_own_loot() -> void:
 	check(share.call(&"shop", [C.FOOD, C.DRINK]) > 0.5, "the shop: food and drinks")
 	check(share.call(&"clinic", [C.MEDICAL]) > 0.6, "the clinic: medical supplies")
 	check(share.call(&"warehouse", [C.MATERIAL, C.TOOL, C.WEAPON]) > 0.5 and share.call(&"warehouse", [C.MATERIAL]) > share.call(&"house", [C.MATERIAL]) * 2.0, "the warehouse: material and tools")
+	check(share.call(&"warehouse", [C.FOOD, C.DRINK]) < 0.2 and share.call(&"workshop", [C.FOOD, C.DRINK]) < 0.2, "and no larder, nor are the garages")
+	check(share.call(&"workshop", [C.MATERIAL, C.TOOL, C.WEAPON]) > 0.7, "garages: tools and what one mends things with")
 	var medicine := func(kind: StringName) -> float:
 		return [&"bandage", &"painkillers", &"antiseptic", &"first_aid_kit"].reduce(func(sum: float, id: StringName) -> float: return sum + found[kind].get(id, 0), 0.0) / WORLDS
 	for kind: StringName in found:
@@ -89,10 +91,10 @@ func test_nothing_comes_twice() -> void:
 			var seen := {}
 			for stack in place.get_contents(container):
 				var id := stack.item.id
-				var may := container.get_loot().entries.any(func(entry: LootEntry) -> bool: return entry.item == stack.item and entry.may_repeat) \
-						or container.get_loot().certain.any(func(entry: LootEntry) -> bool: return entry.item == stack.item)
-				check(may or not seen.has(id), "world %d: %s twice in %s" % [world, id, EntityId.of(container)])
-				seen[id] = true
+				seen[id] = seen.get(id, 0) + stack.count
+				var may := container.get_loot().certain.any(func(entry: LootEntry) -> bool: return entry.item == stack.item) \
+						or container.get_loot().entries.any(func(entry: LootEntry) -> bool: return entry.item == stack.item and (entry.may_repeat or seen[id] <= entry.count_max))
+				check(may, "world %d: %d x %s in %s" % [world, seen[id], id, EntityId.of(container)])
 				var here: Dictionary = in_place.get_or_add(place, {})
 				here[stack.item] = here.get(stack.item, 0) + 1
 		for place: LootPlace in in_place:

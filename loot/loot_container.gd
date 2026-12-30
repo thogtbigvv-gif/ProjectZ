@@ -26,7 +26,10 @@ var is_familiar := false:
 ## something else.
 var refills := 0
 
+## What is in it as far as he has seen, or null.
 var _grid: InventoryGrid
+## Others have added something since. It looks like one that was never searched.
+var _is_fresh := false
 var _room_in_front := Room.UNKNOWN
 
 
@@ -145,6 +148,9 @@ func get_grid() -> InventoryGrid:
 		_grid = InventoryGrid.new(type.columns, type.rows, type.capacity_kg)
 		if get_loot() != null:
 			_fill()
+	elif _is_fresh:
+		_fill()
+	_is_fresh = false
 	return _grid
 
 
@@ -152,31 +158,45 @@ func get_loot() -> LootTable:
 	return loot if loot != null else type.loot
 
 
-## False as long as nobody looked inside.
+## False as long as he has not looked inside, or not since others have been here.
 func is_opened() -> bool:
-	return _grid != null
+	return _grid != null and not _is_fresh
 
 
-## Somebody has been here. Nobody knows yet what they left: it looks like one that was never searched.
+## Somebody has been here. Nobody knows yet what they left. Whatever he has left himself stays in it.
 func refill() -> void:
 	refills += 1
-	_grid = null
+	_is_fresh = true
 	_show_doors(false)
+
+
+## Of a saved container: he has been through it, and what he left is not worth coming back for.
+static func is_bare(state: Dictionary) -> bool:
+	return state.has("items") and not state.get("fresh", false) and (state.items as Array).size() <= Renewal.LEFTOVERS
+
+
+## The same as refill() for one that stands on a floor where nobody is.
+static func refill_state(state: Dictionary) -> void:
+	state.refills = int(state.get("refills", 0)) + 1
+	state.fresh = true
 
 
 func save_state() -> Dictionary:
 	var state := {items = _grid.to_array()} if _grid != null else {}
 	if refills > 0:
 		state.refills = refills
+	if _is_fresh:
+		state.fresh = true
 	return state
 
 
 func load_state(state: Dictionary) -> void:
 	refills = int(state.get("refills", 0))
-	if refills > 0 and not state.has("items"):
-		return
-	_grid = InventoryGrid.new(type.columns, type.rows, type.capacity_kg)
-	_grid.load_array(state.get("items", []))
+	# Renewal knows the floors above only from what is written about them, not what it may not touch.
+	_is_fresh = bool(state.get("fresh", refills > 0 and not state.has("items"))) and Renewal.can_refill(self)
+	if state.has("items") or not _is_fresh:
+		_grid = InventoryGrid.new(type.columns, type.rows, type.capacity_kg)
+		_grid.load_array(state.get("items", []))
 	_show_doors(false)
 
 
@@ -211,7 +231,11 @@ func _find_contents() -> Array[ItemStack]:
 	var rng := RandomNumberGenerator.new()
 	if refills > 0:
 		rng.seed = settings.seed_for("%s/%d" % [EntityId.of(self), refills])
-		return get_loot().roll(rng, settings.loot_amount * minf(settings.renewal, 1.0) * Renewal.SHARE, LootOdds.new(place.kind) if place != null else null)
+		var odds := LootOdds.new(place.kind) if place != null else null
+		if odds != null:
+			odds.quality = Renewal.QUALITY
+			odds.food = Renewal.FOOD
+		return get_loot().roll_some(rng, settings.loot_amount * Renewal.get_share(refills), odds)
 	if place != null:
 		return place.get_contents(self)
 	rng.seed = settings.seed_for(EntityId.of(self))
