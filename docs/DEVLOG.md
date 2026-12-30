@@ -44,7 +44,28 @@ Version 0.7.4. Only about her. She was watched for four parts of a day before an
 
 ### Testing
 
-TESTING
+All 36 suites pass on Godot 4.8 and on Godot 4.7.2, with 87,066 checks each.
+
+**The new suite `together`** has her come to him, help him, run to meet him, seek him after a fright, keep watch, hug and sit beside him, draw, play whole games with the bones (400 of them for the rules alone), and looks at her face in every state.
+
+**Her day was watched again,** with the finished state, for four to five hours at a time: with him in the house, with him away and back, in the evening, with presents, and with little and much trust. What it showed and what followed:
+she came to him once in five hours however much she trusted him, which is not what was meant. Now it is once or twice at the beginning and more often later, never more than two fifths of what she decides. Her mood ends where it ended before, between 63 and 70.
+
+**Performance.** 0.7.3 and 0.7.4 were measured in turns, five times each, with 200 zombies, in milliseconds per frame:
+
+| | 0.7.3 | 0.7.4 |
+| --- | --- | --- |
+| calm | 2.6 to 2.9 | 2.7 to 3.5 |
+| after a blast that all of them hear | 3.3 to 3.9 | 3.3 to 4.2 |
+| all alerted at once | 3.6 to 4.7 | 3.6 to 4.6 |
+| all around the house, and all want to get in | 2.7 to 3.6 | 2.7 to 3.8 |
+
+The worst single frame was 10 ms before and 13 ms now, once, and otherwise the same.
+
+**Pictures** of every new screen were looked at on a PC (1280x720) and with the phone's interface (1600x720), in English and in Mongolian.
+
+**Builds.** The Windows `.exe` and the Android `.apk` (debug key, version code 17) were exported. The game data of both was started on Linux, saved, closed and started again. A game saved by 0.7.3 went on in 0.7.4 with the
+same bag, place and story, and with Nomin as she was. Neither build has run on a real Windows PC or a real phone, and nobody has listened to the humming yet: its notes were checked by a program.
 
 ## 2026-12-29 · What is there, better
 
