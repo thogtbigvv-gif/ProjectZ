@@ -38,7 +38,24 @@ class Event:
 	var does: Array[String] = []
 
 
+## Something he may set himself for a day. See DayPlan.
+class Plan:
+	var id: StringName
+	## Translation key.
+	var text: String
+	## Of one kind there is only one a day.
+	var kind: StringName
+	var when := []
+	## What is counted, see Facts, and how much of it is enough.
+	var fact: String
+	var goal := 1.0
+	## The larger, the sooner it is chosen.
+	var weight := 1.0
+	var does: Array[String] = []
+
+
 static var _chapters: Array[Chapter] = []
+static var _plans: Array[Plan] = []
 static var _objectives: Array[Objective] = []
 static var _cards: Dictionary = {}
 static var _events: Array[Event] = []
@@ -57,6 +74,18 @@ static func get_objectives() -> Array[Objective]:
 static func get_events() -> Array[Event]:
 	_read()
 	return _events
+
+
+static func get_plans() -> Array[Plan]:
+	_read()
+	return _plans
+
+
+static func find_plan(id: StringName) -> Plan:
+	for plan in get_plans():
+		if plan.id == id:
+			return plan
+	return null
 
 
 static func find_chapter(number: int) -> Chapter:
@@ -105,6 +134,17 @@ static func _read() -> void:
 		objective.done = entry.get("done", [])
 		objective.does.assign(entry.get("does", []))
 		_objectives.append(objective)
+	for entry: Dictionary in data.plans:
+		var plan := Plan.new()
+		plan.id = StringName(entry.id)
+		plan.text = "PLAN_" + (entry.id as String).to_upper()
+		plan.kind = StringName(entry.get("kind", entry.id))
+		plan.when = entry.get("when", [])
+		plan.fact = entry.goal[0]
+		plan.goal = float(entry.goal[1])
+		plan.weight = entry.get("weight", 1.0)
+		plan.does.assign(entry.get("does", []))
+		_plans.append(plan)
 	for entry: Dictionary in data.events:
 		var event := Event.new()
 		event.id = StringName(entry.id)

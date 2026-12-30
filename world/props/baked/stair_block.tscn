@@ -7,17 +7,17 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lt3k2"]
 atlas = ExtResource("2_ca5im")
-region = Rect2(86, 991, 131, 49)
+region = Rect2(432, 1093, 131, 49)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vsclt"]
 atlas = ExtResource("2_ca5im")
-region = Rect2(74, 463, 81, 91)
+region = Rect2(595, 471, 81, 91)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wvfcq"]
 atlas = ExtResource("2_ca5im")
-region = Rect2(156, 463, 80, 91)
+region = Rect2(677, 471, 80, 91)
 
-[node name="StairBlock" type="StaticBody2D" unique_id=483404428]
+[node name="StairBlock" type="StaticBody2D" unique_id=1706658788]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -25,13 +25,13 @@ script = ExtResource("1_0rawg")
 fades = true
 cover_rect = Rect2(-44, -70, 81, 91)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1990264785]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1768680201]
 z_index = -10
 texture = SubResource("AtlasTexture_lt3k2")
 centered = false
 offset = Vector2(-42, -28)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1189482131]
+[node name="Visual" type="Node2D" parent="." unique_id=488996340]
 y_sort_enabled = true
 script = ExtResource("3_qbes4")
 texture = SubResource("AtlasTexture_vsclt")
@@ -39,10 +39,10 @@ origin = Vector2(44, 70)
 slope = -0.5
 span = Vector2(-29.641891, 29.641891)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1170631281]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=837712764]
 polygon = PackedVector2Array(15.612917, -21.835457, 43.670914, -7.8064585, -15.612917, 21.835457, -43.670914, 7.8064585)
 
-[node name="Stairs" type="Area2D" parent="." unique_id=1230701579]
+[node name="Stairs" type="Area2D" parent="." unique_id=572406609]
 position = Vector2(-31.904657, 15.952329)
 collision_layer = 8
 collision_mask = 0
@@ -53,10 +53,10 @@ label_height = 40.0
 gesture = &""
 arm_m = 0.95
 
-[node name="Shape" type="CollisionPolygon2D" parent="Stairs" unique_id=296108816]
+[node name="Shape" type="CollisionPolygon2D" parent="Stairs" unique_id=865287728]
 polygon = PackedVector2Array(16, 0, 13.856406, 4, 7.9999995, 6.9282036, -6.993822e-07, 8, -8.000001, 6.928203, -13.856406, 4.0000005, -16, -6.993822e-07, -13.856406, -3.9999998, -7.9999986, -6.9282036, 1.9079809e-07, -8, 7.9999986, -6.9282036, 13.856405, -4.0000014)
 
-[node name="Clear" type="Node2D" parent="." unique_id=274918036]
+[node name="Clear" type="Node2D" parent="." unique_id=740196908]
 visible = false
 y_sort_enabled = true
 script = ExtResource("3_qbes4")

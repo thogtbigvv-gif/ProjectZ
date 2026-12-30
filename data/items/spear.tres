@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/spear.png" id="4"]
+[ext_resource type="Script" path="res://items/properties/weapon_properties.gd" id="weapon"]
+
+[sub_resource type="Resource" id="weapon_"]
+script = ExtResource("weapon")
+damage_min = 30.0
+damage_max = 46.0
+critical_chance = 0.12
+reach = 2.05
+half_angle_deg = 24.0
+max_targets = 1
+knockback_speed = 1.4
+stagger_time = 0.45
+impact = 30.0
+stamina = 10.0
+hit_time = 0.17
+total_time = 0.62
+noise = 3.0
+door_damage = 4.0
+look = &"spear"
+stance = &"brace"
+blow = &"stab"
+hit_sound = &"hit_blade"
+
+[resource]
+script = ExtResource("1")
+id = &"spear"
+name_key = "ITEM_SPEAR"
+description_key = "ITEM_SPEAR_DESC"
+category = 3
+rarity = 1
+icon = ExtResource("4")
+weight_kg = 1.1
+grid_size = Vector2i(1, 3)
+max_durability = 34
+slot = 1
+properties = Array[ExtResource("3")]([SubResource("weapon_")])
+mended_with = Dictionary[StringName, int]({&"wire": 1})
+parts = Dictionary[StringName, int]({&"kitchen_knife": 1})

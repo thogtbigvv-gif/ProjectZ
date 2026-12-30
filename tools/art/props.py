@@ -166,7 +166,28 @@ def _car_door(axis, side, wid, x0, x1, z0, z1, sill, paint):
     return [_axis_part(axis, lambda q: box((w, 0.07, z1 - z0), 0.02)(turn(q)), m)]
 
 
-def hatchback(axis, paint, seed=1, wreck=False, is_open=False):
+def _bricks(at_x, at_y, height):
+    """What a car stands on whose wheels are gone."""
+    stack = union(*[moved(box((0.30, 0.24, height), 0.01), (sx * at_x, sy * at_y, height / 2)) for sx in (-1, 1) for sy in (-1, 1)])
+
+    def m(q, n):
+        r, b = np.full(len(q), I["brick"]), (n3(q, 9, 3) - 0.5) * 1.2
+        b[(q[:, 2] * 12) % 1 < 0.2] -= 1.0
+        return r, b
+    return stack, m
+
+
+def _bay(m, x0, x1, half, z):
+    """Without its bonnet: an empty hole where the engine was, with what nobody wanted hanging in it."""
+    def f(q, n):
+        r, b = m(q, n)
+        k = (q[:, 0] > x0) & (q[:, 0] < x1) & (np.abs(q[:, 1]) < half) & (q[:, 2] < z)
+        r[k], b[k] = I["dark"], -0.9 + (n3(q, 9, 5)[k] > 0.62) * 1.7
+        return r, b
+    return f
+
+
+def hatchback(axis, paint, seed=1, wreck=False, is_open=False, stripped=False):
     lng, wid = 4.05, 1.68
     lower = union(moved(box((lng, wid, 0.52), 0.13), (0, 0, 0.55)), moved(box((lng - 0.9, wid, 0.2), 0.08), (-0.1, 0, 0.80)), k=0.06)
     cab = moved(box((2.55, wid - 0.16, 0.62), 0.16), (-0.42, 0, 1.12))
@@ -214,11 +235,15 @@ def hatchback(axis, paint, seed=1, wreck=False, is_open=False):
         gap = moved(box((x1 - x0, 0.9, 0.96)), ((x0 + x1) / 2, side * (wid / 2 - 0.25), 0.88))
         lower, cabin = cut(lower, gap), cut(cabin, gap)
         door, body, glass = _car_door(axis, side, wid, x0, x1, 0.40, 1.34, 0.92, rusty(paint, seed + 5, 0.40 if wreck else 0.72)), _gap(body, wid, x0, x1), _gap(glass, wid, x0, x1)
-    parts = door + [_axis_part(axis, cut(lower, arch), body), _axis_part(axis, cabin, glass), _axis_part(axis, union(*wheel), tyre)]
+    under, rubber = union(*wheel), tyre
+    if stripped:
+        lower, body = cut(lower, moved(box((0.86, 1.30, 0.5)), (1.42, 0, 0.86))), _bay(body, 0.98, 1.86, 0.66, 0.79)
+        under, rubber = _bricks(1.24, wid / 2 - 0.24, 0.34)
+    parts = door + [_axis_part(axis, cut(lower, arch), body), _axis_part(axis, cabin, glass), _axis_part(axis, under, rubber)]
     return dict(parts=parts, size=(lng, wid) if axis == "x" else (wid, lng), slice=axis, height=1.45, sight=False)
 
 
-def van(axis, paint="greywood", seed=5, is_open=False):
+def van(axis, paint="greywood", seed=5, is_open=False, stripped=False):
     """Loaf-shaped utility van, the kind that runs every countryside route."""
     lng, wid = 4.35, 1.88
     shell = moved(box((lng, wid, 1.62), 0.26), (0, 0, 1.17))
@@ -261,7 +286,13 @@ def van(axis, paint="greywood", seed=5, is_open=False):
         solid_body = body_sdf
         body_sdf = cut(solid_body, gap)
         door, body = _car_door(axis, side, wid, x0, x1, 0.52, 1.72, 1.22, rusty(paint, seed + 5, 0.70)), _gap(body, wid, x0, x1)
-    parts = door + [_axis_part(axis, cut(body_sdf, arch), body), _axis_part(axis, union(*wheel), tyre)]
+    under, rubber = union(*wheel), tyre
+    if stripped:                                   # the engine sits between the seats: grille, lamps and the slide door are gone
+        solid_shell, side = body_sdf, 1 if axis == "x" else -1
+        body_sdf = cut(solid_shell, union(moved(box((0.5, 1.36, 0.46)), (lng / 2 - 0.05, 0, 0.84)), moved(box((0.95, 1.2, 1.26)), (-0.52, side * (wid / 2 - 0.40), 1.10))))
+        body = _gap(_bay(body, lng / 2 - 0.42, lng / 2 + 0.1, 0.70, 1.09), wid, -1.0, -0.04)
+        under, rubber = _bricks(1.30, wid / 2 - 0.26, 0.42)
+    parts = door + [_axis_part(axis, cut(body_sdf, arch), body), _axis_part(axis, under, rubber)]
     return dict(parts=parts, size=(lng, wid) if axis == "x" else (wid, lng), slice=axis, height=2.0, sight=True)
 
 
@@ -393,6 +424,62 @@ def barrel():
         b[(np.abs(q[:, 2] - 0.30) < 0.03) | (np.abs(q[:, 2] - 0.60) < 0.03)] += 0.9
         return r, b
     return dict(parts=[tile_part(moved(cylinder(0.29, 0.88, 0.02), (0, 0, 0.44)), m)], circle=0.31, height=0.9, sight=False)
+
+
+def barrel_cut():
+    """A sheet has been cut out of it. What is left is a rim and a bottom."""
+    def m(q, n):
+        r, b = rusty("blue", 4, 0.40)(q, n)
+        within = np.hypot(q[:, 0], q[:, 1]) < 0.262
+        r[within], b[within] = I["dark"], -0.6
+        edge = ~within & (n[:, 2] > 0.5)
+        r[edge], b[edge] = I["metal"], 1.0
+        return r, b
+    whole = moved(cylinder(0.29, 0.40, 0.01), (0, 0, 0.20))
+    jag = lambda q: q[:, 2] - 0.27 - 0.05 * np.sin(np.arctan2(q[:, 1], q[:, 0]) * 5)
+    shell = cut(lambda q: np.maximum(whole(q), jag(q)), moved(cylinder(0.265, 0.6), (0, 0, 0.36)))
+    return dict(parts=[tile_part(shell, m)], circle=0.31, height=0.3, sight=False)
+
+
+def supply_crate():
+    """Came down on a parachute. The cloth lies where the wind has left it."""
+    def wood(q, n):
+        r = np.full(len(q), I["wood"])
+        b = (n3(q, 5, 14) - 0.5) * 1.0 + 0.7
+        b[(np.where(np.abs(n[:, 2]) > 0.7, q[:, 0], q[:, 2]) * 6.0) % 1 < 0.14] -= 1.2
+        band = (np.abs(np.abs(q[:, 0]) - 0.34) < 0.05) | ((np.abs(q[:, 2] - 0.60) < 0.035) & (n[:, 2] < 0.6))
+        r[band], b[band] = I["metal"], 0.7
+        mark = (n[:, 1] > 0.6) & (np.abs(q[:, 0]) < 0.17) & (np.abs(q[:, 2] - 0.38) < 0.15)
+        cross = mark & ((np.abs(q[:, 0]) < 0.05) | (np.abs(q[:, 2] - 0.38) < 0.05))
+        r[mark], b[mark] = I["white"], 0.6
+        r[cross], b[cross] = I["red"], 0.9
+        return r, b
+
+    def cloth(q, n):
+        ang = np.arctan2(q[:, 1] + 0.55, q[:, 0] + 0.95)
+        stripe = (ang * 5 / np.pi) % 1 < 0.5
+        r = np.where(stripe, I["orange"], I["white"])
+        b = (n3(q, 6, 21) - 0.5) * 1.8 + 0.3 - (n[:, 2] < 0.5) * 0.7
+        return r, b
+    folds = lambda q: moved(ellipsoid((1.02, 0.66, 0.15)), (-0.95, -0.55, 0.05))(q) - 0.05 * np.sin(q[:, 0] * 11 + q[:, 1] * 6) * np.sin(q[:, 1] * 9)
+    lines = union(*[limb((-0.45, -0.3 + 0.12 * i, 0.10), (-0.36, -0.22 + 0.14 * i, 0.72), 0.012) for i in range(4)])
+    return dict(parts=[tile_part(moved(box((0.98, 0.74, 0.70), 0.012), (0.12, 0.05, 0.37)), wood), tile_part(folds, cloth), tile_part(lines, "white")],
+                size=(1.2, 0.9), height=0.75, sight=False)
+
+
+def branches():
+    """Brought down by the wind."""
+    rng = np.random.default_rng(12)
+    wood = []
+    for i in range(5):
+        a, l = rng.uniform(-0.5, 0.5) + (np.pi if i % 2 else 0), rng.uniform(0.7, 1.1)
+        at = np.array([rng.uniform(-0.12, 0.12), rng.uniform(-0.22, 0.22), 0.05 + 0.03 * i])
+        d = np.array([np.cos(a), np.sin(a), 0.06])
+        wood.append(limb(at - d * l * 0.6, at + d * l * 0.6, 0.055, 0.03))
+        for t in (0.1, 0.4):
+            twig = np.array([np.cos(a + 0.8), np.sin(a + 0.8), 0.25])
+            wood.append(limb(at + d * l * t, at + d * l * t + twig * 0.34, 0.024, 0.014))
+    return dict(parts=[tile_part(union(*wood), mat("greywood", 1.0, 6, snow_top=0.35, bias=-0.2))], size=(0.9, 0.6), height=0.3, sight=False)
 
 
 def woodpile():
@@ -854,15 +941,24 @@ def entrance_canopy(axis):
     return wall_prop([(slab, mat("concrete", 0.8, 3, snow_top=0.95)), (posts, mat("metal", 0.6, 4))], axis)
 
 
+def with_stripped(name, make):
+    """The same thing after everything of use has been taken off it, see Salvage. It keeps its shadow."""
+    return {name + "_stripped": lambda: make() | {"no_shadow": True}}
+
+
 CATALOGUE = {
     "ger_a": lambda: ger("y"), "ger_b": lambda: ger("x"), "ger_back": ger_back, "ger_front_a": lambda: ger_front("y"), "ger_front_b": lambda: ger_front("x"), "ger_floor": ger_floor,
     **with_open("car_blue_x", lambda o: hatchback("x", "blue", 2, is_open=o)), **with_open("car_blue_y", lambda o: hatchback("y", "blue", 2, is_open=o)),
     **with_open("car_white_x", lambda o: hatchback("x", "white", 4, is_open=o)), **with_open("car_white_y", lambda o: hatchback("y", "white", 4, is_open=o)),
     **with_open("car_wreck_x", lambda o: hatchback("x", "dark", 6, True, o)), **with_open("car_red_y", lambda o: hatchback("y", "red", 8, is_open=o)),
     **with_open("van_x", lambda o: van("x", is_open=o)), **with_open("van_y", lambda o: van("y", "green", 9, o)),
+    **with_stripped("car_blue_x", lambda: hatchback("x", "blue", 2, stripped=True)), **with_stripped("car_blue_y", lambda: hatchback("y", "blue", 2, stripped=True)),
+    **with_stripped("car_white_x", lambda: hatchback("x", "white", 4, stripped=True)), **with_stripped("car_white_y", lambda: hatchback("y", "white", 4, stripped=True)),
+    **with_stripped("car_wreck_x", lambda: hatchback("x", "dark", 6, True, stripped=True)), **with_stripped("car_red_y", lambda: hatchback("y", "red", 8, stripped=True)),
+    **with_stripped("van_x", lambda: van("x", stripped=True)), **with_stripped("van_y", lambda: van("y", "green", 9, stripped=True)), **with_stripped("barrel", barrel_cut),
     "pine_a": lambda: pine(1, 4.4), "pine_b": lambda: pine(5, 3.5), "tree_a": lambda: bare_tree(3, 3.9), "tree_b": lambda: bare_tree(11, 3.3),
     "street_lamp": street_lamp, "utility_pole": utility_pole, **with_open("dumpster", dumpster), "bench": bench, "swing_set": swing_set,
-    "crates": crates, "barrel": barrel, "woodpile": woodpile, **with_open("outhouse", outhouse), "road_block": road_block,
+    "crates": crates, "supply_crate": supply_crate, "branches": branches, "barrel": barrel, "woodpile": woodpile, **with_open("outhouse", outhouse), "road_block": road_block,
     "shelf_x": lambda: shelf("x"), "shelf_y": lambda: shelf("y"), "counter_x": lambda: counter("x"), "counter_y": lambda: counter("y"),
     **with_open("fridge", fridge), "bed_x": lambda: bed("x"), "bed_y": lambda: bed("y"), "table": table,
     **with_open("cabinet_x", lambda o: cabinet("x", o)), **with_open("cabinet_y", lambda o: cabinet("y", o)), "stove": stove, "ger_stove": ger_stove, "fireplace": fireplace, "fire_barrel": fire_barrel,

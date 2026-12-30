@@ -12,3 +12,4 @@ makes = &"roast_hare"
 count = 3
 fuel_minutes = 30.0
 seconds = 5.0
+leaves = Dictionary[StringName, int]({&"hare_pelt": 1})

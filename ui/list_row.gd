@@ -14,12 +14,14 @@ const LEAST_PC := 20.0
 const DIM_PICTURE := 0.45
 ## The reason in the list is quieter than the one beside it: what can be done comes first.
 const NOTE_ALPHA := 0.75
+const BAR_HEIGHT := 3.0
 
 var _box := HBoxContainer.new()
 var _picture := TextureRect.new()
 var _title := Label.new()
 var _note := Label.new()
 var _aside := Label.new()
+var _bar := StatBar.new()
 
 
 func _init() -> void:
@@ -42,6 +44,9 @@ func _init() -> void:
 	for label: Label in [_title, _note]:
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		texts.add_child(label)
+	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bar.custom_minimum_size.y = BAR_HEIGHT
+	texts.add_child(_bar)
 	add_child(_box)
 	for part: Control in [_picture, texts, _aside]:
 		_box.add_child(part)
@@ -57,6 +62,8 @@ func show_entry(entry: ListPanel.Entry) -> void:
 	_note.visible = not entry.note.is_empty()
 	_note.text = entry.note
 	_note.modulate = UiStyle.DIM if entry.note_level == Condition.Level.FINE else Color(UiStyle.color_of(entry.note_level), NOTE_ALPHA)
+	_bar.visible = entry.progress >= 0.0
+	_bar.reset(maxf(entry.progress, 0.0))
 	_aside.visible = not entry.aside.is_empty()
 	_aside.text = entry.aside
 	_aside.modulate = UiStyle.DIM

@@ -243,7 +243,7 @@ func _touch() -> void:
 	_player.end_interaction()
 	touched.emit(target)
 	target.begin(_player)
-	var seconds := target.get_work_seconds()
+	var seconds := target.get_work_seconds() * _player.skills.get_factor(target.get_work_effect())
 	if seconds <= 0.0:
 		_use()
 		if posture.is_empty() and not _player.task.is_busy():

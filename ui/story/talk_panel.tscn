@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://ui/story/talk_panel.gd" id="1"]
 [ext_resource type="Script" path="res://ui/section.gd" id="section"]
 [ext_resource type="Script" path="res://ui/sister/sister_face.gd" id="face"]
+[ext_resource type="Script" path="res://ui/hero/hero_face.gd" id="his_face"]
 
 [node name="TalkPanel" type="CanvasLayer"]
 layer = 13
@@ -54,6 +55,11 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"Story"
 autowrap_mode = 3
+
+[node name="HisFace" type="TextureRect" parent="Safe/Panel/Box/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("his_face")
 
 [node name="Choices" type="VBoxContainer" parent="Safe/Panel/Box"]
 unique_name_in_owner = true

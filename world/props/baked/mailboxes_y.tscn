@@ -8,17 +8,17 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_say7s"]
 atlas = ExtResource("2_237by")
-region = Rect2(592, 872, 29, 58)
+region = Rect2(854, 971, 29, 58)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dvfrq"]
 atlas = ExtResource("2_237by")
-region = Rect2(518, 1229, 64, 23)
+region = Rect2(204, 1374, 64, 23)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_181vp"]
 atlas = ExtResource("2_237by")
-region = Rect2(562, 872, 29, 58)
+region = Rect2(824, 971, 29, 58)
 
-[node name="MailboxesY" type="StaticBody2D" unique_id=85043344]
+[node name="MailboxesY" type="StaticBody2D" unique_id=1467805331]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_pocop")
@@ -26,13 +26,13 @@ cover_rect = Rect2(-15, -53, 29, 58)
 open_picture = SubResource("AtlasTexture_say7s")
 open_origin = Vector2(15, 53)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=510057944]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=108415669]
 z_index = -10
 texture = SubResource("AtlasTexture_dvfrq")
 centered = false
 offset = Vector2(-15, -18)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1839815983]
+[node name="Visual" type="Node2D" parent="." unique_id=271650833]
 y_sort_enabled = true
 script = ExtResource("3_r2lyy")
 texture = SubResource("AtlasTexture_181vp")
@@ -40,10 +40,10 @@ origin = Vector2(15, 53)
 slope = -0.5
 span = Vector2(-12.218796, 12.218796)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=157702900]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=770057259]
 polygon = PackedVector2Array(9.277243, -7.580185, 15.16037, -4.6386213, -9.277243, 7.580185, -15.16037, 4.6386213)
 
-[node name="Container" type="Area2D" parent="." unique_id=1566870525]
+[node name="Container" type="Area2D" parent="." unique_id=1279935861]
 position = Vector2(5.656854, 2.828427)
 collision_layer = 8
 collision_mask = 0
@@ -51,5 +51,5 @@ monitoring = false
 script = ExtResource("4_ln628")
 type = ExtResource("5_rf5we")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=768854622]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=726954441]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

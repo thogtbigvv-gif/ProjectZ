@@ -525,7 +525,7 @@ def _partner(name, action, d, i):
 # Rendered together with the body, but only their own pixels are kept. Drawn on top of
 # the body's sprite that gives correct occlusion for every direction and pose.
 # CARRY is how each thing hangs from the hand while nothing happens: the angle between arm and tool.
-CARRY = {"flashlight": 1.45, "blade": 1.00, "hammer": 0.60, "pan": 0.60, "club": 0.48, "crowbar": 0.48, "plank": 0.48, "axe": 0.48}
+CARRY = {"spiked": 0.48, "spear": 0.35, "hatchet": 0.60, "flashlight": 1.45, "blade": 1.00, "hammer": 0.60, "pan": 0.60, "club": 0.48, "crowbar": 0.48, "plank": 0.48, "axe": 0.48}
 HELD_CELL, HELD_ORIGIN = 96, (48, 74)      # a raised axe does not fit into the cell of the body
 LOOK = dict(reach=4.0, steps=48, ambient=0.46, diffuse=0.50, shadows=False, crease=0.07)
 
@@ -563,6 +563,28 @@ def _plank(a, side):
     return [(board, "wood")]
 
 
+def _spiked(a, side):
+    flat = np.cross(a, side)
+    nails = union(*[limb(a * z + side * s * 0.03, a * (z + 0.02) + side * s * 0.10, 0.013, 0.008) for z, s in ((0.64, 1), (0.58, -1), (0.51, 1), (0.44, -1))], *[limb(a * z + flat * s * 0.02, a * z + flat * s * 0.09, 0.013, 0.008) for z, s in ((0.61, 1), (0.48, -1))])
+
+    def board(q):
+        return np.maximum(np.maximum(np.abs(q @ side) - 0.040, np.abs(q @ flat) - 0.020), np.abs(q @ a - 0.28) - 0.42) * 0.9
+    return [(board, "wood"), (nails, "white"), (limb(a * -0.10, a * 0.10, 0.034), "felt")]
+
+
+def _spear(a, side):
+    return [(limb(a * -0.42, a * 0.78, 0.021), "wood"), (limb(a * 0.70, a * 0.80, 0.032), "felt"), (limb(a * 0.80, a * 1.04, 0.030, 0.008), "white")]
+
+
+def _hatchet(a, side):
+    flat = np.cross(a, side)
+
+    def head(q):
+        x, y, z = q @ side, q @ flat, q @ a
+        return np.maximum(np.maximum(np.abs(y) - 0.020, np.abs(x - 0.06) - 0.09), np.abs(z - 0.34) - (0.040 + 0.34 * np.clip(x, 0, 1))) * 0.7
+    return [(limb(a * -0.08, a * 0.42, 0.022), "wood"), (head, "metal")]
+
+
 def _axe(a, side):
     flat = np.cross(a, side)
 
@@ -576,7 +598,7 @@ def _flashlight(a, side):
     return [(limb(a * -0.10, a * 0.14, 0.026), "dark"), (limb(a * 0.14, a * 0.22, 0.034, 0.046), "metal"), (limb(a * 0.225, a * 0.235, 0.036), "sash")]
 
 
-HELD = {"flashlight": _flashlight, "blade": _blade, "hammer": _hammer, "pan": _pan, "club": _club, "crowbar": _crowbar, "plank": _plank, "axe": _axe}
+HELD = {"spiked": _spiked, "spear": _spear, "hatchet": _hatchet, "flashlight": _flashlight, "blade": _blade, "hammer": _hammer, "pan": _pan, "club": _club, "crowbar": _crowbar, "plank": _plank, "axe": _axe}
 
 
 def held_parts(look, pose):

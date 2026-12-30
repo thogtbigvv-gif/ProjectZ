@@ -34,9 +34,10 @@ func comfort() -> bool:
 		var was_afraid := sister.needs.fear > 45.0
 		var share := _freshness(&"comfort")
 		sister.needs.fear = maxf(sister.needs.fear - 30.0 * (1.0 if was_afraid else share) - 6.0, 0.0)
-		sister.needs.cheer(5.0 * share)
+		_cheer(5.0 * share)
 		sister.needs.trust((2.5 if was_afraid else 1.0) * share)
 		sister.remember_moment(&"comfort")
+		player.deeds.add(&"moment", share)
 		story.tell(&"comfort" if was_afraid else &"comfort_calm", "SPEAKER_HER"), &"", INF, SisterHold.READY) and sister.hold.begin(&"embrace")
 
 
@@ -45,11 +46,12 @@ func sit_together() -> bool:
 	return player.begin_task("TASK_TOGETHER", TOGETHER_SECONDS, func() -> void:
 		var share := _freshness(&"together")
 		sister.needs.fear = maxf(sister.needs.fear - 18.0 * share, 0.0)
-		sister.needs.cheer(9.0 * share)
+		_cheer(9.0 * share)
 		sister.needs.trust(2.0 * share)
 		sister.needs.warmth = minf(sister.needs.warmth + 6.0, SisterNeeds.MAXIMUM)
 		player.rest.set_value(minf(player.rest.value + 1.5, RestComponent.MAXIMUM))
 		sister.remember_moment(&"together")
+		player.deeds.add(&"moment", share)
 		story.tell(&"together", "SPEAKER_HER"), &"", INF, SisterHold.READY) and sister.hold.begin(&"nestle")
 
 
@@ -63,10 +65,11 @@ func read_story() -> void:
 func finish_story() -> void:
 	var share := _freshness(&"story")
 	sister.needs.fear = maxf(sister.needs.fear - 20.0, 0.0)
-	sister.needs.cheer(12.0 * share)
+	_cheer(12.0 * share)
 	sister.needs.trust(3.0 * share)
 	sister.needs.energy = maxf(sister.needs.energy - 6.0, 0.0)
 	sister.remember_moment(&"story")
+	player.deeds.add(&"moment", share)
 
 
 ## Something they can do something with: she has it, or it is in the bag or a cupboard.
@@ -80,11 +83,12 @@ func draw_together() -> bool:
 	sister.mind.hold()
 	return player.begin_task("TASK_DRAW", DRAW_SECONDS, func() -> void:
 		var share := _freshness(&"draw")
-		sister.needs.cheer(11.0 * share)
+		_cheer(11.0 * share)
 		sister.needs.trust(2.5 * share)
 		sister.needs.fear = maxf(sister.needs.fear - 10.0 * share, 0.0)
 		sister.home.add_drawing()
 		sister.remember_moment(&"draw")
+		player.deeds.add(&"moment", share)
 		story.tell(&"drawn_together", "SPEAKER_HER"), &"", INF, SisterHold.READY) and sister.hold.begin(&"nestle")
 
 
@@ -101,10 +105,11 @@ func finish_race(race: HorseRace) -> StringName:
 	var share := _freshness(&"race")
 	var has_won := race.get_winner() == HorseRace.Who.HER
 	var is_let := has_won and race.is_seen_through()
-	sister.needs.cheer((9.0 + (3.0 if has_won and not is_let else 0.0)) * share)
+	_cheer((9.0 + (3.0 if has_won and not is_let else 0.0)) * share)
 	sister.needs.trust(2.5 * share)
 	sister.needs.fear = maxf(sister.needs.fear - 12.0 * share, 0.0)
 	sister.remember_moment(&"race")
+	player.deeds.add(&"moment", share)
 	story.add(&"shagai_played")
 	if has_won:
 		story.add(&"shagai_won")
@@ -127,6 +132,7 @@ func tuck_in() -> bool:
 		sister.needs.fear = maxf(sister.needs.fear - 25.0, 0.0)
 		sister.needs.trust(1.5 * share)
 		sister.remember_moment(&"tuck_in")
+		player.deeds.add(&"moment", share)
 		player.noticed.emit("NOTICE_TUCKED_IN"), &"", INF, SisterHold.READY)
 
 
@@ -154,8 +160,9 @@ func give(item: ItemDefinition) -> bool:
 		_feed(item, food)
 	else:
 		sister.needs.illness = maxf(sister.needs.illness - 45.0, 0.0)
-		sister.needs.health = minf(sister.needs.health + food.health * 0.6, SisterNeeds.MAXIMUM)
+		sister.needs.health = minf(sister.needs.health + food.health * 0.6 * player.skills.get_factor(&"healing"), SisterNeeds.MAXIMUM)
 		sister.remember_moment(&"medicine")
+		player.deeds.add(&"heal")
 		story.remark(&"medicine")
 	sister.needs.refresh()
 	return true
@@ -175,6 +182,11 @@ func ask(id: StringName) -> bool:
 	return true
 
 
+## The more he looks after her, the better he knows what makes her glad.
+func _cheer(amount: float) -> void:
+	sister.needs.cheer(amount * player.skills.get_factor(&"joy"))
+
+
 ## 1 if it has been a while, less if it was only just now.
 func _freshness(moment: StringName) -> float:
 	return clampf(sister.get_hours_since(moment) / FRESH_AFTER_HOURS, 0.15, 1.0)
@@ -187,11 +199,12 @@ func _feed(item: ItemDefinition, food: ConsumableProperties) -> void:
 		if not Stores.around(player).put(rest):
 			player.item_use.left_over.emit(rest)
 	var is_hot := food.warmth > 0.0
-	sister.needs.cheer(6.0 if is_hot else 3.0)
+	_cheer(6.0 if is_hot else 3.0)
 	if sister.get_hours_since(&"fed") > 3.0:
 		sister.needs.trust(1.5)
 	sister.remember_moment(&"fed")
 	story.add(&"fed")
+	player.deeds.add(&"feed")
 	Sounds.play(food.use_sound, sister.global_position, sister, 0.0)
 	sister.mind.begin(&"eat", 8.0)
 	sister.mind.meal = null                     # this one is already in her stomach
@@ -203,10 +216,12 @@ func _give_present(item: ItemDefinition, gift: GiftProperties) -> void:
 	var is_new := item.id not in sister.gifts
 	if is_new:
 		sister.gifts.append(item.id)
-	sister.needs.cheer(gift.joy * (1.0 if is_new else 0.35))
+	_cheer(gift.joy * (1.0 if is_new else 0.35))
 	sister.needs.trust(4.0 if is_new else 1.0)
 	sister.remember_moment(&"gift")
 	story.add(&"gifts")
+	if is_new:
+		player.deeds.add(&"gift")
 	story.remark(&"gift")
 	if Facts.of(sister).get_value("days.birthday") in [0, 1]:
 		story.set_flag(&"birthday_gift")

@@ -56,6 +56,8 @@ python3 tools/art/characters.py assets/prototype/characters --pack survivor
 | death | 10 | |
 | push, pull | 5 | a door, from the side it swings away from or towards; any other handle |
 | take, low_reach | 6, 5 | picking up, standing or already crouched. In all four, frame 2 has the hand there |
+| to_shiver, shiver | 2, 8 | standing in the cold: from foot to foot, rubbing the arm |
+| glance | 12 | after a while of standing at ease: over one shoulder, then the other |
 | to_look, look | 2, 4 | bent over a note or a keepsake |
 | to_search, search | 2, 8 | hands in a cupboard |
 | to_kneel, kneel, search_low | 3, 4, 8 | at the stove and beside Nomin; searching a box or something on the ground |
@@ -133,7 +135,7 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 
 - `ui/works/*.png`: 24x24, the works at the bench and the repairs (`mend_*`), from `tools/art/works.py`. A `HomeUpgrade` names its own.
 
-- `ui/nomin_faces.png`: her face, 48x48. A row for every expression (`SisterFace.EXPRESSIONS`), and three columns: eyes open, blinking, mouth open. From `tools/art/portraits.py`.
+- `ui/nomin_faces.png`, `ui/temuulen_faces.png`: their faces, 48x48. A row for every expression (`SisterFace.EXPRESSIONS`, `HeroFace.EXPRESSIONS`), and three columns: eyes open, blinking, mouth open. From `tools/art/portraits.py`.
 
 - `ui/together/*.png`: 24x24, a picture for every entry of her panel, named like the entry; `bone_*.png` (28x20) the four sides of an ankle bone, `racer_*.png` the two dyed ones on the course. From `tools/art/together.py`.
 

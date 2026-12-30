@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/felt_boots.png" id="4"]
+[ext_resource type="Script" path="res://items/properties/wearable_properties.gd" id="wearable"]
+
+[sub_resource type="Resource" id="wearable_"]
+script = ExtResource("wearable")
+protection = 0.03
+insulation = 5.0
+look = &"felt_boots"
+
+[resource]
+script = ExtResource("1")
+id = &"felt_boots"
+name_key = "ITEM_FELT_BOOTS"
+description_key = "ITEM_FELT_BOOTS_DESC"
+category = 5
+rarity = 1
+icon = ExtResource("4")
+weight_kg = 0.9
+slot = 6
+properties = Array[ExtResource("3")]([SubResource("wearable_")])
+parts = Dictionary[StringName, int]({&"felt": 1})
+parts_tool = &"cut"

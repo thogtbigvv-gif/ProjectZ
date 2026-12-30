@@ -41,3 +41,5 @@ grid_size = Vector2i(1, 2)
 max_durability = 40
 slot = 1
 properties = Array[ExtResource("3")]([SubResource("light"), SubResource("weapon")])
+mended_with = Dictionary[StringName, int]({&"battery": 1})
+parts = Dictionary[StringName, int]({&"battery": 1, &"wire": 1})

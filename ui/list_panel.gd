@@ -15,11 +15,14 @@ class Entry:
 	var note := ""
 	var note_level := Condition.Level.FINE
 	var aside := ""
+	## 0..1 on a thin bar below the text, or -1 for none.
+	var progress := -1.0
 	## The heading it stands under. Entries of one section follow each other.
 	var section := ""
 	## Shown when it is chosen.
 	var lines: Array[Condition.Line] = []
-	## On the button below the lines. Without one, choosing the entry does it at once.
+	## On the button below the lines. Without one, choosing the entry does it at once, or, if
+	## there is nothing to do, only shows the lines.
 	var action := ""
 	## On the button instead, if it is dim: why it cannot be pressed.
 	var refusal := ""
@@ -38,14 +41,19 @@ const SIDE_TOUCH := 300.0
 ## So much of the screen may the list take before it scrolls.
 const MOST_PC := 210.0
 const MOST_TOUCH := 232.0
+const PAGE_PC := 20.0
+const PAGE_TOUCH := 32.0
 
 var _entries: Array[Entry] = []
 var _rows: Array[ListRow] = []
 var _headings: Array[Section] = []
 var _chosen := ""
+## Where one is, if there are several pages. See _get_pages().
+var _tab: StringName = &""
 
 @onready var _list: VBoxContainer = %List
 @onready var _scroll: ScrollContainer = %Scroll
+@onready var _page_row: HBoxContainer = %Pages
 @onready var _side: VBoxContainer = %Side
 @onready var _shown: Control = %Chosen
 @onready var _frame: Control = %Frame
@@ -125,6 +133,47 @@ func _get_title() -> String:
 	return ""
 
 
+## ID -> what is written on it, in their order. None if everything is on one page.
+func _get_pages() -> Dictionary[StringName, String]:
+	return {}
+
+
+func turn_to(page: StringName) -> void:
+	_tab = page
+	_chosen = ""
+	_scroll.scroll_vertical = 0
+	if is_open():
+		_refresh()
+
+
+func get_page() -> StringName:
+	return _tab
+
+
+func _show_pages() -> void:
+	var pages := _get_pages()
+	_page_row.visible = pages.size() > 1
+	if not pages.is_empty() and not pages.has(_tab):
+		_tab = pages.keys()[0]
+	while _page_row.get_child_count() < pages.size():
+		var button := Button.new()
+		button.toggle_mode = true
+		button.focus_mode = Control.FOCUS_NONE
+		button.theme_type_variation = &"PageButton"
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(func() -> void: turn_to(button.get_meta(&"page")))
+		button.pressed.connect(Sounds.play_interface.bind(&"ui_click"))
+		_page_row.add_child(button)
+	for i in _page_row.get_child_count():
+		var button := _page_row.get_child(i) as Button
+		button.visible = i < pages.size()
+		if button.visible:
+			button.set_meta(&"page", pages.keys()[i])
+			button.text = pages.values()[i]
+			button.custom_minimum_size.y = PAGE_TOUCH if _touch else PAGE_PC
+			button.set_pressed_no_signal(pages.keys()[i] == _tab)
+
+
 ## What stands beside the list as long as nothing is chosen.
 func _get_summary() -> Array[Condition.Line]:
 	return []
@@ -137,6 +186,7 @@ func _get_entries() -> Array[Entry]:
 func _refresh() -> void:
 	if not is_instance_valid(_thing):
 		return
+	_show_pages()
 	_head.title = _get_title()
 	_entries = _get_entries()
 	while _rows.size() < _entries.size():
@@ -188,7 +238,7 @@ func _add_row() -> void:
 
 func _on_pressed(index: int) -> void:
 	var entry := _entries[index]
-	if entry.action.is_empty():
+	if entry.action.is_empty() and entry.does.is_valid():
 		_chosen = ""                         # what it changes stands beside the list
 		entry.does.call()
 		if is_open():
@@ -211,7 +261,11 @@ func _shrink() -> void:
 	for child: Control in _list.get_children():
 		if child.visible:
 			height += child.get_combined_minimum_size().y + _list.get_theme_constant(&"separation")
-	_scroll.custom_minimum_size = Vector2(LIST_TOUCH if _touch else LIST_PC, minf(height, MOST_TOUCH if _touch else MOST_PC))
+	var most := MOST_TOUCH if _touch else MOST_PC
+	if _page_row.visible:
+		most -= (PAGE_TOUCH if _touch else PAGE_PC) + 6.0
+		height = most                        # so that nothing jumps when one turns a page
+	_scroll.custom_minimum_size = Vector2(LIST_TOUCH if _touch else LIST_PC, minf(height, most))
 	super()
 
 
@@ -248,9 +302,12 @@ func _make_entry(work: Work, stores: Stores, verb_key: String) -> Entry:
 		return entry
 	var missing := get_missing(work.costs, stores)
 	entry.lines.append_array(get_cost_lines(work.costs, stores))
+	if not work.tool.is_empty():
+		var has_tool := Tools.find(_player, work.tool, stores) != null
+		entry.lines.append(Condition.Line.new(Tools.get_names(work.tool), Condition.Level.FINE if has_tool else Condition.Level.WARN, &"check" if has_tool else &"missing", tr("COST_TOOL")))
 	if work.fuel_minutes > 0.0:
 		entry.lines.append(Condition.Line.new(tr("COST_FIRE") % roundi(work.fuel_minutes)))
-	if not work.problem.is_empty():
+	if not work.problem.is_empty() and (work.tool.is_empty() or work.problem != tr("NEEDS_TOOL") % Tools.get_names(work.tool)):
 		entry.lines.append(Condition.Line.new(work.problem, Condition.Level.WARN, &"missing"))
 	entry.section = tr("LIST_MISSING" if entry.is_dim else "LIST_POSSIBLE")
 	entry.note = missing if not missing.is_empty() else work.problem

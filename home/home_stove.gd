@@ -5,17 +5,66 @@ extends HeatSource
 
 signal opened(stove: HomeStove)
 
-const RECIPES := "res://data/home/recipes/"
+const PICTURE_FLUE := preload("res://assets/prototype/ui/works/flue.png")
+## Minutes of fire after which the flue is full.
+const SOOTY_AFTER := 5.0 * 24.0 * 60.0
+## So full, and it begins to matter.
+const MATTERS_FROM := 0.5
+## The part of the warmth that a full flue costs.
+const LOST_BY_SOOT := 0.4
 
-static var _recipes: Array[Recipe] = []
+## 0 to 1.
+var soot := 0.0
 
 
 static func get_recipes() -> Array[Recipe]:
-	if _recipes.is_empty():
-		for file in ResourceLoader.list_directory(RECIPES):
-			_recipes.append(load(RECIPES + file) as Recipe)
-		_recipes.sort_custom(func(a: Recipe, b: Recipe) -> bool: return a.order < b.order)
-	return _recipes
+	return Recipe.get_all([Recipe.Place.STOVE])
+
+
+func get_warmth() -> float:
+	return super() * (1.0 - LOST_BY_SOOT * clampf((soot - MATTERS_FROM) / (1.0 - MATTERS_FROM), 0.0, 1.0))
+
+
+func needs_sweeping() -> bool:
+	return soot >= MATTERS_FROM
+
+
+func get_sweeping() -> Work:
+	var work := Work.new()
+	work.id = "flue"
+	work.title = tr("WORK_SWEEP_FLUE")
+	work.short_title = work.title
+	work.icon = PICTURE_FLUE
+	work.text = tr("WORK_SWEEP_FLUE_TEXT")
+	work.action_key = "ACTION_SWEEP"
+	work.deed = &"repair"
+	work.costs = {&"rag": 1}
+	work.seconds = 5.0
+	work.sound = &"rustle"
+	work.problem = tr("STOVE_TOO_HOT") if is_burning else ""
+	work.finish = func() -> void: soot = 0.0
+	return work
+
+
+func pass_time(minutes: float) -> void:
+	if is_burning:
+		soot = minf(soot + minf(maxf(minutes, 0.0), get_minutes_left()) / SOOTY_AFTER, 1.0)
+	super(minutes)
+
+
+func save_state() -> Dictionary:
+	return super().merged({soot = snappedf(soot, 0.0001)})
+
+
+func load_state(state: Dictionary) -> void:
+	super(state)
+	soot = clampf(float(state.get("soot", 0.0)), 0.0, 1.0)
+
+
+func _on_ticked() -> void:
+	if is_burning:
+		soot = minf(soot + GameClock.TICK_MINUTES / SOOTY_AFTER, 1.0)
+	super()
 
 
 func get_action() -> String:
@@ -77,17 +126,18 @@ func get_cooking(player: Player) -> Array[Work]:
 		var work := Work.new()
 		var dish := ItemDatabase.get_item(recipe.makes)
 		work.id = "cook_" + recipe.id
-		work.title = tr(recipe.name_key) + ("  x%d" % recipe.count if recipe.count > 1 else "")
+		work.title = tr(recipe.get_name_key()) + ("  x%d" % recipe.count if recipe.count > 1 else "")
 		work.text = (tr("RECIPE_PORTIONS") % recipe.count + "\n" if recipe.count > 1 else "") + "  ".join(dish.find(ConsumableProperties).describe())
 		work.fuel_minutes = recipe.fuel_minutes
-		work.icon = dish.icon
+		work.icon = dish.get_small_icon()
 		work.action_key = "ACTION_COOK"
+		work.deed = &"cook"
 		work.costs = recipe.costs
 		work.seconds = recipe.seconds
 		work.sound = &"cook"
 		work.posture = &"search"
 		work.done_key = "NOTICE_COOKED"
-		work.problem = "" if is_burning else tr("STOVE_NEEDS_FIRE")
+		work.problem = recipe.get_obstacle(player) if is_burning else tr("STOVE_NEEDS_FIRE")
 		work.finish = _finish_cooking.bind(recipe, player)
 		result.append(work)
 	return result
@@ -96,15 +146,8 @@ func get_cooking(player: Player) -> Array[Work]:
 func _finish_cooking(recipe: Recipe, player: Player) -> void:
 	draw_heat(recipe.fuel_minutes)
 	var stores := Stores.around(player)
-	var made: Array[ItemStack] = []
-	var left := recipe.count
-	while left > 0:
-		var stack := ItemDatabase.make(recipe.makes, left)
-		left -= stack.count
-		made.append(stack)
-	if not recipe.leaves.is_empty():
-		made.append(ItemDatabase.make(recipe.leaves))
-	for stack in made:
+	var pieces := recipe.count + int(recipe.count > 1 and randf() < player.skills.get_bonus(&"extra_portion"))
+	for stack in recipe.make(pieces, 1.0):
 		if not stores.put(stack):
 			player.item_use.left_over.emit(stack)
 
@@ -120,8 +163,9 @@ func get_heating(player: Player) -> Array[Work]:
 		work.title = tr(made.name_key)
 		work.text = change.describe()[0]
 		work.fuel_minutes = change.fuel_minutes
-		work.icon = made.icon
+		work.icon = made.get_small_icon()
 		work.action_key = change.action_key
+		work.deed = &""
 		work.costs = {stack.item.id: 1}
 		work.seconds = change.use_seconds
 		work.sound = change.use_sound

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://world/events/world_event.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"crate"
+kind = &"crate"
+when = Array[String](["day >= 3", "hour >= 8", "hour < 17", "not storm", "horde == quiet"])
+weight = 14.0
+again_hours = 90.0
+kind_hours = 90.0
+does = Array[String](["crate"])

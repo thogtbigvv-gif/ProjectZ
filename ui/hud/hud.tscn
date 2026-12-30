@@ -199,6 +199,26 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Dim"
 
+[node name="PlanRow" type="HBoxContainer" parent="Safe/Time/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="Mark" type="Control" parent="Safe/Time/Rows/PlanRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("mark")
+icon = &"tool"
+
+[node name="Plan" type="Label" parent="Safe/Time/Rows/PlanRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Dim"
+
 [node name="Prompt" type="PanelContainer" parent="Safe"]
 unique_name_in_owner = true
 visible = false

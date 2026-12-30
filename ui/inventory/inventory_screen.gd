@@ -10,11 +10,18 @@ signal notice(text: String)
 ## The player wants to put `stack` on the ground. It lies in `grid`, or is worn if that is null.
 signal drop_requested(stack: ItemStack, grid: InventoryGrid)
 
+## He wants to make something out of what he has.
+signal craft_requested
+## He wants to know how he is doing.
+signal hero_requested
+
 ## Walking further away than this from an opened container closes it.
 const CLOSE_DISTANCE_M := 2.3
 
 ## Height of the buttons in the header, and those beside an item.
 const HEADER_PC := 20.0
+## Larger letters, and no more room than for the other column.
+const CLOTHES_APART_TOUCH := -4
 const HEADER_TOUCH := 30.0
 const CLOSE_TOUCH := 36.0
 const ACTION_PC := Vector2(72, 22)
@@ -55,7 +62,7 @@ var _selected_grid: InventoryGrid    ## Null if the selected stack is worn.
 @onready var _split: Button = %Split
 @onready var _drop: Button = %Drop
 @onready var _backdrop: DropArea = %Backdrop
-@onready var _slots: Array[EquipmentSlotView] = [%Head, %Body, %Hand, %Back]
+@onready var _slots: Array[EquipmentSlotView] = [%Head, %Body, %Hands, %Feet, %Hand, %Back]
 
 
 func _ready() -> void:
@@ -65,6 +72,8 @@ func _ready() -> void:
 	%Close.pressed.connect(close)
 	%Sort.pressed.connect(func() -> void: player.inventory.grid.sort())
 	%OtherSort.pressed.connect(func() -> void: other.sort())
+	%Craft.pressed.connect(func() -> void: craft_requested.emit())
+	%Self.pressed.connect(func() -> void: hero_requested.emit())
 	%TakeAll.pressed.connect(_take_all)
 	%StackSame.pressed.connect(_stack_same)
 	_use.pressed.connect(_use_selected)
@@ -101,9 +110,12 @@ func set_touch(enabled: bool) -> void:
 	for part: Control in [%Title, %Ornament, %OtherOrnament]:      # a phone needs the height for the bag itself
 		part.visible = not enabled
 	_place_load()
+	for button: Control in [%Self, %Craft]:
+		button.visible = other == null or not enabled
+	(%Left/Clothes as Control).add_theme_constant_override(&"v_separation", CLOTHES_APART_TOUCH if enabled else 0)
 	(%Header as Control).custom_minimum_size.y = HEADER_TOUCH if enabled else HEADER_PC
 	(%OtherHeader as Control).custom_minimum_size.y = HEADER_TOUCH if enabled else HEADER_PC
-	for button: Control in [%Sort, %OtherSort, %Close]:
+	for button: Control in [%Self, %Craft, %Sort, %OtherSort, %Close]:
 		button.custom_minimum_size.x = CLOSE_TOUCH if enabled else HEADER_PC
 	_gauges.add_theme_constant_override(&"separation", GAUGES_APART_TOUCH if enabled else GAUGES_APART_PC)
 	_details.set_touch(enabled)
@@ -127,7 +139,7 @@ func _place_load() -> void:
 	if _load_box.get_parent() != home:
 		_load_box.reparent(home, false)
 	if _touch:
-		home.move_child(_load_box, %Sort.get_index())
+		home.move_child(_load_box, %Self.get_index())
 	_load_box.vertical = _touch
 	_load_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER if _touch else Control.SIZE_FILL
 	_load_box.add_theme_constant_override(&"separation", 1 if _touch else 6)
@@ -154,6 +166,8 @@ func open(container: InventoryGrid = null, title_key := "") -> void:
 		_other_title.text = tr(title_key)
 	_other_view.show_grid(other)
 	_other_panel.visible = other != null
+	for button: Control in [%Self, %Craft]:
+		button.visible = other == null or not _touch      # beside a chest a phone has no room for it
 	_select(null, null)
 	_gauges.reset(player)
 	if not visible:

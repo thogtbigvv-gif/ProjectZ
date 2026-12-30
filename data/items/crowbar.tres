@@ -39,3 +39,5 @@ grid_size = Vector2i(1, 3)
 max_durability = 140
 slot = 1
 properties = Array[ExtResource("3")]([SubResource("weapon")])
+mended_with = Dictionary[StringName, int]({&"wire": 1})
+mending_tool = &"hammer"

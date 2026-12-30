@@ -10,7 +10,7 @@ extends RefCounted
 const PLACE: Dictionary[String, StringName] = {
 	zombies = &"zombies", corpses = &"corpses", piles = &"ground_piles", doors = &"doors", rooms = &"room_climates", fires = &"heat_sources",
 	windows = &"windows", containers = &"containers", furniture = &"furniture", traps = &"traps", snares = &"snares",
-	lamps = &"street_lamps",
+	lamps = &"street_lamps", salvage = &"salvage", ripeners = &"ripeners",
 }
 
 
@@ -20,7 +20,7 @@ static func capture(main: Main) -> Dictionary:
 		settings = SandboxSettings.active.to_dict(),
 		next_id = EntityId.next_number,
 		player = main.player.save_state(),
-		world = {clock = main.clock.save_state(), weather = main.weather.save_state(), population = main.population.save_state(), events = main.events.save_state()},
+		world = {clock = main.clock.save_state(), weather = main.weather.save_state(), population = main.population.save_state(), events = main.events.save_state(), horde = main.horde.save_state(), renewal = main.renewal.save_state(), day_plan = main.day_plan.save_state()},
 		story = main.story.save_state(),
 	})
 	var home := Home.find(main)
@@ -52,6 +52,9 @@ static func restore(main: Main, data: Dictionary) -> void:
 	main.weather.load_state(data.world.get("weather", {}))
 	main.population.load_state(data.world.get("population", {}))
 	main.events.load_state(data.world.get("events", {}))
+	main.horde.load_state(data.world.get("horde", {}))
+	main.renewal.load_state(data.world.get("renewal", {}))
+	main.day_plan.load_state(data.world.get("day_plan", {}))
 	# What was built brings containers, traps and stronger doors with it, so it comes first.
 	main.story.load_state(data.get("story", {}))
 	var home := Home.find(main)
@@ -93,7 +96,7 @@ static func _restore_things(level: int, place: Dictionary, main: Main) -> void:
 		fire.load_state(fires.get(EntityId.of(fire), {}))
 	var piles: Dictionary = place.get("piles", {})
 	for id: String in piles:
-		main.item_drops.create_pile(SaveFile.unpack_point(piles[id].get("position")), StringName(id))
+		main.item_drops.create_pile(SaveFile.unpack_point(piles[id].get("position")), StringName(id), StringName(piles[id].get("kind", "")))
 	var corpses: Dictionary = place.get("corpses", {})
 	for id: String in corpses:
 		var corpse := Corpse.create(_config(corpses[id]), 0, StringName(id))
@@ -114,6 +117,8 @@ static func _restore_things(level: int, place: Dictionary, main: Main) -> void:
 	_load_known(main, level, &"traps", place.get("traps", {}))
 	_load_known(main, level, &"snares", place.get("snares", {}))
 	_load_known(main, level, &"street_lamps", place.get("lamps", {}))
+	_load_known(main, level, &"salvage", place.get("salvage", {}))
+	_load_known(main, level, &"ripeners", place.get("ripeners", {}))
 
 
 static func _restore_zombies(place: Dictionary, main: Main) -> void:
@@ -166,14 +171,18 @@ static func _find(main: Main, level: int, group: StringName) -> Array[Node]:
 
 ## Of what there is a lot of, only what is not as it was.
 static func _is_worth_saving(thing: Node) -> bool:
+	if thing is HomeStove and (thing as HomeStove).soot > 0.0:
+		return true
 	if thing is HeatSource:
 		return (thing as HeatSource).fuel_minutes > 0.0
 	if thing is WindowPane:
 		return (thing as WindowPane).is_broken or (thing as WindowPane).is_boarded
 	if thing is LootContainer:
-		return (thing as LootContainer).is_opened()
+		return (thing as LootContainer).is_opened() or (thing as LootContainer).refills > 0
 	if thing is Breakable:
 		return (thing as Breakable).damage > 0.0
+	if thing is Salvage:
+		return (thing as Salvage).done > 0
 	if thing is StreetLamp:
 		return (thing as StreetLamp).minutes_left > 0.0
 	return true

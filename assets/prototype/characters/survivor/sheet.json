@@ -736,6 +736,36 @@
         1.45
       ]
     },
+    "to_shiver": {
+      "frames": 2,
+      "fps": 11,
+      "loop": false,
+      "speed": 0,
+      "mouth": [
+        0.27,
+        1.49
+      ]
+    },
+    "shiver": {
+      "frames": 8,
+      "fps": 9,
+      "loop": true,
+      "speed": 0,
+      "mouth": [
+        0.3,
+        1.46
+      ]
+    },
+    "glance": {
+      "frames": 12,
+      "fps": 4,
+      "loop": true,
+      "speed": 0,
+      "mouth": [
+        0.17,
+        1.54
+      ]
+    },
     "to_sit": {
       "frames": 3,
       "fps": 12,

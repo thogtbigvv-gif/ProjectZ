@@ -12,7 +12,7 @@ func get_action() -> String:
 func get_subject() -> String:
 	var stack := _get_single()
 	if stack == null:
-		return tr(type.name_key)
+		return super() if type.loot != null else tr(type.name_key)
 	return tr(stack.item.name_key) + ("  x%d" % stack.count if stack.count > 1 else "")
 
 
@@ -36,6 +36,8 @@ func interact(by: Node2D) -> void:
 
 ## The only thing here, if there is room for all of it.
 func _get_single() -> ItemStack:
+	if type.loot != null and not is_opened():
+		return null                              # a crate, still nailed up
 	var stacks := get_grid().stacks
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	if stacks.size() != 1 or player == null or not player.inventory.grid.has_room_for(stacks[0]):

@@ -6,20 +6,33 @@ extends Node
 signal weapon_broke(item: ItemDefinition)
 ## Emitted once, when little is left of it.
 signal weapon_worn(item: ItemDefinition)
+## Somebody has fallen to a blow.
+signal killed(zombie: Zombie)
+## It never saw him coming.
+signal ambushed
 ## `targets` is the number of zombies hit; doors, windows and furniture count as none.
 signal struck(targets: int, is_critical: bool)
+## Furniture or a tree came to pieces.
+signal felled(thing: Breakable)
 ## A blow or a shove went through the air, `has_hit` tells whether anything was in the way.
 signal swept(direction: Vector2, reach_m: float, half_angle_deg: float, has_hit: bool)
 
 ## Condition below which the owner should be told.
 const WORN_AT := 0.2
+## Whoever is further away has time to turn round.
+const SURPRISE_M := 2.5
 const BLOOD := Color("5b2829")
 const SPLINTERS := Color("8a6d52")
 
 @export var inventory: InventoryComponent
 @export var stamina: StaminaComponent
+## Null for whoever learns nothing.
+@export var skills: SkillsComponent
 
 var rng := RandomNumberGenerator.new()
+
+## Those who suspected nothing when the blow began. The wind of it wakes them, but too late.
+var _unsuspecting: Array[Zombie] = []
 
 @onready var _body: Node2D = get_parent()
 
@@ -32,6 +45,7 @@ func get_weapon() -> WeaponProperties:
 
 ## The weapon whistles through the air. Call when a blow begins.
 func swing(gain_db := 0.0) -> void:
+	_unsuspecting = zombies_within(SURPRISE_M).filter(func(zombie: Zombie) -> bool: return zombie.is_unaware())
 	Sounds.play(&"swing", _body.global_position, _body, -1.0, gain_db)
 
 
@@ -48,16 +62,22 @@ func strike(direction: Vector2, fist: WeaponProperties = null) -> void:
 	var targets := zombies_in_front(direction, weapon.reach, weapon.half_angle_deg)
 	var any_critical := false
 	for zombie: Zombie in targets.slice(0, weapon.max_targets):
-		var is_critical := rng.randf() < weapon.critical_chance
+		var is_unaware := zombie.is_unaware() or zombie in _unsuspecting and zombie.state_id not in Zombie.HUNTING
+		var is_critical := is_unaware or rng.randf() < weapon.critical_chance + _get_bonus(&"critical")
 		any_critical = any_critical or is_critical
-		var amount := Damage.from_weapon(weapon, rng.randf(), condition, energy, is_critical) * (Damage.DOWNED_FACTOR if zombie.is_down() else 1.0)
+		var amount := Damage.from_weapon(weapon, rng.randf(), condition, energy, is_critical) * (Damage.DOWNED_FACTOR if zombie.is_down() else 1.0) * (1.0 + _get_bonus(&"damage"))
 		var push := Iso.direction(_body.global_position, zombie.global_position) * weapon.knockback_speed
 		Burst.spawn(zombie.get_parent(), zombie.global_position, Iso.to_screen(push).normalized(), BLOOD, 3 if stack == null else 14 if is_critical else 8)
 		zombie.receive_hit(amount, push, weapon.stagger_time, _body, weapon.impact)
+		if is_unaware:
+			ambushed.emit()
+		if zombie.health.is_dead:
+			killed.emit(zombie)
 		if stack != null:
 			wear()
 			if stack.durability <= 0.0:
 				break
+	_unsuspecting.clear()
 	struck.emit(mini(targets.size(), weapon.max_targets), any_critical)
 	var thing := _breakable_in_front(direction, weapon) if targets.is_empty() and stack != null else null
 	if stack != null:                        # a fist goes straight ahead and leaves no trace
@@ -65,7 +85,10 @@ func strike(direction: Vector2, fist: WeaponProperties = null) -> void:
 	if not targets.is_empty():
 		Sounds.play(weapon.hit_sound, targets[0].global_position, _body, weapon.noise)
 	elif thing != null:
-		thing.call(&"receive_hit", weapon.door_damage * Damage.condition_factor(stack.get_condition()) * Damage.energy_factor(energy), _body)
+		var force := weapon.door_damage * Damage.condition_factor(stack.get_condition()) * Damage.energy_factor(energy)
+		thing.call(&"receive_hit", force * (1.0 + _get_bonus(&"chop")), _body)
+		if thing is Breakable and (thing as Breakable).is_broken:
+			felled.emit(thing)
 		if thing is Door:
 			Burst.spawn(_body.get_parent(), _body.global_position + Iso.to_screen(direction * 0.5), -Iso.to_screen(direction).normalized(), SPLINTERS, 6)
 		wear()
@@ -86,7 +109,7 @@ func wear(blows := 1.0) -> void:
 	if stack == null:
 		return
 	var before := stack.get_condition()
-	stack.durability = maxf(stack.durability - blows, 0.0)
+	stack.durability = maxf(stack.durability - blows * (1.0 + _get_bonus(&"wear")), 0.0)
 	inventory.notify_equipment(ItemDefinition.Slot.HAND)
 	if stack.durability <= 0.0:
 		inventory.destroy_equipped(ItemDefinition.Slot.HAND)
@@ -94,6 +117,10 @@ func wear(blows := 1.0) -> void:
 		weapon_broke.emit(stack.item)
 	elif before >= WORN_AT and stack.get_condition() < WORN_AT:
 		weapon_worn.emit(stack.item)
+
+
+func _get_bonus(effect: StringName) -> float:
+	return skills.get_bonus(effect) if skills != null else 0.0
 
 
 ## Living zombies in reach and inside the arc with nothing in between, closest first.

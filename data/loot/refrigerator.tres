@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/items/boortsog.tres" id="boortsog"]
 [ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="water_bottle"]
 [ext_resource type="Resource" path="res://data/items/canned_peas.tres" id="canned_peas"]
+[ext_resource type="Resource" path="res://data/items/onion.tres" id="onion"]
 
 [sub_resource type="Resource" id="entry_frozen_buuz"]
 script = ExtResource("entry")
@@ -60,9 +61,15 @@ script = ExtResource("entry")
 item = ExtResource("canned_peas")
 weight = 1.0
 
+[sub_resource type="Resource" id="entry_onion"]
+script = ExtResource("entry")
+item = ExtResource("onion")
+weight = 0.8
+count_max = 2
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.2
 rolls_min = 2
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_frozen_buuz"), SubResource("entry_jam_jar"), SubResource("entry_soda_can"), SubResource("entry_juice_carton"), SubResource("entry_milk_tea"), SubResource("entry_borts"), SubResource("entry_boortsog"), SubResource("entry_water_bottle"), SubResource("entry_canned_peas")])
+entries = Array[ExtResource("entry")]([SubResource("entry_frozen_buuz"), SubResource("entry_jam_jar"), SubResource("entry_soda_can"), SubResource("entry_juice_carton"), SubResource("entry_milk_tea"), SubResource("entry_borts"), SubResource("entry_boortsog"), SubResource("entry_water_bottle"), SubResource("entry_canned_peas"), SubResource("entry_onion")])

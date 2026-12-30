@@ -70,6 +70,40 @@ size_flags_horizontal = 6
 theme_override_constants/separation = 6
 shows_health = true
 
+[node name="Self" type="Button" parent="Safe/Panels/Own/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "ACTION_SELF"
+focus_mode = 0
+theme_type_variation = &"SmallButton"
+
+[node name="Mark" type="Control" parent="Safe/Panels/Own/Box/Header/Self"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("mark")
+icon = &"man"
+color = Color(0.886, 0.878, 0.839, 1)
+
+[node name="Craft" type="Button" parent="Safe/Panels/Own/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "ACTION_CRAFT"
+focus_mode = 0
+theme_type_variation = &"SmallButton"
+
+[node name="Mark" type="Control" parent="Safe/Panels/Own/Box/Header/Craft"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("mark")
+icon = &"tool"
+color = Color(0.886, 0.878, 0.839, 1)
+
 [node name="Sort" type="Button" parent="Safe/Panels/Own/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -133,6 +167,27 @@ layout_mode = 2
 script = ExtResource("3")
 slot = 4
 label_key = "SLOT_BODY"
+
+[node name="Small" type="HBoxContainer" parent="Safe/Panels/Own/Box/Middle/Left"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Hands" type="Control" parent="Safe/Panels/Own/Box/Middle/Left/Small"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+slot = 5
+cells = Vector2i(1, 1)
+label_key = "SLOT_HANDS"
+
+[node name="Feet" type="Control" parent="Safe/Panels/Own/Box/Middle/Left/Small"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+slot = 6
+cells = Vector2i(1, 1)
+label_key = "SLOT_FEET"
 
 [node name="Clothes" type="GridContainer" parent="Safe/Panels/Own/Box/Middle/Left"]
 layout_mode = 2

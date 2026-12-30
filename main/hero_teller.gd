@@ -1,0 +1,95 @@
+class_name HeroTeller
+extends RefCounted
+## Brings onto the screen what becomes of him: what he has learned, what he has set himself, and
+## what goes through his head when nobody is with him. One for every session, as StoryTeller is
+## for his sister and WorldTeller for the settlement.
+
+## So many minutes of the game after his last word he thinks aloud again.
+const THINKS_EVERY := 75.0
+## A fight is over when it has been quiet for so many real seconds, and counts from so many on.
+const AFTER_FIGHT_SECONDS := 6.0
+const FIGHT_FROM := 3
+const HURT_FROM := 8.0
+
+var _main: Main
+var _last_words := 0.0
+var _felled := 0
+var _searched := 0.0
+var _fight := Timer.new()
+
+
+func _init(main: Main) -> void:
+	_main = main
+
+
+func follow(player: Player) -> void:
+	player.set_meta(&"hero_teller", self)        # lives as long as he does
+	player.skills.learned.connect(_on_learned)
+	_connect(_main.day_plan.planned, _on_planned)
+	_connect(_main.day_plan.finished, func(entry: DayPlan.Entry) -> void:
+		_main.notices.show_toast(_main.tr("NOTICE_PLAN_DONE") % entry.text))
+	_last_words = _main.clock.minutes
+	_searched = player.deeds.get_total(&"search")
+	_fight.one_shot = true
+	_fight.wait_time = AFTER_FIGHT_SECONDS
+	_fight.timeout.connect(_on_fight_over)
+	player.add_child(_fight)
+	player.melee.killed.connect(func(_zombie: Zombie) -> void:
+		_felled += 1
+		_fight.start())
+	player.melee.weapon_broke.connect(func(_item: ItemDefinition) -> void: _think(&"weapon_broke"))
+	player.health.damaged.connect(func(amount: float, source: Node2D) -> void:
+		if source != null and amount >= HURT_FROM and player.is_alive():
+			_think(&"hurt"))
+	player.body_temperature.stage_changed.connect(func(stage: BodyTemperatureComponent.Stage) -> void:
+		if stage == BodyTemperatureComponent.Stage.CHILLED or stage == BodyTemperatureComponent.Stage.COLD:
+			_think(&"chilled"))
+	player.rest.stage_changed.connect(func(stage: RestComponent.Stage) -> void:
+		if stage == RestComponent.Stage.WORN_OUT:
+			_think(&"worn_out"))
+	player.container_opened.connect(func(container: LootContainer) -> void:
+		var searched := player.deeds.get_total(&"search")
+		if searched > _searched and container.get_grid().stacks.is_empty():        # not what he has emptied himself
+			_think(&"empty")
+		_searched = searched)
+	player.deeds.done.connect(func(deed: StringName, _amount: float) -> void:
+		if deed == &"make":
+			_think(&"made")
+		elif deed == &"mend":
+			_think(&"mended"))
+	_connect(_main.clock.ticked, _on_ticked)
+
+
+func _think(topic: StringName) -> void:
+	if not _main.story.is_paused and _main.story.remark(topic):
+		_last_words = _main.clock.minutes
+
+
+## Outdoors, on his own, with nobody after him and nothing else to read.
+func _on_ticked() -> void:
+	var player := _main.player
+	if _main.clock.minutes - _last_words < THINKS_EVERY or not player.is_alive() or player.sleep.is_active() or player.is_crouching or _main.is_reading():
+		return
+	if District.building_at(player) == null and Condition.get_threat(player) == Shelter.Threat.NONE:
+		_think(&"alone")
+
+
+func _on_fight_over() -> void:
+	if _felled >= FIGHT_FROM and Condition.get_threat(_main.player) != Shelter.Threat.HUNTED:
+		_think(&"after_fight")
+	_felled = 0
+
+
+## To things that outlive the session, without leaving anything behind.
+func _connect(source: Signal, target: Callable) -> void:
+	source.connect(target)
+	_main.player.tree_exiting.connect(func() -> void: source.disconnect(target))
+
+
+func _on_planned(entries: Array[DayPlan.Entry]) -> void:
+	_main.notices.show_toast(_main.tr("NOTICE_PLANS") % ", ".join(PackedStringArray(entries.map(func(entry: DayPlan.Entry) -> String: return entry.text))))
+
+
+func _on_learned(skill: Skill, level: int) -> void:
+	_main.notices.show_toast(_main.tr("NOTICE_LEARNED") % [_main.tr(skill.name_key), level])
+	_main.story.remark(StringName("learned_" + skill.id))

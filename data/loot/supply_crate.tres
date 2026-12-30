@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/canned_beef.tres" id="canned_beef"]
+[ext_resource type="Resource" path="res://data/items/canned_peas.tres" id="canned_peas"]
+[ext_resource type="Resource" path="res://data/items/instant_noodles.tres" id="instant_noodles"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="flour"]
+[ext_resource type="Resource" path="res://data/items/borts.tres" id="borts"]
+[ext_resource type="Resource" path="res://data/items/chocolate.tres" id="chocolate"]
+[ext_resource type="Resource" path="res://data/items/coal.tres" id="coal"]
+[ext_resource type="Resource" path="res://data/items/bandage.tres" id="bandage"]
+[ext_resource type="Resource" path="res://data/items/painkillers.tres" id="painkillers"]
+[ext_resource type="Resource" path="res://data/items/first_aid_kit.tres" id="first_aid_kit"]
+[ext_resource type="Resource" path="res://data/items/battery.tres" id="battery"]
+[ext_resource type="Resource" path="res://data/items/nails.tres" id="nails"]
+[ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="duct_tape"]
+[ext_resource type="Resource" path="res://data/items/lighter.tres" id="lighter"]
+[ext_resource type="Resource" path="res://data/items/sheet_metal.tres" id="sheet_metal"]
+[ext_resource type="Resource" path="res://data/items/crayons.tres" id="crayons"]
+[ext_resource type="Resource" path="res://data/items/wooden_plank.tres" id="wooden_plank"]
+[ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
+
+[sub_resource type="Resource" id="entry_canned_beef"]
+script = ExtResource("entry")
+item = ExtResource("canned_beef")
+weight = 1.2
+count_max = 2
+
+[sub_resource type="Resource" id="entry_canned_peas"]
+script = ExtResource("entry")
+item = ExtResource("canned_peas")
+weight = 1.2
+count_max = 2
+
+[sub_resource type="Resource" id="entry_instant_noodles"]
+script = ExtResource("entry")
+item = ExtResource("instant_noodles")
+weight = 1.2
+count_max = 3
+
+[sub_resource type="Resource" id="entry_flour"]
+script = ExtResource("entry")
+item = ExtResource("flour")
+
+[sub_resource type="Resource" id="entry_borts"]
+script = ExtResource("entry")
+item = ExtResource("borts")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_chocolate"]
+script = ExtResource("entry")
+item = ExtResource("chocolate")
+count_max = 2
+
+[sub_resource type="Resource" id="entry_coal"]
+script = ExtResource("entry")
+item = ExtResource("coal")
+count_max = 2
+
+[sub_resource type="Resource" id="entry_bandage"]
+script = ExtResource("entry")
+item = ExtResource("bandage")
+weight = 1.5
+count_max = 2
+
+[sub_resource type="Resource" id="entry_painkillers"]
+script = ExtResource("entry")
+item = ExtResource("painkillers")
+
+[sub_resource type="Resource" id="entry_first_aid_kit"]
+script = ExtResource("entry")
+item = ExtResource("first_aid_kit")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_battery"]
+script = ExtResource("entry")
+item = ExtResource("battery")
+weight = 1.2
+count_max = 2
+
+[sub_resource type="Resource" id="entry_nails"]
+script = ExtResource("entry")
+item = ExtResource("nails")
+weight = 1.2
+count_min = 3
+count_max = 6
+
+[sub_resource type="Resource" id="entry_duct_tape"]
+script = ExtResource("entry")
+item = ExtResource("duct_tape")
+
+[sub_resource type="Resource" id="entry_lighter"]
+script = ExtResource("entry")
+item = ExtResource("lighter")
+weight = 0.6
+
+[sub_resource type="Resource" id="entry_sheet_metal"]
+script = ExtResource("entry")
+item = ExtResource("sheet_metal")
+weight = 0.8
+
+[sub_resource type="Resource" id="entry_crayons"]
+script = ExtResource("entry")
+item = ExtResource("crayons")
+weight = 0.3
+
+[sub_resource type="Resource" id="certain_0"]
+script = ExtResource("entry")
+item = ExtResource("wooden_plank")
+
+[sub_resource type="Resource" id="certain_1"]
+script = ExtResource("entry")
+item = ExtResource("wooden_plank")
+
+[sub_resource type="Resource" id="certain_2"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+
+[sub_resource type="Resource" id="certain_3"]
+script = ExtResource("entry")
+item = ExtResource("felt")
+
+[resource]
+script = ExtResource("table")
+empty_chance = 0.0
+rolls_min = 5
+rolls_max = 7
+entries = Array[ExtResource("entry")]([SubResource("entry_canned_beef"), SubResource("entry_canned_peas"), SubResource("entry_instant_noodles"), SubResource("entry_flour"), SubResource("entry_borts"), SubResource("entry_chocolate"), SubResource("entry_coal"), SubResource("entry_bandage"), SubResource("entry_painkillers"), SubResource("entry_first_aid_kit"), SubResource("entry_battery"), SubResource("entry_nails"), SubResource("entry_duct_tape"), SubResource("entry_lighter"), SubResource("entry_sheet_metal"), SubResource("entry_crayons")])
+certain = Array[ExtResource("entry")]([SubResource("certain_0"), SubResource("certain_1"), SubResource("certain_2"), SubResource("certain_3")])

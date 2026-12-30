@@ -81,7 +81,7 @@ CATEGORY_TOOL,Tool,Багаж
 CATEGORY_CLOTHING,Clothing,Хувцас
 CATEGORY_BAG,Bag,Цүнх
 ITEM_FLASHLIGHT,Flashlight,Гар чийдэн
-ITEM_FLASHLIGHT_DESC,"Lights the way in the dark. Whoever carries it is seen from afar.","Харанхуйд зам гэрэлтүүлнэ. Барьсан хүн нь ч холоос харагдана."
+ITEM_FLASHLIGHT_DESC,Lights the way in the dark. Whoever carries it is seen from afar.,Харанхуйд зам гэрэлтүүлнэ. Барьсан хүн нь ч холоос харагдана.
 STAT_LIGHT,Light,Гэрэл
 ITEM_FIREWOOD,Firewood,Түлээ
 ITEM_FIREWOOD_DESC,Split larch. Burns in any stove.,Хагалсан шинэс. Ямар ч зууханд шатна.
@@ -93,9 +93,9 @@ STAT_LIGHTS_FIRES,Lights fires,Гал асаана
 ITEM_EMPTY_BOTTLE,Empty bottle,Хоосон сав
 ITEM_EMPTY_BOTTLE_DESC,"Fill it with snow outside, then melt it at a fire.","Гадаа цасаар дүүргээд, галын дэргэд хайлуул."
 ITEM_SNOW_BOTTLE,Bottle of snow,Цастай сав
-ITEM_SNOW_BOTTLE_DESC,Eating snow would only cool you down. Melt it at a burning fire.,"Цас идвэл зөвхөн даарна. Асаж буй галд хайлуул."
+ITEM_SNOW_BOTTLE_DESC,Eating snow would only cool you down. Melt it at a burning fire.,Цас идвэл зөвхөн даарна. Асаж буй галд хайлуул.
 ITEM_FROZEN_BUUZ,Frozen buuz,Хөлдөөсөн бууз
-ITEM_FROZEN_BUUZ_DESC,Hard as stone. Made for the holiday. Heat them at a fire.,"Чулуу шиг хатуу. Баярт зориулж чимхсэн. Галд халаа."
+ITEM_FROZEN_BUUZ_DESC,Hard as stone. Made for the holiday. Heat them at a fire.,Чулуу шиг хатуу. Баярт зориулж чимхсэн. Галд халаа.
 ITEM_BUUZ,Hot buuz,Халуун бууз
 ITEM_BUUZ_DESC,The best meal in the whole city.,Бүх хотын хамгийн сайхан хоол.
 ITEM_COAL,Coal,Нүүрс
@@ -111,3 +111,31 @@ NOTICE_NEEDS_SNOW,There is snow outside,Цас гадаа бий
 NOTICE_NEEDS_FIRE,You need a burning fire close by,Дэргэд асаж буй гал хэрэгтэй
 ITEM_FLAT_KEY,Key with a tag,Шошготой түлхүүр
 ITEM_FLAT_KEY_DESC,The tag says 17. Its owner put it into his own letterbox.,Шошгонд 17 гэж бичжээ. Эзэн нь шуудангийн хайрцагтаа хийжээ.
+ITEM_NAILED_CLUB,Nailed club,Хадаастай шийдэм
+ITEM_NAILED_CLUB_DESC,"A plank, two boxes of nails and a bad mood.","Банз, хоёр хайрцаг хадаас, муухан ааш."
+ITEM_SPEAR,Spear,Жад
+ITEM_SPEAR_DESC,"A kitchen knife that keeps its distance. Quiet, and it reaches further than arms do.","Зайгаа барьдаг гал тогооны хутга. Чимээгүй, гараас хол хүрнэ."
+ITEM_HATCHET,Tin hatchet,Төмөр сүх
+ITEM_HATCHET_DESC,A piece of roof on a stick. Fells a tree if one is patient.,Дээврийн төмрийг модонд бэхэлжээ. Тэвчээртэй бол мод унагана.
+ITEM_HARE_PELT,Hare pelt,Туулайн арьс
+ITEM_HARE_PELT_DESC,"Thin, but warmer than anything from the shop.",Нимгэн ч гэсэн дэлгүүрийн юмнаас дулаахан.
+ITEM_MITTENS,Fur mittens,Үслэг бээлий
+ITEM_MITTENS_DESC,"Hare on the inside. Grandmother’s cut, his stitches.","Дотор нь туулайн үс. Эмээгийн эсгүүр, өөрийнх нь оёдол."
+ITEM_FELT_BOOTS,Felt boots,Эсгий гутал
+ITEM_FELT_BOOTS_DESC,Grey felt up to the knee. The snow cannot get in.,Өвдөг хүрсэн саарал эсгий. Цас орохгүй.
+ITEM_PLATED_JACKET,Plated jacket,Төмөр хуягт хүрэм
+ITEM_PLATED_JACKET_DESC,"Roof tin wired onto leather. It rattles, but teeth do not get through.","Савхин дээр төмөр уясан. Тачигнана, гэхдээ шүд нэвтрэхгүй."
+ITEM_ONION,Onion,Сонгино
+ITEM_ONION_DESC,Grown in a jam jar on the window sill.,"Цонхны тавцан дээр, чанамалын саванд ургажээ."
+ITEM_HARE_STEW,Hare stew,Туулайн шөл
+ITEM_HARE_STEW_DESC,With onions. The whole house smells of Sunday.,Сонгинотой. Гэр дүүрэн ням гарагийн үнэр.
+ITEM_BOOK_CARPENTRY,“The Home Craftsman”,“Гэрийн дархан”
+ITEM_BOOK_CARPENTRY_DESC,"Joints, nails, and what to do with a thumb that got in between.","Холбоос, хадаас, хавчуулагдсан эрхий хурууг яах тухай."
+ITEM_BOOK_FIRST_AID,“Until the Doctor Comes”,“Эмч иртэл”
+ITEM_BOOK_FIRST_AID_DESC,A Red Cross booklet. Somebody has underlined “stay calm”.,Улаан загалмайн ном. “Тайван бай” гэснийг хэн нэг доогуур нь зурчээ.
+ITEM_BOOK_HUNTER,“Notes of a Hunter”,“Анчны тэмдэглэл”
+ITEM_BOOK_HUNTER_DESC,How to walk so that not even the snow notices.,Цас ч мэдэхгүй яаж алхах тухай.
+ITEM_BOOK_WRESTLER,“The Wrestler’s School”,“Бөхийн сургууль”
+ITEM_BOOK_WRESTLER_DESC,"Stand low, wait, use his weight. Applies to more than wrestling.","Доогуур зогс, хүлээ, жинг нь ашигла. Зөвхөн барилдаанд ч биш."
+ITEM_BOOK_MOUNTAINS,“Four Peaks”,“Дөрвөн оргил”
+ITEM_BOOK_MOUNTAINS_DESC,"A climber on breathing, pacing and dry socks.","Уулчин хүн амьсгал, алхаа, хуурай оймсны тухай бичжээ."

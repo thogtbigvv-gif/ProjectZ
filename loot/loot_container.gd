@@ -22,6 +22,10 @@ var is_familiar := false:
 		is_familiar = value
 		_show_doors(false)
 
+## How often others have put something into it since it was emptied, see Renewal. Every time it is
+## something else.
+var refills := 0
+
 var _grid: InventoryGrid
 var _room_in_front := Room.UNKNOWN
 
@@ -47,7 +51,9 @@ func interact(by: Node2D) -> void:
 	super(by)
 	_show_doors(true)
 	if enabled and by is Player:
-		if not is_searched:
+		if is_searched:
+			_find_more(by as Player)
+		else:
 			Sounds.play(type.open_sound, global_position, by)
 		(by as Player).container_opened.emit(self)
 
@@ -72,6 +78,10 @@ func get_gesture(_from: Vector2) -> StringName:
 ## gives up halfway has seen nothing, and nothing is rolled twice.
 func get_work_seconds() -> float:
 	return 0.0 if is_opened() or is_familiar else type.search_seconds
+
+
+func get_work_effect() -> StringName:
+	return &"search_time"
 
 
 func get_work_key() -> String:
@@ -147,11 +157,24 @@ func is_opened() -> bool:
 	return _grid != null
 
 
+## Somebody has been here. Nobody knows yet what they left: it looks like one that was never searched.
+func refill() -> void:
+	refills += 1
+	_grid = null
+	_show_doors(false)
+
+
 func save_state() -> Dictionary:
-	return {items = _grid.to_array()} if _grid != null else {}
+	var state := {items = _grid.to_array()} if _grid != null else {}
+	if refills > 0:
+		state.refills = refills
+	return state
 
 
 func load_state(state: Dictionary) -> void:
+	refills = int(state.get("refills", 0))
+	if refills > 0 and not state.has("items"):
+		return
 	_grid = InventoryGrid.new(type.columns, type.rows, type.capacity_kg)
 	_grid.load_array(state.get("items", []))
 	_show_doors(false)
@@ -164,6 +187,18 @@ func _show_doors(is_in_use: bool) -> void:
 		prop.set_open(is_in_use or (is_opened() and not is_familiar))
 
 
+## Whoever has searched many places looks behind the drawer as well.
+func _find_more(player: Player) -> void:
+	player.deeds.add(&"crate" if type.id == &"supply_crate" else &"search")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SandboxSettings.active.seed_for("%s/%d/more" % [EntityId.of(self), refills])
+	if get_loot() == null or rng.randf() >= player.skills.get_bonus(&"extra_find"):
+		return
+	var more := get_loot().roll(rng, 1.0)
+	if not more.is_empty() and more[0].item.rarity < ItemDefinition.Rarity.EXCEPTIONAL and get_grid().add(more[0]):
+		player.noticed.emit("NOTICE_EXTRA_FIND")
+
+
 func _fill() -> void:
 	for stack in _find_contents():
 		_grid.add(stack)                # what does not fit was never there
@@ -172,9 +207,12 @@ func _fill() -> void:
 ## What stands in a flat or a street is decided together, see LootPlace.
 func _find_contents() -> Array[ItemStack]:
 	var place := LootPlace.of(self)
-	if place != null:
-		return place.get_contents(self)
 	var settings := SandboxSettings.active
 	var rng := RandomNumberGenerator.new()
+	if refills > 0:
+		rng.seed = settings.seed_for("%s/%d" % [EntityId.of(self), refills])
+		return get_loot().roll(rng, settings.loot_amount * minf(settings.renewal, 1.0) * Renewal.SHARE, LootOdds.new(place.kind) if place != null else null)
+	if place != null:
+		return place.get_contents(self)
 	rng.seed = settings.seed_for(EntityId.of(self))
 	return get_loot().roll(rng, settings.loot_amount * stock)

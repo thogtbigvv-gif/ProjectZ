@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://home/recipe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hare_stew"
+order = 6
+costs = Dictionary[StringName, int]({&"raw_hare": 1, &"onion": 1, &"water_bottle": 1})
+makes = &"hare_stew"
+count = 4
+leaves = Dictionary[StringName, int]({&"empty_bottle": 1, &"hare_pelt": 1})
+fuel_minutes = 35.0
+seconds = 6.0
+skill = &"care"
+level = 1

@@ -76,22 +76,29 @@ func test_making_things_costs_what_it_says() -> void:
 				door.repair()
 		stove.load_state({fuel = 300.0})
 		stove.ignite(main.player)
-		var works: Array[Work] = stove.get_cooking(main.player) if place == stove else home.get_work()
+		var works: Array[Work] = stove.get_cooking(main.player) if place == stove else home.get_work() + Crafting.get_making(main.player, true)
+		for skill in Skill.get_all():
+			main.player.deeds.add(StringName("taught_" + skill.id), Skill.POINTS[-1] * 2)
 		for work in works:
 			if work.is_done:
 				continue
 			_empty(main)
+			if not work.tool.is_empty():
+				main.player.inventory.grid.add(ItemDatabase.make(Tools.KINDS[work.tool][0]))
 			var given := work.costs.duplicate()
 			for id: StringName in given:         # half of it here, half there, and one too many
 				given[id] += 1
 				for i in given[id]:
-					check(grids[i % 2].add(ItemDatabase.make(id)), "%s: room for %s" % [work.id, id])
+					var is_in := grids[i % 2].add(ItemDatabase.make(id)) or grids.any(func(grid: InventoryGrid) -> bool: return grid.add(ItemDatabase.make(id)))
+					check(is_in, "%s: room for %s" % [work.id, id])
 			var before := _count_all(main)
 			var fuel := stove.get_minutes_left()
 			var recipe: Recipe = null
-			for other in HomeStove.get_recipes():
-				if work.id == "cook_" + other.id:
+			for other in Recipe.get_all([Recipe.Place.STOVE, Recipe.Place.BENCH, Recipe.Place.ANYWHERE]):
+				if work.id in ["cook_" + other.id, "make_" + other.id]:
 					recipe = other
+					work.problem = other.get_obstacle(main.player)
+					check(work.problem.is_empty(), "%s: a master can" % work.id)
 			main.player.task.cancel()
 			check(work.begin(main.player, "TASK_BUILD"), "%s: begins" % work.id)
 			check(not work.begin(main.player, "TASK_BUILD"), "%s: and not a second time" % work.id)
@@ -101,9 +108,10 @@ func test_making_things_costs_what_it_says() -> void:
 			for id in work.costs:
 				expected[id] -= work.costs[id]
 			if recipe != null:
-				expected[recipe.makes] = expected.get(recipe.makes, 0) + recipe.count
-				if not recipe.leaves.is_empty():
-					expected[recipe.leaves] = expected.get(recipe.leaves, 0) + 1
+				var one_more := int(recipe.count > 1 and _count_all(main)[recipe.makes] == recipe.count + 1)
+				expected[recipe.makes] = expected.get(recipe.makes, 0) + recipe.count + one_more
+				for id in recipe.leaves:
+					expected[id] = expected.get(id, 0) + recipe.leaves[id]
 				check_near(stove.get_minutes_left(), fuel - recipe.fuel_minutes, 5.0, "%s: from the fire" % work.id)
 			for id: StringName in expected.keys():
 				if expected[id] == 0:

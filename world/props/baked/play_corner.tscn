@@ -6,30 +6,30 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_po5nw"]
 atlas = ExtResource("2_oq8wq")
-region = Rect2(0, 1229, 53, 24)
+region = Rect2(526, 1347, 53, 24)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4p2ss"]
 atlas = ExtResource("2_oq8wq")
-region = Rect2(207, 1201, 48, 27)
+region = Rect2(761, 1315, 48, 27)
 
-[node name="PlayCorner" type="StaticBody2D" unique_id=481514594]
+[node name="PlayCorner" type="StaticBody2D" unique_id=1538054651]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_kbn6w")
 cover_rect = Rect2(-24, -15, 48, 27)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=726515572]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=308112159]
 z_index = -10
 texture = SubResource("AtlasTexture_po5nw")
 centered = false
 offset = Vector2(-24, -12)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=178269371]
+[node name="Visual" type="Sprite2D" parent="." unique_id=2115909271]
 texture = SubResource("AtlasTexture_4p2ss")
 centered = false
 offset = Vector2(-24, -15)
 
-[node name="Memento" type="Area2D" parent="." unique_id=1257596932]
+[node name="Memento" type="Area2D" parent="." unique_id=833654258]
 position = Vector2(-19.233305, 9.6166525)
 collision_layer = 8
 collision_mask = 0
@@ -40,5 +40,5 @@ name_key = "MEMENTO_TOYS"
 prompt_key = "ACTION_LOOK_AT"
 gesture = &"look"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=2014279977]
+[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=2056203821]
 polygon = PackedVector2Array(12.8, 0, 11.085125, 3.2, 6.3999996, 5.542563, -5.595058e-07, 6.4, -6.400001, 5.5425625, -11.085125, 3.2000005, -12.8, -5.595058e-07, -11.085125, -3.1999998, -6.399999, -5.542563, 1.5263848e-07, -6.4, 6.399999, -5.542563, 11.085124, -3.2000012)

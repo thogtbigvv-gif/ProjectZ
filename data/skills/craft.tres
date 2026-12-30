@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://entities/player/skill.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_tool.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"craft"
+name_key = "SKILL_CRAFT"
+text_key = "SKILL_CRAFT_TEXT"
+icon = ExtResource("2")
+order = 5
+deeds = Dictionary[StringName, float]({
+&"build": 6.0,
+&"repair": 3.0,
+&"make": 4.0,
+&"mend": 3.0,
+&"take_apart": 1.5,
+&"salvage": 1.5,
+&"taught_craft": 1.0
+})
+effects = Dictionary[StringName, float]({
+&"work_time": -0.08,
+&"quality": 0.06
+})

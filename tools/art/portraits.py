@@ -1,5 +1,5 @@
-"""Draws Nomin's face for the panels: one row per expression, and in each row how she looks,
-how she blinks and how she speaks. The same child as in characters.py, seen from close up.
+"""Draws the faces of the two for the panels: one row per expression, and in each row how one
+looks, blinks and speaks. The same people as in characters.py, seen from close up.
 
     python3 tools/art/portraits.py assets/prototype/ui
 """
@@ -190,12 +190,118 @@ def draw(expression, column):
     return p.image()
 
 
+# --- Temuulen -------------------------------------------------------------------------------
+# Sixteen: a longer face, a jaw, smaller eyes, stronger brows. See HeroReport in the game for when
+# he looks like what.
+HIS_EXPRESSIONS = ["calm", "glad", "worried", "tense", "cold", "tired", "hurt", "hungry"]
+# Left eye, 6 wide, 5 high, from (15, 23).
+HIS_EYES = {
+    "open": ["......", ".#####", "##w##w", ".gwbbg", "......"],
+    "wide": [".#####", "#wwwww", "#ww##w", ".gwbbg", "......"],
+    "narrow": ["......", "......", "######", ".gwbbg", "..sss."],
+    "low": ["......", "......", ".#####", "#.g#bg", ".ssss."],
+    "smile": ["......", ".#####", "##w#b#", "..tttt", "......"],
+    "blink": ["......", "......", "......", "######", "......"],
+}
+# Left brow, 8 wide, 3 high, from (13, 19).
+HIS_BROWS = {
+    "calm": ["........", ".#####++", "#######."],
+    "up": [".#####..", "#######+", "........"],
+    "worried": [".....###", "..#####.", "####...."],
+    "bold": ["###.....", "#######.", "...#####"],
+    "flat": ["........", "........", "########"],
+}
+# Mouth, 11 wide, 4 high, from (19, 34).
+HIS_MOUTHS = {
+    "calm": (["...........", "..rrrrrrr..", "...ttttt...", "..........."], ["..rrrrrrr..", "..rdddddr..", "...rrrrr...", "..........."]),
+    "glad": ([".r.......r.", "..rrrrrrr..", "...ttttt...", "..........."], [".rrrrrrrrr.", "..rwwwwwr..", "...rrrrr...", "..........."]),
+    "worried": (["...........", "...rrrrr...", "..r.....r..", "..........."], ["...rrrrr...", "..rdddddr..", "..rrrrrrr..", "..........."]),
+    "tense": (["...........", "..rrrrrrr..", "..r.....r..", "...ttttt..."], ["..rrrrrrr..", "..rwwwwwr..", "..rrrrrrr..", "..........."]),
+    "cold": (["...........", "..rr.rr.r..", "..r.rr.rr..", "..........."], ["..rrrrrrr..", "..rwwwwwr..", "...rrrrr...", "..........."]),
+    "hurt": (["..rrrrrrr..", "..rwwwwwr..", "..rrrrrrr..", "..........."], ["..rrrrrrr..", "..rdddddr..", "..rrrrrrr..", "..........."]),
+}
+# eyes, left brow, right brow, mouth, light on the skin
+HIS_LOOKS = {
+    "calm": ("open", "calm", "calm", "calm", 0.0),
+    "glad": ("smile", "up", "up", "glad", 0.25),
+    "worried": ("open", "worried", "worried", "worried", -0.1),
+    "tense": ("wide", "bold", "bold", "tense", 0.0),
+    "cold": ("narrow", "worried", "worried", "cold", -0.25),
+    "tired": ("low", "flat", "flat", "calm", -0.35),
+    "hurt": ("narrow", "bold", "worried", "hurt", -0.3),
+    "hungry": ("low", "worried", "worried", "calm", -0.2),
+}
+
+
+def draw_him(expression, column):
+    eyes, left_brow, right_brow, mouth, light = HIS_LOOKS[expression]
+    p = Picture()
+    # The jacket with its collar of fur, and the zip.
+    p.ball(24, 54.5, 23.5, 15.5, "jacket", 2.7, 2.2)
+    p.rgb[(np.abs(XS - 24) < 1.0) & (YS > 43)] = pal.TABLE[pal.INDEX["dark"]][1]
+    p.ball(24, 40.0, 8.0, 5.0, "skin", 2.7, 1.2)
+    for s in (-1, 1):
+        for i in range(5):
+            p.ball(24 + s * (3.6 + 3.1 * i), 44.4 - 1.3 * i + 0.25 * i * i, 3.3, 2.9, "fur", 2.7, 2.6, line=False)
+    # Ears, hair at the temples, and the face: a jaw below round cheeks.
+    for s in (-1, 1):
+        p.ball(24 + s * 11.7, 26.4, 2.3, 3.6, "skin", 3.2, 1.6)
+    jaw = ((XS - 24) / 9.4) ** 4 + ((YS - 30.5) / 10.2) ** 4 < 1.0
+    chin = np.abs(XS - 24) < 10.6 - np.clip(YS - 31.5, 0, 20) * 0.78
+    skull = ((XS - 24) / 11.2) ** 2 + ((YS - 23.5) / 13.4) ** 2 < 1.0
+    face = (skull | jaw) & chin & (YS < 41.2)
+    p.outline(face)
+    lit = 4.15 + light - 0.060 * (XS - 24) - 0.030 * (YS - 24)
+    lit -= 0.8 * ((np.abs(XS - 24) > 6.4 + np.clip(36 - YS, 0, 9) * 0.38) & (YS > 28))       # below the cheekbones
+    lit -= 0.9 * (YS > 38.8)
+    p.rgb[face] = ramp("skin", lit)[face]
+    p.there |= face
+    temple = face & (np.abs(XS - 24) > 9.2) & (YS < 27.5) | face & (YS < 18.6 + 0.5 * np.sin(XS * 1.9)) & (YS > 15)
+    p.rgb[temple] = ramp("wood", 0.7 + 1.0 * ((XS + YS).astype(int) % 3 == 0))[temple]
+    # The cap that mother knitted.
+    dome = p.ball(24, 15.5, 13.6, 13.8, "wood", 2.4, 2.4, where=YS < 17)
+    rib = dome & ((XS + 0.12 * (XS - 24) * (YS - 4) / 8).astype(int) % 3 == 0)
+    p.rgb[rib] = ramp("wood", 1.4 + 0.05 * (24 - XS))[rib]
+    bend = YS - 0.018 * (XS - 24) ** 2
+    cuff = (np.abs(XS - 24) < 14.0) & (bend > 11.0) & (bend < 16.6)
+    p.outline(cuff)
+    p.rgb[cuff] = ramp("fur", 2.9 - 0.075 * (XS - 24) - 0.9 * (XS.astype(int) % 3 == 0) - 0.5 * (bend > 15.4))[cuff]
+    p.there |= cuff
+    # What his face says.
+    shown = eyes if column != "blink" else "blink"
+    p.rows(15, 23, HIS_EYES[shown], INK)
+    p.rows(27, 23, HIS_EYES[shown], INK, mirror=True)
+    brow = {"#": ("wood", 0), "+": ("wood", 2)}
+    p.rows(13, 19, HIS_BROWS[left_brow], brow)
+    p.rows(27, 19, HIS_BROWS[right_brow], brow, mirror=True)
+    p.dots([(25, y) for y in range(26, 31)], "skin", 3)
+    p.dots([(23, 28), (23, 29), (23, 30)], "skin", 5)
+    p.dots([(22, 31), (23, 31), (24, 31), (25, 31)], "skin", 2)
+    p.rows(19, 34, HIS_MOUTHS[mouth][int(column == "speak")], INK | {"r": ("red", 1), "t": ("skin", 2)})
+    for x, y in ((15, 30), (16, 31), (31, 31), (32, 30)):   # the frost has been at his cheeks
+        p.dots([(x, y)], "red", 5)
+    if expression == "cold":
+        p.dots([(22, 30), (23, 30), (24, 30), (23, 31), (14, 30), (15, 31), (32, 31), (33, 30)], "red", 4)
+        p.dots([(19, 17), (24, 16), (29, 17), (17, 21), (31, 21)], "white", 4)
+    if expression in ("tired", "hungry"):
+        p.dots([(16, 28), (17, 28), (18, 28), (19, 28), (28, 28), (29, 28), (30, 28), (31, 28)], "skin", 2)
+    if expression == "hungry":
+        p.dots([(15, 32), (16, 33), (17, 34), (32, 32), (31, 33), (30, 34)], "skin", 2)
+    if expression == "hurt":                               # a graze on the cheekbone, nothing worse
+        p.dots([(30, 30), (31, 30), (31, 31), (32, 31), (32, 32)], "red", 3)
+        p.dots([(16, 21), (16, 22)], "ornament", 5)
+    if expression == "tense":
+        p.dots([(23, 21), (24, 22)], "skin", 2)
+    return p.image()
+
+
 def build(out: Path):
-    sheet = Image.new("RGBA", (CELL * len(COLUMNS), CELL * len(EXPRESSIONS)))
-    for row, expression in enumerate(EXPRESSIONS):
-        for i, column in enumerate(COLUMNS):
-            sheet.paste(draw(expression, column), (i * CELL, row * CELL))
-    sheet.save(out / "nomin_faces.png", optimize=True)
+    for name, faces, picture in (("nomin", EXPRESSIONS, draw), ("temuulen", HIS_EXPRESSIONS, draw_him)):
+        sheet = Image.new("RGBA", (CELL * len(COLUMNS), CELL * len(faces)))
+        for row, expression in enumerate(faces):
+            for i, column in enumerate(COLUMNS):
+                sheet.paste(picture(expression, column), (i * CELL, row * CELL))
+        sheet.save(out / f"{name}_faces.png", optimize=True)
 
 
 if __name__ == "__main__":

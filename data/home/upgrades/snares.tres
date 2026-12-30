@@ -10,6 +10,6 @@ name_key = "UPGRADE_SNARES"
 text_key = "UPGRADE_SNARES_TEXT"
 icon = ExtResource("2")
 order = 9
-levels = 3
+levels = 5
 costs = Dictionary[StringName, int]({&"wire": 1, &"firewood": 1})
 seconds = 4.0

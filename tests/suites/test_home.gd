@@ -145,8 +145,14 @@ func test_every_recipe() -> void:
 	var main := await start_story()
 	var stove := main.sister.home.get_stove()
 	_stand_at(main, stove)
-	stove.add_fuel(400.0)
+	stove.add_fuel(500.0)
 	for recipe in HomeStove.get_recipes():
+		if recipe.level > 0 and main.player.skills.get_level(recipe.skill) < recipe.level:
+			main.stove_panel.close()
+			stove.interact(main.player)
+			var locked := stove.get_cooking(main.player).filter(func(work: Work) -> bool: return work.id == "cook_" + recipe.id)[0] as Work
+			check(not locked.problem.is_empty(), "%s has to be learned" % recipe.id)
+			main.player.deeds.add(StringName("taught_" + recipe.skill), Skill.POINTS[recipe.level - 1])
 		main.player.inventory.grid.restore([])
 		for grid in main.sister.home.get_stores().grids:
 			grid.restore([])
@@ -163,11 +169,11 @@ func test_every_recipe() -> void:
 		check(main.player.task.is_busy() and not main.stove_panel.is_open(), "%s: he cooks" % recipe.id)
 		await seconds(recipe.seconds + 0.2)
 		var there := Stores.around(main.player)
-		check(there.count(recipe.makes) == recipe.count, "%s: %d" % [recipe.id, there.count(recipe.makes)])
+		check(there.count(recipe.makes) - recipe.count in [0, int(recipe.level > 0)], "%s: %d" % [recipe.id, there.count(recipe.makes)])   # one more if he is good at it
 		for id in recipe.costs:
 			check(there.count(id) == 0, "%s: %s is used up" % [recipe.id, id])
-		if not recipe.leaves.is_empty():
-			check(there.count(recipe.leaves) == 1, "%s leaves something" % recipe.id)
+		for id in recipe.leaves:
+			check(there.count(id) == recipe.leaves[id], "%s leaves something" % recipe.id)
 		check(stove.get_minutes_left() < fuel - recipe.fuel_minutes + 1.0, "%s: it takes fire" % recipe.id)
 
 
@@ -805,7 +811,7 @@ func test_everything_has_words() -> void:
 			for key: String in [upgrade.name_key, upgrade.text_key]:
 				check(tr(key) != key, "%s in %s" % [key, locale])
 		for recipe in HomeStove.get_recipes():
-			check(tr(recipe.name_key) != recipe.name_key, "%s in %s" % [recipe.name_key, locale])
+			check(tr(recipe.get_name_key()) != recipe.get_name_key(), "%s in %s" % [recipe.get_name_key(), locale])
 		for key: String in ["DOOR_GATE", "DOOR_BACK_GATE", "DOOR_FRONT", "DOOR_INNER", "WORK_REPAIR_TRAP"]:
 			check(tr(key) != key, "%s in %s" % [key, locale])
 

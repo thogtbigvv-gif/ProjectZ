@@ -158,7 +158,38 @@ def mend_trap():
     return nails() + _hammer(0.06, 0.16, 0.75, 1.1)
 
 
-WORKS = {"door": door, "windows": windows, "insulation": insulation, "stove": stove, "beds": beds, "chest": chest, "nails": nails, "tins": tins, "snares": snares,
+def bench():
+    front = _planks([(0.0, 0.10, 0.94, 0.62, 0.0)])
+    saw = part(union(_slab(0.52, 0.05, 0.15), moved(_slab(0.13, 0.07, 0.22, 0.02), (-0.30 * U, 0, 0))), paint("metal", 0.3, 1.8, 5), np.array(_at(-0.04, 0.26, 0.24)) @ FRONT, tilt(0.0, 0.10) @ FRONT)
+    return front + [saw] + _hammer(0.24, 0.02, 0.2, 0.75) + [part(_slab(1.0, 0.44, 0.11, 0.01), paint("wood", 0.5, 1.3, 6), _at(0, 0.1, -0.32), FRONT)]
+
+
+def rack():
+    frame = union(*[limb(_at(x, y, -0.46), _at(x, 0, 0.40), 0.030) for x in (-0.40, 0.40) for y in (-0.16, 0.16)], limb(_at(-0.46, 0, 0.40), _at(0.46, 0, 0.40), 0.028))
+    strips = [part(_slab(0.10, 0.05, 0.50 + 0.10 * (i % 2), 0.01), paint("blood", 0.4, 1.0, i), _at(-0.27 + 0.18 * i, 0.04, 0.10 - 0.05 * (i % 2))) for i in range(4)]
+    return [part(frame, paint("wood", 0.5, 1.0, 3))] + strips
+
+
+def jars():
+    parts = [part(_slab(0.96, 0.34, 0.09, 0.01), paint("wood", 0.5, 1.0, 3), _at(0, 0, -0.42))]
+    for x in (-0.28, 0.02, 0.32):
+        parts += [part(cylinder(0.12 * U, up(0.26 * U), 0.02), paint("glass", 0.2, 1.4, 4), _at(x, 0, -0.24)), part(ellipsoid((0.11 * U, 0.11 * U, up(0.10 * U))), paint("orange", 0.3, 1.0, 5), _at(x, 0, -0.06)),
+                  *[part(limb(_at(x, 0, 0.0), _at(x + dx, 0, 0.40 + dz), 0.020), paint("green", 0.3, 1.4, 6)) for dx, dz in ((-0.10, 0.0), (0.02, 0.06), (0.11, -0.05))]]
+    return parts
+
+
+def spikes():
+    return [*[part(limb(_at(x, 0, -0.44), _at(x + 0.16, 0.1, 0.30 + 0.12 * (i % 2)), 0.050, 0.010), paint("wood", 0.5, 1.2, i)) for i, x in enumerate((-0.44, -0.24, -0.04, 0.16, 0.34))],
+            part(limb(_at(-0.46, 0.12, -0.12), _at(0.48, 0.12, -0.12), 0.034), paint("wood", 0.4, 0.4, 8))]
+
+
+def flue():
+    pipe = [part(cylinder(0.17 * U, up(0.92 * U)), paint("metal", 0.5, 0.9, 5), _at(-0.16, 0, 0)), part(cylinder(0.20 * U, up(0.09 * U)), paint("metal", 0.3, 1.6), _at(-0.16, 0, 0.36))]
+    brush = [part(limb(_at(0.28, 0.1, -0.46), _at(0.28, 0.1, 0.12), 0.026), paint("wood", 0.4, 1.2, 3)), part(ellipsoid((0.17 * U, 0.14 * U, up(0.17 * U))), paint("dark", 0.6, 1.0, 4), _at(0.28, 0.1, 0.24))]
+    return pipe + brush
+
+
+WORKS = {"bench": bench, "rack": rack, "jars": jars, "spikes": spikes, "flue": flue, "door": door, "windows": windows, "insulation": insulation, "stove": stove, "beds": beds, "chest": chest, "nails": nails, "tins": tins, "snares": snares,
          "mend_door": mend_door, "mend_window": mend_window, "mend_trap": mend_trap}
 
 

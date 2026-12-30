@@ -85,7 +85,7 @@ func advance(seconds: float) -> void:
 func feel() -> void:
 	felt = _measure()
 	var hunger := 1.0 - clampf(needs.satiety / needs.weak_below, 0.0, 1.0)
-	deficit = (comfortable_at + hungry_chills * hunger - inventory.get_insulation() - bedding - felt) * SandboxSettings.active.cold
+	deficit = (comfortable_at + hungry_chills * hunger - inventory.get_insulation() - _body.skills.get_bonus(&"hardy") - bedding - felt) * SandboxSettings.active.cold
 
 
 ## What `deficit` would be with these blankets.

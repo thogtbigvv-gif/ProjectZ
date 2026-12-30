@@ -50,14 +50,24 @@ func set_open(wanted: bool) -> void:
 	if _closed_picture == null:
 		_closed_picture = sliced.texture if sliced != null else plain.texture
 		_closed_origin = sliced.origin if sliced != null else -plain.offset
-	var picture := open_picture if wanted else _closed_picture
-	var origin := open_origin if wanted else _closed_origin
+	_show(open_picture if wanted else _closed_picture, open_origin if wanted else _closed_origin)
+
+
+func _show(picture: Texture2D, origin: Vector2) -> void:
+	var sliced := $Visual as DepthSlicedSprite2D
+	var plain := $Visual as Sprite2D
 	if sliced != null:
 		sliced.texture = picture
 		sliced.origin = origin
 	else:
 		plain.texture = picture
 		plain.offset = -origin
+
+
+## Something has been taken off it for good, see Salvage. Open or not, it looks like this from now on.
+func set_picture(picture: Texture2D, origin: Vector2) -> void:
+	open_picture = null
+	_show(picture, origin)
 
 
 ## The point of its outline that is nearest to `from`, all in global coordinates.

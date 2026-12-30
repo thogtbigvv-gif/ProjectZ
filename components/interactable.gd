@@ -126,6 +126,11 @@ func get_work_seconds() -> float:
 	return 0.0
 
 
+## Which of his skills makes it quicker, see SkillsComponent.EFFECTS.
+func get_work_effect() -> StringName:
+	return &"work_time"
+
+
 func get_work_key() -> String:
 	return ""
 

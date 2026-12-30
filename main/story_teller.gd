@@ -279,6 +279,9 @@ func _on_effect(effect: String, value: String) -> void:
 			var stack := ItemDatabase.make(StringName(value))
 			if not Stores.around(_main.player).put(stack):
 				_main.player.item_use.left_over.emit(stack)
+		"learn":
+			var words := value.split(" ")
+			_main.player.deeds.add(StringName("taught_" + words[0]), float(words[1]))
 		"nightmare":
 			_sister.needs.scare(NIGHTMARE_FEAR)
 			_sister.mind.interrupt()

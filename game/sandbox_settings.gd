@@ -10,6 +10,8 @@ const CHOICES := {
 	day_minutes = {DAY_30 = 30.0, DAY_60 = 60.0, DAY_120 = 120.0},
 	cold = {LEVEL_OFF = 0.0, LEVEL_MILD = 0.65, LEVEL_NORMAL = 1.0, LEVEL_HARSH = 1.35},
 	needs_rate = {LEVEL_OFF = 0.0, LEVEL_SLOW = 0.5, LEVEL_NORMAL = 1.0, LEVEL_FAST = 2.0},
+	hordes = {LEVEL_OFF = 0.0, LEVEL_FEW = 0.6, LEVEL_NORMAL = 1.0, LEVEL_MANY = 1.5},
+	renewal = {LEVEL_OFF = 0.0, LEVEL_SLOW = 0.5, LEVEL_NORMAL = 1.0, LEVEL_FAST = 2.0},
 }
 
 ## The running game's settings. Always set; tests and Main replace it.
@@ -28,6 +30,10 @@ static var active := SandboxSettings.new()
 @export_range(0.0, 2.0) var cold := 1.0
 ## Speed of hunger and thirst. 0 switches them off.
 @export_range(0.0, 2.0) var needs_rate := 1.0
+## How many come to the house in the nights of the horde, and how often. 0 = never.
+@export_range(0.0, 2.0) var hordes := 1.0
+## How much there is to find again in places that have been emptied. 0 = nothing.
+@export_range(0.0, 2.0) var renewal := 1.0
 
 
 ## The same rules in a world of its own.
@@ -44,7 +50,7 @@ func seed_for(id: String) -> int:
 
 func to_dict() -> Dictionary:
 	return {world_seed = world_seed, loot_amount = loot_amount, zombie_amount = zombie_amount, zombie_maximum = zombie_maximum, zombie_toughness = zombie_toughness,
-		day_minutes = day_minutes, cold = cold, needs_rate = needs_rate}
+		day_minutes = day_minutes, cold = cold, needs_rate = needs_rate, hordes = hordes, renewal = renewal}
 
 
 static func from_dict(data: Dictionary) -> SandboxSettings:
@@ -57,4 +63,6 @@ static func from_dict(data: Dictionary) -> SandboxSettings:
 	settings.day_minutes = clampf(data.get("day_minutes", 60.0), 5.0, 1440.0)
 	settings.cold = clampf(data.get("cold", 1.0), 0.0, 2.0)
 	settings.needs_rate = clampf(data.get("needs_rate", 1.0), 0.0, 2.0)
+	settings.hordes = clampf(data.get("hordes", 1.0), 0.0, 2.0)             # new in 0.7.5
+	settings.renewal = clampf(data.get("renewal", 1.0), 0.0, 2.0)
 	return settings

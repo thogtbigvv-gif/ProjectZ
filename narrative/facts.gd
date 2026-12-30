@@ -6,15 +6,20 @@ extends RefCounted
 ##
 ##   hour, day, part (morning, afternoon, evening, night), chapter, storm, outside (°C)
 ##   weather (clear, overcast, snowfall, squall, snowstorm), dark, outdoors, storey (of the block, 0 = elsewhere)
+##   horde (quiet, coming, here), horde_hours (until it comes)
 ##   home, away (is he in the house), alone_hours, house (°C), fire, fire_hours, zombies_near
 ##   her_food, her_warmth, her_health, her_joy, her_fear, her_energy, her_illness, bond, doing, asleep
 ##   his_food, his_water, his_health, his_rest
 ##   he_stays (seconds in the same place at home), he_rests, he_does (work, stove, eat, search, treat, rest or nothing)
+##   crate, errand (one lies out there; the neighbour waits for something)
 ##   food_days, firewood, drawings, broken_windows
+##   repairs, unbuilt, worn (what there is to mend, to build, and tools and weapons that need mending)
 ##   flag.<id>, count.<id>       what the story remembers, see Story
 ##   has.<item>                  how many are in the bag and the cupboards
 ##   built.<upgrade>, door.<name key>  levels; share of its strength a door has left
 ##   note.<text key>             he has read it
+##   deed.<id>, today.<id>       how often he did something, in all and since this morning, see DeedsComponent
+##   skill.<id>                  how good he is at it, 0 to 5
 ##   days.<mark>                 how many days ago the story made a mark, -1 if it did not
 ##   gift.<item>, moment.<id>, since.<id>  what she got, how often and how many hours ago
 
@@ -61,6 +66,14 @@ func get_value(name: String) -> Variant:
 		"dark": return Daylight.brightness_at(_node) < HomeLamp.DARK_BELOW
 		"outdoors": return player != null and Storeys.level_of(player, player.global_position) == 0 and District.building_at(player) == null
 		"storey": return _get_storey(player)
+		"horde":
+			var horde := Horde.find(_node)
+			return "quiet" if horde == null else ["quiet", "coming", "here"][horde.phase]
+		"horde_hours":
+			var horde := Horde.find(_node)
+			return horde.get_hours_left() if horde != null else 0.0
+		"crate": return _node.get_tree().get_nodes_in_group(&"ground_piles").any(func(pile: GroundPile) -> bool: return pile.kind == &"crate")
+		"errand": return story != null and not Neighbour.get_errand(story).is_empty()
 		"outside":
 			var weather := Weather.find(_node)
 			return weather.outdoor_temperature if weather != null else 0.0
@@ -80,6 +93,9 @@ func get_value(name: String) -> Variant:
 			"drawings": return home.drawings
 			"broken_windows": return home.get_windows().filter(func(window: WindowPane) -> bool: return window.is_broken).size()
 			"firewood": return _count(&"firewood")
+			"repairs": return home.get_work().filter(func(work: Work) -> bool: return work.deed == &"repair").size()
+			"unbuilt": return Home.get_upgrades().filter(func(upgrade: HomeUpgrade) -> bool: return home.get_level(upgrade.id) < upgrade.levels).size()
+			"worn": return Crafting.get_mending(player).size() if player != null else 0
 			"food_days": return _get_food_days(home, player)
 	if sister != null:
 		match name:
@@ -103,10 +119,10 @@ func get_value(name: String) -> Variant:
 
 ## True if get_value() knows the name. For the tests.
 static func is_known(name: String) -> bool:
-	const NAMES: Array[String] = ["hour", "day", "part", "chapter", "storm", "outside", "weather", "dark", "outdoors", "storey", "home", "away", "alone_hours", "house", "fire", "fire_hours", "zombies_near",
+	const NAMES: Array[String] = ["hour", "day", "part", "chapter", "storm", "outside", "weather", "dark", "outdoors", "storey", "horde", "horde_hours", "crate", "errand", "home", "away", "alone_hours", "house", "fire", "fire_hours", "zombies_near",
 		"her_food", "her_warmth", "her_health", "her_joy", "her_fear", "her_energy", "her_illness", "bond", "doing", "asleep",
-		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings", "broken_windows", "he_stays", "he_rests", "he_does"]
-	const LISTS: Array[String] = ["flag", "count", "has", "built", "door", "gift", "moment", "since", "note", "days"]
+		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings", "broken_windows", "repairs", "unbuilt", "worn", "he_stays", "he_rests", "he_does"]
+	const LISTS: Array[String] = ["flag", "count", "has", "built", "door", "gift", "moment", "since", "note", "days", "deed", "today", "skill"]
 	return name in NAMES or name.get_slice(".", 0) in LISTS and name.contains(".")
 
 
@@ -131,6 +147,11 @@ func _get_from_list(list: String, id: StringName) -> Variant:
 		"note":
 			var player := _node.get_tree().get_first_node_in_group(&"player") as Player
 			return player != null and String(id) in player.notes_read
+		"deed", "today", "skill":
+			var player := _node.get_tree().get_first_node_in_group(&"player") as Player
+			if player == null:
+				return 0
+			return player.deeds.get_total(id) if list == "deed" else player.deeds.get_today(id) if list == "today" else player.skills.get_level(id)
 		"days":
 			var story := Story.find(_node)
 			var clock := GameClock.find(_node)

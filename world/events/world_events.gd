@@ -8,6 +8,8 @@ extends Node
 ## moments is nothing, and what has happened makes room for something else.
 
 signal happened(event: WorldEvent)
+## A crate has come down.
+signal crate_fell(pile: GroundPile)
 
 ## Lots in the draw. With fewer among the events that fit, it is as likely as that that nothing
 ## happens: something rare does not become frequent because nothing else fits.

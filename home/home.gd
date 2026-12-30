@@ -60,6 +60,13 @@ static func get_upgrades() -> Array[HomeUpgrade]:
 	return _upgrades
 
 
+static func find_upgrade(id: StringName) -> HomeUpgrade:
+	for upgrade in get_upgrades():
+		if upgrade.id == id:
+			return upgrade
+	return null
+
+
 ## A new game: there was a fire this morning.
 func begin() -> void:
 	building.get_climate().temperatures.fill(WARMTH_AT_START)
@@ -249,6 +256,8 @@ func get_work() -> Array[Work]:
 	worn.assign(get_tree().get_nodes_in_group(&"traps").filter(func(trap: Trap) -> bool: return trap.is_worn_out()))
 	if not worn.is_empty():
 		result.append(_mend_trap(worn[0]))
+	if get_stove().needs_sweeping():
+		result.append(get_stove().get_sweeping())
 	var finished: Array[Work] = []
 	for upgrade in get_upgrades():
 		var work := Work.new()
@@ -263,6 +272,8 @@ func get_work() -> Array[Work]:
 		work.sound = upgrade.sound
 		work.is_done = level >= upgrade.levels
 		work.finish = build.bind(upgrade)
+		if upgrade.id == &"rack" or upgrade.id == &"jars":
+			work.deed = &"make"
 		(finished if work.is_done else result).append(work)
 	return result + finished
 
@@ -275,7 +286,8 @@ func get_uses(id: StringName) -> PackedStringArray:
 			result.append(tr(upgrade.name_key))
 	for recipe in HomeStove.get_recipes():
 		if recipe.costs.has(id):
-			result.append(tr(recipe.name_key))
+			result.append(tr(recipe.get_name_key()))
+	result.append_array(Crafting.get_uses(id))
 	if id in REPAIR_WITH:
 		result.append(tr("WORK_REPAIRS"))
 	return result
@@ -289,6 +301,7 @@ func _repair_door(door: Door) -> Work:
 	work.icon = PICTURE_MEND_DOOR
 	work.text = tr("WORK_REPAIR_BROKEN" if door.is_broken else "WORK_REPAIR_DAMAGED")
 	work.action_key = "ACTION_REPAIR"
+	work.deed = &"repair"
 	work.costs = {&"wooden_plank": 2 if door.is_broken else 1, &"nails": 1}
 	work.seconds = 5.0
 	work.sound = &"build"
@@ -305,6 +318,7 @@ func _repair_window(window: WindowPane, number: int) -> Work:
 	work.short_title = tr("WORK_BOARD_WINDOW")
 	work.icon = PICTURE_MEND_WINDOW
 	work.text = tr("WORK_BOARD_WINDOW_TEXT")
+	work.deed = &"repair"
 	work.costs = {&"wooden_plank": 1, &"nails": 1}
 	work.seconds = 4.0
 	work.sound = &"build"
@@ -317,12 +331,17 @@ func _repair_window(window: WindowPane, number: int) -> Work:
 func _mend_trap(trap: Trap) -> Work:
 	var work := Work.new()
 	work.id = "trap"
-	work.title = tr("WORK_REPAIR") % tr("UPGRADE_NAILS")
-	work.short_title = tr("UPGRADE_NAILS")
+	var name_key := "UPGRADE_" + String(trap.kind).to_upper()
+	work.title = tr("WORK_REPAIR") % tr(name_key)
+	work.short_title = tr(name_key)
 	work.icon = PICTURE_MEND_TRAP
 	work.text = tr("WORK_REPAIR_TRAP")
 	work.action_key = "ACTION_REPAIR"
-	work.costs = {&"nails": 1}
+	work.deed = &"repair"
+	if trap.kind == &"nails":
+		work.costs = {&"nails": 1}
+	else:
+		work.costs = {&"firewood": 2}
 	work.seconds = 4.0
 	work.sound = &"build"
 	work.finish = func() -> void:

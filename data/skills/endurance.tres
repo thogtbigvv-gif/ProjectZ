@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://entities/player/skill.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_stamina.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"endurance"
+name_key = "SKILL_ENDURANCE"
+text_key = "SKILL_ENDURANCE_TEXT"
+icon = ExtResource("2")
+order = 1
+deeds = Dictionary[StringName, float]({
+&"walk": 0.0012,
+&"run": 0.005,
+&"chop": 1.0,
+&"storm_hours": 2.0,
+&"taught_endurance": 1.0
+})
+effects = Dictionary[StringName, float]({
+&"stamina": 7.0,
+&"capacity": 1.2,
+&"chop": 0.08,
+&"hardy": 0.8
+})

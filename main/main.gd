@@ -41,6 +41,7 @@ var _is_over := false
 @onready var sister_panel: SisterPanel = $SisterPanel
 @onready var stove_panel: StovePanel = $StovePanel
 @onready var work_panel: WorkPanel = $WorkPanel
+@onready var hero_panel: HeroPanel = $HeroPanel
 @onready var talk_panel: TalkPanel = $TalkPanel
 @onready var race_panel: RacePanel = $RacePanel
 @onready var speech: Speech = $Speech
@@ -48,6 +49,9 @@ var _is_over := false
 @onready var story: Story = $Story
 @onready var home_watch: HomeWatch = $HomeWatch
 @onready var population: Population = $Population
+@onready var horde: Horde = $Horde
+@onready var renewal: Renewal = $Renewal
+@onready var day_plan: DayPlan = $DayPlan
 @onready var events: WorldEvents = $Events
 @onready var debug: DebugOverlay = $Debug
 @onready var menu: GameMenu = $GameMenu
@@ -60,6 +64,13 @@ func _ready() -> void:
 	population.spawn = spawn_zombie
 	inventory_screen.drop_requested.connect(drop_item)
 	inventory_screen.notice.connect(notices.show_toast)
+	inventory_screen.craft_requested.connect(func() -> void:
+		inventory_screen.close()
+		work_panel.open_in_hand())
+	inventory_screen.hero_requested.connect(func() -> void:
+		inventory_screen.close()
+		hero_panel.open())
+	hero_panel.day_plan = day_plan
 	inventory_screen.visibility_toggled.connect(func(is_open: bool) -> void:
 		notices.show_progress = not is_open
 		notices.set_raised(is_open)
@@ -80,6 +91,7 @@ func _ready() -> void:
 	_connect_story()
 	hud.clock = clock
 	hud.story = story
+	hud.day_plan = day_plan
 	notices.panels = _get_panels()
 	hud.covers = [notices.get_area]
 	for panel in _get_panels():
@@ -169,6 +181,12 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	population.load_state({})
 	events.load_state({})
 	events.is_paused = not has_story
+	horde.load_state({})
+	horde.is_paused = not has_story
+	renewal.load_state({})
+	renewal.is_paused = not has_story
+	day_plan.load_state({})
+	day_plan.is_paused = not has_story
 	EntityId.next_number = 1
 	district = district_scene.instantiate() as District
 	district.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -255,7 +273,7 @@ func set_paused(paused: bool, mode := GameMenu.Mode.PAUSED) -> void:
 	if paused:
 		if mode == GameMenu.Mode.PAUSED:
 			notices.clear()                  # the menu says all of it, but not that a save is damaged
-		menu.show_story(story)
+		menu.show_story(story, day_plan)
 		menu.open(mode, _get_moment_text)
 	else:
 		menu.hide()
@@ -310,7 +328,7 @@ func _make_room() -> void:
 
 
 ## Something to read or to sort is open. As long as it is, the survivor stays bent over it.
-func _is_reading() -> bool:
+func is_reading() -> bool:
 	return inventory_screen.visible or note_panel.visible or _get_panels().any(func(panel: WorldPanel) -> bool: return panel.is_open())
 
 
@@ -330,7 +348,7 @@ func _spawn_player() -> void:
 	player.worked.connect(func(work: Work) -> void:
 		notices.show_toast.call_deferred(tr(work.done_key) % work.get_short_title()))      # after the panel is back
 	district.sorted.add_child(player)
-	player.interaction.is_reading = _is_reading
+	player.interaction.is_reading = is_reading
 	player.task.ended.connect(func(_is_completed: bool) -> void: _let_her_go.call_deferred())
 	player.needs.rate = SandboxSettings.active.needs_rate
 	player.rest.rate = SandboxSettings.active.needs_rate
@@ -367,12 +385,14 @@ func _spawn_sister() -> void:
 	story.is_paused = not has_story
 	home_watch.is_paused = not has_story
 	StoryTeller.new(self).follow(sister, home)
+	WorldTeller.new(self).follow(player)
+	HeroTeller.new(self).follow(player)
 
 
 # --- the two of them -----------------------------------------------------------------------
 
 func _get_panels() -> Array[WorldPanel]:
-	return [rest_panel, sister_panel, stove_panel, work_panel, talk_panel, race_panel]
+	return [rest_panel, sister_panel, stove_panel, work_panel, hero_panel, talk_panel, race_panel]
 
 
 ## False if none was open.

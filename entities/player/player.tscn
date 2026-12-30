@@ -28,6 +28,8 @@
 [ext_resource type="Material" path="res://fx/moonlit.tres" id="26"]
 [ext_resource type="Script" path="res://entities/player/player_strikes.gd" id="27"]
 [ext_resource type="Script" path="res://entities/player/player_animation.gd" id="28"]
+[ext_resource type="Script" path="res://entities/player/deeds_component.gd" id="deeds"]
+[ext_resource type="Script" path="res://entities/player/skills_component.gd" id="skills"]
 [ext_resource type="Script" path="res://entities/player/player_interaction.gd" id="29"]
 [ext_resource type="Script" path="res://components/worn_item_sprite.gd" id="30"]
 [ext_resource type="Script" path="res://components/injury_sprite.gd" id="31"]
@@ -67,6 +69,16 @@ injuries = NodePath("../../Injuries")
 place = 1
 body = NodePath("..")
 
+[node name="Boots" type="AnimatedSprite2D" parent="Animator" node_paths=PackedStringArray("inventory", "body")]
+use_parent_material = true
+light_mask = 3
+centered = false
+offset = Vector2(-32, -54)
+script = ExtResource("30")
+inventory = NodePath("../../Inventory")
+slot = 6
+body = NodePath("..")
+
 [node name="Coat" type="AnimatedSprite2D" parent="Animator" node_paths=PackedStringArray("inventory", "body")]
 use_parent_material = true
 light_mask = 3
@@ -75,6 +87,16 @@ offset = Vector2(-32, -54)
 script = ExtResource("30")
 inventory = NodePath("../../Inventory")
 slot = 4
+body = NodePath("..")
+
+[node name="Gloves" type="AnimatedSprite2D" parent="Animator" node_paths=PackedStringArray("inventory", "body")]
+use_parent_material = true
+light_mask = 3
+centered = false
+offset = Vector2(-32, -54)
+script = ExtResource("30")
+inventory = NodePath("../../Inventory")
+slot = 5
 body = NodePath("..")
 
 [node name="Hat" type="AnimatedSprite2D" parent="Animator" node_paths=PackedStringArray("inventory", "body")]
@@ -148,8 +170,9 @@ stamina = NodePath("../Stamina")
 needs = NodePath("../Needs")
 inventory = NodePath("../Inventory")
 
-[node name="ItemUse" type="Node" parent="." node_paths=PackedStringArray("needs", "rest", "body_temperature", "inventory")]
+[node name="ItemUse" type="Node" parent="." node_paths=PackedStringArray("needs", "rest", "body_temperature", "inventory", "skills")]
 script = ExtResource("12")
+skills = NodePath("../Skills")
 needs = NodePath("../Needs")
 rest = NodePath("../Rest")
 body_temperature = NodePath("../BodyTemperature")
@@ -166,8 +189,18 @@ script = ExtResource("21")
 [node name="Sleep" type="Node" parent="."]
 script = ExtResource("23")
 
-[node name="Melee" type="Node" parent="." node_paths=PackedStringArray("inventory", "stamina")]
+[node name="Deeds" type="Node" parent="."]
+script = ExtResource("deeds")
+
+[node name="Skills" type="Node" parent="." node_paths=PackedStringArray("deeds", "stamina", "inventory")]
+script = ExtResource("skills")
+deeds = NodePath("../Deeds")
+stamina = NodePath("../Stamina")
+inventory = NodePath("../Inventory")
+
+[node name="Melee" type="Node" parent="." node_paths=PackedStringArray("inventory", "stamina", "skills")]
 script = ExtResource("13")
+skills = NodePath("../Skills")
 inventory = NodePath("../Inventory")
 stamina = NodePath("../Stamina")
 

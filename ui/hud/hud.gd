@@ -26,6 +26,7 @@ const LIGHT_HOURS := 3.0
 ## Shown at the top. Set once by Main.
 var clock: GameClock
 var story: Story
+var day_plan: DayPlan
 ## May be null.
 var sister: Sister
 ## Functions that tell which part of the screen something else needs just now.
@@ -54,6 +55,8 @@ var _alert_left := 0.0
 @onready var _light: Label = %Light
 @onready var _mind: Label = %Mind
 @onready var _mind_row: Control = %MindRow
+@onready var _plan: Label = %Plan
+@onready var _plan_row: Control = %PlanRow
 @onready var _day: DayLine = %Day
 @onready var _prompt: InteractionPrompt = %Prompt
 @onready var _hint: Control = %Hint
@@ -134,18 +137,23 @@ func refresh() -> void:
 		_prompt.is_fighting = Shelter.get_threat(_player, FIGHT_M) == Shelter.Threat.HUNTED
 		_show_alerts()
 		_show_mind()
-	for block: Control in [_needs, _weapon, _alerts, _now, _day, _light, _mind_row]:        # transparent, so that the rest stays in its place
+	for block: Control in [_needs, _weapon, _alerts, _now, _day, _light, _mind_row, _plan_row]:        # transparent, so that the rest stays in its place
 		block.modulate.a = 0.0 if _is_covered(block) else 1.0
-	var is_empty := [_now, _day, _light, _mind_row].all(func(row: Control) -> bool: return not row.visible or row.modulate.a == 0.0)
+	var is_empty := [_now, _day, _light, _mind_row, _plan_row].all(func(row: Control) -> bool: return not row.visible or row.modulate.a == 0.0)
 	_time.self_modulate.a = 0.0 if is_empty else 1.0        # a plate without words
 
 
-## The last thing that came to his mind, as long as nothing else is more important.
+## The last thing that came to his mind, and the next one of what he wants to do today, as long as
+## nothing else is more important.
 func _show_mind() -> void:
 	var open := story.get_open_objectives() if story != null else [] as Array[StoryBook.Objective]
 	_mind_row.visible = not open.is_empty() and not _prompt.is_fighting
 	if _mind_row.visible:
 		_mind.text = tr(open[-1].text)
+	var next := day_plan.get_next() if day_plan != null else null
+	_plan_row.visible = next != null and not _prompt.is_fighting
+	if _plan_row.visible:
+		_plan.text = next.get_line()
 
 
 func _show_time() -> void:
