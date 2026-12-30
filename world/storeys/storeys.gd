@@ -171,6 +171,11 @@ func _play_steps(player: Player) -> void:
 			Sounds.play(&"step_hard", player.global_position, player, -1.0, -2.0)
 
 
+## What is known about the floors he has been to and is not on now, by level. Renewal writes into it.
+func get_left_floors() -> Dictionary[int, Dictionary]:
+	return _states
+
+
 func _put_away(at: int) -> void:
 	var state: Dictionary = capture.call(at)
 	state.seen = _get_veil().seen.duplicate()

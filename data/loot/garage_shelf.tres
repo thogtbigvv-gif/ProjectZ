@@ -16,22 +16,24 @@
 [ext_resource type="Resource" path="res://data/items/nails.tres" id="nails"]
 [ext_resource type="Resource" path="res://data/items/wire.tres" id="wire"]
 [ext_resource type="Resource" path="res://data/items/sheet_metal.tres" id="sheet_metal"]
+[ext_resource type="Resource" path="res://data/items/hammer.tres" id="hammer"]
+[ext_resource type="Resource" path="res://data/items/crowbar.tres" id="crowbar"]
 
 [sub_resource type="Resource" id="entry_jam_jar"]
 script = ExtResource("entry")
 item = ExtResource("jam_jar")
-weight = 2.0
+weight = 0.5
 count_max = 2
 
 [sub_resource type="Resource" id="entry_canned_peas"]
 script = ExtResource("entry")
 item = ExtResource("canned_peas")
-weight = 1.5
+weight = 0.5
 
 [sub_resource type="Resource" id="entry_canned_beef"]
 script = ExtResource("entry")
 item = ExtResource("canned_beef")
-weight = 1.5
+weight = 0.7
 
 [sub_resource type="Resource" id="entry_coal"]
 script = ExtResource("entry")
@@ -56,12 +58,12 @@ weight = 1.0
 [sub_resource type="Resource" id="entry_steel_pipe"]
 script = ExtResource("entry")
 item = ExtResource("steel_pipe")
-weight = 1.5
+weight = 2.0
 
 [sub_resource type="Resource" id="entry_water_bottle"]
 script = ExtResource("entry")
 item = ExtResource("water_bottle")
-weight = 3.0
+weight = 1.5
 
 [sub_resource type="Resource" id="entry_empty_bottle"]
 script = ExtResource("entry")
@@ -96,10 +98,20 @@ count_max = 2
 script = ExtResource("entry")
 item = ExtResource("sheet_metal")
 
+[sub_resource type="Resource" id="entry_hammer"]
+script = ExtResource("entry")
+item = ExtResource("hammer")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_crowbar"]
+script = ExtResource("entry")
+item = ExtResource("crowbar")
+weight = 2.2
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.15
 rolls_min = 1
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_jam_jar"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_coal"), SubResource("entry_duct_tape"), SubResource("entry_hard_hat"), SubResource("entry_rag"), SubResource("entry_steel_pipe"), SubResource("entry_water_bottle"), SubResource("entry_empty_bottle"), SubResource("entry_rucksack"), SubResource("entry_nails"), SubResource("entry_wire"), SubResource("entry_sheet_metal")])
+entries = Array[ExtResource("entry")]([SubResource("entry_jam_jar"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_coal"), SubResource("entry_duct_tape"), SubResource("entry_hard_hat"), SubResource("entry_rag"), SubResource("entry_steel_pipe"), SubResource("entry_water_bottle"), SubResource("entry_empty_bottle"), SubResource("entry_rucksack"), SubResource("entry_nails"), SubResource("entry_wire"), SubResource("entry_sheet_metal"), SubResource("entry_hammer"), SubResource("entry_crowbar")])
 certain = Array[ExtResource("entry")]([SubResource("certain_sheet_metal")])

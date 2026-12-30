@@ -1,5 +1,48 @@
 # Development log
 
+## 2026-12-30 · Loot that lasts
+
+Version 0.7.6. The task was to find out why nearly everything is looted before day 3 and why there are still not enough resources, and to change only what causes it. Diagnosis, numbers, changes and what was left alone are in the [audit](LOOT_AUDIT_076.md).
+
+### Decisions
+
+- **Measure first, in the real world of the game.** A simulated player lived seven days in 8 worlds and in four ways, before and after. In 0.7.5 somebody quick found nothing at all on days 3 and 4.
+- **Sooner and in more places, but little and with an end.** What comes back is not a second settlement: 14 places a night, a find or two in each, rarely food, three times at most.
+- **A closed place is never empty.** Searching again for nothing was worse than not finding it closed.
+- **The first supply stays what it was.** Where a fix would have raised it, something else was lowered. The tests hold the limits, and they were not moved.
+- **Only planks were raised,** because only planks were short, and only where timber is kept. No cost was changed.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Planks looked far scarcer than they are | A mistake in the measurement: a plank is a weapon to the game, and the simulated player wants only one of each weapon | Corrected, and 0.7.5 measured again before anything about planks was decided |
+| "One or two planks" was always one | `ItemStack.create()` cuts a count down to what fits in a stack, and planks do not stack | A find can be several stacks |
+| Plundered places were emptier than meant | The amount lowered the number of finds and raised the chance of none as well | Only the first |
+| The upper floors were empty for ever | They do not exist while he is away, so nothing could be put there | `Renewal` writes it into what is known about them |
+| Nothing came back around the house | The distance was the one that zombies keep, 26 m, and at dawn he is at home | Its own distance of 12 m, and nothing in sight |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| What comes back | `world/renewal.gd`, `loot/loot_container.gd`, `world/storeys/storeys.gd` | Sooner, everywhere, less every time, and what he left stays |
+| What is in it | `loot/loot_table.gd`, `loot/loot_odds.gd`, `loot/loot_place.gd` | No double penalty, several stacks, little food |
+| Tables | `data/loot/warehouse_timber.tres`, `warehouse_materials.tres`, `yard_box.tres`, `shed.tres`, `storage_box.tres`, `warehouse_goods.tres`, `garage_shelf.tres` | Planks, and the character of warehouse and garages |
+| What he says | `main/hero_teller.gd`, `data/story/lines.json`, `locale/story.csv` | Three lines when somebody has been there |
+| Tests | `test_economy.gd` (new), `test_renewal.gd`, `test_scavenging.gd`, `test_story.gd`, `test_save.gd` | See below |
+
+### Testing
+
+All 42 suites pass on Godot 4.8 (101,053 checks) and on Godot 4.7.2 (101,059). Two hundred zombies take 2.6 to 3.6 ms per frame on 4.8, as before.
+
+- On the first run, one check failed on 4.7.2: after loading, Nomin stood 17 cm from where she had been saved. It is as old as the chairs: whoever saves in the half second in which she sits down finds her sitting afterwards. The test waits for that now, and another one looks at just that moment.
+- On the second run, Godot 4.7.2 itself crashed while it imported the sounds, before the first test. After a complete import everything passed.
+
+**New suite:** `economy` lives through a week as somebody who rushes, somebody steady and somebody careful, and saves and loads in the middle of it. Two tests of the old rules in `renewal` were written anew, since the rules have changed: a place with one unwanted thing in it is now visited, one with three is not.
+
+**Not tested:** a real phone, a real Windows PC, and how it feels to a person. The simulated player never meets a zombie.
+
 ## 2026-12-30 · Temuulen, and always something to do
 
 Version 0.7.5. The question was what one does once the zombies have dwindled and everything has been picked up. So the first step was to count, for 30 days of the game; the numbers and what was decided are in the [plan](PHASE_7_5_PLAN.md).

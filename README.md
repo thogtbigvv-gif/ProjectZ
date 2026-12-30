@@ -5,7 +5,7 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.7.5.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.7.6.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, a clinic, a warehouse, gers and garages, some of them looted before you, past zombies that hear you,
 search for you and call each other. The five-storey block can be explored up to the fifth floor, and things happen in the settlement
@@ -155,7 +155,8 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
 - **Mend** a tool before it breaks, and **take apart** what is of no use for rags, wire, felt and metal. A crowbar or a hammer also takes apart cars, wrecks and barrels.
 - **Dulmaa, the neighbour,** asks for things once she trusts you, and always gives something back.
 - **A horde** comes every few days at night. There are signs the day before. Board up, set the traps, lay in wood, and be at home.
-- **The settlement gives again:** others pass through and leave things behind, storms bring branches down, and sometimes something falls from an aeroplane. They hear it as well.
+- **The settlement gives again, but less every time:** at night others pass through places you have cleared, and leave what they could not carry. A door that is closed again is worth a look. New places are worth more than old ones, and the best stands behind locks.
+- Storms bring branches down, and sometimes something falls from an aeroplane. They hear it as well.
 - **The stove draws badly** after some days of fire. Sweep the flue when it is out.
 
 ## The abandoned floors

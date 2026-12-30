@@ -230,6 +230,7 @@ func test_every_persistent_thing_has_its_known_id() -> void:
 func test_a_loaded_session_is_the_saved_one() -> void:
 	var main := await start_game()
 	await _play(main)
+	await _wait_for_her(main)
 	var before := _through_json(SessionState.capture(main))
 	check(main.save_game(), "saved")
 	main.start_session(SandboxSettings.new())                # something else entirely
@@ -243,6 +244,28 @@ func test_a_loaded_session_is_the_saved_one() -> void:
 			check(after[section].size() == before[section].size(), "%s has %d entries, had %d" % [section, after[section].size(), before[section].size()])
 		else:
 			check(after[section] == before[section], "%s: %s became %s" % [section, before[section], after[section]])
+
+
+## Sitting down takes a moment. In a save from the middle of it she is on her way to the chair, and
+## after loading she sits on it.
+func _wait_for_her(main: Main) -> void:
+	while main.sister._seat != null and main.sister._seat.is_running():
+		await get_tree().process_frame
+
+
+func test_saving_while_she_sits_down() -> void:
+	var main := await start_game()
+	main.sister.mind.begin(&"read", 60.0)
+	var spot := main.sister.mind.spot
+	main.sister.global_position = spot.global_position + Vector2(9.0, 4.0)
+	main.sister.mind._arrive()
+	await get_tree().process_frame
+	var state := _through_json(SessionState.capture(main))
+	check(Iso.distance(main.sister.global_position, spot.global_position) > 0.05, "she is not on it yet")
+	main.start_session(SandboxSettings.from_dict(state.settings), state)
+	await _wait_for_her(main)
+	check(Iso.distance(main.sister.global_position, main.sister.mind.spot.global_position) < 0.01, "now she is")
+	check(main.sister.mind.activity != null and main.sister.mind.activity.id == &"read", "with her book")
 
 
 func test_the_loaded_world_looks_and_works_the_same() -> void:
