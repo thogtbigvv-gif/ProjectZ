@@ -34,7 +34,7 @@ Version 0.7.6. The task was to find out why nearly everything is looted before d
 
 ### Testing
 
-All 42 suites pass on Godot 4.8 (101,053 checks) and on Godot 4.7.2 (101,059). Two hundred zombies take 2.6 to 3.6 ms per frame, as before.
+All 42 suites pass on Godot 4.8 (101,053 checks) and on Godot 4.7.2 (101,059). Two hundred zombies take 2.6 to 3.6 ms per frame on 4.8, as before.
 
 - On the first run, one check failed on 4.7.2: after loading, Nomin stood 17 cm from where she had been saved. It is as old as the chairs: whoever saves in the half second in which she sits down finds her sitting afterwards. The test waits for that now, and another one looks at just that moment.
 - On the second run, Godot 4.7.2 itself crashed while it imported the sounds, before the first test. After a complete import everything passed.
