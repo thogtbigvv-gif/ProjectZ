@@ -5,11 +5,11 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.7.4.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.7.5.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, a clinic, a warehouse, gers and garages, some of them looted before you, past zombies that hear you,
 search for you and call each other. The five-storey block can be explored up to the fifth floor, and things happen in the settlement
-whether you are there or not. What you clear stays quiet for a while, not for ever. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
+whether you are there or not. What you clear stays quiet for a while, not for ever, and some nights they come in a horde. You get better at whatever you do often. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
 ordinary house into one that holds. The winter kills without a fire, and it does not only kill you.
 
 There is a story in it, told by the house, the radio and Nomin herself, up to the fourth chapter. Nothing is locked behind it: it stays a
@@ -20,6 +20,10 @@ sandbox. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
 | Nomin | Talking in the evening |
 | --- | --- |
 | ![Nomin](docs/screenshots/sister.png) | ![Talking](docs/screenshots/talk.png) |
+
+| What he has learned | Making things |
+| --- | --- |
+| ![Temuulen](docs/screenshots/hero.png) | ![Making things](docs/screenshots/craft.png) |
 
 | Cooking on the stove | The work bench, with touch controls |
 | --- | --- |
@@ -100,6 +104,8 @@ To try the touch controls on a PC: `godot --path . -- --touch`
 | Talk to Nomin, use the stove or the work bench | E beside her or it, then click or 1 to 9 for an answer | Pointing hand button, then tap; anywhere on the panel to read on |
 | Pause, save, load, new game, **settings** (language, full screen, sound), your condition, what is on your mind, the story so far, notes you have read | Esc | Pause button, or Back |
 | Inventory | I or Tab | Backpack button |
+| Make things, mend, take apart | B | Hammer in the inventory |
+| Temuulen: today's plans, skills, deeds | H | Figure in the inventory |
 | Debug overlay | F3 | |
 
 In the inventory: drag items with the mouse or a finger; R turns the item you are dragging. A double click,
@@ -137,9 +143,20 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
 - **Every morning** one line tells how things stand: how cold it is, and for how long there is food and wood.
 - When the fire is out and she is cold, she goes under her blankets. She tells you before it goes out, if you are there to hear it.
 - **The work bench** in the store room is for repairs and for building: a stronger door, shutters, felt on the walls, a better stove, warmer
-  beds, a big chest, nail boards, a line with bottles that rings when somebody comes, and snares for hares. It takes what is
+  beds, a big chest, a tool wall, a drying rack, onions in jars, nail boards, stakes, a line with bottles that rings when somebody comes, and snares for hares. It takes what is
   in your bag and in the cupboards of the house. It also tells what is damaged and whether the house can be made out from the street.
 - **Smoke, light and noise draw visitors.** The more often you are away and the worse the house holds, the more it matters.
+
+## Always something to do
+
+- **Every morning Temuulen sets himself three things,** by what the day needs: wood, food, a repair, time for Nomin. The next one stands under the clock, all of them on his page. Doing them teaches him something. Leaving them costs nothing.
+- **He gets better at what he does.** Chopping and long ways make him strong, sneaking makes him quiet, searching makes him find more. Six skills with five levels, and five books that help.
+- **Make things** anywhere, more of them at father's bench: bandages, a nailed club, a spear, mittens, felt boots, a bag, toys. The better he is, the better they are.
+- **Mend** a tool before it breaks, and **take apart** what is of no use for rags, wire, felt and metal. A crowbar or a hammer also takes apart cars, wrecks and barrels.
+- **Dulmaa, the neighbour,** asks for things once she trusts you, and always gives something back.
+- **A horde** comes every few days at night. There are signs the day before. Board up, set the traps, lay in wood, and be at home.
+- **The settlement gives again:** others pass through and leave things behind, storms bring branches down, and sometimes something falls from an aeroplane. They hear it as well.
+- **The stove draws badly** after some days of fire. Sweep the flue when it is out.
 
 ## The abandoned floors
 

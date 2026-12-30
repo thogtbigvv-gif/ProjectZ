@@ -7,7 +7,7 @@ const CONTROLS: Array[Array] = [
 	["CONTROL_MOVE", [&"move_up", &"move_left", &"move_down", &"move_right"]],
 	["CONTROL_RUN", [&"run"]], ["CONTROL_CROUCH", [&"crouch"]],
 	["CONTROL_ATTACK", [&"attack"]], ["CONTROL_SHOVE", [&"shove"]], ["CONTROL_DODGE", [&"dodge"]],
-	["CONTROL_USE", [&"interact"]], ["CONTROL_INVENTORY", [&"inventory"]], ["CONTROL_CRAFT", [&"craft"]], ["CONTROL_PAUSE", [&"pause"]],
+	["CONTROL_USE", [&"interact"]], ["CONTROL_INVENTORY", [&"inventory"]], ["CONTROL_CRAFT", [&"craft"]], ["CONTROL_SELF", [&"self"]], ["CONTROL_PAUSE", [&"pause"]],
 ]
 ## The same for a phone: the text, and the picture on the button.
 const TOUCH_CONTROLS: Array[Array] = [

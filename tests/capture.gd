@@ -144,6 +144,17 @@ const SHOTS := {
 	craft_hand = {tile = Vector2(20.0, 20.0), stage = "craft_hand"},
 	craft_mend = {tile = Vector2(50.2, 31.0), stage = "craft_mend"},
 	craft_apart = {tile = Vector2(50.2, 31.0), stage = "craft_apart"},
+	new_things = {tile = Vector2(50.0, 31.6), stage = "new_things"},
+	new_kitchen = {tile = Vector2(46.6, 32.4), stage = "new_things"},
+	stakes = {tile = Vector2(51.6, 23.4), stage = "new_things"},
+	tool_wall = {tile = Vector2(49.8, 28.2), stage = "new_things"},
+	stripped = {tile = Vector2(20.8, 14.4), stage = "stripped"},
+	hero_today = {tile = Vector2(20.0, 20.0), hour = 10.0, stage = "hero_today"},
+	hero_skills = {tile = Vector2(20.0, 20.0), hour = 10.0, stage = "hero_skills"},
+	hero_one = {tile = Vector2(20.0, 20.0), hour = 10.0, stage = "hero_one"},
+	hero_deeds = {tile = Vector2(20.0, 20.0), hour = 10.0, stage = "hero_deeds"},
+	shiver = {tile = Vector2(20.0, 20.0), hour = 10.0, stage = "shiver"},
+	plans = {tile = Vector2(20.0, 20.0), hour = 10.0, stage = "plans"},
 	crafted = {tile = Vector2(20.0, 20.0), stage = "crafted"},
 	house = {tile = Vector2(50.2, 31.0), stage = "house"},
 	working = {tile = Vector2(50.2, 31.0), stage = "working"},
@@ -217,7 +228,7 @@ func _ready() -> void:
 		for _i in 32:
 			await get_tree().physics_frame
 		await _stage(main, info.get("stage", ""))
-		if main.menu.visible or main._is_reading() or main.card.visible:
+		if main.menu.visible or main.is_reading() or main.card.visible:
 			await _frames(16)                    # panels fade in
 		RenderingServer.render_loop_enabled = true
 		for _i in 5:
@@ -563,6 +574,44 @@ func _stage(main: Main, stage: String) -> void:
 				main.work_panel._open_at(main.sister.home.building.find_children("*", "Toolbox", true, false)[0])
 				main.work_panel.turn_to(StringName(stage.trim_prefix("craft_")) if stage != "craft_bench" else &"make")
 			await _frames(20)
+		"new_things":
+			for id: StringName in [&"bench", &"rack", &"jars", &"spikes", &"nails"]:
+				main.sister.home.build(Home.find_upgrade(id))
+			for ripener: Ripener in main.get_tree().get_nodes_in_group(&"ripeners"):
+				ripener.load_state({ready_at = main.clock.minutes + 60.0})
+			await _frames(20)
+		"stripped":
+			for salvage: Salvage in main.get_tree().get_nodes_in_group(&"salvage"):
+				salvage.load_state({done = 99})
+			var drops := ItemDrops.find(main.player)
+			for thing: Array in [[&"supply_crate", &"canned_beef", Vector2(19.4, 15.4)], [&"branches", &"firewood", Vector2(21.6, 15.2)]]:
+				drops.create_pile(Iso.tile_to_screen(thing[2]), &"", thing[0]).container.get_grid().add(ItemDatabase.make(thing[1]))
+			await _frames(20)
+		"shiver":
+			for zombie in main.get_tree().get_nodes_in_group(&"zombies"):
+				zombie.queue_free()
+			main.player.body_temperature.set_value(35.5)
+			main.day_plan.plans.assign({&"wood": false, &"cook": true, &"search": false})
+			main.player.deeds.add(&"chop", 3.0)
+			await _frames(70)
+		"hero_today", "hero_skills", "hero_one", "hero_deeds", "plans":
+			for zombie in main.get_tree().get_nodes_in_group(&"zombies"):
+				zombie.queue_free()
+			for deed in DeedsComponent.ALL:
+				main.player.deeds.add(deed, 1800.0 if deed in [&"walk", &"run"] else 7.0)
+			main.player.deeds.today.clear()
+			main.notices.clear()
+			main.clock.minutes = (4.0 * 24.0 + 10.0) * 60.0
+			main.day_plan.plans.assign({&"wood": false, &"cook": true, &"search": false})
+			main.player.deeds.add(&"chop", 3.0)
+			main.player.deeds.add(&"cook", 2.0)
+			main.story.counts[&"errand_open"] = 1
+			if stage != "plans":
+				main.hero_panel.open()
+				main.hero_panel.turn_to(StringName(stage.trim_prefix("hero_")) if stage != "hero_one" else HeroPanel.SKILLS)
+				if stage == "hero_one":
+					main.hero_panel.choose("fight")
+			await _frames(60)
 		"crafted":
 			main.player.inventory.load_dict({})
 			for id: StringName in [&"fur_hat", &"plated_jacket", &"mittens", &"felt_boots", &"spear"]:

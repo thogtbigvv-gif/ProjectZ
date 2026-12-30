@@ -23,6 +23,8 @@ var _story: Story
 @onready var _speaker: Section = %Speaker
 @onready var _text: Label = %Text
 @onready var _face: SisterFace = %Face
+## On the other side of the text.
+@onready var _his_face: HeroFace = %HisFace
 @onready var _next: Button = %Next
 @onready var _choices: VBoxContainer = %Choices
 
@@ -46,6 +48,7 @@ func bind_story(story: Story) -> void:
 func set_touch(enabled: bool) -> void:
 	_touch = enabled
 	_face.set_size_factor(2 if enabled else 1)
+	_his_face.set_size_factor(2 if enabled else 1)
 	_fit_text()
 	super(enabled)
 
@@ -111,10 +114,16 @@ func _show_text() -> void:
 
 
 ## She is there as long as they talk: also while he speaks, and while he tells her a story.
+## And so is he. When he thinks aloud there is only him.
 func _show_face(speaker: String) -> void:
 	var sister := Sister.find(self)
 	_face.visible = sister != null and (speaker == "SPEAKER_HER" or _heading in ["SPEAKER_HER", "TALE_TITLE"])
+	_his_face.visible = _face.visible or speaker == "SPEAKER_HIM"
 	_fit_text()
+	if _his_face.visible:
+		_his_face.expression = HeroReport.get_expression(_player)
+		if speaker == "SPEAKER_HIM" or speaker.is_empty():
+			_his_face.speak(_text.text)
 	if not _face.visible:
 		return
 	if _answer != null:
@@ -126,10 +135,13 @@ func _show_face(speaker: String) -> void:
 		_face.speak(_text.text)
 
 
-## The panel is as wide with her face as without.
+## The panel is as wide with faces as without.
 func _fit_text() -> void:
 	var width := WIDTH_TOUCH if _touch else WIDTH_PC
-	_text.custom_minimum_size.x = width - (_face.custom_minimum_size.x + 10.0 if _face.visible else 0.0)
+	for face: FaceView in [_face, _his_face]:
+		if face.visible:
+			width -= face.custom_minimum_size.x + 10.0
+	_text.custom_minimum_size.x = width
 
 
 func _show_choices() -> void:

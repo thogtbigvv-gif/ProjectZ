@@ -243,6 +243,32 @@ func test_he_stands_as_he_feels() -> void:
 	player.health.restore(100.0)
 	player.rest.set_value(100.0)
 	check(await _settle(player) == &"idle", "and well again: %s" % player.animator.action)
+	player.body_temperature.set_value(BodyTemperatureComponent.NORMAL - 2.6)
+	check(await _settle(player) == &"shiver", "cold: %s" % player.animator.action)
+	player.rest.set_value(30.0)
+	check(await _settle(player) == &"shiver", "which is worse than being tired: %s" % player.animator.action)
+
+
+## Somebody who only stands there looks around from time to time, and not when there is something to do.
+func test_he_looks_around() -> void:
+	var player := add_player()
+	await seconds(0.2)
+	var animation := player.animation
+	animation._until_glance = 0.5
+	var seen: Array[StringName] = []
+	for _i in 280:
+		await get_tree().physics_frame
+		if seen.is_empty() or seen.back() != player.animator.action:
+			seen.append(player.animator.action)
+	check(seen == [&"idle", &"glance", &"idle"], "once: %s" % [seen])
+	check(animation._until_glance >= PlayerAnimation.GLANCE_EVERY.x, "and not again soon")
+	animation._until_glance = 0.1
+	await seconds(0.4)
+	check(player.animator.action == &"glance", "another time: %s" % player.animator.action)
+	key(KEY_D, true)
+	await seconds(0.3)
+	check(player.animator.action != &"glance", "and off he goes")
+	key(KEY_D, false)
 
 
 func test_he_gets_into_it_and_out_of_it() -> void:

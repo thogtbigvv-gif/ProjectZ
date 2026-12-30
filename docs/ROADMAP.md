@@ -217,6 +217,18 @@ After a [plan](PHASE_7_4_PLAN.md) made by watching her for four parts of a day. 
 - **Her face,** with ten expressions, in her panel, in talks and in the game. Every entry has a picture.
 - **More than a hundred new lines,** talks for the time after the letter, and she remembers what he promised. She hums when she is well.
 
+## 0.7.5, Temuulen, and always something to do: done
+
+After a [plan](PHASE_7_5_PLAN.md) that began with counting: in 0.7.4 the zombies, the finds and the reasons all ran out within two weeks.
+
+- **The zombies do not run out.** Whoever falls is replaced sooner, and every few days a **horde** comes at night, with signs on the day before.
+- **The settlement gives again:** searched places far away hold a little after some days, storms bring branches down, crates fall from an aeroplane, and cars, wrecks and barrels can be taken apart.
+- **Temuulen learns by doing:** endurance, fighting, stealth, scavenging, craft, care, with five levels each. Books help.
+- **Crafting is a trade:** 16 recipes, mending of tools and weapons, taking old things apart. 14 new items, among them a nailed club, a spear, a hatchet, mittens and felt boots.
+- **The house goes on:** a tool wall, a drying rack, onions in jars, stakes in front of the fence, more snares, and a flue that wants to be swept.
+- **Three plans every morning,** out of 25, chosen by how things stand, and errands for the neighbour behind the door.
+- **His own page and face,** with eight expressions, also in talks. He shivers, looks around, and thinks aloud when he is alone.
+
 ## Known gaps
 
 - Only the block has floors above the ground. The far side of a floor cannot be looked at from behind: the camera does not turn.
@@ -227,7 +239,7 @@ After a [plan](PHASE_7_4_PLAN.md) made by watching her for four parts of a day. 
 - Keys cannot be changed, and there is no support for a controller.
 
 - Clothes and bags look the same new or worn, empty or full. Snow and dirt do not stick to anybody.
-- The survivor's shivering and hunger have no posture; Nomin's have. She and the zombies have no layers: what they wear is painted on.
+- The survivor's hunger has no posture; Nomin's has. She and the zombies have no layers: what they wear is painted on.
 - Putting clothes on is a click, not a movement.
 
 - Furniture has two pictures, open and closed, with nothing in between. What is in it cannot be seen in the picture.
@@ -250,32 +262,33 @@ After a [plan](PHASE_7_4_PLAN.md) made by watching her for four parts of a day. 
 - **The balance is a first guess.** Damage, loot, hunger and cold have been calculated and tested, not played for hours. Life with Nomin was simulated
   for one to four days with and without upgrades, not lived.
 - Nomin stays indoors, always. She has one dress and one look.
-- Conversations have no voices. Only Nomin has a portrait.
-- After chapter 4 the days go on with events, needs and talks, but no new thoughts come up except the birthday.
-- The third snare and the big chest are the end of building: there is no free placement of furniture or walls.
+- Conversations have no voices. The neighbour behind her door has no face.
+- After chapter 4 the days go on with plans, errands, hordes and events, but the story itself does not.
+- What can be built has its place in the house or the yard: there is no free placement of furniture or walls.
+- His face always wears the knitted cap, whatever he has on his head.
 - The Mongolian texts need a check by a native speaker.
 - Broken furniture leaves a hole in the walkable map. Zombies that do not hunt walk around it.
-- Only the deel, the leather jacket and the fur hat keep warm. There are no gloves, boots or wet clothes.
+- Clothes do not get wet.
 - The flashlight needs no batteries. Lights cast no shadows and shine through the walls between rooms.
 - The survivor cannot climb through a window. Only the windows and doors of the family house can be repaired or boarded up.
 - Cold does nothing to zombies. A fire attracts them only at the family house.
 - Quitting in the middle of a sound, such as a burning stove, writes a "resources still in use" line to the log. It has no effect.
-- Loot does not come back, on purpose. A settlement that has been searched to the last drawer holds no more food.
-- Newcomers among the zombies are one or the other of what exists: there is only the walker, and there are no hordes.
+- The upper floors of the block are not filled again. What has been taken there is gone.
+- Nobody is seen refilling the cupboards, and the aeroplane is only heard.
 - Whoever comes from the edge of the map appears there. It is out of sight, but nobody walks in from beyond it.
 - Zombies cannot open doors, only break them.
 - There is one save slot. After death the last save can be loaded, so death is not final.
-- No firearms, electricity or graphics settings except full screen. Crafting means cooking, repairs and the house; weapons and clothes cannot be made or mended.
+- No firearms, electricity or graphics settings except full screen.
 - Upper storeys cannot be entered. Vehicles can be searched, not driven.
 - Only the walker exists. There is one player look.
 - The whole map is loaded at once. That is fine for 40x40 tiles, not for a city.
 
 ## Recommended next
 
-0. **Decide what chapter 1 is:** as it stands, or seven days that end with a horde. That would be the next larger step, and everything that prepares for it exists.
+0. **Decide what chapter 1 is:** as it stands, or seven days that end with a horde. Hordes exist now, so it is a question of the story only.
 1. **Play it on two or three real Android phones and a Windows PC,** with sound. Tune volumes, button sizes, fight timing, the weight of walking (`PlayerConfig`), the speed of the cold
    and the frame rate, above all in a snowstorm. Watch somebody who has never seen the game: do they find Nomin, the stove and the bench without help, and do they care?
 2. **Have the Mongolian read by a native speaker,** now that there is a story in it: how a brother and a sister really talk.
 3. **Chapter 5, "Beyond the Village":** a second map with map streaming, and a reason to be away for a night. The question it asks is already there: who stays with her?
-4. **Gloves, boots and wet clothes,** made and mended from felt and rags.
+4. **Upper floors that change again,** and wet clothes that have to be dried at the stove.
 5. Later: Nomin in the yard, for a snowman or the swing, once it is safe enough; firearms, more zombie types.

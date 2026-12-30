@@ -48,6 +48,7 @@ var _choice_buttons: Dictionary[String, ChoiceButton] = {}
 ## Makes the line below the title, in whatever language it is now.
 var _describe := Callable()
 var _story_shown: Story
+var _plan_shown: DayPlan
 var _sure_left := 0.0
 
 @onready var _safe: Control = $Safe
@@ -161,7 +162,7 @@ func _write() -> void:
 		_notes.visible = not _player.notes_read.is_empty()
 		_notes.text = tr("MENU_NOTES") % _player.notes_read.size()
 	if _story_shown != null:
-		show_story(_story_shown)
+		show_story(_story_shown, _plan_shown)
 	for property in _choice_buttons:
 		_show_choice(property)
 	_ask_if_sure(false)
@@ -180,14 +181,17 @@ func _lead(first: Button) -> void:
 
 
 ## What is on his mind, the newest first. Before open().
-func show_story(story: Story) -> void:
+func show_story(story: Story, plan: DayPlan = null) -> void:
 	_story_shown = story
+	_plan_shown = plan
 	_mind.visible = story.chapter > 0
 	var lines: Array[Condition.Line] = [Condition.Line.new(tr("OBJECTIVE_ALWAYS"), Condition.Level.FINE, &"mind")]
 	var open_ones := story.get_open_objectives()
 	open_ones.reverse()
 	for objective in open_ones.slice(0, MOST_THOUGHTS_TOUCH if _touch else MOST_THOUGHTS):
 		lines.append(Condition.Line.new(tr(objective.text), Condition.Level.FINE, &"mind"))
+	for entry in plan.entries if plan != null and not _touch else [] as Array[DayPlan.Entry]:
+		lines.append(Condition.Line.new(entry.get_line(), Condition.Level.WARN if entry.is_urgent else Condition.Level.FINE, &"check" if entry.is_done else &"tool"))
 	_thoughts.show_lines(lines)
 
 

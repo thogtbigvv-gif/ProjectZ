@@ -5,7 +5,7 @@ extends TestSuite
 const WINDOWS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(2400, 1080)]
 ## What Story.run() and StoryTeller understand, with the number of words that have to follow.
 const EFFECTS := {"flag": 1, "unflag": 1, "count": 1, "mark": 1, "joy": 1, "fear": 1, "bond": 1, "energy": 1, "illness": 1, "moment": 1, "remark": 1,
-	"note": 1, "card": 1, "notice": 1, "storm": 1, "give": 1, "nightmare": 0,
+	"note": 1, "card": 1, "notice": 1, "learn": 2, "storm": 1, "give": 1, "nightmare": 0,
 	"shots": 2, "blast": 1, "weather": 3, "voice": 2, "trail": 2, "door": 1, "leave": 3, "herd": 1, "steps": 0, "behind_the_wall": 0, "indoors": 0, "pane": 0, "lamp": 2, "crate": 0, "later": 3}
 ## Topics that the code asks for by name; those it puts together are tested below.
 const TOPICS: Array[StringName] = [&"talk", &"tale", &"tale_end", &"do_wrap_up", &"ask_yes", &"ask_no", &"comfort", &"comfort_calm", &"together", &"fed", &"fed_warm", &"fed_full", &"gift",
@@ -13,7 +13,7 @@ const TOPICS: Array[StringName] = [&"talk", &"tale", &"tale_end", &"do_wrap_up",
 	&"race_start", &"race_her_good", &"race_her_none", &"race_his_good", &"race_his_none", &"race_won", &"race_lost", &"race_let", &"nightmare", &"scared_noise", &"scared_intruder", &"neighbour",
 	&"radio", &"radio_dead", &"hare",
 	&"shots", &"shots_signal", &"blast", &"steps_above", &"steps_below", &"behind_the_wall", &"in_that_house", &"pane", &"lamp", &"lost_things",
-	&"horde_signs", &"horde_here", &"horde_over", &"crate", &"salvaged",
+	&"day_well_spent", &"errand", &"alone", &"after_fight", &"hurt", &"weapon_broke", &"chilled", &"worn_out", &"empty", &"made", &"mended", &"horde_signs", &"horde_here", &"horde_over", &"crate", &"salvaged",
 	&"learned_endurance", &"learned_fight", &"learned_quiet", &"learned_search", &"learned_craft", &"learned_care"]
 
 

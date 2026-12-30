@@ -246,3 +246,131 @@ func test_an_old_game_starts_to_count() -> void:
 	check(player.skills.get_level(&"search") == 0 and player.deeds.get_total(&"search") == 0.0, "from nothing")
 	player.load_state({deeds = {day = "x", totals = {nonsense = 5, search = 21.0}, today = []}})
 	check(player.skills.get_level(&"search") == 1, "and what it does not know it passes over")
+
+
+# --- his own page and his own words -----------------------------------------------------------------------
+
+func test_his_page() -> void:
+	var main := await start_story()
+	var panel := main.hero_panel
+	tap_key(KEY_H)
+	await seconds(0.1)
+	check(panel.is_open() and panel.get_page() == HeroPanel.TODAY, "H opens his page")
+	main.clock.minutes = 32.0 * 60.0
+	main.day_plan.look()
+	panel.turn_to(HeroPanel.TODAY)
+	check(panel.get_entry_ids() == main.day_plan.get_entries().map(func(entry: DayPlan.Entry) -> String: return entry.id), "what he wants to do today: %s" % [panel.get_entry_ids()])
+	main.player.deeds.add(&"hit", 100.0)
+	for page: StringName in [HeroPanel.TODAY, HeroPanel.SKILLS, HeroPanel.DEEDS]:
+		panel.turn_to(page)
+		var ids := panel.get_entry_ids()
+		check(not ids.is_empty(), "%s has something in it" % page)
+		for id: String in ids:
+			panel.choose(id)
+			var entry := panel._find(id)
+			check(not entry.lines.is_empty() and entry.lines.all(func(line: Condition.Line) -> bool: return line.text.length() > 1 and not line.text.contains("_")), "%s says something: %s" % [id, entry.lines.map(func(line: Condition.Line) -> String: return line.text)])
+			check(not (panel.get_node(^"%Action") as Control).visible, "there is nothing to press at %s" % id)
+	panel.turn_to(HeroPanel.SKILLS)
+	check(panel.get_entry_ids().size() == Skill.get_all().size(), "every skill")
+	check(panel._find("fight").progress == main.player.skills.get_progress(Skill.find(&"fight")), "with how far he is")
+	main.inventory_screen.open()
+	panel.close()
+	main.inventory_screen.close()
+	main.inventory_screen.open()
+	(main.inventory_screen.get_node(^"%Self") as Button).pressed.emit()
+	check(panel.is_open() and not main.inventory_screen.visible, "and out of the bag")
+	tap_key(KEY_H)
+	await seconds(0.1)
+	check(not panel.is_open(), "a second time closes it")
+
+
+func test_every_deed_has_a_name() -> void:
+	for deed in HeroReport.DEEDS:
+		check(deed in DeedsComponent.ALL and HeroReport.ICONS.has(deed) and Mark.get_texture(HeroReport.ICONS[deed]) != null, "%s" % deed)
+		for locale: String in ["en", "mn"]:
+			TranslationServer.set_locale(locale)
+			check(tr("DEED_" + deed.to_upper()) != "DEED_" + deed.to_upper(), "%s in %s" % [deed, locale])
+	TranslationServer.set_locale("en")
+	check(HeroReport.get_number(&"walk", 3420.0).begins_with("3.4") and HeroReport.get_number(&"kill", 3.0) == "3", "in kilometres and in numbers")
+
+
+func test_his_face() -> void:
+	var sheet := HeroFace.SHEET.get_size()
+	check(sheet == Vector2(3, HeroFace.EXPRESSIONS.size()) * HeroFace.CELL, "a row for every expression: %s" % sheet)
+	var main := await start_story()
+	var player := main.player
+	main.sister.needs.is_paused = true
+	main.sister.needs.joy = 50.0
+	for zombie: Node in get_tree().get_nodes_in_group(&"zombies"):
+		zombie.free()
+	check(HeroReport.get_expression(player) == &"calm", "well: %s" % HeroReport.get_expression(player))
+	player.rest.set_value(30.0)
+	check(HeroReport.get_expression(player) == &"tired", "%s" % HeroReport.get_expression(player))
+	player.needs.set_values(5.0, 80.0)
+	check(HeroReport.get_expression(player) == &"hungry", "%s" % HeroReport.get_expression(player))
+	player.body_temperature.set_value(33.0)
+	check(HeroReport.get_expression(player) == &"cold", "%s" % HeroReport.get_expression(player))
+	player.health.restore(10.0)
+	check(HeroReport.get_expression(player) == &"hurt", "%s" % HeroReport.get_expression(player))
+	player.health.restore(100.0)
+	player.body_temperature.set_value(37.0)
+	player.needs.set_values(100.0, 100.0)
+	player.rest.set_value(100.0)
+	main.sister.needs.is_paused = false
+	main.sister.needs.satiety = 3.0
+	main.sister.needs.refresh()
+	check(HeroReport.get_expression(player) == &"worried", "about her: %s" % HeroReport.get_expression(player))
+
+
+func test_both_faces_in_a_talk() -> void:
+	var main := await start_story()
+	var his := main.talk_panel.get_node(^"%HisFace") as HeroFace
+	var line: DialogueLine = DialogueBook.get_topics()[&"talk"].filter(func(it: DialogueLine) -> bool: return it.id == "HER_TALK_VOICE")[0]
+	main.talk_panel.show_line(line, "SPEAKER_HER")
+	check(his.is_visible_in_tree() and not his.is_speaking(), "he listens")
+	main.talk_panel.answer(0)
+	check(his.is_speaking(), "and answers")
+	main.talk_panel.go_on()
+	main.talk_panel.close()
+
+
+func test_he_thinks_aloud() -> void:
+	var main := await start_story()
+	main.events.is_paused = true
+	main.sister.set_physics_process(false)
+	for zombie: Node in get_tree().get_nodes_in_group(&"zombies"):
+		zombie.free()
+	var said: Array[String] = []
+	main.story.remarked.connect(func(who: StringName, key: String) -> void:
+		if who == &"him":
+			said.append(key))
+	var teller := main.player.get_meta(&"hero_teller") as HeroTeller
+	main.clock.minutes = 32.0 * 60.0
+	teller._on_ticked()
+	check(said.is_empty(), "not at home: %s" % [said])
+	main.player.global_position = Iso.tile_to_screen(Vector2(20.0, 20.0))
+	await seconds(0.1)
+	said.clear()
+	teller._on_ticked()
+	check(said.size() == 1 and said[0].begins_with("HIM_ALONE_"), "outside, alone: %s" % [said])
+	teller._on_ticked()
+	check(said.size() == 1, "and then nothing for a while")
+	main.clock.minutes += HeroTeller.THINKS_EVERY + 1.0
+	teller._on_ticked()
+	check(said.size() == 2 and said[1] != said[0], "something else: %s" % [said])
+	said.clear()
+	main.player.body_temperature.set_value(37.0)
+	main.player.body_temperature.set_value(35.8)
+	check(said.size() == 1 and said[0].begins_with("HIM_CHILL_"), "the cold: %s" % [said])
+	said.clear()
+	main.player.melee.weapon_broke.emit(ItemDatabase.get_item(&"axe"))
+	check(said.size() == 1 and said[0].begins_with("HIM_BROKE_"), "a broken weapon: %s" % [said])
+	said.clear()
+	main.player.deeds.add(&"make")
+	check(said.size() == 1 and said[0].begins_with("HIM_MADE_"), "his own work: %s" % [said])
+	said.clear()
+	for number in 3:
+		check(said.is_empty(), "not in the middle of it")
+		main.player.melee.killed.emit(null)
+	await seconds(HeroTeller.AFTER_FIGHT_SECONDS + 0.4)
+	check(said.size() == 1 and said[0].begins_with("HIM_FIGHT_"), "after a fight: %s" % [said])

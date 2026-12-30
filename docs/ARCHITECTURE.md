@@ -337,6 +337,31 @@ Facts (what is true now, by name) ─> Conditions ("her_food < 40", "part == eve
 - Effects are words as well: `"does": ["bond 4", "flag promised"]`. All of them are in `Story.run()`. The tests read every condition and every effect of
   every line, so a typing error cannot hide.
 
+### Plans of the day
+
+- `DayPlan` (a child of `Main`) chooses three of `"plans"` in `story.json` every morning: conditions like everywhere in the story, a goal (`["today.chop", 8]`: a fact and how much of it), what it brings (`does`). Of one `kind`
+  there is only one a day, and what he had yesterday is unlikely. Progress is read from `Facts`, so no part of the game knows about plans.
+- What cannot wait is not stored but asked for each time: a horde, a crate, the neighbour's errand (`Neighbour.get_errand()`).
+
+## The hero
+
+```
+whoever does something ─> DeedsComponent (counts, in all and today) ─> SkillsComponent (levels, effects) ─> whoever wants to know
+                                           └─> Facts ("deed.", "today.", "skill.") ─> plans, talks, thoughts
+```
+
+- **Only deeds are saved.** Levels follow from them, so the points of a skill can be changed without touching a save.
+- A skill is a file in `data/skills/`: which deeds count for how much, and what a level is worth. Whoever does the work asks for the effect by name (`player.skills.get_factor(&"noise")`), never for a level.
+- Books (`LessonProperties`) and finished plans add the deeds `taught_<skill>`.
+- `HeroTeller` brings it onto the screen and lets him think aloud. `HeroReport` says what is in his face. `HeroPanel` is his page.
+- **`Recipe`** files are what can be made: on the stove, at the bench, anywhere. `Crafting` turns them, the mending of worn things and the taking apart into `Work`, like everything done with one's hands. What a thing is mended with and what is left of it stands in its `ItemDefinition`.
+
+## Hordes and what comes back
+
+- `Horde` has three phases: quiet, coming (signs all day), here (from the evening on, in waves). It uses the same zombies and the same ways into the house as everybody else. How many come grows with the days.
+- `Renewal` fills searched containers again once he has been far away for days, lets branches fall after a storm, and drops crates. A refilled container has a number (`refills`) that goes into its random seed, so a loaded game holds the same.
+- `Salvage` is a thing that can be taken apart in steps. `Ripener` is a thing at home that needs time: meat on the rack, onions in jars.
+
 ## Breaking things
 
 Doors (`Door`), glass (`WindowPane`) and wooden furniture (`Breakable`, a child of the prop) all offer `receive_hit(amount, source)`;

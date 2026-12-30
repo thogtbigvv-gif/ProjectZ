@@ -349,8 +349,8 @@ STOVE_ROOM_WARM,Warm enough for Nomin.,Номинд хангалттай дул�
 STOVE_ROOM_COOL,"Too cool for a child, in the long run.",Хүүхдэд удаан байхад сэрүүн.
 STOVE_ROOM_COLD,Far too cold for a child.,Хүүхдэд хэтэрхий хүйтэн.
 STOVE_UNTIL_MORNING,It lasts until morning.,Өглөө хүртэл асна.
-STOVE_NOT_UNTIL_MORNING,Not until morning. Pieces of wood still needed: %d,"Өглөө хүртэл хүрэхгүй. Дахиад хэрэгтэй түлээ: %d"
-STOVE_WOOD_LEFT,Firewood here and in your bag: %d. With everything that burns: %s.,"Энд болон цүнхэнд байгаа түлээ: %d. Шатах бүхэнтэй нийлээд: %s."
+STOVE_NOT_UNTIL_MORNING,Not until morning. Pieces of wood still needed: %d,Өглөө хүртэл хүрэхгүй. Дахиад хэрэгтэй түлээ: %d
+STOVE_WOOD_LEFT,Firewood here and in your bag: %d. With everything that burns: %s.,Энд болон цүнхэнд байгаа түлээ: %d. Шатах бүхэнтэй нийлээд: %s.
 NOTICE_COOKED,Ready: %s,Бэлэн боллоо: %s
 NOTICE_WORK_DONE,Done: %s,Болсон: %s
 NOTICE_DOOR_FAILING,%s: it will not hold much longer!,%s: удаан тэсэхгүй нь!
@@ -849,3 +849,118 @@ HIM_LEARNED_CRAFT_1,"Straight. Father would only have grunted, and that was prai
 HIM_LEARNED_CRAFT_2,The nail goes in and stays in. My thumb thanks me.,"Хадаас орлоо, тогтлоо. Эрхий хуруу минь баярлаж байна."
 HIM_LEARNED_CARE_1,Mother could do six things at once. I am at three.,Ээж зургаан юм зэрэг хийдэг байсан. Би гуравт нь хүрлээ.
 HIM_LEARNED_CARE_2,She ate all of it. All of it!,Тэр бүгдийг нь идчихлээ. Бүгдийг нь!
+PLAN_WOOD,Chop wood,Түлээ бэлтгэх
+PLAN_WOODPILE,Fill up the woodpile,Түлээгээ нөөцлөх
+PLAN_SEARCH,Search for supplies,Нэгжлэг хийх
+PLAN_SEARCH_FAR,Search from end to end,Их нэгжлэг хийх
+PLAN_SALVAGE,Get metal,Төмөр олох
+PLAN_FIGHT,Make our street safer,Гудамжаа цэвэрлэх
+PLAN_FIGHT_MORE,Hold the street,Гудамжаа хамгаалах
+PLAN_AMBUSH,Take one by surprise,Нэгийг нь гэнэдүүлэх
+PLAN_DODGE,Practise dodging,Бултаж сурах
+PLAN_SNEAK,Practise walking quietly,Чимээгүй алхаж сурах
+PLAN_WALK,Make the rounds,Суурингаа тойрох
+PLAN_COOK,Cook something warm,Халуун хоол хийх
+PLAN_LARDER,Fill the larder,Хоолоо нөөцлөх
+PLAN_WATER,Fetch water,Ус бэлдэх
+PLAN_BANDAGES,Get bandages,Боолт бэлдэх
+PLAN_TOGETHER,Make time for Nomin,Номинд цаг гаргах
+PLAN_GIFT,A gift for Nomin,Номинд бэлэг өгөх
+PLAN_FEED,Feed Nomin well,Номинг хооллох
+PLAN_REPAIR,Mend what is broken,Гэрээ засах
+PLAN_BUILD,Improve the house,Гэрээ сайжруулах
+PLAN_MAKE,Make something,Өөрөө юм хийх
+PLAN_MEND,Mend a tool,Багажаа нөхөх
+PLAN_APART,Take old things apart,Хуучин юм задлах
+PLAN_SNARES,Bring home a hare,Туулай барих
+PLAN_WARM,Get the house warm,Гэрээ дулаацуулах
+PLAN_HORDE,They are coming,Сүрэг ирж явна
+PLAN_CRATE,Find the crate,Хайрцгийг олох
+PLAN_ERRAND,For Dulmaa: %s,Дулмаад: %s
+HIM_DAY_1,Everything I wanted to do today is done. That has not happened for a long time.,Өнөөдөр хийх гэснээ бүгдийг хийчихлээ. Ийм юм болоогүй удсан.
+HIM_DAY_2,"A good day. One can say that, even now.",Сайхан өдөр боллоо. Одоо ч гэсэн ингэж хэлж болно.
+HIM_DAY_3,Father used to say: whoever has work has no time to be afraid.,Ажилтай хүнд айх зав байдаггүй гэж аав хэлдэг байсан.
+HIM_DAY_4,My hands hurt. In a good way.,Гар чилж байна. Гэхдээ сайхан чилж байна.
+HIM_ERRAND_1,A slip of paper under our gate. Dulmaa’s handwriting.,Хаалганы доогуур цаас хавчуулжээ. Дулмаагийн бичиг байна.
+HIM_ERRAND_2,Dulmaa has hung a red rag on her door. She needs something.,Дулмаа хаалгандаа улаан даавуу уяжээ. Түүнд юм хэрэгтэй байна.
+NEIGHBOUR_ERRAND_1,"You came, boy. What I wrote down, into the basket. I pay my debts.","Ирчихэв үү, хүү минь. Бичсэнийг минь сагсанд хий. Би өрөө төлдөг хүн."
+NEIGHBOUR_ERRAND_2,You bring what one asks for. Your mother raised you well.,Гуйсныг авчирдаг хүүхэд юм. Ээж чинь чамайг сайн хүмүүжүүлжээ.
+NEIGHBOUR_ERRAND_3,With your wood I had a fire all night. I slept like a girl.,Чиний түлээгээр шөнөжин гал түллээ. Охин цагтаа шиг унтсан шүү.
+PLAN_WOOD_TEXT,With an axe or a hatchet a tree becomes firewood.,Сүх юм уу бага сүхээр мод унагавал түлээ болно.
+PLAN_WOODPILE_TEXT,What lies in the bag and in the house counts. Without wood there is no fire.,Үүргэвч болон гэрт байгаа нь тоологдоно. Түлээгүй бол гал байхгүй.
+PLAN_SEARCH_TEXT,"Cupboards, cars and rubbish that nobody has gone through lately.","Удаан хэн ч ухаагүй шүүгээ, машин, хогийн сав."
+PLAN_SEARCH_FAR_TEXT,"Through the whole settlement, one house after the other.","Суурин даяар, айл айлаар нь."
+PLAN_SALVAGE_TEXT,Cars and barrels can be taken apart with a crowbar or a hammer.,"Машин, торхыг лоом юм уу алхаар задалж болно."
+PLAN_FIGHT_TEXT,"Fewer of them out there, fewer of them at our window tonight.",Гадаа цөөрөх тусам шөнө цонхоор цөөхөн нь ирнэ.
+PLAN_FIGHT_MORE_TEXT,A day for somebody who knows how to fight. Rest in between.,Тулаж сурсан хүний өдөр. Дундуур нь амраарай.
+PLAN_AMBUSH_TEXT,"Crouch, come from behind, and strike before it notices.",Бөхийж араас нь ойртоод мэдэхээс нь өмнө цохи.
+PLAN_DODGE_TEXT,Step aside in the moment in which one grabs at you.,Барих гэж дайрах мөчид нь хажуу тийш бултаарай.
+PLAN_SNEAK_TEXT,Walk crouched. Whoever is not heard is not followed.,Бөхийж алхаарай. Сонсогдоогүй хүнийг хөөдөггүй.
+PLAN_WALK_TEXT,"Nine hundred metres on foot: what has changed, and what is new?","Есөн зуун метр явган: юу өөрчлөгдсөн, юу шинээр байна?"
+PLAN_COOK_TEXT,"On the stove, while it burns.","Зуухан дээр, гал асаж байхад."
+PLAN_LARDER_TEXT,"Food for four days, for the two of them.",Хоёуланд нь дөрвөн өдөр хүрэх хоол.
+PLAN_WATER_TEXT,Fill empty bottles with snow and melt it on the stove.,Хоосон лонхонд цас хийгээд зуухан дээр хайлуул.
+PLAN_BANDAGES_TEXT,"Out of clean rags, or from the clinic.","Цэвэр даавуугаар хийх, эсвэл эмнэлгээс олох."
+PLAN_TOGETHER_TEXT,"A talk, a story, a game, a hug. She needs that as much as food.","Яриа, үлгэр, тоглоом, тэврэлт. Хоолноос дутуугүй хэрэгтэй."
+PLAN_GIFT_TEXT,There is something in the bag or in the house that she would like.,Үүргэвч юм уу гэрт түүний дуртай юм байгаа.
+PLAN_FEED_TEXT,"Two meals today, one of them warm if possible.","Өнөөдөр хоёр удаа, болбол нэг нь халуун."
+PLAN_REPAIR_TEXT,Something in the house is broken. Father’s workbench tells what.,Гэрт эвдэрсэн юм байна. Аавын ажлын ширээнээс хараарай.
+PLAN_BUILD_TEXT,There is still something to build at father’s workbench.,Аавын ажлын ширээнд барих юм байсаар байна.
+PLAN_MAKE_TEXT,Anything made by his own hands.,Өөрийн гараар хийсэн юу ч болно.
+PLAN_MEND_TEXT,A worn tool can be saved. A broken one cannot.,Элэгдсэнийг нөхөж болно. Хугарсныг болохгүй.
+PLAN_APART_TEXT,"Old clothes give rags or felt, a broken lamp gives wire and metal.","Хуучин хувцаснаас даавуу, эсгий, эвдэрсэн гэрлээс утас, төмөр гарна."
+PLAN_SNARES_TEXT,There are snares in the yard. Look into them in the morning.,Хашаанд урхи бий. Өглөө нь очиж хараарай.
+PLAN_WARM_TEXT,Eighteen degrees. The stove needs wood for that.,Арван найман хэм. Зууханд түлээ хэрэгтэй.
+PLAN_HORDE_TEXT,"A horde. Board up the windows, set the traps, lay in wood, and be at home with Nomin.","Том сүрэг. Цонхоо банзадж, урхиа тавьж, түлээгээ бэлдээд Номинтойгоо гэртээ бай."
+PLAN_CRATE_TEXT,An aeroplane has dropped something. Others may have seen it as well.,Онгоцноос юм унасан. Өөр хүн ч харсан байж мэднэ.
+PLAN_ERRAND_TEXT,Lay it into the basket at the neighbour’s door. She always gives something back.,Хөршийн хаалганы сагсанд хийгээрэй. Тэр үргэлж хариу өгдөг.
+HIM_ALONE_1,Quiet. Too quiet. Keep walking.,Нам гүм. Хэтэрхий нам гүм. Алхсаар бай.
+HIM_ALONE_2,That was the way to school. Seven minutes if I ran.,Энэ бол сургууль явдаг зам. Гүйвэл долоон минут.
+HIM_ALONE_3,Father would know what to do. Father always knew.,Аав байсан бол мэдэх байсан. Аав үргэлж мэддэг байсан.
+HIM_ALONE_4,Nomin will ask what I have seen. I will tell her about the snow.,Номин юу харснаа ярь гэх байх. Би цасны тухай ярьж өгнө.
+HIM_ALONE_5,I count my steps. It helps not to think.,Алхмаа тоолж явна. Бодохгүй байхад тус болдог.
+HIM_ALONE_6,Somebody lived behind every one of these windows.,Энэ цонх болгоны цаана хүн амьдарч байсан.
+HIM_ALONE_7,My nose is frozen shut. Good. Then I do not smell them.,Хамар хөлдчихөж. Зүгээр дээ. Тэднийг үнэрлэхгүй.
+HIM_ALONE_8,This wind goes through everything. I should not stay out here.,Энэ салхи юуг ч нэвтэлнэ. Гадаа удаж болохгүй.
+HIM_ALONE_9,One does not see one’s own hand. And neither do they.,Гараа ч харахгүй юм. Тэд ч бас харахгүй.
+HIM_ALONE_10,I should have been home by now. She counts the hours.,Одоо гэртээ байх ёстой байсан. Тэр цаг тоолж байгаа.
+HIM_ALONE_11,A clear morning. In another life we would go sledging.,Цэлмэг өглөө. Өөр цагт бол чаргаар гулгах байлаа.
+HIM_ALONE_12,My stomach talks louder than I do.,Гэдэс минь надаас чанга ярьж байна.
+HIM_ALONE_13,I could sleep standing up.,Зогсоогоороо унтчихмаар байна.
+HIM_ALONE_14,Two weeks. I did not think that we would manage two weeks.,Хоёр долоо хоног. Ийм удаан давна гэж бодоогүй.
+HIM_ALONE_15,My hands have become father’s hands.,Миний гар аавын гар шиг болчихож.
+HIM_ALONE_16,I hardly hear my own steps any more. When did I learn that?,Өөрийнхөө алхааг ч бараг сонсохгүй байна. Хэзээ сурчихав аа?
+HIM_ALONE_17,In the beginning I ran from every one of them.,Эхэндээ би тэднээс болгоноос нь зугтдаг байлаа.
+HIM_ALONE_18,I know every cupboard in this settlement by now.,Энэ суурингийн шүүгээ болгоныг мэддэг боллоо.
+HIM_ALONE_19,They are on their way. I feel it in the ground.,Тэд ирж явна. Газар доргихыг мэдэрч байна.
+HIM_ALONE_20,One less mouth to feed would not help. She is the reason why I get up.,Номин байгаа болохоор л би өглөө бүр босдог.
+HIM_FIGHT_1,Breathe. It is over. Breathe.,Амьсгал. Дууслаа. Амьсгал.
+HIM_FIGHT_2,Forgive me. All of you.,Намайг уучлаарай. Бүгдээрээ.
+HIM_FIGHT_3,I knew that coat. I do not want to know whose it was.,Тэр хүрмийг би танина. Хэнийх байсныг нь мэдмээргүй байна.
+HIM_FIGHT_4,My knees are shaking. Only now.,Өвдөг чичирч байна. Одоо л.
+HIM_FIGHT_5,It gets easier. That frightens me more than they do.,Амархан болоод байна. Энэ нь надад тэднээс илүү аймшигтай.
+HIM_HURT_1,Only a scratch. Nomin must not see it.,Зүгээр л зураас. Номин харж болохгүй.
+HIM_HURT_2,That will need a bandage.,Үүнийг боох хэрэгтэй.
+HIM_HURT_3,Too slow. That must not happen again.,Удаан байлаа. Дахиж ингэж болохгүй.
+HIM_HURT_4,"I must go home. If I fall here, nobody will come.",Гэртээ харих хэрэгтэй. Энд уначихвал хэн ч ирэхгүй.
+HIM_BROKE_1,Broken. Now it is me and my fists.,"Хугарчихлаа. Одоо би, миний нударга хоёр л үлдлээ."
+HIM_BROKE_2,It has served me well. I should have mended it in time.,Надад сайн үйлчилсэн юм. Цагт нь нөхөх минь яав.
+HIM_BROKE_3,Father would have said: look after your tools.,Багажаа харж бай гэж аав хэлэх байсан.
+HIM_CHILL_1,"I cannot feel my fingers. Inside, quickly.","Хуруугаа мэдрэхээ больчихлоо. Дотогш, хурдан."
+HIM_CHILL_2,The cold does not make a sound. That is what is bad about it.,Хүйтэн чимээгүй ирдэг. Тэр нь л муухай.
+HIM_CHILL_3,Mother’s tea. I would give everything for mother’s tea.,Ээжийн цай. Ээжийн цайны төлөө юугаа ч өгнө.
+HIM_CHILL_4,Move. Whoever stands still freezes.,Хөдөл. Зогссон хүн хөлддөг.
+HIM_WORN_1,My eyes close by themselves.,Нүд минь өөрөө аниад байна.
+HIM_WORN_2,Only five minutes. No. Not here.,Ердөө таван минут. Үгүй. Энд биш.
+HIM_WORN_3,"I have to lie down, or I will make a mistake.",Хэвтэх хэрэгтэй. Эс бөгөөс алдаа гаргана.
+HIM_EMPTY_1,Nothing. Somebody was here before me.,Юу ч алга. Надаас түрүүлж хүн ирж.
+HIM_EMPTY_2,Empty. As if it had been licked clean.,Хов хоосон. Долоочихсон юм шиг.
+HIM_EMPTY_3,"Dust, and a mouse that has given up as well.","Тоос, бас бууж өгсөн хулгана."
+HIM_EMPTY_4,Not even a button. On to the next.,Товч ч алга. Дараагийнх руу.
+HIM_MADE_1,Not beautiful. But it holds.,Гоё биш. Гэхдээ бат бөх.
+HIM_MADE_2,I made that. Me.,Үүнийг би хийсэн. Би.
+HIM_MADE_3,In the shops it was easier. There it only cost money.,Дэлгүүрээс авах амархан байсан. Мөнгө л хэрэгтэй байсан.
+HIM_MADE_4,Better than the last one.,Өмнөхөөсөө дээр боллоо.
+HIM_MENDED_1,It will do for a while yet.,Хэсэгтээ л болчихно.
+HIM_MENDED_2,"A bit of wire, a bit of patience.","Жаахан утас, жаахан тэвчээр."
+HIM_MENDED_3,As good as new. Almost.,Шинэ шиг. Бараг л.

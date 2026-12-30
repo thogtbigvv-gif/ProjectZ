@@ -15,11 +15,14 @@ class Entry:
 	var note := ""
 	var note_level := Condition.Level.FINE
 	var aside := ""
+	## 0..1 on a thin bar below the text, or -1 for none.
+	var progress := -1.0
 	## The heading it stands under. Entries of one section follow each other.
 	var section := ""
 	## Shown when it is chosen.
 	var lines: Array[Condition.Line] = []
-	## On the button below the lines. Without one, choosing the entry does it at once.
+	## On the button below the lines. Without one, choosing the entry does it at once, or, if
+	## there is nothing to do, only shows the lines.
 	var action := ""
 	## On the button instead, if it is dim: why it cannot be pressed.
 	var refusal := ""
@@ -235,7 +238,7 @@ func _add_row() -> void:
 
 func _on_pressed(index: int) -> void:
 	var entry := _entries[index]
-	if entry.action.is_empty():
+	if entry.action.is_empty() and entry.does.is_valid():
 		_chosen = ""                         # what it changes stands beside the list
 		entry.does.call()
 		if is_open():

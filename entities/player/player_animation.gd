@@ -37,9 +37,11 @@ const LEADS: Dictionary[StringName, StringName] = {
 	&"search": &"to_search", &"search_low": &"to_kneel", &"kneel": &"to_kneel", &"embrace": &"to_kneel", &"nestle": &"to_kneel", &"look": &"to_look", &"peer": &"to_peer",
 	&"pry": &"to_pry", &"work": &"to_work", &"sit": &"to_sit", &"lie": &"to_lie",
 	&"eat": &"to_eat", &"drink": &"to_drink", &"treat": &"to_treat", &"use_low": &"to_kneel",
-	&"winded": &"to_winded", &"nurse": &"to_nurse", &"weary": &"to_weary"}
-## How he stands when he is not well: out of breath, badly hurt, short of sleep.
-const BEARINGS: Array[StringName] = [&"winded", &"nurse", &"weary"]
+	&"winded": &"to_winded", &"nurse": &"to_nurse", &"weary": &"to_weary", &"shiver": &"to_shiver"}
+## How he stands when he is not well: out of breath, badly hurt, cold, short of sleep.
+const BEARINGS: Array[StringName] = [&"winded", &"nurse", &"shiver", &"weary"]
+## After so many seconds at his ease he has a look around.
+const GLANCE_EVERY := Vector2(9.0, 18.0)
 ## Somebody who walks off is on their feet so much sooner.
 const HURRY := 3.0
 ## The part of a movement that somebody needs who is down already: from this picture to that.
@@ -60,6 +62,9 @@ var _low := 0.0
 ## 0 at ease, 1 with the hands up.
 var _guard := 0.0
 var _breath := 0.0
+## So long he has stood at his ease, and so long he does until he looks around.
+var _ease := 0.0
+var _until_glance := GLANCE_EVERY.y
 var _gait := 0
 var _pivot_time := 0.0
 var _was_walking := false
@@ -89,6 +94,7 @@ func _ready() -> void:
 
 
 func update(delta: float) -> void:
+	_ease = _ease + delta if animator.action in [&"idle", &"glance"] else 0.0
 	_breath += delta * lerpf(PANTING, 1.0, _player.stamina.current / _player.stamina.maximum)
 	_low = move_toward(_low, float(_player.is_crouching and not _is_upright(_posture)), delta / CROUCH_SECONDS)
 	_guard = move_toward(_guard, float(_player.is_on_guard()), delta / GUARD_SECONDS)
@@ -206,6 +212,8 @@ func _get_bearing() -> StringName:
 		return &"winded"
 	if _player.is_limping():
 		return &"nurse"
+	if _player.body_temperature.stage != BodyTemperatureComponent.Stage.WARM:
+		return &"shiver"
 	return &"weary" if _player.rest.stage != RestComponent.Stage.RESTED else &""
 
 
@@ -267,7 +275,7 @@ func _show_standing() -> void:
 	elif _guard > 0.0:
 		_show_share(StringName("lower_" + stance), 1.0 - _guard)
 	else:
-		_loop(&"idle", _breath)
+		_show_ease()
 
 
 func _show_gait(speed: float, delta: float) -> void:
@@ -300,6 +308,17 @@ func _get_stance() -> String:
 
 func _loop(action: StringName, time: float) -> void:
 	_show(action, int(time * animator.get_fps(action)) % _count(action))
+
+
+func _show_ease() -> void:
+	var share := (_ease - _until_glance) * animator.get_fps(&"glance") / _count(&"glance")
+	if share >= 1.0:
+		_ease = 0.0
+		_until_glance = randf_range(GLANCE_EVERY.x, GLANCE_EVERY.y)
+	if share > 0.0 and share < 1.0:
+		_show_share(&"glance", share)
+	else:
+		_loop(&"idle", _breath)
 
 
 func _show_share(action: StringName, share: float) -> void:

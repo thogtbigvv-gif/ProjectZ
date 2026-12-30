@@ -362,3 +362,24 @@ func test_the_flue_has_to_be_swept() -> void:
 	stove.load_state({fuel = 9000.0, is_burning = true})
 	stove.pass_time(HomeStove.SOOTY_AFTER * HomeStove.MATTERS_FROM + 1.0)
 	check(stove.needs_sweeping(), "after two and a half days of fire")
+
+
+## What hangs on the rack and how sooty the flue is belong to the house, whoever starts the game again.
+func test_what_takes_time_is_saved() -> void:
+	await _begin()
+	for id: StringName in [&"rack", &"jars"]:
+		_main.sister.home.build(Home.find_upgrade(id))
+	var ready_at := {}
+	for ripener: Ripener in get_tree().get_nodes_in_group(&"ripeners"):
+		ripener.load_state({ready_at = _main.clock.minutes + 90.0 + ready_at.size() * 60.0})
+		ready_at[ripener.gives] = ripener.save_state().ready_at
+	var stove := _main.sister.home.get_stove() as HomeStove
+	stove.load_state({fuel = 0.0, is_burning = false, soot = 0.77})
+	var data: Dictionary = JSON.parse_string(JSON.stringify(SessionState.capture(_main)))
+	_main.start_session(SandboxSettings.new(), data)
+	await seconds(0.2)
+	var found := get_tree().get_nodes_in_group(&"ripeners")
+	check(found.size() == 2, "both are there: %d" % found.size())
+	for ripener: Ripener in found:
+		check(not ripener.is_empty() and absf(ripener.save_state().ready_at - ready_at[ripener.gives]) < 0.1, "%s: %s" % [ripener.gives, ripener.save_state()])
+	check(absf((_main.sister.home.get_stove() as HomeStove).soot - 0.77) < 0.01, "a cold stove remembers its soot: %s" % (_main.sister.home.get_stove() as HomeStove).soot)

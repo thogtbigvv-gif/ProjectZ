@@ -12,7 +12,7 @@ DEATH_TOUCH,Tap to try again,Дахин оролдох бол дэлгэцэд �
 INVENTORY_TITLE,Inventory,Үүргэвч
 SLOT_HEAD,Head,Толгой
 SLOT_BODY,Body,Бие
-SLOT_HAND,Hand,Гар
+SLOT_HAND,In hand,Гарт
 SLOT_BACK,Back,Нуруу
 ACTION_SORT,Sort,Цэгцлэх
 ACTION_TAKE_ALL,Take all,Бүгдийг авах
@@ -406,11 +406,11 @@ APART_NOTHING,Nothing here is worth taking apart.,Задалчихаар юм а
 APART_SUMMARY,"Old things give cloth, wire and metal. Cars and barrels outside give more.","Хуучин юмнаас даавуу, утас, төмөр гарна. Гаднах машин, торхноос илүү их."
 TASK_MAKE,Making,Хийж байна
 TASK_MEND,Mending,Нөхөж байна
-SLOT_HANDS,Gloves,Бээлий
+SLOT_HANDS,Hand,Гар
 SLOT_FEET,Feet,Хөл
 ACTION_CRAFT,Make things,Юм хийх
 COST_TOOL,tool,багаж
-CONTROL_CRAFT,Make things,Юм хийх
+CONTROL_CRAFT,make things,юм хийх
 UPGRADE_BENCH,Proper workbench,Ажлын ширээ
 UPGRADE_BENCH_TEXT,"Father’s corner put in order. What he makes lasts longer, and he can work iron and leather.","Аавын булан цэгцэрнэ. Хийсэн зүйл удаан эдэлгээтэй, төмөр, савхиар ч ажиллаж чадна."
 UPGRADE_RACK,Drying rack,Мах хатаагч
@@ -431,3 +431,48 @@ WORK_SWEEP_FLUE_TEXT,"Days of smoke have left their soot. It draws badly, and th
 ACTION_SWEEP,Sweep,Хөөлөх
 STOVE_TOO_HOT,Only when the fire is out.,Гал унтарсан үед л болно.
 STOVE_SOOTY,The flue is full of soot,Яндан хөөгөөр дүүрчээ
+NOTICE_PLANS,Today: %s,Өнөөдөр: %s
+NOTICE_PLAN_DONE,Done: %s,Болсон: %s
+PLANS_TODAY,Today,Өнөөдөр
+PAGE_TODAY,Today,Өнөөдөр
+PAGE_SKILLS,Skills,Чадвар
+PAGE_DEEDS,Deeds,Хийсэн нь
+ACTION_SELF,Temuulen,Тэмүүлэн
+CONTROL_SELF,skills and plans,"чадвар, төлөвлөгөө"
+HERO_ABOUT,Sixteen years old. Day %d alone with Nomin. Skill levels: %d,16 настай. Номинтой хоёулхнаа %d дахь өдөр. Чадварын түвшин: %d
+SKILLS_SUMMARY,He gets better at whatever he does often. Books help as well.,"Юуг олон хийнэ, түүндээ сайжирна. Ном ч бас тусалдаг."
+DEEDS_SUMMARY,Everything he has done since they are alone.,Хоёулхнаа үлдсэнээс хойш хийсэн бүхэн нь.
+DEEDS_NONE,Nothing yet,Одоохондоо юу ч алга
+PLANS_URGENT,Cannot wait,Хойшлуулшгүй
+PLANS_NONE,No plans for today,Өнөөдрийн төлөвлөгөө алга
+PLANS_NONE_TEXT,From the second day on he sets himself three things every morning.,Хоёр дахь өдрөөс эхлэн өглөө бүр гурван зүйл төлөвлөнө.
+PLAN_OPEN,Whatever he gets done today teaches him something and lifts their spirits. What is left undone does no harm: tomorrow is another day.,"Өнөөдөр амжуулсан бүхэн түүнд сургамж болж, сэтгэлийг нь сэргээнэ. Амжаагүй нь зүгээр: маргааш бас өдөр."
+PLAN_DONE,Done. That is a good feeling.,Амжуулчихлаа. Сайхан байна.
+PLAN_URGENT,This will not wait until tomorrow.,Үүнийг маргааш болтол хойшлуулж болохгүй.
+SKILL_NOW,Level %d,%d-р түвшин
+SKILL_NEXT,"Next, level %d",Дараагийн %d-р түвшин
+SKILL_BEST,He cannot get any better at this.,Үүнээс илүү сайжрах газаргүй.
+DEED_KM,%.1f km,%.1f км
+DEED_TOTAL,In all: %s,Нийт: %s
+DEED_TODAY,Today: %s,Өнөөдөр: %s
+DEED_WALK,Way on foot,Явган явсан зам
+DEED_SEARCH,Places searched,Нэгжсэн газар
+DEED_KILL,Zombies put to rest,Унагаасан зомби
+DEED_AMBUSH,Taken by surprise,Гэнэдүүлсэн зомби
+DEED_DODGE,Dodged in time,Цагт нь бултсан
+DEED_HORDE,Hordes survived,Давж гарсан сүрэг
+DEED_CHOP,Wood chopped,Бэлтгэсэн түлээ
+DEED_SALVAGE,Taken apart for metal,Төмөр салгаж авсан
+DEED_CRATE,Crates from the air,Агаараас унасан хайрцаг
+DEED_BUILD,Built in the house,Гэртээ барьсан
+DEED_REPAIR,Repaired in the house,Гэртээ зассан
+DEED_MAKE,Made by hand,Гараар хийсэн
+DEED_MEND,Mended,Нөхсөн
+DEED_TAKE_APART,Taken apart,Задалсан
+DEED_COOK,Pots cooked,Хоол хийсэн
+DEED_HARE,Hares caught,Барьсан туулай
+DEED_FEED,Meals for Nomin,Номинд өгсөн хоол
+DEED_MOMENT,Time with Nomin,Номинтой өнгөрөөсөн үе
+DEED_GIFT,Gifts for Nomin,Номинд өгсөн бэлэг
+DEED_ERRAND,Errands for Dulmaa,Дулмаад тусалсан
+DEED_HEAL,Wounds dressed,Боосон шарх

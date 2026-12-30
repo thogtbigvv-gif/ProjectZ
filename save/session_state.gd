@@ -10,7 +10,7 @@ extends RefCounted
 const PLACE: Dictionary[String, StringName] = {
 	zombies = &"zombies", corpses = &"corpses", piles = &"ground_piles", doors = &"doors", rooms = &"room_climates", fires = &"heat_sources",
 	windows = &"windows", containers = &"containers", furniture = &"furniture", traps = &"traps", snares = &"snares",
-	lamps = &"street_lamps", salvage = &"salvage",
+	lamps = &"street_lamps", salvage = &"salvage", ripeners = &"ripeners",
 }
 
 
@@ -20,7 +20,7 @@ static func capture(main: Main) -> Dictionary:
 		settings = SandboxSettings.active.to_dict(),
 		next_id = EntityId.next_number,
 		player = main.player.save_state(),
-		world = {clock = main.clock.save_state(), weather = main.weather.save_state(), population = main.population.save_state(), events = main.events.save_state(), horde = main.horde.save_state(), renewal = main.renewal.save_state()},
+		world = {clock = main.clock.save_state(), weather = main.weather.save_state(), population = main.population.save_state(), events = main.events.save_state(), horde = main.horde.save_state(), renewal = main.renewal.save_state(), day_plan = main.day_plan.save_state()},
 		story = main.story.save_state(),
 	})
 	var home := Home.find(main)
@@ -54,6 +54,7 @@ static func restore(main: Main, data: Dictionary) -> void:
 	main.events.load_state(data.world.get("events", {}))
 	main.horde.load_state(data.world.get("horde", {}))
 	main.renewal.load_state(data.world.get("renewal", {}))
+	main.day_plan.load_state(data.world.get("day_plan", {}))
 	# What was built brings containers, traps and stronger doors with it, so it comes first.
 	main.story.load_state(data.get("story", {}))
 	var home := Home.find(main)
@@ -117,6 +118,7 @@ static func _restore_things(level: int, place: Dictionary, main: Main) -> void:
 	_load_known(main, level, &"snares", place.get("snares", {}))
 	_load_known(main, level, &"street_lamps", place.get("lamps", {}))
 	_load_known(main, level, &"salvage", place.get("salvage", {}))
+	_load_known(main, level, &"ripeners", place.get("ripeners", {}))
 
 
 static func _restore_zombies(place: Dictionary, main: Main) -> void:
@@ -169,6 +171,8 @@ static func _find(main: Main, level: int, group: StringName) -> Array[Node]:
 
 ## Of what there is a lot of, only what is not as it was.
 static func _is_worth_saving(thing: Node) -> bool:
+	if thing is HomeStove and (thing as HomeStove).soot > 0.0:
+		return true
 	if thing is HeatSource:
 		return (thing as HeatSource).fuel_minutes > 0.0
 	if thing is WindowPane:
