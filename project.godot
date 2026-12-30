@@ -12,12 +12,13 @@ config_version=5
 
 config/name="LAST DAWN"
 config/description="Isometric pixel-art zombie survival sandbox set in a fictional Mongolian city."
-config/version="0.7.6"
+config/version="0.7.7"
 run/main_scene="res://main/main.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0.050980393, 0.05490196, 0.078431375, 1)
-boot_splash/show_image=false
+boot_splash/show_image=true
+boot_splash/image="res://assets/logo/loading.png"
 config/icon="res://assets/icon/icon_256.png"
 
 [autoload]

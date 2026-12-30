@@ -1,4 +1,4 @@
-"""Touch controls, HUD icons, blob shadow and app icon."""
+"""Touch controls, HUD icons and blob shadow. The icon of the app comes from logo.py."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,7 +8,6 @@ from PIL import Image, ImageDraw
 
 import noise
 import palette as pal
-from render import render
 
 LIGHT = (226, 224, 214, 255)
 DARK = (14, 17, 24)
@@ -305,44 +304,8 @@ def frost(w=320, h=180):
     return Image.fromarray(a, "RGBA")
 
 
-def _landscape(n=108):
-    """Dawn behind Bogd-like hills over a snow field."""
-    ys, xs = np.mgrid[0:n, 0:n]
-    im = np.zeros((n, n, 4), np.uint8)
-    bands = ["#141a28", "#1d2536", "#2b3245", "#423f52", "#63505a", "#8a6459", "#b27d5a", "#d09b66"]
-    k = np.clip((ys / (n * 0.56) * len(bands) + ((xs + ys) % 2) * 0.35), 0, len(bands) - 1).astype(int)
-    table = np.array([pal._rgb(b) for b in bands], np.uint8)
-    im[..., :3], im[..., 3] = table[k], 255
-    for base, amp, seed, col in ((0.52, 0.17, 3, "#2a3044"), (0.60, 0.11, 8, "#1c2233")):
-        ridge = n * (base - amp * (noise.fbm(xs / n * 4, xs * 0.0, 1, 4, seed, 4) - 0.2))
-        im[ys > ridge, :3] = pal._rgb(col)
-    f = ys > n * 0.64
-    lv = np.clip(3.2 - (ys / n - 0.64) * 5 + (noise.fbm(xs / n * 4, ys / n * 8, 2, 8, 4, 3) - 0.5) * 2.4, 0, 5).astype(int)
-    im[f, :3] = pal.TABLE[pal.INDEX["snow"], lv[f]]
-    return Image.fromarray(im, "RGBA")
-
-
-def app_icon():
-    import characters
-    import props
-    from render import yaw_basis
-    from dataclasses import replace
-    bg = _landscape()
-    fg = Image.new("RGBA", bg.size)
-    g = render(props.ger("x")["parts"], 200, 180, 100, 120, reach=12, steps=110, shadows=False).image()
-    g = g.crop(g.getbbox()).resize((84, 68), Image.NEAREST)
-    fg.alpha_composite(g, (4, 26))
-    basis = yaw_basis(45)
-    parts = [replace(q, pos=q.pos @ basis, basis=q.basis @ basis) for q in characters.walker(characters.zb_chase(1.2))]
-    z = render(parts, 64, 64, 32, 54, reach=4, steps=48, shadows=False).image()
-    fg.alpha_composite(z, (44, 36))
-    full = bg.copy()
-    full.alpha_composite(fg)
-    return bg, fg, full
-
-
-def build_all(ui: Path, icon_dir: Path, fx: Path):
-    for p in (ui, icon_dir, fx):
+def build_all(ui: Path, fx: Path):
+    for p in (ui, fx):
         p.mkdir(parents=True, exist_ok=True)
     disc(112, 2, 70, 120).save(ui / "stick_base.png")
     disc(46, 2, 150, 235).save(ui / "stick_knob.png")
@@ -366,17 +329,10 @@ def build_all(ui: Path, icon_dir: Path, fx: Path):
     light_pool().save(fx / "light_pool.png")
     for i, name in enumerate(("e", "se", "s", "sw", "w", "nw", "n", "ne")):
         light_beam(i).save(fx / f"light_beam_{name}.png")
-    bg, fg, full = app_icon()
-    full.crop((6, 6, 102, 102)).resize((192, 192), Image.NEAREST).save(icon_dir / "icon_192.png")
-    full.crop((6, 6, 102, 102)).resize((768, 768), Image.NEAREST).resize((256, 256), Image.LANCZOS).save(icon_dir / "icon_256.png")
-    bg.resize((432, 432), Image.NEAREST).save(icon_dir / "adaptive_background.png")
-    pad = Image.new("RGBA", (162, 162))
-    pad.alpha_composite(fg, (27, 27))
-    pad.resize((486, 486), Image.NEAREST).crop((27, 27, 459, 459)).save(icon_dir / "adaptive_foreground.png")
     print("ui")
 
 
 if __name__ == "__main__":
     import sys
     r = Path(sys.argv[1])
-    build_all(r / "ui", r / "icon", r / "fx")
+    build_all(r / "ui", r / "fx")

@@ -139,6 +139,26 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 
 - `ui/together/*.png`: 24x24, a picture for every entry of her panel, named like the entry; `bone_*.png` (28x20) the four sides of an ankle bone, `racer_*.png` the two dyed ones on the course. From `tools/art/together.py`.
 
+## Logo and icons of the app
+
+Not temporary. `tools/art/brand/sheet.jpg` is the logo as it was given, 1344x756 px, with four versions on one dark ground.
+`python3 tools/art/logo.py` takes the ground away and makes from it:
+
+| File | Size | Where |
+| --- | --- | --- |
+| `assets/logo/logo.png` | 968x620 | Title screen. Without the line below it, which the game writes in its own language |
+| `assets/logo/loading.png` | 1280x720 | Shown by the engine while the game loads. Its ground is `boot_splash/bg_color`, so no edge is seen on a wider screen |
+| `assets/icon/icon_256.png`, `icon_192.png` | | Windows, and Android before version 8 |
+| `assets/icon/adaptive_*.png` | 432x432 | Android: front, ground, and one colour for themed icons. Everything stays within 142 px of the middle, because the phone cuts its own shape |
+| `docs/logo.png` | 1280x480 | Readme |
+
+For a new sheet, change the boxes at the top of the script. A larger picture or one with a transparent ground would be sharper: on this
+one the emblem is only 210 px wide. This is the only picture in the game that is not of hard pixels: it is drawn smoothly
+(`texture_filter` of its node, mipmaps in its import settings).
+
+The sign above the mountains is the Soyombo, the national symbol of Mongolia. Before the game is sold or the logo registered, somebody should look up
+what the law allows.
+
 ## Interface icons
 
 `ui/stat_*.png`: white, 7x7, transparent around. The game tints them (`Mark`) and doubles them on the phone, so a replacement has to stay white and of whole pixels.

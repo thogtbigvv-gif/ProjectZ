@@ -201,6 +201,9 @@ func test_the_menus_fit_on_real_device_shapes() -> void:
 					var needed := Rect2(part.global_position, part.get_combined_minimum_size())
 					check(not part.is_visible_in_tree() or safe.encloses(needed) and safe.encloses(part.get_global_rect()),
 							"%s, %s, %s: %s does not fit (%s in %s)" % [locale, device, GameMenu.Mode.find_key(mode), part.name, part.get_global_rect(), safe])
+				var logo := main.menu.get_node(^"%Logo") as Control
+				check(logo.is_visible_in_tree() == (mode == GameMenu.Mode.START), "the logo stands on the title screen only")
+				check(not logo.visible or logo.size.y >= 90.0, "%s, %s: the logo gives way, but stays large (%s)" % [locale, device, logo.size])
 				if mode == GameMenu.Mode.PAUSED:
 					(main.menu.get_node(^"%Notes") as Button).pressed.emit()
 					var reader := main.menu.get_node(^"%Reader") as Control
