@@ -342,7 +342,7 @@ func test_he_thinks_aloud() -> void:
 		zombie.free()
 	var said: Array[String] = []
 	main.story.remarked.connect(func(who: StringName, key: String) -> void:
-		if who == &"him":
+		if who == &"him" and not key.begins_with("HIM_LEAVING"):       # that is about her, see test_sister
 			said.append(key))
 	var teller := main.player.get_meta(&"hero_teller") as HeroTeller
 	main.clock.minutes = 32.0 * 60.0

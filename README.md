@@ -7,11 +7,11 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.7.7.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.7.8.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, a clinic, a warehouse, gers and garages, some of them looted before you, past zombies that hear you,
 search for you and call each other. The five-storey block can be explored up to the fifth floor, and things happen in the settlement
-whether you are there or not. What you clear stays quiet for a while, not for ever, and some nights they come in a horde. You get better at whatever you do often. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
+whether you are there or not. What you clear stays quiet for a day, not for ever, and some nights they come in a horde. You get better at whatever you do often. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
 ordinary house into one that holds. The winter kills without a fire, and it does not only kill you.
 
 There is a story in it, told by the house, the radio and Nomin herself, up to the fourth chapter. Nothing is locked behind it: it stays a
@@ -128,6 +128,8 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
 - The sign over a thing says what using it does, and the thing itself brightens a little. A pale sign means not now, and trying it tells why.
   "Searched" and "empty" mark containers you have been to.
 - **You need not stand exactly right.** Temuulen turns to the thing and takes the step or two that are missing. Walk on, and he leaves it.
+- **What is said and thought** stands at the lower edge, one voice at a time, with the name in front.
+- **Somebody has heard something:** a faint noise makes a zombie stop and turn its head. Keep still, and it may forget you. Another noise, and it comes.
 - **Look before you go out.** At a window from inside you see further into the street, from outside into the room, and he says what he sees.
 
 ## Looking after Nomin
@@ -141,6 +143,8 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
 - **Talk, hug, give her something, do something together:** sit by the fire, tell a story, draw a picture (it needs crayons), or race the horses with four ankle bones.
   Every bone that falls as a horse brings one's own one step ahead. You may let her win. She may notice. The same thing twice in a row means less.
 - **She comes to you** when you are at home, and what you do together goes faster. When you come back she runs to meet you, and she remembers what you promised.
+- **Do not leave her alone for long.** Some hours are fine, and she is all the happier when you come back. After that nothing is fun any more, and somebody who is gone the whole day, every day, loses her trust.
+- **She sleeps better in a house that holds.** A broken door or window keeps her awake.
 - **Ask her to keep watch,** and she tells you from the window how many there are, and on which side of the house.
 - **Fill the stove before you go to bed.** It warms the children's room through the wall. The stove tells whether it lasts until morning, and how much wood is missing.
 - **Every morning** one line tells how things stand: how cold it is, and for how long there is food and wood.
@@ -148,11 +152,11 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
 - **The work bench** in the store room is for repairs and for building: a stronger door, shutters, felt on the walls, a better stove, warmer
   beds, a big chest, a tool wall, a drying rack, onions in jars, nail boards, stakes, a line with bottles that rings when somebody comes, and snares for hares. It takes what is
   in your bag and in the cupboards of the house. It also tells what is damaged and whether the house can be made out from the street.
-- **Smoke, light and noise draw visitors.** The more often you are away and the worse the house holds, the more it matters.
+- **Smoke, light and noise draw visitors.** What counts is how the house looks from the street: shutters, whole doors and a dark window keep most of them away.
 
 ## Always something to do
 
-- **Every morning Temuulen sets himself three things,** by what the day needs: wood, food, a repair, time for Nomin. The next one stands under the clock, all of them on his page. Doing them teaches him something. Leaving them costs nothing.
+- **Every morning Temuulen sets himself three things,** by what the day needs: wood, food, a repair, time for Nomin. One of them is always for her or for the house. The next one stands under the clock, all of them on his page. Doing them teaches him something. Leaving them costs nothing.
 - **He gets better at what he does.** Chopping and long ways make him strong, sneaking makes him quiet, searching makes him find more. Six skills with five levels, and five books that help.
 - **Make things** anywhere, more of them at father's bench: bandages, a nailed club, a spear, mittens, felt boots, a bag, toys. The better he is, the better they are.
 - **Mend** a tool before it breaks, and **take apart** what is of no use for rags, wire, felt and metal. A crowbar or a hammer also takes apart cars, wrecks and barrels.

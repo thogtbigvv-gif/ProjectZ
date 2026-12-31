@@ -40,6 +40,11 @@ func on_noise() -> void:
 	pass
 
 
+## The same for those with nothing better to do.
+func look_into_it() -> void:
+	zombie.change_state(&"listen" if zombie.perception.is_faint else &"search")
+
+
 ## For those with nothing better to do. Returns true if the state was changed.
 func react_to_footprints(elapsed: float) -> bool:
 	if zombie.building != null or not zombie.perception.notice_footprints(elapsed, zombie.look, Daylight.brightness_at(zombie)):

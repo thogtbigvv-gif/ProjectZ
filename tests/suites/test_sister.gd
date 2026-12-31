@@ -94,6 +94,31 @@ func test_joy_depends_on_everything_else() -> void:
 	check(well > 40.0 and hungry < well - 8.0 and alone < well - 8.0 and trusting > well + 3.0, "well %.0f, hungry %.0f, alone %.0f, trusting %.0f" % [well, hungry, alone, trusting])
 
 
+## Being left alone all day was rewarded until 0.7.7: the longer he was gone, the happier the welcome.
+func test_a_long_day_alone_is_not_made_up_for_by_coming_back() -> void:
+	var after := func(hours: float) -> Array[float]:
+		var needs := _needs()
+		needs.joy = 50.0
+		needs.bond = 30.0
+		needs.fear = 50.0
+		needs.welcome(hours)
+		check(needs.fear < 50.0, "it is always good that he is back")
+		return [needs.joy, needs.bond]
+	var short: Array[float] = after.call(1.0)
+	var middle: Array[float] = after.call(4.0)
+	var long: Array[float] = after.call(7.0)
+	var whole_day: Array[float] = after.call(11.0)
+	check(short[0] > 50.0 and middle[0] > short[0], "an outing: %.0f, %.0f" % [short[0], middle[0]])
+	check(long[0] < middle[0] and long[1] < middle[1], "too long: %.0f, %.1f" % [long[0], long[1]])
+	check(whole_day[0] < 50.0 and whole_day[1] < 30.0, "a whole day: %.0f, %.1f" % whole_day)
+	var needs := _needs()
+	check(needs.get_zest() == 1.0, "with him everything is fun")
+	needs.hours_alone = 2.0
+	check(needs.get_zest() == 1.0, "for a while also alone")
+	needs.hours_alone = 9.0
+	check(needs.get_zest() < 0.3, "but not all day")
+
+
 func test_troubles_are_named_worst_first() -> void:
 	var needs := _needs()
 	check(needs.get_troubles().is_empty(), "all is well: %s" % [needs.get_troubles()])
@@ -478,6 +503,32 @@ func test_leaving_and_coming_back() -> void:
 	await seconds(0.7)
 	check(sister.needs.hours_alone == 0.0 and sister.needs.joy > joy + 5.0, "she is happy that he is back")
 	check(sister.mind.activity != null and sister.mind.activity.id in [&"greet", &"eat"], "and comes to him: %s" % sister.mind.activity.id)
+
+
+## It is never nothing to leave her: he says what is not in order at home, or why it is hard anyway.
+func test_he_does_not_leave_lightly() -> void:
+	var main := await start_story()
+	var said: Array[String] = []
+	main.story.remarked.connect(func(who: StringName, key: String) -> void:
+		if who == &"him" and key.begins_with("HIM_LEAVING"):
+			said.append(key))
+	main.clock.minutes = 34.0 * 60.0
+	for grid in main.sister.home.get_stores().grids:
+		grid.load_array([])
+	put(main.player, Vector2(10.0, 12.6))
+	await seconds(1.0)
+	check(said.is_empty(), "not in the same breath as she says goodbye: %s" % [said])
+	await seconds(4.5)
+	check(said.size() == 1, "on the way he thinks of her: %s" % [said])
+	check(said[0] in ["HIM_LEAVING_1", "HIM_LEAVING_2"], "of what matters most: %s" % [said])
+	said.clear()
+	main.player.global_position = main.sister.home.get_centre()
+	await seconds(0.7)
+	put(main.player, Vector2(10.0, 12.6))
+	await seconds(1.0)
+	main.player.global_position = main.sister.home.get_centre()
+	await seconds(5.0)
+	check(said.is_empty(), "not if he turns back at once: %s" % [said])
 
 
 func test_what_he_knows_when_he_is_away() -> void:

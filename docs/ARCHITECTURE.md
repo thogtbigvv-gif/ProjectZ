@@ -152,8 +152,9 @@ one thing into another (`TransformProperties`, such as snow into water at a fire
 
 - **How many:** as many as at the start and a few more every day, up to one and a half times as many, never above the maximum.
 - **When:** at most one per look. The more are missing, the likelier, with a pause in between, and never while somebody hunts the player.
+- **They move on:** whoever is outdoors and has nothing better to do gets another `home` now and then (`_move_on`, `move_on_hours`), where there are fewer. It walks there, so a cleared street has somebody passing through.
 - **Where:** at a `SpawnPoint`. Those with `is_start` off are only for later. `get_chance()` is 0 at the house and its yard, in houses that are lived in, in closed buildings
-  (`RoomClimate.get_connected_rooms()` finds no way out), near the player, on the screen and in the line of sight. Otherwise it is lower where many are, and where somebody fell lately (`get_openness()`).
+  (`RoomClimate.get_connected_rooms()` finds no way out), near the player, on the screen and in the line of sight. Otherwise it is lower where many are, and where somebody fell lately (`get_openness()`). That does not count at the edge of the map.
 - Those who come at the edge of the map get a `home` inside the settlement, so the usual roaming brings them in.
 - It decides, `Main.spawn_zombie()` creates. `Zombie.pass_time()` and `Shelter.lead_to()` ask it where nobody may turn up.
 - **Saved** in `world.population`: where somebody fell and when, and the spawn points of that version. A point the save does not know is new in the settlement, and its zombie stands there after loading,
@@ -422,6 +423,7 @@ Then: go there, three blows for the glass (or as many as the boards take, `Windo
   awareness that builds up faster at close range, and the last place it saw or heard something or found a footprint.
 - Hearing goes through the `NoiseBus` autoload. Walls and closed doors muffle a noise. The further away it was, the less exactly
   they know where it came from.
+- **Listening** (`ZombieListenState`) comes before that when a sound was faint (`ZombiePerception.is_faint()`, `ZombieConfig.clear_share`): it stops, turns its head, and goes to look only after a second sound, or now and then.
 - **Search** has three steps: the last place it knows, then the direction in which the prey disappeared, then ever wider circles. It looks
   left and right at every stop.
 - **Footprints are a clue, not a scent.** A calm zombie outdoors glances at the ground every 3 seconds, and one glance in three means something to it. If there is a *fresh* footprint in view within
@@ -517,7 +519,9 @@ Player components ──> Condition (reads, puts into levels and words) ──> 
 - **A panel that closes keeps its second click:** `Main._make_room` tells the player (`Player.ignore_second_click`), or a double click on a button would end in a blow.
 - `Interactable` answers the questions of the prompt: `get_action()` (what happens now, empty if nothing does), `get_subject()` (what it is), `is_spent()`
   (nothing left to find) and `get_refusal()` (why not now). The button on the phone is bright or pale by the same answers.
-- `Notices` stacks up to three messages, never the same twice; one at a time and at the top while the bag or a panel needs the space. Above the bag there is room for one line, so it may be as wide as the screen.
+- **`Speech` are the subtitles:** everything said or thought in passing, one voice at a time, at the lower edge. What is said in the same frame is one talk and comes to its end; what would come too late (`MOST_DELAY`) is not said; `is_urgent` cuts everybody short.
+  Long texts are cut into parts of two rows. Panels and the bag go before it (`Speech.covers`), `Notices` stand above it (`Notices.subtitles`). Real conversations with answers are the `TalkPanel`.
+- `Notices` stacks up to three messages, two while somebody speaks, never the same twice; one at a time and at the top while the bag or a panel needs the space. Above the bag there is room for one line, so it may be as wide as the screen.
 - **One thing at a time:** the bag, a note and the panels close each other (`Main._on_panel_toggled`). Nothing is said across the pause menu.
 - `WorldPanel` is a panel about something in the world (bed, stove, bench, sister, conversation): the world goes on, and walking away or a blow closes it. Hunger and cold do not.
   What stands behind an open panel in the HUD gives way (`HUD.covers`), so that no half words stick out.

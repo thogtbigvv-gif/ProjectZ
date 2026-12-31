@@ -275,6 +275,39 @@ func test_noises_are_located_roughly() -> void:
 
 # --- together ------------------------------------------------------------------------------
 
+## A faint sound makes it stop and listen: another one, and it comes. If there is none, it often lets it be.
+func test_a_faint_sound_is_not_a_lead_yet() -> void:
+	var source := Iso.to_screen(Vector2(8, 0))
+	var came := 0
+	const TIMES := 40
+	for i in TIMES:
+		var zombie := add_zombie(Vector2.ZERO, Vector2.LEFT)
+		zombie.rng.seed = i
+		zombie._on_noise_made(source, 10.0, null)
+		check(zombie.state_id == &"listen" and not zombie.is_unaware(), "stops: %s" % zombie.state_id)
+		if i == 0:
+			zombie.config.think_interval_far = zombie.config.think_interval
+			await seconds(0.8)
+			check(zombie.state_id == &"listen" and zombie.look.dot(Vector2.RIGHT) > 0.8, "and turns its head that way: %s, %s after %.2f s" % [zombie.state_id, zombie.look, zombie.state.time])
+		zombie.state.time = 5.0
+		zombie.state.think(0.1)
+		came += int(zombie.state_id == &"search")
+		check(zombie.state_id in [&"search", &"idle"] and zombie.perception.has_lead == (zombie.state_id == &"search"), "goes there, or forgets it")
+		zombie.free()
+	check(came > TIMES * 0.2 and came < TIMES * 0.75, "%d of %d went to see" % [came, TIMES])
+	for case: Array in [[Vector2(3, 0), 10.0, "near by"], [Vector2(12, 0), 18.0, "so loud that nobody can mistake it"]]:
+		var zombie := add_zombie(Vector2.ZERO, Vector2.LEFT)
+		zombie._on_noise_made(Iso.to_screen(case[0]), case[1], null)
+		check(zombie.state_id == &"search", "at once: %s" % case[2])
+		zombie.free()
+	var zombie := add_zombie(Vector2.ZERO, Vector2.LEFT)
+	zombie._on_noise_made(source, 10.0, null)
+	zombie.state.time = 0.5
+	zombie._on_noise_made(source, 10.0, null)
+	check(zombie.state_id == &"search", "heard twice")
+	zombie.free()
+
+
 func test_a_growl_calls_the_neighbours() -> void:
 	var player := add_player(Iso.to_screen(Vector2(5, 0)))
 	var first := add_zombie(Vector2.ZERO, Vector2.RIGHT)

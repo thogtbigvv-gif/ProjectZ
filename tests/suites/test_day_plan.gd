@@ -63,6 +63,8 @@ func test_three_things_every_morning() -> void:
 		check(_plans().plans.size() == DayPlan.NUMBER, "day %d: %s" % [day - 1, _plans().plans.keys()])
 		var kinds := _plans().plans.keys().map(func(id: StringName) -> StringName: return StoryBook.find_plan(id).kind)
 		check(kinds[0] != kinds[1] and kinds[1] != kinds[2] and kinds[0] != kinds[2], "three different ones: %s" % [kinds])
+		check(kinds.any(func(kind: StringName) -> bool: return kind in DayPlan.FOR_HOME), "one of them for her or for the house: %s" % [_plans().plans.keys()])
+		check(&"fight" not in kinds, "nobody is near the house, so nobody has to be fought")
 		for id: StringName in _plans().plans:
 			seen[id] = true
 			repeated += int(id in before)
@@ -74,6 +76,40 @@ func test_three_things_every_morning() -> void:
 		_main.clock.minutes = ((day - 1) * 24.0 + 8.0) * 60.0
 		_plans().look()
 	check(seen.size() >= 9, "not always the same: %d in ten days, %d the day after" % [seen.size(), repeated])
+
+
+## At home when it gets dark, however he spent the day.
+func test_home_by_dark() -> void:
+	await _begin()
+	_main.player.deeds.today.clear()
+	var dusk := (get_tree().get_first_node_in_group(&"daylight") as Daylight).dusk
+	for is_home: bool in [false, true]:
+		_main.clock.minutes = (24.0 * (2.0 + int(is_home)) + dusk - 0.3) * 60.0
+		if is_home:
+			_main.player.global_position = _main.sister.home.get_centre()
+		else:
+			put(_main.player, Vector2(10.0, 12.6))
+		for _i in 40:
+			_main.clock.advance(1.0)
+		check(_main.player.deeds.get_today(&"home_by_dark") == float(is_home), "at home: %s, counted: %.0f" % [is_home, _main.player.deeds.get_today(&"home_by_dark")])
+
+
+## What one needs near the house, one looks at from the house.
+func test_what_the_new_facts_say() -> void:
+	await _begin()
+	var facts := Facts.of(_main.story)
+	check(facts.get_value("zombies_around") == 0, "nobody")
+	_main.spawn_zombie(PathFollower.nearest_walkable(_main.player, _main.sister.home.get_centre() + Iso.to_screen(Vector2(-18.0, 2.0))), load("res://entities/zombie/walker.tres"))
+	check(facts.get_value("zombies_around") == 1, "one in the neighbourhood")
+	for grid in _main.sister.home.get_stores().grids:
+		grid.load_array([])
+	check(facts.get_value("her_meals") == 0, "empty cupboards")
+	_main.sister.home.get_stores().grids[0].add(ItemDatabase.make(&"canned_beef", 1))
+	check(facts.get_value("her_meals") == 1, "a tin: %s" % facts.get_value("her_meals"))
+	_main.sister.needs.joy = 20.0
+	check(facts.get_value("her_happy") == 0, "sad")
+	_main.sister.needs.joy = 80.0
+	check(facts.get_value("her_happy") == 1, "happy")
 
 
 func test_the_first_day_belongs_to_the_story() -> void:

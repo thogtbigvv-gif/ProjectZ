@@ -96,8 +96,10 @@ func _ready() -> void:
 	hud.covers = [notices.get_area]
 	for panel in _get_panels():
 		hud.covers.append(panel.get_area)
-	speech.prompt = hud.get_node(^"%Prompt") as Control
-	speech.keep_free = [hud.get_node(^"Safe/Self") as Control, hud.get_node(^"Safe/Time") as Control]
+	speech.hint = hud.get_node(^"%Hint") as Control
+	speech.covers = hud.covers.slice(1)
+	speech.covers.append(func() -> Rect2: return get_viewport().get_visible_rect() if inventory_screen.visible or note_panel.visible else Rect2())
+	notices.subtitles = speech.get_area
 	weather.changed.connect(func(type: WeatherType) -> void:
 		if not type.notice_key.is_empty():
 			notices.show_toast(tr(type.notice_key)))
@@ -310,6 +312,7 @@ func set_touch_mode(enabled: bool) -> void:
 		panel.set_touch(enabled)
 	card.set_touch(enabled)
 	menu.set_touch(enabled)
+	speech.set_touch()
 	_make_room()
 
 

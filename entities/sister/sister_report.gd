@@ -3,7 +3,7 @@ extends RefCounted
 ## How the sister is, in words. Only reads. See SisterNeeds for the numbers.
 
 ## After so many hours alone he starts to worry, and then to worry a lot.
-const LONG_HOURS := 5.0
+const LONG_HOURS := SisterNeeds.LONG_HOURS
 const TOO_LONG_HOURS := 9.0
 const HAPPY_ABOVE := 65.0
 

@@ -26,6 +26,8 @@ const PICTURE_MEND_TRAP := preload("res://assets/prototype/ui/works/mend_trap.pn
 const REPAIR_WITH: Array[StringName] = [&"wooden_plank", &"nails"]
 ## Pictures on her wall, see the props "drawings_n_<stage>".
 const DRAWINGS_PER_STAGE := 2
+## What lets her sleep better, see get_worry().
+const SAFER: Dictionary[StringName, float] = {&"door": 4.0, &"windows": 3.0, &"tins": 2.0}
 
 ## Everything that is protected by the fence, in tiles from the building's position.
 @export var yard := Rect2i(-1, -1, 12, 12)
@@ -183,6 +185,23 @@ func get_exposure() -> float:
 	if has(&"door"):
 		factor *= 0.85
 	return factor
+
+
+## How much there is about the house that keeps a child awake, in points of fear: doors and windows
+## that are none any more. What he has built against it takes some away.
+func get_worry() -> float:
+	var worry := 0.0
+	for door in get_outer_doors():
+		if door.is_broken:
+			worry += 6.0 if _is_gate(door) else 16.0
+		elif not _is_gate(door) and door.health.current < door.health.maximum * Door.DAMAGED_BELOW:
+			worry += 6.0
+	for window in get_windows():
+		if window.is_broken:
+			worry += 8.0
+	for upgrade: StringName in SAFER:
+		worry -= SAFER[upgrade] * float(has(upgrade))
+	return clampf(worry, -9.0, 32.0)
 
 
 func is_yard_closed() -> bool:

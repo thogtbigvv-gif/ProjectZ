@@ -230,6 +230,8 @@ func _ready() -> void:
 		await _stage(main, info.get("stage", ""))
 		if main.menu.visible or main.is_reading() or main.card.visible:
 			await _frames(16)                    # panels fade in
+		elif main.speech.get_area().has_area():
+			await _frames(12)                    # and so do words
 		RenderingServer.render_loop_enabled = true
 		for _i in 5:
 			await RenderingServer.frame_post_draw
@@ -591,7 +593,7 @@ func _stage(main: Main, stage: String) -> void:
 			for zombie in main.get_tree().get_nodes_in_group(&"zombies"):
 				zombie.queue_free()
 			main.player.body_temperature.set_value(35.5)
-			main.day_plan.plans.assign({&"wood": false, &"cook": true, &"search": false})
+			main.day_plan.plans.assign({&"wood": false, &"cook": true, &"home_by_dark": false})
 			main.player.deeds.add(&"chop", 3.0)
 			await _frames(70)
 		"hero_today", "hero_skills", "hero_one", "hero_deeds", "plans":
@@ -602,7 +604,7 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.deeds.today.clear()
 			main.notices.clear()
 			main.clock.minutes = (4.0 * 24.0 + 10.0) * 60.0
-			main.day_plan.plans.assign({&"wood": false, &"cook": true, &"search": false})
+			main.day_plan.plans.assign({&"wood": false, &"cook": true, &"home_by_dark": false})
 			main.player.deeds.add(&"chop", 3.0)
 			main.player.deeds.add(&"cook", 2.0)
 			main.story.counts[&"errand_open"] = 1

@@ -9,6 +9,7 @@ extends RefCounted
 ##   horde (quiet, coming, here), horde_hours (until it comes)
 ##   home, away (is he in the house), alone_hours, house (°C), fire, fire_hours, zombies_near
 ##   her_food, her_warmth, her_health, her_joy, her_fear, her_energy, her_illness, bond, doing, asleep
+##   her_happy (1 or 0), her_meals (what there is that she can take herself), zombies_around (near the house, not only right outside)
 ##   his_food, his_water, his_health, his_rest
 ##   he_stays (seconds in the same place at home), he_rests, he_does (work, stove, eat, search, treat, rest or nothing)
 ##   crate, errand (one lies out there; the neighbour waits for something)
@@ -24,6 +25,10 @@ extends RefCounted
 ##   gift.<item>, moment.<id>, since.<id>  what she got, how often and how many hours ago
 
 const PARTS: Array[Array] = [[5.0, "morning"], [11.5, "afternoon"], [17.0, "evening"], [21.5, "night"]]
+
+## So near to the house they will be at the windows sooner or later.
+const AROUND_M := 28.0
+const HAPPY_AGAIN := 55.0
 
 var _node: Node
 
@@ -94,6 +99,8 @@ func get_value(name: String) -> Variant:
 			"broken_windows": return home.get_windows().filter(func(window: WindowPane) -> bool: return window.is_broken).size()
 			"firewood": return _count(&"firewood")
 			"repairs": return home.get_work().filter(func(work: Work) -> bool: return work.deed == &"repair").size()
+			"her_meals": return _count_meals(home)
+			"zombies_around": return Population.count_near(_node, home.get_centre(), AROUND_M)
 			"unbuilt": return Home.get_upgrades().filter(func(upgrade: HomeUpgrade) -> bool: return home.get_level(upgrade.id) < upgrade.levels).size()
 			"worn": return Crafting.get_mending(player).size() if player != null else 0
 			"food_days": return _get_food_days(home, player)
@@ -103,6 +110,7 @@ func get_value(name: String) -> Variant:
 			"her_warmth": return sister.needs.warmth
 			"her_health": return sister.needs.health
 			"her_joy": return sister.needs.joy
+			"her_happy": return int(sister.needs.joy >= HAPPY_AGAIN)
 			"her_fear": return sister.needs.fear
 			"her_energy": return sister.needs.energy
 			"her_illness": return sister.needs.illness
@@ -121,7 +129,7 @@ func get_value(name: String) -> Variant:
 static func is_known(name: String) -> bool:
 	const NAMES: Array[String] = ["hour", "day", "part", "chapter", "storm", "outside", "weather", "dark", "outdoors", "storey", "horde", "horde_hours", "crate", "errand", "home", "away", "alone_hours", "house", "fire", "fire_hours", "zombies_near",
 		"her_food", "her_warmth", "her_health", "her_joy", "her_fear", "her_energy", "her_illness", "bond", "doing", "asleep",
-		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings", "broken_windows", "repairs", "unbuilt", "worn", "he_stays", "he_rests", "he_does"]
+		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings", "broken_windows", "repairs", "unbuilt", "worn", "her_happy", "her_meals", "zombies_around", "he_stays", "he_rests", "he_does"]
 	const LISTS: Array[String] = ["flag", "count", "has", "built", "door", "gift", "moment", "since", "note", "days", "deed", "today", "skill"]
 	return name in NAMES or name.get_slice(".", 0) in LISTS and name.contains(".")
 
@@ -180,6 +188,15 @@ func _count(id: StringName) -> int:
 	var player := _node.get_tree().get_first_node_in_group(&"player") as Player
 	var home := Home.find(_node)
 	return (player.inventory.grid.count_of(id) if player != null else 0) + (home.get_stores().count(id) if home != null else 0)
+
+
+## Portions in the cupboards that need no stove and no brother.
+func _count_meals(home: Home) -> int:
+	var sum := 0
+	for grid in home.get_stores().grids:
+		for stack in grid.stacks:
+			sum += stack.count if SisterMind.is_meal(stack.item) else 0
+	return sum
 
 
 ## How many days the food in the house and in the bag lasts for both of them.

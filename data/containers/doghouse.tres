@@ -12,5 +12,5 @@ columns = 3
 rows = 2
 capacity_kg = 10.0
 loot = ExtResource("2")
-search_seconds = 0.8
+search_seconds = 1.8
 is_low = true

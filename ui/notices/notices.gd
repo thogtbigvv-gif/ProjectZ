@@ -5,8 +5,11 @@ extends CanvasLayer
 
 const SHOW_SECONDS := 3.2
 const MOST_TOASTS := 3
-## Distance from the lower edge, where the hands and the controls are.
+## While somebody speaks as well. What lasts is on the HUD anyway.
+const MOST_BESIDE_WORDS := 2
+## Distance from the lower edge, where the hands and the controls are, and what is said.
 const FROM_BELOW := -46.0
+const GAP := 3.0
 const LOOK_SECONDS := 0.3
 ## Longer texts are broken into lines.
 const TOAST_WIDTH := 300.0
@@ -16,6 +19,8 @@ const RAISED_WIDTH := 0.9
 var show_progress := true
 ## What may need the place where messages usually stand.
 var panels: Array[WorldPanel] = []
+## Where the subtitles are, see Speech.get_area(). Messages stand above them.
+var subtitles: Callable
 
 var _player: Player
 var _satiety_level := 2
@@ -69,7 +74,7 @@ func show_toast(text: String, level := Condition.Level.FINE) -> void:
 			_toasts.remove_child(toast)
 			toast.queue_free()
 	_find_place()
-	_keep((1 if _is_at_top else MOST_TOASTS) - 1)
+	_keep((1 if _is_at_top else MOST_BESIDE_WORDS if _get_subtitles().has_area() else MOST_TOASTS) - 1)
 	var toast := _make_toast(text, level)
 	_toasts.add_child(toast)
 	var tween := toast.create_tween()
@@ -117,15 +122,27 @@ func _find_place() -> void:
 	var usual := Rect2(_safe.global_position + Vector2(_safe.size.x / 2.0, _safe.size.y + FROM_BELOW), Vector2.ZERO).grow_individual(TOAST_WIDTH / 2.0, 24.0, TOAST_WIDTH / 2.0, 0.0)
 	var is_at_top := _is_raised or panels.any(func(panel: WorldPanel) -> bool: return panel.get_area().intersects(usual))
 	if is_at_top == _is_at_top:
+		if not is_at_top:
+			_stack.offset_top = _get_from_below()
+			_stack.offset_bottom = _stack.offset_top
 		return
 	_is_at_top = is_at_top
 	if is_at_top:
 		_keep(1)
 	_stack.anchor_top = 0.0 if is_at_top else 1.0
 	_stack.anchor_bottom = _stack.anchor_top
-	_stack.offset_top = 0.0 if is_at_top else FROM_BELOW
+	_stack.offset_top = 0.0 if is_at_top else _get_from_below()
 	_stack.offset_bottom = _stack.offset_top
 	_stack.grow_vertical = Control.GROW_DIRECTION_END if is_at_top else Control.GROW_DIRECTION_BEGIN
+
+
+func _get_subtitles() -> Rect2:
+	return subtitles.call() as Rect2 if subtitles.is_valid() else Rect2()
+
+
+func _get_from_below() -> float:
+	var said := _get_subtitles()
+	return minf(FROM_BELOW, said.position.y - GAP - _safe.get_global_rect().end.y) if said.has_area() else FROM_BELOW
 
 
 func _make_toast(text: String, level: Condition.Level) -> Control:

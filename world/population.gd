@@ -2,7 +2,8 @@ class_name Population
 extends Node
 ## Who is out there, over days. Those who fell are replaced one by one, by others who come in
 ## along the roads or through the forest: slowly, away from the player and their home, and not
-## where somebody has cleared up lately.
+## where somebody has cleared up lately. And those who are there do not stay where they are: now
+## and then one of them moves on to a part of the settlement where there are fewer.
 ##
 ## It only decides whether, when and where. The zombies themselves are made by Main and behave
 ## like all the others. Looks around once per LOOK_MINUTES, so it costs nothing in between.
@@ -12,6 +13,8 @@ signal arrived(zombie: Zombie)
 const LOOK_MINUTES := 15.0
 ## Around the screen. A zombie is about 50 pixels tall.
 const SCREEN_MARGIN_PX := 64.0
+## Whoever is on foot anyway may also pass through where somebody fell just now.
+const LEAST_OPEN := 0.08
 
 
 class Fallen:
@@ -69,6 +72,12 @@ func count() -> int:
 	return _get_zombies().size()
 
 
+## Those outdoors within `range_m` of a place.
+static func count_near(node: Node, at: Vector2, range_m: float) -> int:
+	return node.get_tree().get_nodes_in_group(&"zombies").filter(func(zombie: Zombie) -> bool:
+		return Iso.distance(zombie.global_position, at) < range_m and zombie.building == null).size()
+
+
 # --- when ---------------------------------------------------------------------------------------
 
 ## `hours` have passed since the last time. Whoever came is returned.
@@ -77,6 +86,7 @@ func look_around(hours: float) -> Zombie:
 		return null
 	_forget()
 	_bury()
+	_move_on(hours)
 	var missing := get_wanted() - count()
 	if is_paused or missing <= 0 or _clock.minutes < _next_from:
 		return null
@@ -88,7 +98,7 @@ func look_around(hours: float) -> Zombie:
 ## One more, if there is a place for them now.
 func let_in() -> Zombie:
 	var player := _get_player()
-	if count() >= SandboxSettings.active.zombie_maximum or (player != null and Shelter.get_threat(player, config.hunt_m) != Shelter.Threat.NONE):
+	if count() >= SandboxSettings.active.zombie_maximum or (player != null and Shelter.get_threat(player, config.hunt_m) == Shelter.Threat.HUNTED):
 		return null
 	var district := _get_district()
 	var point := _choose(district.get_spawn_points(), func(one: SpawnPoint) -> float:
@@ -111,6 +121,16 @@ func send_away(zombie: Zombie) -> void:
 	zombie.change_state(&"roam")
 
 
+## Whoever has been in one place for long goes on to another, on foot like everybody else. So a street
+## that he has cleared does not stay empty because its neighbours never leave theirs.
+func _move_on(hours: float) -> void:
+	if is_paused:
+		return
+	for zombie: Zombie in _get_zombies():
+		if zombie.is_unaware() and rng.randf() < 1.0 - exp(-hours / config.move_on_hours) and District.building_at(zombie) == null:
+			_walk_in(zombie)
+
+
 ## Whoever comes from outside is on the way to somewhere in the settlement.
 func _walk_in(zombie: Zombie) -> void:
 	var district := _get_district()
@@ -118,7 +138,7 @@ func _walk_in(zombie: Zombie) -> void:
 		var at := one.global_position
 		if district.is_at_edge(at) or is_protected(at) or District.building_at_point(self, at) != null:
 			return 0.0
-		return get_openness(at) * _get_room(at))
+		return maxf(get_openness(at), LEAST_OPEN) * _get_room(at))
 	if goal != null:
 		zombie.home = goal.global_position
 
@@ -134,7 +154,7 @@ func _choose(points: Array[SpawnPoint], get_weight: Callable) -> SpawnPoint:
 func get_chance(at: Vector2) -> float:
 	if is_protected(at) or not _is_open(at):
 		return 0.0
-	var chance := get_openness(at) * _get_room(at)
+	var chance := (1.0 if _get_district().is_at_edge(at) else get_openness(at)) * _get_room(at)
 	return chance if chance > 0.0 and not is_in_view(at, config.keep_away_m) else 0.0
 
 

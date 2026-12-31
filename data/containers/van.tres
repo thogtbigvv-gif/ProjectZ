@@ -12,5 +12,5 @@ columns = 8
 rows = 5
 capacity_kg = 200.0
 loot = ExtResource("2")
-search_seconds = 1.4
+search_seconds = 3.8
 has_front = false

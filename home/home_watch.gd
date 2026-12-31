@@ -8,7 +8,7 @@ extends Node
 signal visited(zombie: Zombie)
 
 ## Chance per hour that one zombie right outside comes to look; less the further away.
-const CHANCE_PER_ZOMBIE := 0.014
+const CHANCE_PER_ZOMBIE := 0.008
 const MOST_LIKELY := 0.14
 const LOOK_MINUTES := 10.0
 ## At night they wander more, and light can be seen from further away.

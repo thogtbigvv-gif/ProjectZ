@@ -15,6 +15,12 @@ enum { FOOD, WARMTH, HEALTH, JOY, FEAR, ENERGY }
 const MAXIMUM := 100.0
 ## A child eats half of what her brother needs.
 const SATIETY_MINUTES := 85.0
+## So many hours without him are an adventure, after so many more nothing is fun any more.
+const FUN_ALONE_HOURS := 2.0
+const NO_FUN_HOURS := 6.0
+const LEAST_FUN := 0.15
+## He may be gone for so long. After that it takes more than coming back to make up for it.
+const LONG_HOURS := 5.0
 
 ## Real minutes until a full stomach is empty.
 @export var satiety_minutes := SATIETY_MINUTES
@@ -137,6 +143,20 @@ func scare(amount: float) -> void:
 	if not is_paused:
 		fear = clampf(fear + amount, 0.0, MAXIMUM)
 		refresh()
+
+
+## How much of the fun there is in playing: less the longer she has nobody to show it to.
+func get_zest() -> float:
+	return lerpf(1.0, LEAST_FUN, clampf((hours_alone - FUN_ALONE_HOURS) / NO_FUN_HOURS, 0.0, 1.0))
+
+
+## Her brother is back after `hours`. The longer it was, the happier she is about it, but only as long
+## as it was not too long: whoever leaves her for a whole day finds a sad child who trusts him less.
+func welcome(hours: float) -> void:
+	var too_long := maxf(hours - LONG_HOURS, 0.0)
+	cheer(maxf(minf(3.0 + hours * 2.0, 11.0) - too_long * 3.0, -4.0))
+	trust(maxf(minf(hours * 0.5, 1.5) - too_long * 1.0, -4.0))
+	fear = maxf(fear - 20.0, 0.0)
 
 
 func trust(amount: float) -> void:

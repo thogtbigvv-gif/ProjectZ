@@ -470,5 +470,16 @@
 	{"id": "HIM_MENDED_3", "topic": "mended", "rest": 30},
 	{"id": "HIM_BEEN_1", "topic": "been_here", "rest": 24},
 	{"id": "HIM_BEEN_2", "topic": "been_here", "rest": 30},
-	{"id": "HIM_BEEN_3", "topic": "been_here", "rest": 40}
+	{"id": "HIM_BEEN_3", "topic": "been_here", "rest": 40},
+	{"id": "HIM_LEAVING_1", "topic": "leaving", "when": ["fire_hours < 2 or not fire", "outside < 0"], "must": true, "rest": 5},
+	{"id": "HIM_LEAVING_2", "topic": "leaving", "when": ["her_meals < 1"], "must": true, "rest": 5},
+	{"id": "HIM_LEAVING_3", "topic": "leaving", "when": ["broken_windows >= 1"], "must": true, "rest": 8},
+	{"id": "HIM_LEAVING_4", "topic": "leaving", "when": ["horde == coming"], "must": true, "rest": 5},
+	{"id": "HIM_LEAVING_5", "topic": "leaving", "when": ["zombies_near >= 1"], "rest": 8},
+	{"id": "HIM_LEAVING_6", "topic": "leaving", "when": ["her_illness > 40"], "must": true, "rest": 8},
+	{"id": "HIM_LEAVING_7", "topic": "leaving", "when": ["dark"], "rest": 12},
+	{"id": "HIM_LEAVING_8", "topic": "leaving", "when": ["food_days >= 5", "firewood >= 20"], "rest": 30},
+	{"id": "HIM_LEAVING_9", "topic": "leaving", "when": ["fire_hours >= 5", "her_meals >= 2"], "rest": 40},
+	{"id": "HIM_LEAVING_10", "topic": "leaving", "rest": 50},
+	{"id": "HIM_LEAVING_11", "topic": "leaving", "rest": 30}
 ]

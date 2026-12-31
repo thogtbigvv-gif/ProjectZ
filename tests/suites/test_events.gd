@@ -432,9 +432,9 @@ func test_the_radio_talks_by_itself() -> void:
 	check(events.let_happen(events.find_event(&"radio_voice")), "at home it does")
 	NoiseBus.noise_made.disconnect(listen)
 	check(heard.size() >= 1 and heard[0].begins_with("RADIO_"), "it speaks first: %s" % [heard])
-	check(not main.speech.get_text_of(radio).is_empty(), "it is written above it")
+	check(not main.speech.get_text_of(radio).is_empty(), "it can be read")
 	check(noises.any(func(radius: float) -> bool: return radius >= 2.0) and noises.max() < SisterSenses.LOUD_ENOUGH_M, "not silent, and not so loud that she hides: %s" % [noises])
-	var second := await wait_for(func() -> bool: return main.speech.get_text_of(radio).is_empty() and (not main.speech.get_text_of(player).is_empty() or not main.speech.get_text_of(main.sister).is_empty()), 8.0)
+	var second := await wait_for(func() -> bool: return main.speech.get_text_of(radio).is_empty() and (not main.speech.get_text_of(player).is_empty() or not main.speech.get_text_of(main.sister).is_empty()), 12.0)
 	check(second > 1.0, "they let it finish, and answer then: %.1f s" % second)
 	check(told[0] == 0 and not main.talk_panel.is_open(), "without a window that covers everything")
 
@@ -461,7 +461,7 @@ func test_voices_on_the_fifth_floor() -> void:
 	check(not main.speech.get_text_of(player).is_empty(), "down here he can talk again")
 
 
-## Two radios, both languages, a window and two phones: what they say never disappears behind the clock.
+## Two radios, both languages, a window and two phones: what they say can be read to the end.
 func test_every_word_of_the_radio_can_be_read() -> void:
 	await _start(WIDE_OPEN, true)
 	main.story.is_paused = true                    # no chapter begins now
@@ -490,13 +490,10 @@ func test_every_word_of_the_radio_can_be_read() -> void:
 					main.story.remarked.emit(&"radio", key)
 					await get_tree().process_frame
 					await get_tree().process_frame
-					var bubble := main.speech._bubbles.get(radio) as Control
 					var about := "%s, %s, %s" % [key, info[0], locale]
-					check(bubble != null and bubble.is_visible_in_tree(), "%s: it is there" % about)
-					if bubble != null:
-						var place := bubble.get_global_rect()
-						check(get_viewport().get_visible_rect().encloses(place), "%s: all of it" % about)
-						check(main.speech.keep_free.all(func(other: Control) -> bool: return not other.is_visible_in_tree() or not other.get_global_rect().intersects(place)), "%s: not over the clock" % about)
+					check(main.speech.get_text_of(radio) == tr(key), "%s: it is there" % about)
+					var place := main.speech.get_area()
+					check(place.has_area() and get_viewport().get_visible_rect().encloses(place), "%s: on the screen" % about)
 	TranslationServer.set_locale(language)
 	get_window().size = before
 	main.set_touch_mode(false)

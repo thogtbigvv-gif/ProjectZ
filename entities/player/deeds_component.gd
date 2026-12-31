@@ -10,7 +10,7 @@ signal done(deed: StringName, amount: float)
 const DAY_BEGINS_HOUR := 5.0
 ## Everything that is counted. For the tests, and so that nobody counts what does not exist.
 const ALL: Array[StringName] = [&"walk", &"run", &"sneak", &"hit", &"kill", &"ambush", &"dodge", &"chop", &"search", &"crate", &"salvage", &"open_door",
-	&"build", &"repair", &"make", &"mend", &"take_apart", &"cook", &"feed", &"moment", &"heal", &"gift", &"hare", &"errand", &"horde", &"storm_hours",
+	&"build", &"repair", &"make", &"mend", &"take_apart", &"cook", &"feed", &"moment", &"heal", &"gift", &"hare", &"errand", &"horde", &"storm_hours", &"home_by_dark",
 	&"taught_endurance", &"taught_fight", &"taught_quiet", &"taught_search", &"taught_craft", &"taught_care"]
 
 const STORM_WIND := 0.6
@@ -21,6 +21,7 @@ var today: Dictionary[StringName, float] = {}
 var lessons: Array[StringName] = []
 
 var _day := 0
+var _was_light := false
 
 
 ## Counts what his own components tell. Called once by the player.
@@ -40,8 +41,13 @@ func watch(player: Player) -> void:
 		clock.ticked.connect(_on_ticked.bind(player))
 
 
-## Out in a storm.
+## Out in a storm, or at home when it gets dark.
 func _on_ticked(player: Player) -> void:
+	var daylight := get_tree().get_first_node_in_group(&"daylight") as Daylight
+	var is_light := daylight != null and daylight.is_day()
+	if _was_light and not is_light and player.is_alive() and Home.find(self) != null and Home.find(self).is_inside(player.global_position):
+		add(&"home_by_dark")
+	_was_light = is_light
 	var weather := Weather.find(self)
 	if weather != null and weather.wind > STORM_WIND and player.is_alive() and District.building_at(player) == null:
 		add(&"storm_hours", GameClock.TICK_MINUTES / 60.0)

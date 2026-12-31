@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 godot="${GODOT:-godot}"
 suites=("$@")
 # The longest first, so that no core waits for the last one.
-[ ${#suites[@]} -eq 0 ] && suites=(floors events winter save scavenging population horde renewal economy home crafting day_plan consistency design appearance sister together rest interaction inventory_screen loot footprints combat moves skills windows district story zombie sound day_night touch furniture condition session project player camera inventory items iso performance)
+[ ${#suites[@]} -eq 0 ] && suites=(floors events winter save scavenging population horde renewal economy home crafting day_plan consistency design subtitles appearance sister together rest interaction inventory_screen loot footprints combat moves skills windows district story zombie sound day_night touch furniture condition session project player camera inventory items iso performance)
 limit="${LIMIT:-150}"                                # seconds; a suite that hangs has failed
 logs="$(mktemp -d)"
 trap 'rm -rf "$logs"' EXIT

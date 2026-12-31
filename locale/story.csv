@@ -276,7 +276,7 @@ OBJECTIVE_LISTEN,Listen to the radio after eleven at night,Шөнийн арва
 OBJECTIVE_VAN,Look under the driver's seat of the grey van,Саарал фургоны жолоочийн суудлын доогуур үзэх
 OBJECTIVE_LETTER,Tell Nomin about the letter,Номинд захидлын тухай хэлэх
 OBJECTIVE_BIRTHDAY,"Something for Nomin's birthday: a toy, a book, anything","Номины төрсөн өдөрт юм бэлдэх: тоглоом, ном, юу ч хамаагүй"
-OBJECTIVE_ALWAYS,Keep Nomin safe,Номиныг хамгаалах
+OBJECTIVE_ALWAYS,Keep Nomin safe until they come home,Аав ээжийг ирэх хүртэл Номинг хамгаалах
 NOTE_MOTHER,"My two, there is soup in the pot and buuz in the fridge. Temuulen: the stove wants its wood before you go to bed, not after. Nomin needs her scarf, also when she says no. Don't open to anybody after dark. We are back on Thursday. I have hidden chocolate. Look for it together. Mother","Хоёр үр минь, тогоонд шөл, хөргөгчинд бууз бий. Тэмүүлэн, зууханд түлээг унтахынхаа өмнө хийгээрэй, дараа нь биш. Номин үгүй гэсэн ч ороолтоо зүүнэ шүү. Харанхуй болсны хойно хэнд ч бүү онгойлго. Бид пүрэв гарагт ирнэ. Шоколад нуусан байгаа. Хамтдаа олоорой. Ээж нь"
 NOTE_LETTER,"Temuulen, Nomin. We are in the school beyond the pass. They let nobody through, in neither direction. We have tried it twice. Father keeps the generator going, I help with the sick. The driver is a good man, he'll bring you this. Keep the stove going. Look after each other. When the snow melts, we will come, or somebody will come who can tell you where we are. You are the best thing we have made. Mother and Father","Тэмүүлэн, Номин. Бид давааны цаадах сургуульд байна. Аль ч зүгт хэнийг ч гаргахгүй байна. Бид хоёр удаа оролдсон. Аав чинь цахилгаан үүсгүүрийг ажиллуулж, би өвчтөнүүдэд тусалж байна. Жолооч сайн хүн, үүнийг та нарт хүргэнэ. Зуухаа битгий унтраагаарай. Бие биенээ хар. Цас хайлахаар бид очно, эсвэл бид хаана байгааг хэлэх хүн очно. Та хоёр бидний бүтээсэн хамгийн сайхан зүйл. Ээж, аав нь"
 ITEM_NAILS,Box of nails,Хайрцагтай хадаас
@@ -857,9 +857,6 @@ PLAN_SALVAGE,Get metal,Төмөр олох
 PLAN_FIGHT,Make our street safer,Гудамжаа цэвэрлэх
 PLAN_FIGHT_MORE,Hold the street,Гудамжаа хамгаалах
 PLAN_AMBUSH,Take one by surprise,Нэгийг нь гэнэдүүлэх
-PLAN_DODGE,Practise dodging,Бултаж сурах
-PLAN_SNEAK,Practise walking quietly,Чимээгүй алхаж сурах
-PLAN_WALK,Make the rounds,Суурингаа тойрох
 PLAN_COOK,Cook something warm,Халуун хоол хийх
 PLAN_LARDER,Fill the larder,Хоолоо нөөцлөх
 PLAN_WATER,Fetch water,Ус бэлдэх
@@ -888,15 +885,12 @@ NEIGHBOUR_ERRAND_2,You bring what one asks for. Your mother raised you well.,Г�
 NEIGHBOUR_ERRAND_3,With your wood I had a fire all night. I slept like a girl.,Чиний түлээгээр шөнөжин гал түллээ. Охин цагтаа шиг унтсан шүү.
 PLAN_WOOD_TEXT,With an axe or a hatchet a tree becomes firewood.,Сүх юм уу бага сүхээр мод унагавал түлээ болно.
 PLAN_WOODPILE_TEXT,What lies in the bag and in the house counts. Without wood there is no fire.,Үүргэвч болон гэрт байгаа нь тоологдоно. Түлээгүй бол гал байхгүй.
-PLAN_SEARCH_TEXT,"Cupboards, cars and rubbish that nobody has gone through lately.","Удаан хэн ч ухаагүй шүүгээ, машин, хогийн сав."
-PLAN_SEARCH_FAR_TEXT,"Through the whole settlement, one house after the other.","Суурин даяар, айл айлаар нь."
-PLAN_SALVAGE_TEXT,Cars and barrels can be taken apart with a crowbar or a hammer.,"Машин, торхыг лоом юм уу алхаар задалж болно."
-PLAN_FIGHT_TEXT,"Fewer of them out there, fewer of them at our window tonight.",Гадаа цөөрөх тусам шөнө цонхоор цөөхөн нь ирнэ.
-PLAN_FIGHT_MORE_TEXT,A day for somebody who knows how to fight. Rest in between.,Тулаж сурсан хүний өдөр. Дундуур нь амраарай.
+PLAN_SEARCH_TEXT,"Something is running short at home. Cupboards, cars and rubbish that nobody has gone through lately.","Гэрт юм дутаж эхэлж байна. Удаан хэн ч ухаагүй шүүгээ, машин, хогийн сав."
+PLAN_SEARCH_FAR_TEXT,"The food at home will not last. Through the whole settlement, one house after the other.","Гэрт байгаа хоол удаан хүрэхгүй. Суурин даяар, айл айлаар нь."
+PLAN_SALVAGE_TEXT,The house needs metal. Cars and barrels can be taken apart with a crowbar or a hammer.,"Гэрт төмөр хэрэгтэй. Машин, торхыг лоом юм уу алхаар задалж болно."
+PLAN_FIGHT_TEXT,There are some of them close to the house. One less out there is one less at our window tonight.,Гэрийн ойролцоо хэд хэд нь тэнэж байна. Гадаа нэгээр цөөрвөл шөнө цонхоор ч нэгээр цөөн ирнэ.
+PLAN_FIGHT_MORE_TEXT,"Too many of them near the house. A few at a time, and rest in between.","Гэрийн ойр хэтэрхий олон байна. Цөөн цөөнөөр нь, дундуур нь амарч."
 PLAN_AMBUSH_TEXT,"Crouch, come from behind, and strike before it notices.",Бөхийж араас нь ойртоод мэдэхээс нь өмнө цохи.
-PLAN_DODGE_TEXT,Step aside in the moment in which one grabs at you.,Барих гэж дайрах мөчид нь хажуу тийш бултаарай.
-PLAN_SNEAK_TEXT,Walk crouched. Whoever is not heard is not followed.,Бөхийж алхаарай. Сонсогдоогүй хүнийг хөөдөггүй.
-PLAN_WALK_TEXT,"Nine hundred metres on foot: what has changed, and what is new?","Есөн зуун метр явган: юу өөрчлөгдсөн, юу шинээр байна?"
 PLAN_COOK_TEXT,"On the stove, while it burns.","Зуухан дээр, гал асаж байхад."
 PLAN_LARDER_TEXT,"Food for four days, for the two of them.",Хоёуланд нь дөрвөн өдөр хүрэх хоол.
 PLAN_WATER_TEXT,Fill empty bottles with snow and melt it on the stove.,Хоосон лонхонд цас хийгээд зуухан дээр хайлуул.
@@ -967,3 +961,25 @@ HIM_MENDED_3,As good as new. Almost.,Шинэ шиг. Бараг л.
 HIM_BEEN_1,I went through this already. Somebody has been here since.,Энийг би аль хэдийн нэгжсэн. Түүнээс хойш хүн орж гарсан байна.
 HIM_BEEN_2,This was empty. Now it is not. I am not the only one going about.,Энэ хоосон байсан юм. Одоо хоосон биш. Энүүгээр явдаг хүн ганц би биш бололтой.
 HIM_BEEN_3,They left what they could not carry. I would have done the same.,Дийлээгүй юмаа орхиод явсан байна. Би ч гэсэн тэгэх байсан.
+HIM_LEAVING_1,The stove will be out before I am back. She must not sit in the cold.,Намайг ирэхээс өмнө зуух унтарна. Тэр хүйтэнд суух ёсгүй.
+HIM_LEAVING_2,There is nothing in the cupboard that she can eat by herself.,Шүүгээнд түүний өөрөө авч идэх юм алга.
+HIM_LEAVING_3,There is a hole where a window was. I should not leave her behind that.,Цонхны оронд нүх байна. Түүнийг үүний цаана үлдээж болохгүй.
+HIM_LEAVING_4,"They come tonight. Whatever I still need, I have to be back before the evening.","Өнөө шөнө тэд ирнэ. Юу ч хэрэгтэй байсан, орой болохоос өмнө буцаж ирэх ёстой."
+HIM_LEAVING_5,"One of them is standing close to the house, and I am walking away from it.",Нэг нь гэрийн ойролцоо зогсож байна. Гэтэл би эндээс явж байна.
+HIM_LEAVING_6,"She has a fever, and I am going out. Only what she needs, and straight back.",Тэр халуурч байхад би гарч байна. Хэрэгтэйг нь л аваад шууд буцна.
+HIM_LEAVING_7,"In the dark, with her alone in there. It had better be worth it.","Харанхуйд, тэр дотор ганцаараа. Үүний хэрэг гараасай."
+HIM_LEAVING_8,We have enough for today. I could just as well stay with her.,Өнөөдөр бидэнд хангалттай юм бий. Би түүнтэй үлдсэн ч болох юм.
+HIM_LEAVING_9,"The stove is full, and there is something to eat. That is all I can leave her.","Зуух дүүрэн, идэх юм ч бий. Би түүнд үүнээс илүүг үлдээж чадахгүй."
+HIM_LEAVING_10,"What if they come home just now, and I am not there?",Яг одоо аав ээж ирээд би байхгүй байвал яана?
+HIM_LEAVING_11,"Straight there, straight back. She has only me.",Шууд очоод шууд буцна. Түүнд надаас өөр хүн алга.
+PLAN_HOME_BY_DARK,Be home before dark,Харанхуй болохоос өмнө гэртээ ирэх
+PLAN_HOME_BY_DARK_TEXT,Nomin counts the hours. When it gets dark she should not be alone.,Номин цаг тоолж суудаг. Харанхуй болоход тэр ганцаараа байх ёсгүй.
+PLAN_NIGHT_FIRE,A fire for the whole night,Шөнөжин асах гал
+PLAN_NIGHT_FIRE_TEXT,"Wood for eight hours in the stove, so that it is not cold when she wakes up.",Зууханд найман цагийн түлээ. Номин сэрэхэд гэр хүйтэн байх ёсгүй.
+PLAN_HER_MEALS,Food that Nomin can take herself,Номинд бэлэн хоол үлдээх
+PLAN_HER_MEALS_TEXT,Four things in the cupboard that need no stove. She must not go hungry while he is out.,Шүүгээнд халаах шаардлагагүй дөрвөн юм. Түүнийг эзгүйд Номин өлсөх ёсгүй.
+PLAN_CHEER,Make Nomin laugh again,Номинг дахин инээлгэх
+PLAN_CHEER_TEXT,"She has gone quiet. A game, a story, something new to play with, and time.","Тэр дуугаа хураачихсан байна. Тоглоом, үлгэр, шинэ юм, бас цаг хэрэгтэй."
+HER_NEED_TRUST,Trust,Итгэл
+WORK_SHE_IS_AFRAID,Nomin does not feel safe behind these doors and windows. She sleeps badly.,"Номин ийм хаалга, цонхны цаана айж, муу унтдаг."
+WORK_SHE_FEELS_SAFE,Nomin knows that it holds. She sleeps better.,Номин гэр нь бат бөх гэдгийг мэддэг. Тэр илүү тайван унтдаг.

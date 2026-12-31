@@ -39,6 +39,10 @@ extends Resource
 @export_range(0, 1) var hearing_through_walls := 0.55
 ## How far off it may be about where a noise came from, as a share of the distance.
 @export_range(0, 1) var hearing_error := 0.15
+## Within this share of a noise's radius it knows at once that somebody is there. Further away it
+## stops and listens first, unless the noise carries so far that nobody can mistake it.
+@export_range(0, 1) var clear_share := 0.5
+@export var loud_m := 12.0
 ## Its growl at the sight of prey sends calm neighbours this near to the same place.
 @export var call_range := 6.0
 

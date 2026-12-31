@@ -105,7 +105,7 @@ func test_they_come_back_one_by_one() -> void:
 		await get_tree().process_frame
 		check(main.population.count() == 0, "all of them are dead")
 		var first_day := _pass(main, 24.0)
-		check(first_day <= all * 0.7, "a day later not all have come: %d of %d" % [first_day, all])
+		check(first_day < all, "a day later not all have come: %d of %d" % [first_day, all])
 		var last := [-INF]
 		for day in range(1, 9):
 			days[day] += main.population.count() / float(RUNS)
@@ -116,7 +116,8 @@ func test_they_come_back_one_by_one() -> void:
 	print("        after everybody has been killed, of %d: %s" % [all, ", ".join(range(1, 9).map(func(day: int) -> String: return "day %d %.1f" % [day, days[day]]))])
 	for day in range(2, 9):
 		check(days[day] >= days[day - 1], "more every day")
-	check(days[1] < all * 0.6 and days[2] > all * 0.5 and days[8] > all, "a day or two, and then more than before")
+	check(days[1] > all * 0.5 and days[1] < all * 0.85, "whoever kills them all has done something for a day: %.1f" % days[1])
+	check(days[2] > all * 0.75 and days[8] > all, "but not for a week: they were almost gone for good in 0.7.7")
 	check(days[0] <= ceili(all * 1.6), "never too many: %d" % days[0])
 
 
@@ -255,11 +256,48 @@ func test_cleared_places_stay_quiet() -> void:
 			else:
 				elsewhere[0] += 1
 			# They come and go, so that it is about the place and not about how many there are.
-			zombie.queue_free())
+			zombie.free())
 	print("        around a cleared place, by day: %s; elsewhere %d" % [by_day, elsewhere[0]])
 	check(soon[0] == 0, "nobody for %.0f hours" % config.quiet_hours)
 	check(by_day[1] + by_day[2] < by_day[3] + by_day[4] and by_day[5] > 0, "then more by the day: %s" % [by_day])
 	check(is_equal_approx(main.population.get_openness(cleared), 1.0) and (SessionState.capture(main).world.population.fallen as Array).is_empty(), "and it is a place like any other")
+
+
+## Those who come from outside know nothing of what happened by the road.
+func test_the_edges_are_always_open() -> void:
+	var main := await _begin(Vector2(48.0, 6.0))
+	var edges := main.district.get_spawn_points().filter(func(point: SpawnPoint) -> bool: return main.district.is_at_edge(point.global_position))
+	check(edges.size() >= 6, "%d ways in" % edges.size())
+	for zombie in _get_zombies():
+		zombie.free()
+	for point: SpawnPoint in edges:
+		_kill(main.spawn_zombie(point.global_position, load(WALKER)))
+	await get_tree().process_frame
+	var open := edges.filter(func(point: SpawnPoint) -> bool: return main.population.get_chance(point.global_position) > 0.5)
+	check(open.size() >= edges.size() / 2, "%d of %d although somebody fell at every one" % [open.size(), edges.size()])
+
+
+## Nobody stays in one street for ever: they go on foot, and never to his house.
+func test_they_move_on() -> void:
+	var main := await _begin(Vector2(48.0, 6.0))
+	var before := {}
+	for zombie in _get_zombies():
+		before[zombie] = [zombie.home, zombie.global_position]
+	for _i in 48:
+		main.population._move_on(STEP)
+	var moved := 0
+	for zombie: Zombie in before:
+		check(zombie.global_position == before[zombie][1], "not by magic")
+		if zombie.home != before[zombie][0]:
+			moved += 1
+			check(not main.population.is_protected(zombie.home), "not to his house")
+	check(moved >= before.size() * 0.5, "%d of %d have somewhere to go after twelve hours" % [moved, before.size()])
+	for zombie: Zombie in before:
+		zombie.change_state(&"chase")
+		before[zombie] = zombie.home
+	for _i in 48:
+		main.population._move_on(STEP)
+	check(before.keys().all(func(zombie: Zombie) -> bool: return zombie.home == before[zombie]), "whoever is after somebody has other things to do")
 
 
 func test_a_house_with_its_doors_shut_stays_empty() -> void:
@@ -396,6 +434,34 @@ func test_the_population_is_saved() -> void:
 	check_near(main.population.get_openness(place), openness, 0.01, "places are as quiet as before")
 	var after: Dictionary = JSON.parse_string(JSON.stringify(SessionState.capture(main)))
 	check(before.world.population == after.world.population and before.corpses == after.corpses, "the same again")
+
+
+## Whoever clears his neighbourhood every day for a week, and sleeps, saves and loads in between, is
+## never rid of them, and never overrun either. Loading neither brings nor takes anybody.
+func test_a_week_of_clearing_and_saving() -> void:
+	const KILLS := 8
+	var main := await _begin()
+	var mornings: Array[int] = []
+	var near: Array[int] = []
+	for day in range(1, 8):
+		var all := _get_zombies()
+		mornings.append(all.size())
+		near.append(all.filter(func(zombie: Zombie) -> bool: return Iso.distance(zombie.global_position, main.player.global_position) < 40.0).size())
+		all.sort_custom(func(a: Zombie, b: Zombie) -> bool: return Iso.distance(a.global_position, main.player.global_position) < Iso.distance(b.global_position, main.player.global_position))
+		for zombie in all.slice(0, KILLS):
+			_kill(zombie)
+		await get_tree().process_frame
+		_pass(main, 24.0)
+		var saved: Dictionary = JSON.parse_string(JSON.stringify(SessionState.capture(main)))
+		var number := main.population.count()
+		main.start_session(SandboxSettings.from_dict(saved.settings), saved)
+		await get_tree().physics_frame
+		check(main.population.count() == number, "day %d: loading changes nobody: %d, %d" % [day, number, main.population.count()])
+	print("        eight killed every day, mornings: %s, within 40 m of home: %s" % [mornings, near])
+	for day in range(2, 8):
+		check(mornings[day - 1] >= mornings[0] * 0.5, "day %d: they are there again: %d" % [day, mornings[day - 1]])
+		check(mornings[day - 1] <= main.population.get_wanted() * 1.6, "day %d: and not too many: %d" % [day, mornings[day - 1]])
+	check(near.slice(1).all(func(number: int) -> bool: return number > 0), "every day some near home: %s" % [near])
 
 
 ## The bodies are gone one day, and those who died there must not stand there again after loading.

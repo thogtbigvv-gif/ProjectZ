@@ -16,6 +16,9 @@ var time_since_seen := INF
 ## Only then is it worth breaking down a door.
 var is_sure := false
 
+## True if the lead is a sound of which it is not sure that it was one.
+var is_faint := false
+
 ## Seconds until it looks at the ground again.
 var _until_glance := randf() * 3.0
 var _body: Node2D
@@ -73,6 +76,7 @@ func hear(position: Vector2, radius_m: float) -> bool:
 		return false
 	var error := Iso.distance(_body.global_position, position) * _config.hearing_error * randf()
 	set_lead(position + Iso.to_screen(Vector2.from_angle(randf() * TAU) * error))
+	is_faint = radius_m < _config.loud_m and Iso.distance(_body.global_position, position) > radius_m * _config.hearing_multiplier * _config.clear_share
 	return true
 
 
@@ -115,6 +119,7 @@ func set_lead(position: Vector2, towards := Vector2.ZERO) -> void:
 	lead = position
 	heading = towards
 	has_lead = true
+	is_faint = false
 
 
 ## Remembers where the target is and where it is going.
@@ -140,6 +145,7 @@ func load_state(state: Dictionary) -> void:
 func forget() -> void:
 	awareness = 0.0
 	has_lead = false
+	is_faint = false
 	heading = Vector2.ZERO
 	is_sure = false
 	time_since_seen = INF

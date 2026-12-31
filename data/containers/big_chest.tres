@@ -9,5 +9,5 @@ name_key = "CONTAINER_BIG_CHEST"
 columns = 8
 rows = 6
 capacity_kg = 120.0
-search_seconds = 1.1
+search_seconds = 3.0
 is_low = true

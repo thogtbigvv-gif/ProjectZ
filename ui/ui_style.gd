@@ -20,6 +20,9 @@ const INK := Color("0d0e14")
 const WARN := Color("d9a94f")
 const DANGER := Color("e06e5a")
 const COLD := Color("9cc6dc")
+## Whose words they are, in the subtitles. Muted, none of them is a warning.
+const HIS_VOICE := Color("a9c0a6")
+const HER_VOICE := Color("d8b4c0")
 ## What kind of thing something is: a tint behind it in the grid, and its icon beside the name.
 ## Muted, so that none of them is taken for a warning.
 const CATEGORIES: Dictionary[ItemDefinition.Category, Array] = {

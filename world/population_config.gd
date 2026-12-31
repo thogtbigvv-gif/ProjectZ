@@ -10,11 +10,14 @@ extends Resource
 
 @export_group("When")
 ## Game hours until one that is missing has been replaced, on average.
-@export var return_hours := 20.0
+@export var return_hours := 10.0
 ## Between two arrivals, whatever is missing.
 @export var least_gap_hours := 0.5
 ## Nobody joins in while somebody within this distance is after the player.
 @export var hunt_m := 40.0
+## Nobody stays in the same street for ever: game hours until somebody who has nothing better to do
+## moves on to another part of the settlement, on average.
+@export var move_on_hours := 5.0
 
 @export_group("Where nobody turns up")
 ## The screen shows less than this, however far one zooms out.
@@ -30,7 +33,8 @@ extends Resource
 @export var edge_share := 2.0
 
 @export_group("Where some of them fell")
-@export var quiet_m := 18.0
+## Not at the edge of the map: whoever comes along the road knows nothing about it.
+@export var quiet_m := 11.0
 ## Nobody new comes there for so long ...
 @export var quiet_hours := 14.0
 ## ... and it takes so much longer until it is a place like any other.
