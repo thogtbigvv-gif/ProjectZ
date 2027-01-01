@@ -6,8 +6,8 @@ extends RefCounted
 ## Deed -> its text, in the order in which they are listed. "%s" is the number.
 const DEEDS: Array[StringName] = [&"walk", &"search", &"kill", &"faced", &"ambush", &"dodge", &"evade", &"horde", &"chop", &"salvage", &"crate", &"build", &"repair", &"make", &"mend", &"take_apart",
 	&"cook", &"hare", &"feed", &"moment", &"gift", &"errand", &"heal"]
-const ICONS: Dictionary[StringName, StringName] = {&"walk": &"stamina", &"search": &"bag", &"kill": &"weapon", &"ambush": &"eye", &"dodge": &"stamina", &"evade": &"stamina", &"faced": &"shield", &"horde": &"shield",
-	&"chop": &"material", &"salvage": &"material", &"crate": &"bag", &"build": &"tool", &"repair": &"tool", &"make": &"tool", &"mend": &"tool", &"take_apart": &"tool",
+const ICONS: Dictionary[StringName, StringName] = {&"walk": &"quiet", &"run": &"run", &"sneak": &"crouch", &"storm_hours": &"warmth", &"hit": &"punch", &"open_door": &"interact", &"search": &"search", &"kill": &"weapon", &"ambush": &"eye", &"dodge": &"dodge", &"evade": &"dodge", &"faced": &"shield", &"horde": &"shield",
+	&"chop": &"material", &"salvage": &"material", &"crate": &"bag", &"build": &"tool", &"repair": &"tool", &"make": &"craft", &"mend": &"craft", &"take_apart": &"craft",
 	&"cook": &"food", &"hare": &"food", &"feed": &"child", &"moment": &"child", &"gift": &"toy", &"errand": &"man", &"heal": &"medical"}
 const KILOMETRE := 1000.0
 

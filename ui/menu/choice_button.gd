@@ -5,12 +5,13 @@ extends Button
 
 signal turned(by: int)
 
-const ARROW := 5.0
 const EDGE := 8.0
 ## The part at the left that goes back.
 const BACK_SHARE := 0.25
-const PIP_PC := Vector2(6, 1)
-const PIP_TOUCH := Vector2(12, 2)
+const PIP_PC := Vector2(8, 1.5)
+const PIP_TOUCH := Vector2(14, 2)
+## Half as wide and half as high as the arrows at its ends.
+const ARROW := Vector2(2.0, 3.2)
 
 var _number := 0
 var _index := 0
@@ -46,15 +47,19 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var pip := PIP_TOUCH if UiStyle.is_touch else PIP_PC
-	var gap := pip.y + 1.0
+	var gap := 3.0
+	var on := get_canvas_item()
 	var start := roundf((size.x - _number * (pip.x + gap) + gap) * 0.5)
 	for i in _number:
-		draw_rect(Rect2(Vector2(start + i * (pip.x + gap), size.y - pip.y - 3.0), pip), UiStyle.TEXT if i == _index else UiStyle.LINE.lightened(0.15))
+		var pip_color := UiStyle.TEXT if i == _index else UiStyle.LINE.lightened(0.15)
+		Smooth.fill(on, Smooth.round_rect(Rect2(Vector2(start + i * (pip.x + gap), size.y - pip.y - 3.0), pip), pip.y * 0.5), pip_color, pip_color)
 	if UiStyle.is_touch:
 		return                                   # a finger has no use for so small a target
 	var color := UiStyle.TEXT if is_hovered() else UiStyle.DIM
-	for column in 3:
-		var height := 1.0 + 2.0 * column
-		var y := roundf((size.y - height) * 0.5)
-		draw_rect(Rect2(EDGE + column, y, 1, height), color)
-		draw_rect(Rect2(size.x - EDGE - 1.0 - column, y, 1, height), color)
+	var middle := size.y * 0.5
+	for side: float in [-1.0, 1.0]:
+		var tip := Vector2(EDGE if side < 0.0 else size.x - EDGE, middle)
+		var corners := PackedVector2Array([tip, tip - Vector2(ARROW.x * 2.0 * side, -ARROW.y), tip - Vector2(ARROW.x * 2.0 * side, ARROW.y)])
+		if side < 0.0:
+			corners.reverse()
+		Smooth.fill(on, corners, color, color)

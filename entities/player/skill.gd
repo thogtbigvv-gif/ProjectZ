@@ -10,8 +10,8 @@ const POINTS: Array[float] = [20.0, 60.0, 140.0, 280.0, 500.0]
 ## Written into save files through the deeds only, see DeedsComponent.
 @export var id: StringName
 @export var name_key := ""
-## What makes him better at it.
-@export var text_key := ""
+## What it is good for.
+@export var about_key := ""
 @export var icon: Texture2D
 @export var order := 0
 ## Deed -> points for each.

@@ -9,8 +9,8 @@ signal closed
 const STEPS := 10
 const BUTTON_PC := 22.0
 const BUTTON_TOUCH := 48.0
-const BAR_PC := Vector2(102, 7)
-const BAR_TOUCH := Vector2(122, 12)
+const BAR_PC := Vector2(102, 5)
+const BAR_TOUCH := Vector2(122, 7)
 ## As wide as the row of buttons and the bar below it.
 const CHOICE_PC := 178.0
 const CHOICE_TOUCH := 256.0
@@ -36,7 +36,7 @@ func _ready() -> void:
 	_window = _add_choice("SETTING_FULL_SCREEN", "FullScreen", _change_window)
 	for bus in DeviceSettings.DEFAULT_VOLUMES:
 		_volumes.add_child(_make_label("VOLUME_" + String(bus).to_upper()))
-		_volumes.add_child(_make_button("-", bus, -1))
+		_volumes.add_child(_make_button("–", bus, -1))
 		var bar := StatBar.new()
 		bar.name = bus
 		bar.bar_size = BAR_PC

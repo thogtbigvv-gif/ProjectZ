@@ -162,13 +162,13 @@ what the law allows.
 
 ## Interface icons
 
-`ui/stat_*.png`: white, 7x7, transparent around. The game tints them (`Mark`) and doubles them on the phone, so a replacement has to stay white and of whole pixels.
-One icon stands for one thing everywhere: gauges and troubles (`health stamina food water warmth rest bag shield eye child`), kinds of items (`food medical weapon tool clothing bag material toy`), `check missing sort close back better worse`, and `sun moon mind` for the time of day and for what is on his mind.
+Not pixel art, and not in `assets/prototype/`: `assets/ui/icons/*.svg`, 24x24, white on nothing, one file for each. They are imported at four times their size with mipmaps
+(`svg/scale=4`, `mipmaps/generate=true`; set both for a new one) and tinted by the game (`Mark`). One icon stands for one thing everywhere: gauges and troubles, kinds of items, skills, deeds, buttons.
+Run, dodge and crouch must be told apart by their outline alone.
 
-`ui/icon_*.png`: white, 24x24, on the round buttons of the phone. Two of them are on no button but explain what a finger can do (`stick`, `zoom`).
-Run (a boot), dodge (a way around something) and crouch (a figure close to the ground) must be told apart by their outline alone.
+Plates, bars, rings, the buttons on the glass and the *alkhan khee* under a title are no files at all: `ui/smooth.gd` draws them. Their colours are in `ui/theme.tres` and `ui/ui_style.gd`.
 
-`ui/ornament.png`: one figure of the *alkhan khee*, 8x5, white, repeats to the side. `ui/panel.png`: the panel as nine parts, 24x24, with brighter corners; its margins are in `ui/theme.tres`.
+**`ui/temuulen_faces.png` is final.** Do not redraw it, do not change it, and do not run `portraits.py` with other values. `test_design` knows its check sum.
 
 ## Commands
 

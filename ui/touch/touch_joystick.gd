@@ -8,6 +8,10 @@ extends Control
 
 const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 
+const KNOB_RADIUS := 23.0
+const RIM_WIDTH := 16.0
+const GROUND := Color("0d0e1470")
+
 @export var radius := 40.0
 @export_range(0, 0.9) var dead_zone := 0.18
 
@@ -17,8 +21,7 @@ var output := Vector2.ZERO
 var _finger := -1
 var _centre := Vector2.ZERO
 
-@onready var _base: TextureRect = $Base
-@onready var _knob: TextureRect = $Knob
+var _knob := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -81,6 +84,17 @@ func _rest() -> void:
 
 
 func _place(knob_centre: Vector2, alpha: float) -> void:
-	_base.position = (_centre - _base.size * 0.5).round()
-	_knob.position = (knob_centre - _knob.size * 0.5).round()
+	_knob = knob_centre
 	modulate.a = alpha
+	queue_redraw()
+
+
+## A field to move in, and under the thumb what moves.
+func _draw() -> void:
+	var canvas := get_canvas_item()
+	var field := Smooth.circle(_centre, radius + RIM_WIDTH)
+	Smooth.fill(canvas, field, GROUND, GROUND)
+	Smooth.outline(canvas, field, 1.0, Color(UiStyle.TEXT, 0.35), Color(UiStyle.TEXT, 0.35))
+	var knob := Smooth.circle(_knob, KNOB_RADIUS)
+	Smooth.fill(canvas, knob, Color(UiStyle.TEXT, 0.42), Color(UiStyle.TEXT, 0.24))
+	Smooth.outline(canvas, knob, 1.0, Color(UiStyle.TEXT, 0.8), Color(UiStyle.TEXT, 0.5))

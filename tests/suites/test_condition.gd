@@ -275,10 +275,10 @@ func test_touch_mode_changes_every_text_at_once() -> void:
 	main.set_touch_mode(true)
 	var label := main.inventory_screen.get_node(^"%Weight") as Label
 	await get_tree().process_frame
-	check(UiStyle.is_touch and label.get_theme_font_size(&"font_size") == 16, "large for thumbs, not %d" % label.get_theme_font_size(&"font_size"))
+	check(UiStyle.is_touch and label.get_theme_font_size(&"font_size") == UiStyle.TEXT_TOUCH, "large for thumbs, not %d" % label.get_theme_font_size(&"font_size"))
 	main.set_touch_mode(false)
 	await get_tree().process_frame
-	check(not UiStyle.is_touch and label.get_theme_font_size(&"font_size") == 8, "small for a mouse")
+	check(not UiStyle.is_touch and label.get_theme_font_size(&"font_size") == UiStyle.TEXT_PC, "small for a mouse")
 
 
 func test_supplies_at_home_are_for_two() -> void:

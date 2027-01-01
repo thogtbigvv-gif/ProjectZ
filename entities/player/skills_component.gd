@@ -53,10 +53,33 @@ func get_progress(skill: Skill) -> float:
 	return clampf((get_points(skill) - before) / (Skill.POINTS[level] - before), 0.0, 1.0)
 
 
+## What he has of the way to the next level, and how long it is, both in points. The second is 0 if
+## there is none.
+func get_next_points(skill: Skill) -> Vector2:
+	var level := get_level(skill.id)
+	if level >= Skill.POINTS.size():
+		return Vector2.ZERO
+	var before := Skill.POINTS[level - 1] if level > 0 else 0.0
+	return Vector2(maxf(get_points(skill) - before, 0.0), Skill.POINTS[level] - before)
+
+
+## What he has learned since this morning.
+func get_points_today(skill: Skill) -> float:
+	var sum := 0.0
+	for deed in skill.deeds:
+		sum += deeds.get_today(deed) * skill.deeds[deed]
+	return sum
+
+
 ## How far he has come with it, from 0 to 1, a little further with every deed.
 func get_growth(id: StringName) -> float:
 	var level := get_level(id)
 	return 1.0 if level >= Skill.POINTS.size() else (level + get_progress(Skill.find(id))) / Skill.POINTS.size()
+
+
+## What one skill is worth at the moment for one of its effects.
+func get_value(skill: Skill, effect: StringName) -> float:
+	return skill.effects[effect] * (get_growth(skill.id) * Skill.POINTS.size() if effect in GRADUAL else float(get_level(skill.id)))
 
 
 ## What all levels together are worth.
@@ -64,7 +87,7 @@ func get_bonus(effect: StringName) -> float:
 	var sum := 0.0
 	for skill in Skill.get_all():
 		if skill.effects.has(effect):
-			sum += skill.effects[effect] * (get_growth(skill.id) * Skill.POINTS.size() if effect in GRADUAL else float(get_level(skill.id)))
+			sum += get_value(skill, effect)
 	return sum
 
 
@@ -73,14 +96,10 @@ func get_factor(effect: StringName) -> float:
 	return maxf(1.0 + get_bonus(effect), 0.0)
 
 
-## "Damage +15%", one line for each effect, with `level` levels of it.
-static func describe(skill: Skill, level: int) -> PackedStringArray:
-	var lines := PackedStringArray()
-	for effect in skill.effects:
-		var value := skill.effects[effect] * level
-		var form := EFFECTS[effect]
-		lines.append("%s %s" % [TranslationServer.translate("EFFECT_" + effect.to_upper()), form % (roundi(value * 100.0) if form.ends_with("%%") else value)])
-	return lines
+## "+15%", "+1.2 kg"
+static func write(effect: StringName, value: float) -> String:
+	var form := EFFECTS[effect]
+	return form % (roundi(value * 100.0) if form.ends_with("%%") else value)
 
 
 ## Counts again. Without a word about it, as after loading.

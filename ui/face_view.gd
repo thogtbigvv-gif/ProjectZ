@@ -31,6 +31,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_picture.atlas = _get_sheet()
 	texture = _picture
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST        # every pixel as it was drawn
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stretch_mode = TextureRect.STRETCH_SCALE
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER

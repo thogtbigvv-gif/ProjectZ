@@ -50,13 +50,19 @@ size_flags_vertical = 3
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Scroll" type="ScrollContainer" parent="Safe/Panel/Box/Row"]
+[node name="Left" type="VBoxContainer" parent="Safe/Panel/Box/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Scroll" type="ScrollContainer" parent="Safe/Panel/Box/Row/Left"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 60)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="List" type="VBoxContainer" parent="Safe/Panel/Box/Row/Scroll"]
+[node name="List" type="VBoxContainer" parent="Safe/Panel/Box/Row/Left/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -64,10 +70,10 @@ mouse_filter = 2
 theme_override_constants/separation = 2
 
 [node name="Line" type="ColorRect" parent="Safe/Panel/Box/Row"]
-custom_minimum_size = Vector2(1, 0)
+custom_minimum_size = Vector2(0.5, 0)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.169, 0.176, 0.216, 1)
+color = Color(1, 1, 1, 0.08)
 
 [node name="Side" type="VBoxContainer" parent="Safe/Panel/Box/Row"]
 unique_name_in_owner = true
@@ -118,6 +124,7 @@ theme_override_constants/separation = 3
 script = ExtResource("2")
 
 [node name="Gap" type="Control" parent="Safe/Panel/Box/Row/Side"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2

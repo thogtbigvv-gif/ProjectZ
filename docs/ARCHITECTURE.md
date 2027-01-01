@@ -506,10 +506,13 @@ Player components ──> Condition (reads, puts into levels and words) ──> 
 - **`UiStyle` (`ui/ui_style.gd`) and `ui/theme.tres` hold every colour and size of the interface.** Panels use theme variations (`Strip`, `ListButton`, `SmallButton`, `Heading`, `Dim`
   ...) instead of their own overrides. `UiStyle.set_touch` switches all text and button sizes at once. What is painted into the world, such as the
   swing arc, has colours of its own.
+- **The world is pixels, the interface is not.** `Smooth` (`ui/smooth.gd`) draws shapes with soft edges at the resolution of the screen, `SoftBox` is the style box made of it that every
+  plate in the theme uses. `ScreenArea.apply` makes everything below it smooth; whatever shows something of the world (`FaceView`, `ItemGridView`, `RaceTrack`, `UiStyle.show_picture`) sets itself back to hard pixels.
 - **Every panel is made of the same parts:** `PanelHead` (title, way back, cross, ornament) on top, `Section` as a heading with a hairline, and at most one `MainButton` (`SmallMain` in the bag): what
   one came for. `ui/list_panel.tscn` is the scene of the stove, the bench and the sister; each of them only adds a script. `UiStyle.rise` lets a panel fade in.
 - **Colours mean something:** bone grey is fine, amber soon a problem, red a problem, pale blue cold. A colour never appears without a word or a number.
-- `NeedGauges` is the block of bars in the HUD and in the bag. `StatBar` also shows what was just lost or gained, what is out of reach
+- `SkillView` shows one skill from close up, `LevelPips` its levels. Every number comes from `SkillsComponent` (`get_next_points`, `get_points_today`, `get_value`); `Entry.gain` is what a row of a list says about today.
+- `NeedGauges` is the block of rings in the HUD and in the bag. Parts of the HUD behind a panel are not shown, and the plate shrinks to the rest (`SoftBox.cut`). `StatBar` also shows what was just lost or gained, what is out of reach
   (tiredness limits stamina) and what an item would bring.
 - `StatBar.can_rest`: a bar that is full fades after a few seconds and is back as soon as anything changes. `DayLine` is the day from midnight to midnight, fed by the clock and by `Daylight.dawn` and `dusk`.
 - `ChoiceButton` is one out of a few values (rules of a new game, language, window), with pips for how many there are.
@@ -525,7 +528,7 @@ Player components ──> Condition (reads, puts into levels and words) ──> 
 - `Interactable` answers the questions of the prompt: `get_action()` (what happens now, empty if nothing does), `get_subject()` (what it is), `is_spent()`
   (nothing left to find) and `get_refusal()` (why not now). The button on the phone is bright or pale by the same answers.
 - **`Speech` are the subtitles:** everything said or thought in passing, one voice at a time, at the lower edge. What is said in the same frame is one talk and comes to its end; what would come too late (`MOST_DELAY`) is not said; `is_urgent` cuts everybody short.
-  Long texts are cut into parts of two rows. Panels and the bag go before it (`Speech.covers`), `Notices` stand above it (`Notices.subtitles`). Real conversations with answers are the `TalkPanel`.
+  Long texts are cut into parts of two rows. Panels and the bag go before it (`Speech.covers`), `Notices` stand above it and above the list of keys (`Notices.subtitles`, `hint`). Real conversations with answers are the `TalkPanel`.
 - `Notices` stacks up to three messages, two while somebody speaks, never the same twice; one at a time and at the top while the bag or a panel needs the space. Above the bag there is room for one line, so it may be as wide as the screen.
 - **One thing at a time:** the bag, a note and the panels close each other (`Main._on_panel_toggled`). Nothing is said across the pause menu.
 - `WorldPanel` is a panel about something in the world (bed, stove, bench, sister, conversation): the world goes on, and walking away or a blow closes it. Hunger and cold do not.

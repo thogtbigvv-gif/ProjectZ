@@ -4,8 +4,6 @@ extends Control
 
 @export var action: StringName
 @export var icon: Texture2D
-@export var normal: Texture2D
-@export var pressed: Texture2D
 ## Translation key of what it does, written below it as long as `caption_alpha` is above 0.
 @export var caption := ""
 ## Tap on / tap off, for actions that are tiring to hold on a phone.
@@ -13,8 +11,15 @@ extends Control
 ## Shown greyed out while the system behind it does not exist yet.
 @export var disabled := false
 
-const CAPTION_SIZE := 16
-const FONT := preload("res://assets/fonts/Tiny5.ttf")
+const CAPTION_SIZE := 11
+const FONT := preload("res://assets/fonts/RobotoCondensed-Medium.ttf")
+## How much of the button its icon takes.
+const ICON_SHARE := 0.46
+const PLATE := Color("12141bb8")
+const PLATE_LOW := Color("0b0c11b8")
+const PRESSED := Color("d8d3c4e6")
+const PRESSED_LOW := Color("b5b0a1e6")
+const RIM := Color(1, 1, 1, 0.3)
 
 var is_down := false
 ## Shown as pressed although no finger is on it, because what it stands for is going on.
@@ -32,7 +37,7 @@ var _finger := -1
 
 
 func _ready() -> void:
-	custom_minimum_size = normal.get_size()
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	visibility_changed.connect(cancel)
 	queue_redraw()
 
@@ -98,8 +103,12 @@ func _send(down: bool) -> void:
 
 func _draw() -> void:
 	var tint := Color(1, 1, 1, 0.5) if disabled or (is_pale and not is_down) else Color.WHITE
-	draw_texture(pressed if is_down or is_lit else normal, Vector2.ZERO, tint)
-	draw_texture(icon, ((size - icon.get_size()) * 0.5).round(), tint)
+	var is_bright := is_down or is_lit
+	var plate := Smooth.circle(size * 0.5, size.x * 0.5)
+	Smooth.fill(get_canvas_item(), plate, (PRESSED if is_bright else PLATE) * tint, (PRESSED_LOW if is_bright else PLATE_LOW) * tint)
+	Smooth.outline(get_canvas_item(), plate, 1.0, RIM * tint, RIM * tint)
+	var icon_size := (size * ICON_SHARE).round()
+	draw_texture_rect(icon, Rect2((size - icon_size) * 0.5, icon_size), false, (UiStyle.INK if is_bright else UiStyle.TEXT) * tint)
 	if caption_alpha > 0.0:
 		_draw_caption(tr(caption))
 
@@ -107,6 +116,7 @@ func _draw() -> void:
 ## On a strip of its own over the lower edge of the button: below it there is no room.
 func _draw_caption(text: String) -> void:
 	var width := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, CAPTION_SIZE).x
-	var strip := Rect2(roundf((size.x - width) * 0.5) - 3.0, size.y - 10.0, width + 6.0, 13.0)
-	draw_rect(strip, Color(UiStyle.STRIP, UiStyle.STRIP.a * caption_alpha))
-	draw_string(FONT, strip.position + Vector2(3, 11), text, HORIZONTAL_ALIGNMENT_LEFT, -1, CAPTION_SIZE, Color(UiStyle.TEXT, caption_alpha))
+	var strip := Rect2((size.x - width) * 0.5 - 5.0, size.y - 9.0, width + 10.0, 14.0)
+	var ground := Color(UiStyle.STRIP, UiStyle.STRIP.a * caption_alpha)
+	Smooth.fill(get_canvas_item(), Smooth.round_rect(strip, strip.size.y * 0.5), ground, ground)
+	draw_string(FONT, strip.position + Vector2(5, 11), text, HORIZONTAL_ALIGNMENT_LEFT, -1, CAPTION_SIZE, Color(UiStyle.TEXT, caption_alpha))

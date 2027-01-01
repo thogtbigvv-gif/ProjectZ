@@ -1,5 +1,44 @@
 # Development log
 
+## 2027-01-01 · A new interface
+
+Version 0.8.0. The task: an interface like that of a modern survival RPG over a world that stays pixel art, and a page on which one sees what he learns and from what. Nothing in the game itself changes. Audit, design and check: [UI_0_8_0.md](UI_0_8_0.md).
+
+### Decisions
+
+- **The same parts, drawn anew.** Theme, `UiStyle`, `PanelHead`, `ListRow`, `StatBar` and `Mark` were already used everywhere. Changing what they draw changed every screen at once, and no second system had to be written.
+- **Shapes from triangles, not from textures.** Their edges are one real pixel wide on every screen. Textures would have been soft on a large one and coarse on a small one, and the renderer for phones has no MSAA in 2D here.
+- **Hunger, thirst, warmth and tiredness are rings.** They are looked at now and then, health and breath all the time.
+- **Green is only for getting better.** So one finds what grows on the page without reading.
+- **Deeds first, effects below.** "What do I have to do?" is asked more often than "what does it bring?"
+- **The portrait is locked** by a test that knows its check sum.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Faces and things turned soft | Everything below `ScreenArea` is filtered smoothly now | Whatever shows the world sets hard pixels itself |
+| Empty plates beside a panel | Covered rows were only transparent | The plate shrinks (`SoftBox.cut`) |
+| A message lay over the head of the bag | The new font needs a little more height | The bag stands lower, the message closer to the edge |
+| Messages lay over the list of keys | They did not know of it. Older than this version | `Notices.hint` |
+| `test_a_fight_is_heard` failed once in about fifteen runs | A lucky blow killed the zombie before it had made enough noise. Older than this version | The test heals it before every blow |
+| The progress of the hands lay over the pause menu | It did not stop with the game. Older than this version | Hidden while the game is paused |
+
+### Tested
+
+All 44 suites pass on Godot 4.8 (109,408 checks) and 4.7.2 (109,405). 200 alerted zombies take less than the 6 ms they may. **Not tested:** a real phone, a real Windows PC, and nobody has played it by hand.
+
+### Files
+
+| Part | Files |
+| --- | --- |
+| Drawing | `ui/smooth.gd`, `ui/soft_box.gd` (new), `ui/theme.tres`, `ui/ui_style.gd`, `ui/mark.gd`, `ui/ornament.gd`, `assets/ui/icons/`, `assets/fonts/RobotoCondensed-*` |
+| HUD | `ui/hud/`, `ui/touch/`, `ui/notices/notices.gd` |
+| Skills | `ui/hero/skill_view.gd`, `level_pips.gd` (new), `hero_panel.gd`, `ui/list_row.gd`, `list_panel.*`, `entities/player/skills_component.gd` (only reads), `data/skills/` (icon and description) |
+| Bag and menu | `ui/inventory/`, `ui/menu/choice_button.gd`, `settings_panel.gd` |
+| Gone | 46 pictures `assets/prototype/ui/` `stat_*`, `icon_*`, `button*`, `stick_*`, `ornament`, `panel`, and what drew them in `tools/art/ui.py` |
+| Tests | `test_skills.gd`, `test_design.gd`, `test_practice.gd`, `test_condition.gd`, `test_project.gd` |
+
 ## 2027-01-01 · He learns to fight
 
 Version 0.7.9. The task: develop only the main character. Every day he should get better at fighting zombies and move more smoothly, but not perfectly. Until now the skill of fighting only changed hidden percentages: on day 10 he moved exactly as on day 1.

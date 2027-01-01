@@ -1,13 +1,13 @@
 [gd_resource type="Resource" script_class="Skill" format=3]
 
 [ext_resource type="Script" path="res://entities/player/skill.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_tool.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/craft.svg" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = &"craft"
 name_key = "SKILL_CRAFT"
-text_key = "SKILL_CRAFT_TEXT"
+about_key = "SKILL_CRAFT_ABOUT"
 icon = ExtResource("2")
 order = 5
 deeds = Dictionary[StringName, float]({

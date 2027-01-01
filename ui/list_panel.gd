@@ -17,6 +17,9 @@ class Entry:
 	var aside := ""
 	## 0..1 on a thin bar below the text, or -1 for none.
 	var progress := -1.0
+	## What the bar is filled with, and what has come to it today, beside the text.
+	var bar_color := UiStyle.BAR
+	var gain := ""
 	## The heading it stands under. Entries of one section follow each other.
 	var section := ""
 	## Shown when it is chosen.
@@ -39,11 +42,11 @@ const LIST_TOUCH := 236.0
 const SIDE_PC := 190.0
 const SIDE_TOUCH := 300.0
 ## So much of the screen may the list take before it scrolls.
-const MOST_PC := 210.0
-const MOST_TOUCH := 232.0
+const MOST_PC := 232.0
+const MOST_TOUCH := 226.0
 ## The same for what stands beside it.
 const WORDS_PC := 256.0
-const WORDS_TOUCH := 232.0
+const WORDS_TOUCH := 226.0
 const PAGE_PC := 20.0
 const PAGE_TOUCH := 32.0
 
@@ -54,6 +57,7 @@ var _chosen := ""
 ## Where one is, if there are several pages. See _get_pages().
 var _tab: StringName = &""
 
+@onready var _left: VBoxContainer = %Left
 @onready var _list: VBoxContainer = %List
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _page_row: HBoxContainer = %Pages
@@ -65,6 +69,7 @@ var _tab: StringName = &""
 @onready var _words: ScrollContainer = %Words
 @onready var _lines: ConditionReport = %Lines
 @onready var _action: Button = %Action
+@onready var _gap: Control = %Gap
 
 
 func _ready() -> void:
@@ -210,6 +215,7 @@ func _refresh() -> void:
 func _show_side() -> void:
 	_words.scroll_vertical = 0
 	var entry := _find(_chosen)
+	_words.show()
 	_shown.visible = entry != null
 	_action.visible = entry != null and not entry.action.is_empty()
 	if entry == null:
@@ -217,7 +223,7 @@ func _show_side() -> void:
 		_lines.show_lines(_get_summary())
 		return
 	_name.text = entry.text
-	_picture.texture = entry.icon
+	UiStyle.show_picture(_picture, entry.icon, 2.4)
 	_frame.visible = entry.icon != null
 	_lines.show_lines(entry.lines)
 	_action.text = entry.refusal if entry.is_dim and not entry.refusal.is_empty() else entry.action
@@ -271,6 +277,9 @@ func _shrink() -> void:
 	if _page_row.visible:
 		most -= (PAGE_TOUCH if _touch else PAGE_PC) + 6.0
 		height = most                        # so that nothing jumps when one turns a page
+	for child: Control in _left.get_children():
+		if child != _scroll and child.visible:
+			most -= child.get_combined_minimum_size().y + _left.get_theme_constant(&"separation")
 	_fit_words()
 	_scroll.custom_minimum_size = Vector2(LIST_TOUCH if _touch else LIST_PC, minf(height, most))
 	super()

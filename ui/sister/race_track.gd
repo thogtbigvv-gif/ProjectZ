@@ -15,6 +15,7 @@ var _goal: Array[int] = [0, 0]
 
 
 func _init() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 

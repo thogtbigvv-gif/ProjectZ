@@ -7,7 +7,7 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.7.9.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.8.0.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, a clinic, a warehouse, gers and garages, some of them looted before you, past zombies that hear you,
 search for you and call each other. The five-storey block can be explored up to the fifth floor, and things happen in the settlement
@@ -274,5 +274,6 @@ More: [architecture](docs/ARCHITECTURE.md) Â· [replacing the art](docs/ART.md) Â
 
 ## Licences
 
-The font is [Tiny5](https://github.com/Gissio/font_tiny5), SIL Open Font License
-(`assets/fonts/Tiny5-OFL.txt`). Everything else was made for this project.
+The fonts are [Roboto Condensed](https://fonts.google.com/specimen/Roboto+Condensed) for the interface and
+[Tiny5](https://github.com/Gissio/font_tiny5) for signs in the world, both under the SIL Open Font License
+(`assets/fonts/*-OFL.txt`). Everything else was made for this project.

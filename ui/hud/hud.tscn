@@ -9,13 +9,12 @@
 [ext_resource type="Script" path="res://ui/mark.gd" id="mark"]
 [ext_resource type="Texture2D" path="res://assets/prototype/fx/frost.png" id="frost"]
 [ext_resource type="PackedScene" path="res://ui/hud/need_gauges.tscn" id="gauges"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_health.png" id="health"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_stamina.png" id="stamina"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/health.svg" id="health"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/stamina.svg" id="stamina"]
 
 [sub_resource type="Gradient" id="edge"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.66, 0.74, 0.82, 0.9, 0.97)
-colors = PackedColorArray(0.47, 0.09, 0.08, 0, 0.47, 0.09, 0.08, 0.14, 0.47, 0.09, 0.08, 0.28, 0.45, 0.08, 0.08, 0.43, 0.4, 0.06, 0.07, 0.58, 0.34, 0.05, 0.06, 0.72)
+offsets = PackedFloat32Array(0, 0.62, 0.82, 1)
+colors = PackedColorArray(0.47, 0.09, 0.08, 0, 0.47, 0.09, 0.08, 0, 0.45, 0.08, 0.08, 0.34, 0.32, 0.05, 0.06, 0.74)
 
 [sub_resource type="GradientTexture2D" id="edge_texture"]
 gradient = SubResource("edge")
@@ -30,6 +29,7 @@ layer = 10
 script = ExtResource("1")
 
 [node name="Hurt" type="TextureRect" parent="."]
+texture_filter = 2
 modulate = Color(1, 1, 1, 0)
 anchors_preset = 15
 anchor_right = 1.0
@@ -72,7 +72,7 @@ theme_type_variation = &"Strip"
 [node name="Rows" type="VBoxContainer" parent="Safe/Self/Bars"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 4
 
 [node name="Health" type="Control" parent="Safe/Self/Bars/Rows"]
 unique_name_in_owner = true
@@ -81,8 +81,9 @@ size_flags_horizontal = 0
 mouse_filter = 2
 script = ExtResource("2")
 icon = ExtResource("health")
-bar_size = Vector2(92, 7)
-bar_size_touch = Vector2(118, 10)
+bar_size = Vector2(72, 6)
+bar_size_touch = Vector2(106, 8)
+shows_number = true
 can_rest = true
 
 [node name="Stamina" type="Control" parent="Safe/Self/Bars/Rows"]
@@ -92,8 +93,9 @@ size_flags_horizontal = 0
 mouse_filter = 2
 script = ExtResource("2")
 icon = ExtResource("stamina")
-bar_size = Vector2(92, 5)
-bar_size_touch = Vector2(118, 8)
+bar_size = Vector2(72, 4)
+bar_size_touch = Vector2(106, 5)
+calm_color = Color(0.561, 0.702, 0.667, 1)
 can_rest = true
 
 [node name="Needs" parent="Safe/Self/Bars/Rows" instance=ExtResource("gauges")]
@@ -123,8 +125,8 @@ layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
 script = ExtResource("2")
-bar_size = Vector2(103, 4)
-bar_size_touch = Vector2(136, 6)
+bar_size = Vector2(101, 3)
+bar_size_touch = Vector2(147, 4)
 
 [node name="Alerts" type="PanelContainer" parent="Safe/Self"]
 unique_name_in_owner = true
@@ -163,6 +165,7 @@ alignment = 1
 [node name="Clock" type="Label" parent="Safe/Time/Rows/Now"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"Strong"
 
 [node name="Air" type="Label" parent="Safe/Time/Rows/Now"]
 unique_name_in_owner = true
