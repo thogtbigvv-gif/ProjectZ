@@ -85,6 +85,7 @@ func look_around(hours: float) -> Zombie:
 	if not spawn.is_valid() or _get_district() == null:
 		return null
 	_forget()
+	_clear_emptied()
 	_bury()
 	_move_on(hours)
 	var missing := get_wanted() - count()
@@ -227,6 +228,24 @@ func remember(corpse: Corpse) -> void:
 
 func _forget() -> void:
 	_fallen.assign(_fallen.filter(func(one: Fallen) -> bool: return _get_age(one.minutes) < config.quiet_hours + config.fading_hours))
+
+
+## Those that have nothing in them any more are gone the next day, wherever they are. Only whoever
+## stands over one and is awake still finds it there.
+func _clear_emptied() -> void:
+	var player := _get_player()
+	for body: Corpse in get_tree().get_nodes_in_group(&"corpses"):
+		if body.is_queued_for_deletion():
+			continue
+		body.look(_clock.minutes)
+		if not body.is_over(_clock.minutes):
+			continue
+		if player != null and not player.rest.is_asleep and Iso.distance(player.global_position, body.global_position) < config.stand_over_m:
+			continue
+		if Storeys.level_of(self, body.global_position) > 0 or is_in_view(body.global_position, config.keep_away_m):
+			body.fade()
+		else:
+			body.queue_free()
 
 
 ## The snow covers the bodies, out of sight. Not those with something in them that somebody left there.

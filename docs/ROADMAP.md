@@ -285,6 +285,10 @@ Every upgrade grows in steps one can see, does what one expects of it, and says 
 - **Seven parts** that fit what they are for: solar panels off the gers, batteries out of cars, copper pipe out of fridges, locks, bulbs, bricks, a camel bell.
 - **The page of the house:** the house itself, how good it is, what a step does and brings, where to look for what is missing.
 
+## 0.8.1.1, emptied bodies: done
+
+- A dead zombie from which everything has been taken is gone the next day. One with something left in it stays.
+
 ## Known gaps
 
 - The logo comes from a small picture with a ground of its own. A larger one would make the icons sharper.

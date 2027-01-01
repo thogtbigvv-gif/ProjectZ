@@ -41,6 +41,8 @@ extends Resource
 @export var fading_hours := 24.0
 
 @export_group("Bodies")
+## An emptied one stays as long as he is so close to it.
+@export var stand_over_m := 3.0
 ## The snow covers them after so many hours.
 @export var lie_hours := 60.0
 ## With more of them than this, the oldest go sooner.
