@@ -38,6 +38,7 @@ var _hit := 0.0
 var _alert_left := 0.0
 
 @onready var _safe: Control = $Safe
+@onready var _bars: PanelContainer = %Bars
 @onready var _health: StatBar = %Health
 @onready var _stamina: StatBar = %Stamina
 @onready var _needs: NeedGauges = %Needs
@@ -48,7 +49,7 @@ var _alert_left := 0.0
 @onready var _weapon_bar: StatBar = %WeaponBar
 @onready var _alerts: Control = %Alerts
 @onready var _alert_rows: Control = %Alerts/Rows
-@onready var _time: Control = %Time
+@onready var _time: PanelContainer = %Time
 @onready var _now: Control = $Safe/Time/Rows/Now
 @onready var _clock: Label = %Clock
 @onready var _air: Label = %Air
@@ -63,6 +64,8 @@ var _alert_left := 0.0
 
 
 func _ready() -> void:
+	for plate: PanelContainer in [_bars, _time]:
+		plate.add_theme_stylebox_override(&"panel", plate.get_theme_stylebox(&"panel").duplicate() as StyleBox)
 	for _i in MOST_ALERTS:
 		_alert_rows.add_child(ReportLine.new())
 	get_viewport().size_changed.connect(_fit)
@@ -137,10 +140,26 @@ func refresh() -> void:
 		_prompt.is_fighting = Shelter.get_threat(_player, FIGHT_M) == Shelter.Threat.HUNTED
 		_show_alerts()
 		_show_mind()
-	for block: Control in [_needs, _weapon, _alerts, _now, _day, _light, _mind_row, _plan_row]:        # transparent, so that the rest stays in its place
+	for block: Control in [_health, _stamina, _needs, _weapon, _alerts, _now, _day, _light, _mind_row, _plan_row]:        # transparent, so that the rest stays in its place
 		block.modulate.a = 0.0 if _is_covered(block) else 1.0
-	var is_empty := [_now, _day, _light, _mind_row, _plan_row].all(func(row: Control) -> bool: return not row.visible or row.modulate.a == 0.0)
-	_time.self_modulate.a = 0.0 if is_empty else 1.0        # a plate without words
+	_cut(_bars, [_health, _stamina, _needs])
+	_cut(_time, [_now, _day, _light, _mind_row, _plan_row])
+
+
+## A plate is only as high as what it still shows, and gone without anything to show.
+func _cut(plate: PanelContainer, rows: Array[Control]) -> void:
+	var box := plate.get_theme_stylebox(&"panel") as SoftBox
+	var whole := plate.get_global_rect()
+	var above := INF
+	var below := INF
+	for row in rows:
+		if row.visible and row.modulate.a > 0.0:
+			above = minf(above, row.get_global_rect().position.y - whole.position.y - box.content_margin_top)
+			below = minf(below, whole.end.y - box.content_margin_bottom - row.get_global_rect().end.y)
+	plate.self_modulate.a = 1.0 if above != INF else 0.0
+	var cut := Vector2(above, below).max(Vector2.ZERO) if above != INF else Vector2.ZERO
+	if cut.distance_to(box.cut) > 0.5:
+		box.cut = cut
 
 
 ## The last thing that came to his mind, and the next one of what he wants to do today, as long as

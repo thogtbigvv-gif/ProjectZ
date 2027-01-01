@@ -1,194 +1,14 @@
-"""Touch controls, HUD icons and blob shadow. The icon of the app comes from logo.py."""
+"""Shadow, light, fire and snow. The interface is not made of pixels: see assets/ui/ and ui/smooth.gd."""
 from __future__ import annotations
 
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 import noise
 import palette as pal
 
-LIGHT = (226, 224, 214, 255)
-DARK = (14, 17, 24)
-INK = (13, 14, 20)                  # UiStyle.INK
-
-
-def disc(d, ring, fill_a, ring_a, pressed=False):
-    ys, xs = np.mgrid[0:d, 0:d]
-    r = np.hypot(xs + 0.5 - d / 2, ys + 0.5 - d / 2)
-    a = np.zeros((d, d, 4), np.uint8)
-    inside, rim = r <= d / 2, (r <= d / 2) & (r > d / 2 - ring)
-    a[inside] = (*((70, 78, 86) if pressed else DARK), fill_a)
-    a[rim] = (196, 198, 192, ring_a)
-    return Image.fromarray(a, "RGBA")
-
-
-def icon(draw_fn, size=24):
-    im = Image.new("RGBA", (size, size))
-    draw_fn(ImageDraw.Draw(im))
-    return im
-
-
-def _run(d):
-    """A boot in a hurry. The three ways to move have to be told apart by their outline alone."""
-    d.polygon([(9, 3), (15, 3), (15, 11), (21, 14), (22, 17), (22, 18), (7, 18), (7, 12), (9, 9)], fill=LIGHT)
-    d.rectangle((7, 20, 22, 21), fill=LIGHT)
-    for x in (12, 15):
-        d.line((x, 11, x + 2, 9), fill=(*DARK, 255))
-    d.line((9, 6, 15, 6), fill=(*DARK, 255))
-    for y, x, length in ((7, 2, 4), (12, 1, 4), (17, 0, 5)):
-        d.line((x, y, x + length - 1, y), fill=LIGHT)
-
-
-def _shove(d):
-    d.rectangle((3, 9, 8, 21), fill=LIGHT)
-    for i, top in enumerate((4, 2, 3, 6)):
-        d.rectangle((8 + i * 3, top, 9 + i * 3, 13), fill=LIGHT)
-    d.rectangle((7, 11, 18, 20), fill=LIGHT)
-    d.rectangle((9, 21, 16, 22), fill=LIGHT)
-    d.line((3, 9, 5, 9), fill=(0, 0, 0, 0))
-    d.point((3, 21), fill=(0, 0, 0, 0))
-
-
-def _punch(d):
-    d.rounded_rectangle((3, 6, 16, 18), 3, fill=LIGHT)
-    for y in (9, 12, 15):
-        d.line((3, y, 8, y), fill=(*DARK, 255))
-    d.line((9, 7, 9, 17), fill=(*DARK, 255))
-    d.rectangle((10, 11, 13, 13), fill=(*DARK, 255))
-    d.rectangle((17, 8, 21, 16), fill=LIGHT)
-
-
-def _crouch(d):
-    """Seen from the front, close to the ground."""
-    d.polygon([(8, 1), (15, 1), (15, 2), (12, 5), (11, 5), (8, 2)], fill=LIGHT)
-    d.ellipse((9, 7, 14, 12), fill=LIGHT)
-    d.polygon([(7, 14), (16, 14), (18, 18), (5, 18)], fill=LIGHT)
-    d.line((5, 16, 2, 20), fill=LIGHT, width=3)
-    d.line((18, 16, 21, 20), fill=LIGHT, width=3)
-    d.rectangle((3, 20, 9, 21), fill=LIGHT)
-    d.rectangle((14, 20, 20, 21), fill=LIGHT)
-    d.line((12, 15, 12, 18), fill=(*DARK, 255))
-
-
-def _dodge(d):
-    """A way around something."""
-    d.ellipse((8, 13, 15, 20), fill=LIGHT)
-    d.arc((2, 4, 19, 24), 178, 338, fill=LIGHT, width=3)
-    d.polygon([(14, 11), (23, 9), (20, 17)], fill=LIGHT)
-
-
-def _attack(d):
-    d.line((4, 20, 15, 9), fill=LIGHT, width=3)
-    d.polygon([(12, 6), (16, 2), (22, 8), (18, 12)], fill=LIGHT)
-    d.line((13, 17, 18, 21), fill=LIGHT, width=1)
-    d.line((5, 6, 9, 10), fill=LIGHT, width=1)
-
-
-def _hand(d):
-    d.rectangle((9, 1, 11, 13), fill=LIGHT)
-    d.rectangle((8, 9, 19, 19), fill=LIGHT)
-    for x in (13, 16, 19):
-        d.rectangle((x, 8, x + 1 if x < 19 else x, 12), fill=LIGHT)
-    d.line((12, 9, 12, 12), fill=(*DARK, 255))
-    d.line((15, 9, 15, 12), fill=(*DARK, 255))
-    d.line((18, 9, 18, 12), fill=(*DARK, 255))
-    d.line((8, 16, 4, 11), fill=LIGHT, width=3)
-    d.rectangle((9, 20, 17, 22), fill=LIGHT)
-
-
-def _bag(d):
-    d.arc((8, 0, 15, 8), 180, 360, fill=LIGHT, width=2)
-    d.rounded_rectangle((4, 4, 19, 22), 4, fill=LIGHT)
-    d.line((4, 11, 19, 11), fill=(*DARK, 255))
-    d.rectangle((7, 14, 16, 19), outline=(*DARK, 255))
-    d.rectangle((11, 10, 12, 13), fill=(*DARK, 255))
-
-
-def _stick(d):
-    """The thumb on its way to the right, for the page that explains the buttons."""
-    d.ellipse((1, 3, 18, 20), outline=LIGHT)
-    d.ellipse((9, 7, 18, 16), fill=LIGHT)
-    d.polygon([(20, 8), (23, 11), (23, 12), (20, 15)], fill=LIGHT)
-
-
-def _zoom(d):
-    """Two fingers that move apart."""
-    for sign, x, y in ((-1, 9, 14), (1, 14, 9)):
-        d.line((x, y, x + sign * 5, y - sign * 5), fill=LIGHT, width=2)
-        tip = (x + sign * 7, y - sign * 7)
-        d.polygon([tip, (tip[0] - sign * 6, tip[1]), (tip[0], tip[1] + sign * 6)], fill=LIGHT)
-
-
-def _pause(d):
-    d.rectangle((7, 5, 10, 18), fill=LIGHT)
-    d.rectangle((14, 5, 17, 18), fill=LIGHT)
-
-
-# 7x7 icons beside the bars on the HUD, for the kinds of things, and on small buttons. White,
-# because their colour says how things stand. One meaning, one icon: food is the same bowl in
-# the bag and on the HUD.
-STATS = {
-    "health": "..#.#..,.#####.,.#####.,.#####.,..###..,...#...,.......",
-    "stamina": "...##..,..##...,.##....,.#####.,...##..,..##...,.##....",
-    "food": "..#..#.,...#..#,..#..#.,.......,#######,.#####.,..###..",
-    "shield": "######.,######.,######.,######.,.####..,..##...,.......",
-    "warmth": "..###..,..#.#..,..#.#..,..###..,.#####.,.#####.,..###..",
-    "rest": "..###..,.##....,.#.....,.#.....,.##...#,..#####,...###.",
-    "water": "...#...,...#...,..###..,.#####.,.#####.,.#####.,..###..",
-    "medical": "..###..,..###..,#######,#######,#######,..###..,..###..",
-    "weapon": ".....##,....###,...###.,#.###..,.###...,..#....,##.#...",
-    "tool": ".#####.,######.,.#####.,...#...,...#...,...#...,...#...",
-    "clothing": ".##.##.,#######,#######,#.###.#,..###..,..###..,..###..",
-    "bag": "..###..,..#.#..,.#####.,#######,##...##,#######,#######",
-    "material": "#######,#######,.......,.######,.######,.......,######.",
-    "toy": "...#...,...#...,#######,.#####.,..###..,.##.##.,.#...#.",
-    "eye": ".......,..###..,.#...#.,#..#..#,.#...#.,..###..,.......",
-    "man": "..###..,..###..,..###..,.#####.,#######,#.###.#,..#.#..",
-    "child": "..###..,..###..,...#...,.#####.,..###..,.#####.,..#.#..",
-    "check": ".......,......#,.....##,#...##.,##.##..,.###...,..#....",
-    "missing": ".......,##...##,.##.##.,..###..,..###..,.##.##.,##...##",
-    "sort": "#######,.......,#####..,.......,###....,.......,#......",
-    "back": "...#...,..##...,.######,#######,.######,..##...,...#...",
-    "mind": ".#####.,#######,#######,.#####.,..#....,.......,.#.....",
-    "sun": "...#...,.#...#.,..###..,#.###.#,..###..,.#...#.,...#...",
-    "moon": "..###..,.##....,##.....,##.....,##.....,.##....,..###..",
-    "better": "...#...,..###..,.#####.,#######,.......,.......,.......",
-    "worse": ".......,.......,.......,#######,.#####.,..###..,...#...",
-    "close": "#.....#,##...##,.##.##.,..###..,.##.##.,##...##,#.....#",
-}
-
-
-def stat(name):
-    im = Image.new("RGBA", (7, 7))
-    for y, row in enumerate(STATS[name].split(",")):
-        for x, c in enumerate(row):
-            if c == "#":
-                im.putpixel((x, y), (255, 255, 255, 255))
-    return im
-
-
-def ornament():
-    """One figure of the alkhan khee, the hammer pattern: a single line that never ends. White, tinted by `Ornament`."""
-    rows = "######..,#....#..,#.##.#..,#.#..#..,#.######".split(",")
-    a = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
-    a[..., :3] = 255
-    a[..., 3] = [[255 if c == "#" else 0 for c in row] for row in rows]
-    return Image.fromarray(a, "RGBA")
-
-
-def panel(size=24, corner=5):
-    """What everything stands on: a hairline, brighter at the corners, and a dark edge that lifts it off the snow."""
-    im = Image.new("RGBA", (size, size), (*INK, 246))
-    d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, size - 1, size - 1), outline=(*INK, 200))
-    d.rectangle((1, 1, size - 2, size - 2), outline=(*pal._rgb("#363842"), 255))
-    for x, dx in ((1, 1), (size - 2, -1)):
-        for y, dy in ((1, 1), (size - 2, -1)):
-            d.line((x, y, x + dx * (corner - 1), y), fill=(*pal._rgb("#8d8f92"), 255))
-            d.line((x, y, x, y + dy * (corner - 1)), fill=(*pal._rgb("#8d8f92"), 255))
-    return im
 
 
 def blob_shadow():
@@ -304,20 +124,8 @@ def frost(w=320, h=180):
     return Image.fromarray(a, "RGBA")
 
 
-def build_all(ui: Path, fx: Path):
-    for p in (ui, fx):
-        p.mkdir(parents=True, exist_ok=True)
-    disc(112, 2, 70, 120).save(ui / "stick_base.png")
-    disc(46, 2, 150, 235).save(ui / "stick_knob.png")
-    for name, d in (("button", 48), ("button_large", 62)):
-        disc(d, 2, 120, 150).save(ui / f"{name}.png")
-        disc(d, 3, 170, 255, True).save(ui / f"{name}_pressed.png")
-    for name, fn in (("run", _run), ("attack", _attack), ("shove", _shove), ("punch", _punch), ("crouch", _crouch), ("dodge", _dodge), ("interact", _hand), ("bag", _bag), ("pause", _pause), ("stick", _stick), ("zoom", _zoom)):
-        icon(fn).save(ui / f"icon_{name}.png")
-    for name in STATS:
-        stat(name).save(ui / f"stat_{name}.png")
-    ornament().save(ui / "ornament.png")
-    panel().save(ui / "panel.png")
+def build_all(fx: Path):
+    fx.mkdir(parents=True, exist_ok=True)
     blob_shadow().save(fx / "blob_shadow.png")
     flames(18, 26).save(fx / "flame_large.png")
     flames(14, 12, seed=8).save(fx / "flame_small.png")
@@ -329,10 +137,10 @@ def build_all(ui: Path, fx: Path):
     light_pool().save(fx / "light_pool.png")
     for i, name in enumerate(("e", "se", "s", "sw", "w", "nw", "n", "ne")):
         light_beam(i).save(fx / f"light_beam_{name}.png")
-    print("ui")
+    print("fx")
 
 
 if __name__ == "__main__":
     import sys
     r = Path(sys.argv[1])
-    build_all(r / "ui", r / "fx")
+    build_all(r / "fx")

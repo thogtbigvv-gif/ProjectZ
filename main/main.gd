@@ -100,6 +100,7 @@ func _ready() -> void:
 	speech.covers = hud.covers.slice(1)
 	speech.covers.append(func() -> Rect2: return get_viewport().get_visible_rect() if inventory_screen.visible or note_panel.visible else Rect2())
 	notices.subtitles = speech.get_area
+	notices.hint = speech.hint
 	weather.changed.connect(func(type: WeatherType) -> void:
 		if not type.notice_key.is_empty():
 			notices.show_toast(tr(type.notice_key)))

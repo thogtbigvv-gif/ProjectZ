@@ -67,7 +67,7 @@ func test_character_sheets_cover_all_directions() -> void:
 
 
 func test_translations_are_complete() -> void:
-	var font := load("res://assets/fonts/Tiny5.ttf") as FontFile
+	var font := load("res://assets/fonts/RobotoCondensed-Medium.ttf") as FontFile
 	for table: String in ["ui", "items"]:
 		var file := FileAccess.open("res://locale/%s.csv" % table, FileAccess.READ)
 		if file == null:

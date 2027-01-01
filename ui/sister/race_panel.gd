@@ -44,6 +44,7 @@ func _ready() -> void:
 		place.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var bone := TextureRect.new()
+		bone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		bone.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		bone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var label := Label.new()

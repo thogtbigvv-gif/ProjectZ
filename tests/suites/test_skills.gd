@@ -45,10 +45,14 @@ func test_every_skill_is_sound() -> void:
 	for language: String in ["en", "mn"]:
 		TranslationServer.set_locale(language)
 		for skill in Skill.get_all():
-			for key: String in [skill.name_key, skill.text_key]:
+			for key: String in [skill.name_key, skill.about_key]:
 				check(tr(key) != key, "%s in %s" % [key, language])
-			for line in SkillsComponent.describe(skill, 2):
-				check(not line.contains("EFFECT_"), "%s in %s" % [line, language])
+			for effect in skill.effects:
+				var key := "EFFECT_" + effect.to_upper()
+				check(tr(key) != key and SkillsComponent.write(effect, skill.effects[effect] * 2).length() >= 2, "%s in %s" % [key, language])
+			for deed in skill.deeds:
+				var key := "DEED_TAUGHT" if deed.begins_with("taught_") else "DEED_" + deed.to_upper()
+				check(tr(key) != key and HeroReport.ICONS.has(deed) != deed.begins_with("taught_"), "%s has a name and a picture in %s" % [key, language])
 	TranslationServer.set_locale("en")
 	for i in range(1, Skill.POINTS.size()):
 		check(Skill.POINTS[i] > Skill.POINTS[i - 1], "level %d takes more than the one before" % (i + 1))
@@ -246,6 +250,108 @@ func test_an_old_game_starts_to_count() -> void:
 	check(player.skills.get_level(&"search") == 0 and player.deeds.get_total(&"search") == 0.0, "from nothing")
 	player.load_state({deeds = {day = "x", totals = {nonsense = 5, search = 21.0}, today = []}})
 	check(player.skills.get_level(&"search") == 1, "and what it does not know it passes over")
+
+
+# --- one skill from close up -----------------------------------------------------------------------------
+
+## Every number on the page is worked out a second time here, from the deeds alone.
+func test_the_page_of_a_skill_tells_the_truth() -> void:
+	var main := await start_story()
+	var panel := main.hero_panel
+	var player := main.player
+	for language: String in ["en", "mn"]:
+		TranslationServer.set_locale(language)
+		for with_touch: bool in [false, true]:
+			main.set_touch_mode(with_touch)
+			for points: float in [0.0, 7.0, 19.95, 20.0, 47.5, 139.0, 300.0, 500.0, 900.0]:
+				player.load_state({deeds = {}})
+				for skill in Skill.get_all():
+					player.deeds.add(StringName("taught_" + skill.id), points)
+				panel.open()
+				panel.turn_to(HeroPanel.SKILLS)
+				for skill in Skill.get_all():
+					panel.choose(skill.id)
+					await get_tree().process_frame
+					await get_tree().process_frame
+					var view := _get_view(panel)
+					var texts := _get_texts(view)
+					var what := "%s with %s points (%s, touch %s): %s" % [skill.id, points, language, with_touch, texts]
+					var level := Skill.POINTS.filter(func(from: float) -> bool: return points >= from).size()
+					check(tr(skill.name_key) in texts and tr(skill.about_key) in texts and tr("SKILL_LEVEL") % [level, 5] in texts, "name, text and level: " + what)
+					var bar := view._bar
+					if level < 5:
+						var before := Skill.POINTS[level - 1] if level > 0 else 0.0
+						check("%d / %d XP" % [floori(points - before), roundi(Skill.POINTS[level] - before)] in texts, "points: " + what)
+						check(tr("SKILL_TO_LEVEL") % (level + 1) in texts, "what they are for: " + what)
+						check_near(bar._ratio, (points - before) / (Skill.POINTS[level] - before), 0.001, "the bar says the same: " + what)
+					else:
+						check(tr("SKILL_TOP") in texts and bar._ratio == 1.0, "nothing above it: " + what)
+					for deed in skill.deeds:
+						check(tr("DEED_TAUGHT" if deed.begins_with("taught_") else "DEED_" + deed.to_upper()) in texts, "%s: what teaches it: %s" % [deed, what])
+					for effect in skill.effects:
+						var row := view._rows.filter(func(one: SkillView.Row) -> bool: return one.visible and one.title.text == tr("EFFECT_" + effect.to_upper()))[0] as SkillView.Row
+						var worth := player.skills.get_bonus(effect) if Skill.get_all().filter(func(one: Skill) -> bool: return one.effects.has(effect)).size() == 1 else player.skills.get_value(skill, effect)
+						check(row.now.text == ("–" if worth == 0.0 else SkillsComponent.write(effect, worth)), "%s is worth %s: %s" % [effect, worth, row.now.text])
+						check((row.next.text == "") == (level == 5), "%s: what comes next: %s" % [effect, row.next.text])
+					var side := (panel.get_node(^"%Side") as Control).get_global_rect().grow(1.0)
+					check(side.encloses(view.get_global_rect()) and main.get_viewport().get_visible_rect().encloses(panel.get_area()), "nothing leaves the panel: %s in %s, %s" % [view.get_global_rect(), side, what])
+				panel.close()
+	TranslationServer.set_locale("en")
+	main.set_touch_mode(false)
+
+
+## What he has done today stands out, and it adds up.
+func test_one_sees_what_is_getting_better() -> void:
+	var main := await start_story()
+	var player := main.player
+	var panel := main.hero_panel
+	player.load_state({deeds = {}})
+	player.deeds.add(&"kill", 2.0)
+	player.deeds.add(&"hit", 10.0)
+	player.deeds.add(&"walk", 2500.0)
+	panel.open()
+	panel.turn_to(HeroPanel.SKILLS)
+	var fight := Skill.find(&"fight")
+	var gained := 2.0 * fight.deeds[&"kill"] + 10.0 * fight.deeds[&"hit"]
+	check_near(player.skills.get_points_today(fight), gained, 0.001, "blows and falls")
+	check(panel._chosen == "fight", "the page opens where he learns the most")
+	check(panel._find("fight").gain == SkillView.write_points(gained), "the list says so: %s" % panel._find("fight").gain)
+	check(panel._find("craft").gain == "" and panel._find("care").gain == "", "and nothing where nothing happened")
+	var texts := _get_texts(_get_view(panel))
+	check(tr("SKILL_TODAY") % SkillView.write_points(gained) in texts, "so does the page: %s" % [texts])
+	check(tr("SKILL_TODAY_SHORT") % SkillView.write_points(2.0 * fight.deeds[&"kill"]) in texts, "and every deed for itself")
+
+
+func test_a_new_level_lights_up_once() -> void:
+	var main := await start_story()
+	var panel := main.hero_panel
+	main.player.load_state({deeds = {}})
+	panel.open()
+	panel.turn_to(HeroPanel.SKILLS)
+	panel.choose("craft")
+	var pips := _get_view(panel)._pips
+	check(not pips.is_celebrating(), "nothing new")
+	panel.close()
+	_teach(main.player, &"craft", 2)
+	panel.open()
+	panel.turn_to(HeroPanel.SKILLS)
+	if panel._chosen != "craft":
+		check(panel._find("craft").gain == tr("SKILL_NEW_LEVEL"), "the list tells of it: %s" % panel._find("craft").gain)
+		panel.choose("craft")
+	check(pips.is_celebrating(), "two levels at once light up")
+	await seconds(LevelPips.UNLOCK_SECONDS + 0.2)
+	check(not pips.is_celebrating(), "for a moment")
+	panel.choose("care")
+	panel.choose("craft")
+	check(not pips.is_celebrating() and panel._find("craft").gain != tr("SKILL_NEW_LEVEL"), "once is enough")
+
+
+func _get_view(panel: HeroPanel) -> SkillView:
+	return panel.find_children("*", "SkillView", true, false)[0] as SkillView
+
+
+func _get_texts(root: Node) -> Array:
+	return root.find_children("*", "Label", true, false).filter(func(label: Label) -> bool: return label.is_visible_in_tree()).map(func(label: Label) -> String: return label.text)
 
 
 # --- his own page and his own words -----------------------------------------------------------------------

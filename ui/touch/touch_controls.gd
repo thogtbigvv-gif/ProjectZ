@@ -6,8 +6,8 @@ const PINCH_STEP := 1.22
 ## So long the buttons say what they do when the game has begun, like the strip of keys on a PC.
 const CAPTION_SECONDS := 14.0
 const CAPTION_FADE := 1.0
-const ICON_ATTACK := preload("res://assets/prototype/ui/icon_attack.png")
-const ICON_PUNCH := preload("res://assets/prototype/ui/icon_punch.png")
+const ICON_ATTACK := preload("res://assets/ui/icons/attack.svg")
+const ICON_PUNCH := preload("res://assets/ui/icons/punch.svg")
 
 var _fingers: Dictionary[int, Vector2] = {}
 var _pinch_reference := 0.0

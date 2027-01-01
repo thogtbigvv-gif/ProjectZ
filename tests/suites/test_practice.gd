@@ -395,10 +395,11 @@ func test_his_page_says_what_he_can_do() -> void:
 	main.hero_panel.open()
 	main.hero_panel.turn_to(HeroPanel.SKILLS)
 	main.hero_panel.choose("fight")
-	var texts := main.hero_panel._find("fight").lines.map(func(line: Condition.Line) -> String: return line.text)
+	var view := main.hero_panel.find_children("*", "SkillView", true, false)[0] as SkillView
+	var texts := view.find_children("*", "Label", true, false).filter(func(label: Label) -> bool: return label.is_visible_in_tree()).map(func(label: Label) -> String: return label.text)
 	for key: String in ["SKILL_FIGHT_1", "SKILL_FIGHT_2", "SKILL_FIGHT_3", "FORM_TIRED"]:
 		check(texts.any(func(text: String) -> bool: return text.contains(tr(key))), "%s: %s" % [key, texts])
-	check(not texts.any(func(text: String) -> bool: return text.contains(tr("SKILL_FIGHT_4"))), "one step at a time")
+	check(texts.find(tr("SKILL_FROM") % 4) > texts.find(tr("SKILL_FIGHT_4")) and tr("SKILL_FROM") % 2 not in texts, "what he cannot do yet says from when on: %s" % [texts])
 
 
 ## The longest page there is, in the longer language, on both screens: nothing may leave the screen.

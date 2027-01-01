@@ -3,7 +3,6 @@ extends GridContainer
 ## What does what: the keys, read from the input map, so that it is right whatever that says, or
 ## the buttons on the glass, with the pictures that are on them.
 
-const ICON := "res://assets/prototype/ui/icon_%s.png"
 const APART_PC := 4
 const APART_TOUCH := 10
 
@@ -49,8 +48,7 @@ func _make_cap(actions: Array) -> Control:
 
 func _make_picture(icon: String) -> Control:
 	var picture := TextureRect.new()
-	picture.texture = load(ICON % icon) as Texture2D
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	UiStyle.show_picture(picture, Mark.get_texture(icon))
 	picture.custom_minimum_size = Vector2(32, 26)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return picture

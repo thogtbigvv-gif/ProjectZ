@@ -392,6 +392,7 @@ func test_a_fight_is_heard() -> void:
 	for _blow in 3:
 		if is_instance_valid(zombie) and listener.state_id == &"listen":
 			zombie.global_position = Iso.to_screen(Vector2(0.8, 0))
+			zombie.health.current = zombie.health.maximum          # whoever falls early makes no more noise
 			player.melee.strike(Vector2.RIGHT)
 			await seconds(0.4)
 	check(listener.state_id in [&"search", &"chase"], "and it goes on: %s" % listener.state_id)

@@ -18,6 +18,7 @@ var _dragged: ItemStack
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST        # things are drawn in pixels like the world
 	custom_minimum_size = ItemPainter.cells_to_px(cells)
 	mouse_exited.connect(_set_hover.bind(false))
 
@@ -69,12 +70,13 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), UiStyle.WELL)
+	var place := Rect2(Vector2.ZERO, size).grow(-1.0)
+	ItemPainter.draw_plate(self, place, UiStyle.WELL)
 	if is_selected:
-		draw_rect(Rect2(Vector2.ZERO, size), ItemGridView.CHOSEN)
-	draw_rect(Rect2(Vector2(0.5, 0.5), size - Vector2.ONE), UiStyle.TEXT if is_selected else UiStyle.LINE, false, 1.0)
+		ItemPainter.draw_plate(self, place, ItemGridView.CHOSEN)
+	ItemPainter.draw_frame(self, place, UiStyle.TEXT if is_selected else UiStyle.LINE)
 	if _hover:
-		draw_rect(Rect2(Vector2.ZERO, size), ItemGridView.GOOD)
+		ItemPainter.draw_plate(self, place, ItemGridView.GOOD)
 	var stack := get_worn()
 	if stack != null:
 		var was := stack.rotated

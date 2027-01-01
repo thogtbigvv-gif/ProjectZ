@@ -28,6 +28,9 @@ const ACTION_PC := Vector2(72, 22)
 const ACTION_TOUCH := Vector2(76, 34)
 ## Between the gauges. A phone needs every pixel beside a wide chest.
 const GAUGES_APART_PC := 6
+const EDGE_TOUCH := 8.0
+## So far below the middle, for the message above it.
+const LOWER_PC := 8.0
 const GAUGES_APART_TOUCH := 2
 ## More than this holds the ground: there is no point in counting.
 const NO_LIMIT_KG := 1000.0
@@ -119,6 +122,13 @@ func set_touch(enabled: bool) -> void:
 		button.custom_minimum_size.x = CLOSE_TOUCH if enabled else HEADER_PC
 	_gauges.add_theme_constant_override(&"separation", GAUGES_APART_TOUCH if enabled else GAUGES_APART_PC)
 	_details.set_touch(enabled)
+	for panel: Control in $Safe/Panels.get_children():           # the bag beside a big chest needs every pixel
+		panel.remove_theme_stylebox_override(&"panel")
+		if enabled:
+			var box := panel.get_theme_stylebox(&"panel").duplicate() as StyleBox
+			box.content_margin_left = EDGE_TOUCH
+			box.content_margin_right = EDGE_TOUCH
+			panel.add_theme_stylebox_override(&"panel", box)
 	for button: Button in [%TakeAll, %StackSame]:
 		button.custom_minimum_size = ACTION_TOUCH if enabled else ACTION_PC
 	# Every button has a place of its own and keeps it, or one would drop what one wants to put in.
@@ -129,6 +139,8 @@ func set_touch(enabled: bool) -> void:
 	panels.anchor_top = 1.0 if enabled else 0.5
 	panels.anchor_bottom = panels.anchor_top
 	panels.grow_vertical = Control.GROW_DIRECTION_BEGIN if enabled else Control.GROW_DIRECTION_BOTH
+	panels.offset_top = 0.0 if enabled else LOWER_PC
+	panels.offset_bottom = panels.offset_top
 	_fit()
 
 

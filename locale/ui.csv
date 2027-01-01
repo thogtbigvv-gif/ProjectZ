@@ -350,17 +350,11 @@ AT_WEST,in the west,баруун талд
 AT_NORTH,"in the north, by the forest","хойд талд, ойн дэргэд"
 AT_SOUTH,"in the south, among the gers","урд талд, гэрүүдийн дунд"
 SKILL_ENDURANCE,Endurance,Тэвчээр
-SKILL_ENDURANCE_TEXT,"Running, long ways on foot, felling and chopping, hours in a storm","Гүйх, хол алхах, мод унагаах, хагалах, шуурганд явах"
 SKILL_FIGHT,Fighting,Тулаан
-SKILL_FIGHT_TEXT,"Blows that land, and those who fall. Dodging in time","Оносон цохилт, унасан зомби, цагт нь бултах"
 SKILL_QUIET,Stealth,Чимээгүй алхаа
-SKILL_QUIET_TEXT,"Sneaking, opening doors while crouched, striking somebody who suspects nothing","Бөхийж сэмхэн алхах, хаалга сэм онгойлгох, мэдээгүй байгаа зомбиг цохих"
 SKILL_SEARCH,Scavenging,Эрэл
-SKILL_SEARCH_TEXT,"Searching cupboards, crates from the air, taking cars apart","Шүүгээ нэгжих, унасан хайрцаг олох, машин задлах"
 SKILL_CRAFT,Craft,Урлал
-SKILL_CRAFT_TEXT,"Building, repairing, making and mending things","Барих, засах, эд зүйл хийх, нөхөх"
 SKILL_CARE,Care,Халамж
-SKILL_CARE_TEXT,"Cooking, feeding Nomin, time spent with her, dressing wounds","Хоол хийх, Номинг хооллох, хамт байх, шарх боох"
 EFFECT_STAMINA,Strength,Тамир
 EFFECT_CAPACITY,Can carry,Даах жин
 EFFECT_CHOP,Chopping,Мод цавчих
@@ -439,8 +433,6 @@ PAGE_SKILLS,Skills,Чадвар
 PAGE_DEEDS,Deeds,Хийсэн нь
 ACTION_SELF,Temuulen,Тэмүүлэн
 CONTROL_SELF,skills and plans,"чадвар, төлөвлөгөө"
-HERO_ABOUT,Sixteen years old. Day %d alone with Nomin. Skill levels: %d,16 настай. Номинтой хоёулхнаа %d дахь өдөр. Чадварын түвшин: %d
-SKILLS_SUMMARY,He gets better at whatever he does often. Books help as well.,"Юуг олон хийнэ, түүндээ сайжирна. Ном ч бас тусалдаг."
 DEEDS_SUMMARY,Everything he has done since they are alone.,Хоёулхнаа үлдсэнээс хойш хийсэн бүхэн нь.
 DEEDS_NONE,Nothing yet,Одоохондоо юу ч алга
 PLANS_URGENT,Cannot wait,Хойшлуулшгүй
@@ -449,9 +441,6 @@ PLANS_NONE_TEXT,From the second day on he sets himself three things every mornin
 PLAN_OPEN,Whatever he gets done today teaches him something and lifts their spirits. What is left undone does no harm: tomorrow is another day.,"Өнөөдөр амжуулсан бүхэн түүнд сургамж болж, сэтгэлийг нь сэргээнэ. Амжаагүй нь зүгээр: маргааш бас өдөр."
 PLAN_DONE,Done. That is a good feeling.,Амжуулчихлаа. Сайхан байна.
 PLAN_URGENT,This will not wait until tomorrow.,Үүнийг маргааш болтол хойшлуулж болохгүй.
-SKILL_NOW,Level %d,%d-р түвшин
-SKILL_NEXT,"Next, level %d",Дараагийн %d-р түвшин
-SKILL_BEST,He cannot get any better at this.,Үүнээс илүү сайжрах газаргүй.
 DEED_KM,%.1f km,%.1f км
 DEED_TOTAL,In all: %s,Нийт: %s
 DEED_TODAY,Today: %s,Өнөөдөр: %s
@@ -485,7 +474,6 @@ SKILL_FIGHT_1,"two blows in a row (not with the axe), eyes on the closest","хо
 SKILL_FIGHT_2,hands up in good time,гараа эртхэн өргөнө
 SKILL_FIGHT_3,"three blows in a row, with bare hands a left hook","гурван цохилт залгана, нүцгэн гараар зүүн дэгээ"
 SKILL_FIGHT_4,calm among several of them,олуулаа байсан ч сандрахгүй
-SKILL_CAN,Can do: %s,Чаддаг болсон: %s
 SKILL_FORM,Not at his best now: %s,Одоо бүрэн чадлаараа биш: %s
 FORM_BREATH,out of breath,амьсгаадсан
 FORM_COLD,cold,даарсан
@@ -494,3 +482,32 @@ FORM_HURT,hurt,шархадсан
 FORM_CROWD,too many of them,хэт олуулаа
 DEED_FACED,Encounters survived,Давж гарсан тулгаралт
 DEED_EVADE,Made them miss,Хоосон цохиулсан
+HERO_AGE,16 years old,16 настай
+HERO_DAY,Day %d with Nomin,Номинтой %d дахь өдөр
+HERO_LEVELS,Skill levels: %d,Чадварын түвшин: %d
+SKILL_LEVEL,Level %d / %d,Түвшин %d / %d
+SKILL_POINTS,%d / %d XP,%d / %d XP
+SKILL_POINTS_ALL,%d XP in all,Нийт %d XP
+SKILL_TO_LEVEL,to level %d,%d-р түвшин хүртэл
+SKILL_TOP,highest level,хамгийн дээд түвшин
+SKILL_TODAY,%s today,Өнөөдөр %s
+SKILL_TODAY_SHORT,%s today,өнөөдөр %s
+SKILL_NEW_LEVEL,New!,Шинэ!
+SKILL_GROWS_BY,What makes him better (XP),Юу хийж хөгжих вэ (XP)
+SKILL_BRINGS,What it brings,Юу өгөх вэ
+SKILL_FROM,level %d,%d-р түвшин
+RATE_KM,%s / km,%s / км
+RATE_100_M,%s / 100 m,%s / 100 м
+RATE_HOUR,%s / h,%s / цаг
+DEED_RUN,Run,Гүйсэн зам
+DEED_SNEAK,Sneaked,Сэмхэн явсан зам
+DEED_HIT,Blows that landed,Оносон цохилт
+DEED_OPEN_DOOR,Doors opened quietly,Сэмхэн нээсэн хаалга
+DEED_STORM_HOURS,Out in a storm,Шуурганд гадаа явсан
+DEED_TAUGHT,Books and advice about it,"Энэ тухай ном, зөвлөгөө"
+SKILL_ENDURANCE_ABOUT,"How long his strength lasts, how much he can carry and how well he bears the cold.","Тамир хэр удаан хүрэх, хэр их ачаа даах, хүйтнийг хэр тэсвэрлэх нь."
+SKILL_FIGHT_ABOUT,"How hard he strikes, how soon he is ready again, and how well he keeps his feet.","Хэр хүчтэй цохих, хэр хурдан дахин бэлэн болох, хөл дээрээ хэр тогтвортой байх нь."
+SKILL_QUIET_ABOUT,"How far he is heard, and how fast he gets on while crouched.","Чимээ нь хэр хол сонсогдох, бөхийж хэр хурдан явах нь."
+SKILL_SEARCH_ABOUT,"How fast he goes through a place, and how often he finds something more.","Хэр хурдан нэгжих, хэр олон удаа нэмж юм олох нь."
+SKILL_CRAFT_ABOUT,"How fast he works, and how good the things are that he makes.","Хэр хурдан ажиллах, хийсэн зүйл нь хэр чанартай байх нь."
+SKILL_CARE_ABOUT,"How well wounds heal, how far a pot goes, and how glad Nomin is.","Шарх хэр сайн эдгэх, хоол хэр их гарах, Номин хэр их баярлах нь."

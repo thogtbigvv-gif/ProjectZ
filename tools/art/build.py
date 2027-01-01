@@ -43,7 +43,7 @@ if __name__ == "__main__":
         works.build_all(OUT / "ui/works")
         together.build_all(OUT / "ui/together")
         portraits.build(OUT / "ui")
-        ui.build_all(OUT / "ui", OUT / "fx")
+        ui.build_all(OUT / "fx")
     if parts & {"props", "tiles", "sheet"}:
         sheet.build(OUT)
     if "logo" in parts:

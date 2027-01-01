@@ -18,6 +18,7 @@ static func begin(from: Control, dragged: ItemStack, source: InventoryGrid, grab
 	drag.rotated = dragged.rotated
 	drag.grab = grab_point
 	drag.preview = Control.new()
+	drag.preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	drag.preview.draw.connect(drag._draw_preview)
 	from.set_drag_preview(drag.preview)
 	return drag

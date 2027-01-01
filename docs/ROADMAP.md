@@ -267,6 +267,15 @@ Only about him. On day 1 he is exactly who he was before.
 - **He learns from getting out of it,** not only from killing: making them miss, and every encounter survived.
 - **His page** says what he can do, what comes next, and why it does not work just now. He says some of it himself.
 
+## 0.8.0, a new interface: done
+
+The world stays pixel art; text, plates, bars and icons are smooth and sharp on every screen. No new rules. See [UI_0_8_0.md](UI_0_8_0.md).
+
+- **HUD:** health first, breath below it, and hunger, thirst, warmth and tiredness as four small rings that warn with colour and glow.
+- **Skills:** level, points of the way to the next one, what makes him better and how much, what it brings now and next, and what today has brought.
+- **One language** for the bag, the stove, the bench, talks, notes, notices, menu and settings, and for the buttons of the phone.
+- **Temuulen's portrait** is untouched, and a test keeps it so.
+
 ## Known gaps
 
 - The logo comes from a small picture with a ground of its own. A larger one would make the icons sharper.

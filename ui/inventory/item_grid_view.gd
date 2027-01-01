@@ -36,6 +36,7 @@ var _frame_left := 0.0
 
 
 func _init() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST        # things are drawn in pixels like the world
 	mouse_exited.connect(func() -> void:
 		_clear_drop()
 		_hover(null))
@@ -146,10 +147,11 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), UiStyle.WELL)
 	if grid == null:
 		return
-	for x in grid.columns + 1:
-		draw_rect(Rect2(minf(x * ItemPainter.CELL, size.x - 1), 0, 1, size.y), UiStyle.LINE)
-	for y in grid.rows + 1:
-		draw_rect(Rect2(0, minf(y * ItemPainter.CELL, size.y - 1), size.x, 1), UiStyle.LINE)
+	for x in range(1, grid.columns):
+		draw_rect(Rect2(x * ItemPainter.CELL, 0, 0.5, size.y), UiStyle.LINE)
+	for y in range(1, grid.rows):
+		draw_rect(Rect2(0, y * ItemPainter.CELL, size.x, 0.5), UiStyle.LINE)
+	ItemPainter.draw_frame(self, Rect2(Vector2.ZERO, size), UiStyle.LINE)
 	var chosen := Rect2()
 	for i in grid.stacks.size():
 		var stack := grid.stacks[i]
@@ -159,20 +161,20 @@ func _draw() -> void:
 		var rect := Rect2(ItemPainter.cells_to_px(stack.cell), ItemPainter.cells_to_px(stack.get_size()))
 		if stack == _dragged:
 			shown *= TAKEN
-		var inside := Rect2(rect.position + Vector2.ONE, rect.size - Vector2.ONE)
-		draw_rect(inside, Color(UiStyle.get_category_color(stack.item.category), TINT * shown))
+		var inside := rect.grow(-1.0)
+		ItemPainter.draw_plate(self, inside, Color(UiStyle.get_category_color(stack.item.category), TINT * shown))
 		if stack == selected:
-			draw_rect(inside, CHOSEN)
+			ItemPainter.draw_plate(self, inside, CHOSEN)
 		elif stack == _hovered:
-			draw_rect(inside, HOVER)
+			ItemPainter.draw_plate(self, inside, HOVER)
 		ItemPainter.draw_stack(self, stack, rect.position, Color(1, 1, 1, shown))
 		if stack == selected:
 			chosen = rect
 	if chosen.has_area():                    # last, or the neighbours would lie over it
-		draw_rect(chosen.grow(0.5 + roundf(FRAME_FROM * maxf(_frame_left, 0.0) / FRAME_SECONDS)), UiStyle.TEXT, false, 1.0)
+		ItemPainter.draw_frame(self, chosen.grow(FRAME_FROM * maxf(_frame_left, 0.0) / FRAME_SECONDS - 0.5), UiStyle.TEXT)
 	if _drop_rect.has_area():
 		var shown := Rect2i(Vector2i.ZERO, Vector2i(grid.columns, grid.rows)).intersection(_drop_rect)
-		draw_rect(Rect2(shown.position * ItemPainter.CELL, shown.size * ItemPainter.CELL), GOOD if _drop_ok else BAD)
+		ItemPainter.draw_plate(self, Rect2(shown.position * ItemPainter.CELL, shown.size * ItemPainter.CELL).grow(-1.0), GOOD if _drop_ok else BAD)
 
 
 func _hover(stack: ItemStack) -> void:

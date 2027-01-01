@@ -15,12 +15,16 @@ const LOOK_SECONDS := 0.3
 const TOAST_WIDTH := 300.0
 const TOAST_WIDTH_TOUCH := 380.0
 const RAISED_WIDTH := 0.9
+## A full bag leaves so little room that the message above it stands closer to the edge.
+const RAISED := 5.0
 
 var show_progress := true
 ## What may need the place where messages usually stand.
 var panels: Array[WorldPanel] = []
 ## Where the subtitles are, see Speech.get_area(). Messages stand above them.
 var subtitles: Callable
+## What the keys do, at the lower edge. Messages stand above that as well.
+var hint: Control
 
 var _player: Player
 var _satiety_level := 2
@@ -131,7 +135,7 @@ func _find_place() -> void:
 		_keep(1)
 	_stack.anchor_top = 0.0 if is_at_top else 1.0
 	_stack.anchor_bottom = _stack.anchor_top
-	_stack.offset_top = 0.0 if is_at_top else _get_from_below()
+	_stack.offset_top = (-RAISED if _is_raised else 0.0) if is_at_top else _get_from_below()
 	_stack.offset_bottom = _stack.offset_top
 	_stack.grow_vertical = Control.GROW_DIRECTION_END if is_at_top else Control.GROW_DIRECTION_BEGIN
 
@@ -141,8 +145,15 @@ func _get_subtitles() -> Rect2:
 
 
 func _get_from_below() -> float:
-	var said := _get_subtitles()
-	return minf(FROM_BELOW, said.position.y - GAP - _safe.get_global_rect().end.y) if said.has_area() else FROM_BELOW
+	var from_below := FROM_BELOW
+	for below: Rect2 in [_get_subtitles(), _get_hint()]:
+		if below.has_area():
+			from_below = minf(from_below, below.position.y - GAP - _safe.get_global_rect().end.y)
+	return from_below
+
+
+func _get_hint() -> Rect2:
+	return hint.get_global_rect() if hint != null and hint.is_visible_in_tree() and hint.modulate.a > 0.0 else Rect2()
 
 
 func _make_toast(text: String, level: Condition.Level) -> Control:
@@ -228,7 +239,7 @@ func _process(delta: float) -> void:
 	_find_place()
 	if _is_raised and is_instance_valid(_player):
 		_look_for_danger(delta)
-	_progress.visible = show_progress and is_instance_valid(_player) and _player.get_work_progress() >= 0.0
+	_progress.visible = show_progress and not get_tree().paused and is_instance_valid(_player) and _player.get_work_progress() >= 0.0
 	if _progress.visible:
 		_progress_bar.reset(_player.get_work_progress())
 

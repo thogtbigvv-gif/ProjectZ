@@ -98,4 +98,4 @@ func _place(target: Interactable) -> void:
 
 
 func _draw() -> void:
-	UiStyle.draw_arrow(self, Vector2(roundf(size.x * 0.5) - 2.0, size.y), 1.0, UiStyle.STRIP, true)
+	UiStyle.draw_arrow(self, Vector2(size.x * 0.5, size.y + 1.5), 7.0, UiStyle.STRIP, true)

@@ -11,23 +11,41 @@ var day_plan: DayPlan
 
 var _face: HeroFace
 var _about: Label
-var _top: HBoxContainer
+## Who he is: his face, and beside it a few words.
+var _card: PanelContainer
+var _skill_view: SkillView
+## Skills he has got better at since one has looked at them, and the level they had before.
+var _news: Dictionary[StringName, int] = {}
 
 
 func _ready() -> void:
 	super()
-	_top = HBoxContainer.new()
-	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_top.add_theme_constant_override(&"separation", 8)
+	_card = PanelContainer.new()
+	_card.theme_type_variation = &"Well"
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", 8)
 	_face = HeroFace.new()
 	_about = Label.new()
 	_about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_about.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_top.add_child(_face)
-	_top.add_child(_about)
-	_side.add_child(_top)
-	_side.move_child(_top, 0)
+	_about.theme_type_variation = &"Dim"
+	row.add_child(_face)
+	row.add_child(_about)
+	_card.add_child(row)
+	_left.add_child(_card)
+	_left.move_child(_card, 0)
+	_skill_view = SkillView.new()
+	_skill_view.hide()
+	_side.add_child(_skill_view)
+
+
+func bind(player: Player) -> void:
+	super(player)
+	_news.clear()
+	player.skills.learned.connect(func(skill: Skill, level: int) -> void:
+		_news[skill.id] = mini(_news.get(skill.id, level - 1), level - 1))
 
 
 ## A second time closes it.
@@ -37,6 +55,8 @@ func open() -> void:
 
 func set_touch(enabled: bool) -> void:
 	_face.set_size_factor(2 if enabled else 1)
+	_card.reparent(_side if enabled else _left)           # under a finger the list needs the room
+	_card.get_parent().move_child(_card, 0)
 	super(enabled)
 
 
@@ -57,7 +77,6 @@ func _get_pages() -> Dictionary[StringName, String]:
 
 func _get_summary() -> Array[Condition.Line]:
 	match _tab:
-		SKILLS: return [Condition.Line.new(tr("SKILLS_SUMMARY"))]
 		DEEDS: return [Condition.Line.new(tr("DEEDS_SUMMARY"))]
 	return Condition.get_summary(_player) if _touch else Condition.get_report(_player)
 
@@ -68,8 +87,7 @@ func _refresh() -> void:
 		return
 	_face.expression = HeroReport.get_expression(_player)
 	var clock := GameClock.find(self)
-	_about.text = tr("HERO_ABOUT") % [clock.day if clock != null else 1, _count_levels()]
-	_top.visible = _chosen.is_empty() or not _touch        # on a phone the text needs the room
+	_about.text = "\n".join(PackedStringArray([tr("HERO_AGE"), tr("HERO_DAY") % (clock.day if clock != null else 1), tr("HERO_LEVELS") % _count_levels()]))
 
 
 func _count_levels() -> int:
@@ -112,36 +130,20 @@ func _get_skills() -> Array[Entry]:
 		entry.icon = skill.icon
 		entry.aside = "%d/%d" % [level, Skill.POINTS.size()]
 		entry.progress = _player.skills.get_progress(skill)
-		entry.lines = [Condition.Line.new(tr(skill.text_key))]
-		entry.lines.append_array(_get_abilities(skill, level))
-		if level > 0:
-			entry.lines.append(Condition.Line.new("%s: %s" % [tr("SKILL_NOW") % level, ", ".join(SkillsComponent.describe(skill, level))], Condition.Level.FINE, &"check"))
-		if level < Skill.POINTS.size():
-			var brings := tr(skill.milestones[level + 1]) if skill.milestones.has(level + 1) else ", ".join(SkillsComponent.describe(skill, level + 1))
-			entry.lines.append(Condition.Line.new("%s: %s" % [tr("SKILL_NEXT") % (level + 1), brings], Condition.Level.FINE, &"better",
-					"%d%%" % floori(entry.progress * 100.0)))
-		else:
-			entry.lines.append(Condition.Line.new(tr("SKILL_BEST"), Condition.Level.FINE, &"check"))
+		entry.bar_color = UiStyle.GROWTH
+		var today := _player.skills.get_points_today(skill)
+		entry.gain = SkillView.write_points(today) if today >= SkillView.LEAST else ""
+		if _news.has(skill.id):
+			entry.gain = tr("SKILL_NEW_LEVEL")
+		entry.lines = [Condition.Line.new(tr(skill.about_key))]
 		result.append(entry)
 	return result
 
 
-## What his body can do by now. In a fight the state he is in counts as well.
-func _get_abilities(skill: Skill, level: int) -> Array[Condition.Line]:
-	var lines: Array[Condition.Line] = []
-	var able := PackedStringArray()
-	for from: int in skill.milestones:
-		if from <= level:
-			able.append(tr(skill.milestones[from]))
-	if not able.is_empty():
-		lines.append(Condition.Line.new(tr("SKILL_CAN") % "; ".join(able), Condition.Level.FINE, &"check"))
-	var reasons := PackedStringArray()
-	if level > 0 and skill.id == &"fight":
-		for reason in _player.practice.get_reasons():
-			reasons.append(tr(PracticeComponent.REASONS[reason]))
-	if not reasons.is_empty():
-		lines.append(Condition.Line.new(tr("SKILL_FORM") % ", ".join(reasons), Condition.Level.WARN, &"stamina"))
-	return lines
+## Without having chosen anything one sees what he learns most today.
+func _get_busiest() -> Skill:
+	var all := Skill.get_all()
+	return all.reduce(func(best: Skill, skill: Skill) -> Skill: return skill if _player.skills.get_points_today(skill) > _player.skills.get_points_today(best) + SkillView.LEAST else best, all[0])
 
 
 func _get_deeds() -> Array[Entry]:
@@ -163,7 +165,23 @@ func _get_deeds() -> Array[Entry]:
 	return result
 
 
-## On a phone there is no room for his face as well once he talks about something.
+## On a phone there is no room for his face as well once he talks about something. A skill has more
+## to show than lines of text.
 func _show_side() -> void:
+	var is_skills := _tab == SKILLS
+	if is_skills and _find(_chosen) == null:
+		_chosen = _get_busiest().id
+		for i in _rows.size():
+			_rows[i].set_pressed_no_signal(_rows[i].visible and _entries[i].id == _chosen)
 	super()
-	_top.visible = not _touch or _chosen.is_empty()
+	_card.visible = not _touch or _chosen.is_empty()
+	_skill_view.visible = is_skills
+	_gap.visible = not is_skills
+	if not is_skills:
+		return
+	_shown.hide()
+	_words.hide()
+	var skill := Skill.find(_chosen)
+	_skill_view.show_skill(skill, _player, _side.custom_minimum_size.x, _news.get(skill.id, Skill.POINTS.size()))
+	if is_open():
+		_news.erase(skill.id)

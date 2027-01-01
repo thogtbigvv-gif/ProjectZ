@@ -4,8 +4,8 @@ extends HBoxContainer
 ## With nothing selected: how the survivor is doing. Keeps its height, whatever there is to say,
 ## so that nothing moves under a finger.
 
-const HEIGHT_PC := 64.0
-const HEIGHT_TOUCH := 84.0
+const HEIGHT_PC := 69.0
+const HEIGHT_TOUCH := 72.0
 ## So many rows of text have room below the name.
 const ROWS_PC := 4
 const ROWS_TOUCH := 3

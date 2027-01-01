@@ -6,7 +6,8 @@ const DEVICES := preload("res://tests/suites/test_touch.gd").DEVICES
 const WINDOWS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(1920, 1200), Vector2i(2560, 1080)]
 ## The brightest ground there is: fresh snow at noon.
 const SNOW := Color("dfe8f2")
-const PANEL := Color("15161d")
+## The lightest part of a panel, and how much of the snow may shine through it.
+const PANEL := Color("20232c")
 ## WCAG 2.1, for text of any size.
 const READABLE := 4.5
 
@@ -40,11 +41,11 @@ func test_words_can_be_read_on_every_ground() -> void:
 		check(_contrast(color, strip) >= READABLE, "%s on a strip over snow: %.1f" % [color.to_html(false), _contrast(color, strip)])
 		check(_contrast(color, PANEL) >= READABLE, "%s on a panel: %.1f" % [color.to_html(false), _contrast(color, PANEL)])
 	var theme := load("res://ui/theme.tres") as Theme
-	check_near((theme.get_stylebox(&"panel", &"Strip") as StyleBoxFlat).bg_color.a, UiStyle.STRIP.a, 0.02, "the strips are what is measured here")
+	check_near(minf((theme.get_stylebox(&"panel", &"Strip") as SoftBox).top.a, (theme.get_stylebox(&"panel", &"Strip") as SoftBox).bottom.a), UiStyle.STRIP.a, 0.04, "the strips are what is measured here")
 	for type: StringName in [&"MainButton", &"SmallMain"]:
 		for state: StringName in [&"normal", &"hover", &"pressed"]:
-			var box := theme.get_stylebox(state, type) as StyleBoxFlat
-			check(_contrast(UiStyle.INK, box.bg_color) >= 7.0, "%s, %s: %.1f" % [type, state, _contrast(UiStyle.INK, box.bg_color)])
+			var box := theme.get_stylebox(state, type) as SoftBox
+			check(_contrast(UiStyle.INK, box.bottom) >= 7.0 and _contrast(UiStyle.INK, box.top) >= 7.0, "%s, %s: %.1f" % [type, state, _contrast(UiStyle.INK, box.bottom)])
 
 
 func _contrast(a: Color, b: Color) -> float:
@@ -58,11 +59,31 @@ func test_messages_carry_their_level() -> void:
 	var seen: Array[Color] = []
 	for level: Condition.Level in Condition.Level.values():
 		var box := UiStyle.get_message_box(level)
-		check(box.border_width_left == 2 and box.border_color not in seen, "%s has an edge of its own" % Condition.Level.find_key(level))
-		seen.append(box.border_color)
+		check(box.edge_width >= 2.0 and box.edge.a == 1.0 and box.edge not in seen, "%s has an edge of its own" % Condition.Level.find_key(level))
+		seen.append(box.edge)
 	main.notices.show_toast("test", Condition.Level.DANGER)
 	var toast := main.notices.get_node(^"%Toasts").get_child(-1) as Control
-	check((toast.get_theme_stylebox(&"panel") as StyleBoxFlat).border_color == UiStyle.DANGER, "and a message uses it")
+	check((toast.get_theme_stylebox(&"panel") as SoftBox).edge == UiStyle.DANGER, "and a message uses it")
+
+
+# --- his portrait ---------------------------------------------------------------------------------
+
+## It is finished. Whatever happens to the interface around it, the picture stays what it is, and
+## every pixel of it a whole square.
+func test_his_portrait_is_not_touched() -> void:
+	const SHEET := "res://assets/prototype/ui/temuulen_faces.png"
+	check(FileAccess.get_sha256(SHEET) == "072e3441a15b1f86d9e8208b306b546729edb4a227de5cead5984ab63820688d", "the same file")
+	for with_touch: bool in [false, true]:
+		main.set_touch_mode(with_touch)
+		main.hero_panel.open()
+		await seconds(0.3)
+		var face := main.hero_panel.find_children("*", "HeroFace", true, false)[0] as HeroFace
+		var factor := face.size / FaceView.CELL
+		check(face.is_visible_in_tree() and factor.x == factor.y and factor.x == roundf(factor.x), "touch %s: whole pixels: %s" % [with_touch, factor])
+		check(face.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and face.modulate == Color.WHITE, "sharp, and in its own colours")
+		check(((face.texture as AtlasTexture).atlas as Texture2D).resource_path == SHEET, "and from that file")
+		main.hero_panel.close()
+	main.set_touch_mode(false)
 
 
 # --- panels ---------------------------------------------------------------------------------------
@@ -98,7 +119,7 @@ func test_every_panel_has_one_way_out_and_one_main_button() -> void:
 			if with_touch:
 				check(cross.size.x >= 40.0 and cross.size.y >= 40.0, "%s: the cross is large enough for a finger: %s" % [panel.name, cross.size])
 			var corner := (panel.get_node(^"Safe/Panel") as Control).get_global_rect()
-			check(corner.end.x - cross.get_global_rect().end.x < 12.0 and cross.global_position.y - corner.position.y < 14.0, "%s: in the corner" % panel.name)
+			check(corner.end.x - cross.get_global_rect().end.x < 14.0 and cross.global_position.y - corner.position.y < 14.0, "%s: in the corner" % panel.name)
 			check(not (main.hud.get_node(^"%Hint") as Control).visible, "%s: the keys of the world are gone" % panel.name)
 			cross.pressed.emit()
 			check(not panel.is_open(), "%s: closed" % panel.name)
@@ -152,6 +173,28 @@ func test_things_are_compared() -> void:
 	await get_tree().process_frame
 	_select(&"kitchen_knife")
 	check((_part("ComparedMark") as Mark).icon == &"worse" and _part("ComparedRow").visible, "the other way round it is worse")
+
+
+## The fullest screen there is, and still a message has its own place.
+func test_a_message_does_not_lie_over_the_bag() -> void:
+	var chest := InventoryGrid.new(8, 6, 120.0)
+	for with_touch: bool in [false, true]:
+		main.set_touch_mode(with_touch)
+		for window in WINDOWS:
+			get_window().size = window
+			for other: InventoryGrid in [null, chest]:
+				main.inventory_screen.open(other, "ACTION_TAKE_ALL")
+				main.notices.show_toast("test")
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var screen := main.get_viewport().get_visible_rect()
+				var message := main.notices.get_area()
+				check(message.has_area() and screen.encloses(message), "touch %s, %s: one can read it: %s" % [with_touch, window, message])
+				for panel: Control in main.inventory_screen.get_node(^"Safe/Panels").get_children():
+					var area := Rect2(panel.get_global_rect().position * main.inventory_screen.scale, panel.get_global_rect().size * main.inventory_screen.scale) if panel.visible else Rect2()
+					check(not area.intersects(message) and (not panel.visible or screen.encloses(area)), "touch %s, %s: %s and %s" % [with_touch, window, message, area])
+				main.inventory_screen.close()
+	main.set_touch_mode(false)
 
 
 func test_a_mouse_learns_what_a_thing_is_without_a_click() -> void:
@@ -374,6 +417,52 @@ func test_the_window_is_remembered() -> void:
 		file.close()
 		DeviceSettings.load_file()
 		check(DeviceSettings.language.is_empty() and not DeviceSettings.is_full_screen and TranslationServer.get_locale() == "en", "nonsense in the file: " + content.c_escape())
+
+
+## His page on every phone and window: inside the safe area, no word cut off at the side, and nothing
+## of the HUD half behind it.
+func test_his_page_on_every_screen() -> void:
+	main.player.inventory.grid.restore([])
+	main.player.inventory.grid.add(ItemDatabase.make(&"axe"))
+	main.player.inventory.equip(main.player.inventory.grid.stacks.back())
+	main.player.needs.set_values(20.0, 20.0)
+	main.player.rest.set_value(5.0)
+	for skill in Skill.get_all():
+		main.player.deeds.add(StringName("taught_" + skill.id), 70.0)
+	var screens: Array[Array] = []
+	for window in WINDOWS:
+		screens.append([window, Rect2i(), false])
+	for device: String in DEVICES:
+		screens.append([DEVICES[device][0], DEVICES[device][1], true])
+	for locale: String in ["en", "mn"]:
+		TranslationServer.set_locale(locale)
+		for info: Array in screens:
+			ScreenArea.override_safe_px = info[1]                # first, as the panels look when the size changes
+			get_window().size = info[0]
+			main.set_touch_mode(info[2])
+			await get_tree().process_frame
+			main.hero_panel.open()
+			for page: StringName in [HeroPanel.TODAY, HeroPanel.SKILLS, HeroPanel.DEEDS]:
+				main.hero_panel.turn_to(page)
+				for _i in 3:
+					await get_tree().process_frame
+				main.hud.refresh()
+				var what := "%s, %s, touch %s, %s" % [locale, info[0], info[2], page]
+				var safe := (main.hero_panel.get_node(^"Safe") as Control).get_global_rect().grow(0.5)
+				var panel := main.hero_panel.get_node(^"Safe/Panel") as Control
+				var area := panel.get_global_rect()
+				check(safe.encloses(area), "%s: %s in %s" % [what, area, safe])
+				for label: Label in panel.find_children("*", "Label", true, false):
+					if label.is_visible_in_tree():
+						var rect := label.get_global_rect()
+						check(rect.position.x >= area.position.x and rect.end.x <= area.end.x, "%s: '%s' leaves the panel" % [what, label.text])
+						if label.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING and label.autowrap_mode == TextServer.AUTOWRAP_OFF and page == HeroPanel.SKILLS:
+							var width := label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
+							check(width <= label.size.x + 1.0, "%s: '%s' is cut off" % [what, label.text])
+				for block: Control in [main.hud._health, main.hud._stamina, main.hud._needs, main.hud._weapon, main.hud._alerts, main.hud._now, main.hud._day]:
+					check(block.modulate.a == 0.0 or not block.get_global_rect().intersects(area), "%s: %s is behind it" % [what, block.name])
+			main.hero_panel.close()
+	main.set_touch_mode(false)
 
 
 ## Every page of the menu, in both languages, with a mouse and under a finger.

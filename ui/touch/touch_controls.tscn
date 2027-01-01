@@ -3,20 +3,14 @@
 [ext_resource type="Script" path="res://ui/touch/touch_controls.gd" id="1"]
 [ext_resource type="Script" path="res://ui/touch/touch_joystick.gd" id="2"]
 [ext_resource type="Script" path="res://ui/touch/touch_action_button.gd" id="3"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stick_base.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stick_knob.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/button.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/button_pressed.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/button_large.png" id="8"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/button_large_pressed.png" id="9"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/icon_run.png" id="10"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/icon_shove.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/icon_interact.png" id="12"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/icon_bag.png" id="13"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/icon_pause.png" id="14"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/icon_crouch.png" id="15"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/icon_dodge.png" id="16"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/icon_punch.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/run.svg" id="10"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/shove.svg" id="11"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/interact.svg" id="12"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bag.svg" id="13"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/pause.svg" id="14"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/crouch.svg" id="15"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/dodge.svg" id="16"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/punch.svg" id="17"]
 
 [node name="TouchControls" type="CanvasLayer"]
 layer = 11
@@ -37,20 +31,6 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("2")
 
-[node name="Base" type="TextureRect" parent="Safe/Joystick"]
-layout_mode = 0
-offset_right = 112.0
-offset_bottom = 112.0
-mouse_filter = 2
-texture = ExtResource("4")
-
-[node name="Knob" type="TextureRect" parent="Safe/Joystick"]
-layout_mode = 0
-offset_right = 46.0
-offset_bottom = 46.0
-mouse_filter = 2
-texture = ExtResource("5")
-
 [node name="Attack" type="Control" parent="Safe"]
 layout_mode = 1
 anchors_preset = 3
@@ -66,9 +46,7 @@ mouse_filter = 2
 script = ExtResource("3")
 action = &"attack"
 icon = ExtResource("17")
-normal = ExtResource("8")
 caption = "CONTROL_ATTACK"
-pressed = ExtResource("9")
 
 [node name="Interact" type="Control" parent="Safe"]
 layout_mode = 1
@@ -85,9 +63,7 @@ mouse_filter = 2
 script = ExtResource("3")
 action = &"interact"
 icon = ExtResource("12")
-normal = ExtResource("6")
 caption = "CONTROL_USE"
-pressed = ExtResource("7")
 
 [node name="Run" type="Control" parent="Safe"]
 layout_mode = 1
@@ -104,9 +80,7 @@ mouse_filter = 2
 script = ExtResource("3")
 action = &"run"
 icon = ExtResource("10")
-normal = ExtResource("6")
 caption = "CONTROL_RUN"
-pressed = ExtResource("7")
 is_toggle = true
 
 [node name="Shove" type="Control" parent="Safe"]
@@ -124,9 +98,7 @@ mouse_filter = 2
 script = ExtResource("3")
 action = &"shove"
 icon = ExtResource("11")
-normal = ExtResource("6")
 caption = "CONTROL_SHOVE"
-pressed = ExtResource("7")
 
 [node name="Crouch" type="Control" parent="Safe"]
 layout_mode = 1
@@ -143,9 +115,7 @@ mouse_filter = 2
 script = ExtResource("3")
 action = &"crouch"
 icon = ExtResource("15")
-normal = ExtResource("6")
 caption = "CONTROL_CROUCH"
-pressed = ExtResource("7")
 
 [node name="Dodge" type="Control" parent="Safe"]
 layout_mode = 1
@@ -162,9 +132,7 @@ mouse_filter = 2
 script = ExtResource("3")
 action = &"dodge"
 icon = ExtResource("16")
-normal = ExtResource("6")
 caption = "CONTROL_DODGE"
-pressed = ExtResource("7")
 
 [node name="Inventory" type="Control" parent="Safe"]
 layout_mode = 1
@@ -177,9 +145,7 @@ mouse_filter = 2
 script = ExtResource("3")
 action = &"inventory"
 icon = ExtResource("13")
-normal = ExtResource("6")
 caption = "CAPTION_BAG"
-pressed = ExtResource("7")
 
 [node name="Pause" type="Control" parent="Safe"]
 layout_mode = 1
@@ -193,6 +159,4 @@ mouse_filter = 2
 script = ExtResource("3")
 action = &"pause"
 icon = ExtResource("14")
-normal = ExtResource("6")
 caption = "CONTROL_PAUSE"
-pressed = ExtResource("7")

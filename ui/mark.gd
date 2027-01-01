@@ -1,9 +1,9 @@
 class_name Mark
 extends Control
-## One of the small white icons (assets/prototype/ui/stat_*.png), tinted. Twice as large under
-## a finger, like the text beside it.
+## One of the white icons in assets/ui/icons, tinted. They are drawn as shapes, not as pixels, and
+## are as large as the text beside them needs, under a mouse and under a finger.
 
-const FOLDER := "res://assets/prototype/ui/stat_%s.png"
+const FOLDER := "res://assets/ui/icons/"
 
 @export var icon: StringName:
 	set(value):
@@ -25,6 +25,12 @@ var row_height := 0.0:
 
 ## Held on to: what is only drawn does not keep it loaded.
 var _texture: Texture2D
+## Larger or smaller than the icons in a line of text.
+var factor := 1.0:
+	set(value):
+		if value != factor:
+			factor = value
+			_measure()
 
 
 static func create(new_icon: StringName, new_color := UiStyle.DIM) -> Mark:
@@ -37,7 +43,12 @@ static func create(new_icon: StringName, new_color := UiStyle.DIM) -> Mark:
 
 
 static func get_texture(id: StringName) -> Texture2D:
-	return load(FOLDER % id) as Texture2D if not id.is_empty() else null
+	return load(FOLDER + id + ".svg") as Texture2D if not id.is_empty() else null
+
+
+## Whether it is one of these, and not a picture of something in the world.
+static func is_symbol(texture: Texture2D) -> bool:
+	return texture != null and texture.resource_path.begins_with(FOLDER)
 
 
 func _ready() -> void:
@@ -50,7 +61,11 @@ func _notification(what: int) -> void:
 
 
 func _get_size() -> Vector2:
-	return _texture.get_size() * (2.0 if UiStyle.is_touch else 1.0) if _texture != null else Vector2.ZERO
+	return Vector2.ONE * UiStyle.get_icon_size() * factor if _texture != null else Vector2.ZERO
+
+
+func _init() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func _measure() -> void:
@@ -60,4 +75,4 @@ func _measure() -> void:
 
 func _draw() -> void:
 	if _texture != null:
-		draw_texture_rect(_texture, Rect2(((size - _get_size()) * 0.5).floor(), _get_size()), false, color)
+		draw_texture_rect(_texture, Rect2((size - _get_size()) * 0.5, _get_size()), false, color)

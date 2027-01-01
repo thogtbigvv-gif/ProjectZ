@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://ui/hud/need_gauges.gd" id="1"]
 [ext_resource type="Script" path="res://ui/hud/stat_bar.gd" id="2"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_health.png" id="health"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_food.png" id="food"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_water.png" id="water"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_warmth.png" id="warmth"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/stat_rest.png" id="rest"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/health.svg" id="health"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/food.svg" id="food"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/water.svg" id="water"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/warmth.svg" id="warmth"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/rest.svg" id="rest"]
 
 [node name="NeedGauges" type="HBoxContainer"]
 mouse_filter = 2
@@ -20,9 +20,9 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("2")
 icon = ExtResource("health")
-is_stacked = true
-bar_size = Vector2(20, 4)
-bar_size_touch = Vector2(29, 6)
+is_ring = true
+bar_size = Vector2(20, 20)
+bar_size_touch = Vector2(28, 28)
 
 [node name="Satiety" type="Control" parent="."]
 layout_mode = 2
@@ -31,9 +31,9 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("2")
 icon = ExtResource("food")
-is_stacked = true
-bar_size = Vector2(20, 4)
-bar_size_touch = Vector2(29, 6)
+is_ring = true
+bar_size = Vector2(20, 20)
+bar_size_touch = Vector2(28, 28)
 
 [node name="Hydration" type="Control" parent="."]
 layout_mode = 2
@@ -42,9 +42,9 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("2")
 icon = ExtResource("water")
-is_stacked = true
-bar_size = Vector2(20, 4)
-bar_size_touch = Vector2(29, 6)
+is_ring = true
+bar_size = Vector2(20, 20)
+bar_size_touch = Vector2(28, 28)
 
 [node name="Warmth" type="Control" parent="."]
 layout_mode = 2
@@ -53,9 +53,9 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("2")
 icon = ExtResource("warmth")
-is_stacked = true
-bar_size = Vector2(20, 4)
-bar_size_touch = Vector2(29, 6)
+is_ring = true
+bar_size = Vector2(20, 20)
+bar_size_touch = Vector2(28, 28)
 
 [node name="Rest" type="Control" parent="."]
 layout_mode = 2
@@ -64,6 +64,6 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("2")
 icon = ExtResource("rest")
-is_stacked = true
-bar_size = Vector2(20, 4)
-bar_size_touch = Vector2(29, 6)
+is_ring = true
+bar_size = Vector2(20, 20)
+bar_size_touch = Vector2(28, 28)

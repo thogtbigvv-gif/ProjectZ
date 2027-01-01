@@ -23,9 +23,11 @@ static func get_safe_rect(viewport: Viewport) -> Rect2:
 	return (to_ui * Rect2(safe_px)).intersection(full).grow(-PADDING)
 
 
-## `layer_scale` is the scale of the CanvasLayer the control lives on.
+## `layer_scale` is the scale of the CanvasLayer the control lives on. What is below it is text and
+## symbols, which are smooth; whatever shows a picture of the world sets its own filter.
 static func apply(control: Control, layer_scale := 1.0) -> void:
 	var rect := get_safe_rect(control.get_viewport())
+	control.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	control.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	control.position = rect.position / layer_scale
 	control.size = rect.size / layer_scale

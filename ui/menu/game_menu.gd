@@ -209,7 +209,7 @@ func is_ready_to_choose() -> bool:
 func set_touch(enabled: bool) -> void:
 	_touch = enabled
 	_column.custom_minimum_size.x = COLUMN_TOUCH if enabled else COLUMN_PC
-	_column.add_theme_constant_override(&"separation", 3 if enabled else 8)     # six buttons for fingers fill the height
+	_column.add_theme_constant_override(&"separation", 2 if enabled else 8)     # six buttons for fingers fill the height
 	_settings.set_touch(enabled)
 	for panel: Control in [_rules, _help]:
 		(panel.get_node(^"Box/Head") as PanelHead).set_touch(enabled)
