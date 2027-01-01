@@ -113,15 +113,35 @@ func _get_skills() -> Array[Entry]:
 		entry.aside = "%d/%d" % [level, Skill.POINTS.size()]
 		entry.progress = _player.skills.get_progress(skill)
 		entry.lines = [Condition.Line.new(tr(skill.text_key))]
+		entry.lines.append_array(_get_abilities(skill, level))
 		if level > 0:
 			entry.lines.append(Condition.Line.new("%s: %s" % [tr("SKILL_NOW") % level, ", ".join(SkillsComponent.describe(skill, level))], Condition.Level.FINE, &"check"))
 		if level < Skill.POINTS.size():
-			entry.lines.append(Condition.Line.new("%s: %s" % [tr("SKILL_NEXT") % (level + 1), ", ".join(SkillsComponent.describe(skill, level + 1))], Condition.Level.FINE, &"better",
+			var brings := tr(skill.milestones[level + 1]) if skill.milestones.has(level + 1) else ", ".join(SkillsComponent.describe(skill, level + 1))
+			entry.lines.append(Condition.Line.new("%s: %s" % [tr("SKILL_NEXT") % (level + 1), brings], Condition.Level.FINE, &"better",
 					"%d%%" % floori(entry.progress * 100.0)))
 		else:
 			entry.lines.append(Condition.Line.new(tr("SKILL_BEST"), Condition.Level.FINE, &"check"))
 		result.append(entry)
 	return result
+
+
+## What his body can do by now. In a fight the state he is in counts as well.
+func _get_abilities(skill: Skill, level: int) -> Array[Condition.Line]:
+	var lines: Array[Condition.Line] = []
+	var able := PackedStringArray()
+	for from: int in skill.milestones:
+		if from <= level:
+			able.append(tr(skill.milestones[from]))
+	if not able.is_empty():
+		lines.append(Condition.Line.new(tr("SKILL_CAN") % "; ".join(able), Condition.Level.FINE, &"check"))
+	var reasons := PackedStringArray()
+	if level > 0 and skill.id == &"fight":
+		for reason in _player.practice.get_reasons():
+			reasons.append(tr(PracticeComponent.REASONS[reason]))
+	if not reasons.is_empty():
+		lines.append(Condition.Line.new(tr("SKILL_FORM") % ", ".join(reasons), Condition.Level.WARN, &"stamina"))
+	return lines
 
 
 func _get_deeds() -> Array[Entry]:
@@ -141,3 +161,9 @@ func _get_deeds() -> Array[Entry]:
 		nothing.lines = [Condition.Line.new(tr("DEEDS_SUMMARY"))]
 		result.append(nothing)
 	return result
+
+
+## On a phone there is no room for his face as well once he talks about something.
+func _show_side() -> void:
+	super()
+	_top.visible = not _touch or _chosen.is_empty()

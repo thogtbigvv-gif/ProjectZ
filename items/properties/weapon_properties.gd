@@ -30,6 +30,9 @@ extends ItemProperties
 ## survivor's sheet; tools/art/survivor_moves.py draws them for each look.
 @export var stance: StringName = &"brace"
 @export var blow: StringName = &"swipe"
+## The blow that comes straight out of that one, for somebody who has learned it. Empty for
+## whatever is too heavy to be turned round in the air. See PlayerStrikes.
+@export var link: StringName = &""
 
 
 func compare(now: ItemProperties) -> PackedStringArray:

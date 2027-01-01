@@ -24,6 +24,7 @@ door_damage = 4.0
 look = &"spear"
 stance = &"brace"
 blow = &"stab"
+link = &"stab_back"
 hit_sound = &"hit_blade"
 
 [resource]

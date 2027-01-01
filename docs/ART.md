@@ -48,9 +48,10 @@ python3 tools/art/characters.py assets/prototype/characters --pack survivor
 | guard, ready, brace | 6 | hands up after a fight: fists and light things, a hammer, two hands |
 | guard_walk, ready_walk, brace_walk | 8 | the same while walking |
 | lower_guard, lower_ready, lower_brace | 2 | between that and standing at ease |
-| jab, cross | 6, 7 | the two punches; frames 2 and 3 land |
+| jab, cross, hook | 6, 7, 6 | the three punches; frames 2, 3 and 2 land |
 | shove | 6 | frame 2 lands |
 | stab, swing, swipe, chop | 7, 8, 8, 9 | knife; hammer and pan; pipe, crowbar and plank; axe. Frames 2, 3, 3 and 4 land |
+| stab_back, swing_back, swipe_back | 6 | the second blow, which begins where the first one ends; frame 2 lands. There is none for the axe |
 | hurt, hurt_back | 4 | hit from the front, from behind |
 | dodge, backstep, sidestep_l, sidestep_r | 6 | by direction |
 | death | 10 | |

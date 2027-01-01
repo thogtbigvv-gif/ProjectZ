@@ -29,6 +29,7 @@ door_damage = 6.0
 look = &"plank"
 stance = &"brace"
 blow = &"swipe"
+link = &"swipe_back"
 
 [resource]
 script = ExtResource("1")

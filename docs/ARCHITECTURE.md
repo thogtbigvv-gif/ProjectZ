@@ -31,7 +31,7 @@ flicker between two directions.
 ```
 PlayerInput ──> Player (what is going on: MOVE, ATTACK, SHOVE, DODGE, HURT, REST, DEAD, INTERACT)
                   ├─> PlayerMotion     velocity and heading: weight, turning, braking
-                  ├─> PlayerStrikes    one blow at a time: wind-up, landing, way back
+                  ├─> PlayerStrikes    one blow at a time: wind-up, landing, way back; or the next one out of it
                   ├─> PlayerInteraction  from the key to the hand on the thing, see below
                   └─> PlayerAnimation  which drawing fits all that, every physics frame
 ```
@@ -43,6 +43,8 @@ PlayerInput ──> Player (what is going on: MOVE, ATTACK, SHOVE, DODGE, HURT, 
 - **`PlayerAnimation` has no clock of its own where it can be helped.** Steps move on with the ground covered (`strides`: metres per cycle), so feet do not
   slide at any speed, and the sound of a step comes when the foot does. Blows follow `PlayerStrikes.get_frame()`: the frame that hits (`hits`) is shown from the tick in which it hits,
   whatever the weapon and however tired the arms. Both tables come with the drawings.
+- **Linked blows** have drawings that begin where the one before ends (`WeaponProperties.link`, for fists the hook). `PlayerStrikes.can_link()` opens the way for them after half of the way back.
+  A linked blow costs less, has less behind it, and is the same for the tests: one blow, one frame that hits.
 - **Blending** of pixel art happens in the drawings: poses mixed between standing and crouching, and between a raised and a lowered guard, and four gaits that share
   one step. The code picks among them by two numbers, `_low` and `_guard`.
 - **Bearing:** when he stands at ease and no work asks for a posture, `_get_bearing()` chooses one by his state: `winded` while exhausted, else `nurse` while limping, else `weary` while
@@ -354,6 +356,9 @@ whoever does something ─> DeedsComponent (counts, in all and today) ─> Skill
 
 - **Only deeds are saved.** Levels follow from them, so the points of a skill can be changed without touching a save.
 - A skill is a file in `data/skills/`: which deeds count for how much, and what a level is worth. Whoever does the work asks for the effect by name (`player.skills.get_factor(&"noise")`), never for a level.
+  Effects in `SkillsComponent.GRADUAL` grow with every point between two levels, the others in steps. `milestones` are the texts of what becomes possible at a level.
+- **`PracticeComponent` stands between the skill of fighting and the body.** The skill says what he has learned, `get_form()` how much of it is at hand (breath, cold, tiredness, wounds, how many are
+  after him). Only what was learned is reduced, so a beginner is never worse than the numbers in `PlayerConfig`. It also looks around every 0.15 seconds, for whom to watch and whether an encounter is over.
 - Books (`LessonProperties`) and finished plans add the deeds `taught_<skill>`.
 - `HeroTeller` brings it onto the screen and lets him think aloud. `HeroReport` says what is in his face. `HeroPanel` is his page.
 - **`Recipe`** files are what can be made: on the stove, at the bench, anywhere. `Crafting` turns them, the mending of worn things and the taking apart into `Work`, like everything done with one's hands. What a thing is mended with and what is left of it stands in its `ItemDefinition`.

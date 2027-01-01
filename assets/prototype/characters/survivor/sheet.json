@@ -342,6 +342,50 @@
         1.38
       ]
     },
+    "hook": {
+      "frames": 6,
+      "fps": 14,
+      "loop": false,
+      "speed": 0,
+      "hit": 2,
+      "mouth": [
+        0.34,
+        1.42
+      ]
+    },
+    "swing_back": {
+      "frames": 6,
+      "fps": 13,
+      "loop": false,
+      "speed": 0,
+      "hit": 2,
+      "mouth": [
+        0.38,
+        1.4
+      ]
+    },
+    "stab_back": {
+      "frames": 6,
+      "fps": 15,
+      "loop": false,
+      "speed": 0,
+      "hit": 2,
+      "mouth": [
+        0.45,
+        1.38
+      ]
+    },
+    "swipe_back": {
+      "frames": 6,
+      "fps": 12,
+      "loop": false,
+      "speed": 0,
+      "hit": 2,
+      "mouth": [
+        0.36,
+        1.4
+      ]
+    },
     "hurt": {
       "frames": 4,
       "fps": 13,

@@ -476,3 +476,21 @@ DEED_MOMENT,Time with Nomin,Номинтой өнгөрөөсөн үе
 DEED_GIFT,Gifts for Nomin,Номинд өгсөн бэлэг
 DEED_ERRAND,Errands for Dulmaa,Дулмаад тусалсан
 DEED_HEAL,Wounds dressed,Боосон шарх
+EFFECT_RECOVERY,Recovery after a blow,Цохисны дараах амсхийлт
+EFFECT_FOOTWORK,Cost of a dodge,Бултах тамир
+EFFECT_BALANCE,Staggering,Ганхах
+EFFECT_COUNTER,Critical after a dodge,Бултсаны дараах онц
+EFFECT_AGILITY,Nimbleness,Хөнгөн шалмаг
+SKILL_FIGHT_1,"two blows in a row (not with the axe), eyes on the closest","хоёр цохилт залгана (сүхээр биш), ойрынхоосоо нүд салгахгүй"
+SKILL_FIGHT_2,hands up in good time,гараа эртхэн өргөнө
+SKILL_FIGHT_3,"three blows in a row, with bare hands a left hook","гурван цохилт залгана, нүцгэн гараар зүүн дэгээ"
+SKILL_FIGHT_4,calm among several of them,олуулаа байсан ч сандрахгүй
+SKILL_CAN,Can do: %s,Чаддаг болсон: %s
+SKILL_FORM,Not at his best now: %s,Одоо бүрэн чадлаараа биш: %s
+FORM_BREATH,out of breath,амьсгаадсан
+FORM_COLD,cold,даарсан
+FORM_TIRED,tired,ядарсан
+FORM_HURT,hurt,шархадсан
+FORM_CROWD,too many of them,хэт олуулаа
+DEED_FACED,Encounters survived,Давж гарсан тулгаралт
+DEED_EVADE,Made them miss,Хоосон цохиулсан

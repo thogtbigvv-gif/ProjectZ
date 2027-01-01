@@ -610,7 +610,7 @@ func test_legs_may_leave_before_the_arms_are_ready() -> void:
 	var took := await wait_for(func() -> bool: return player.state == Player.State.MOVE, 2.0)
 	check(took > axe.hit_time and took < axe.total_time - 0.1, "walks on after %.2f of %.2f s" % [took, axe.total_time])
 	var swings := [0]
-	player.melee.swept.connect(func(_d: Vector2, _r: float, _a: float, _h: bool) -> void: swings[0] += 1)
+	player.melee.swept.connect(func(_d: Vector2, _r: float, _a: float, _h: bool, _b: bool) -> void: swings[0] += 1)
 	check(not player.try_attack(Vector2.RIGHT), "but cannot strike yet")
 	await seconds(axe.total_time - took + axe.hit_time - 0.1)
 	check(swings[0] == 0, "nothing is gained by it")

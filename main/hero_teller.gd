@@ -10,12 +10,16 @@ const THINKS_EVERY := 75.0
 const AFTER_FIGHT_SECONDS := 6.0
 const FIGHT_FROM := 3
 const HURT_FROM := 8.0
+## A day with so many encounters is still in his bones the next morning.
+const SORE_FROM := 3
 
 var _main: Main
 var _last_words := 0.0
 var _felled := 0
 var _searched := 0.0
 var _fight := Timer.new()
+var _day := 0
+var _encounters := 0
 
 
 func _init(main: Main) -> void:
@@ -58,7 +62,11 @@ func follow(player: Player) -> void:
 		if deed == &"make":
 			_think(&"made")
 		elif deed == &"mend":
-			_think(&"mended"))
+			_think(&"mended")
+		elif deed == &"evade":
+			_think(&"evaded")
+		_encounters += int(deed == &"kill" or deed == &"faced"))
+	_day = DeedsComponent.get_day(player)
 	_connect(_main.clock.ticked, _on_ticked)
 
 
@@ -70,6 +78,11 @@ func _think(topic: StringName) -> void:
 ## Outdoors, on his own, with nobody after him and nothing else to read.
 func _on_ticked() -> void:
 	var player := _main.player
+	if DeedsComponent.get_day(player) != _day and player.is_alive() and not player.sleep.is_active() and Condition.get_threat(player) == Shelter.Threat.NONE:
+		_day = DeedsComponent.get_day(player)
+		if _encounters >= SORE_FROM:
+			_think(&"practised")
+		_encounters = 0
 	if _main.clock.minutes - _last_words < THINKS_EVERY or not player.is_alive() or player.sleep.is_active() or player.is_crouching or _main.is_reading():
 		return
 	if District.building_at(player) == null and Condition.get_threat(player) == Shelter.Threat.NONE:

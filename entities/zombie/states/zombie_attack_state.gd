@@ -36,9 +36,8 @@ func _try_hit() -> void:
 	if target == null:
 		return
 	var offset := Iso.to_ground(target.global_position - zombie.global_position)
-	if offset.length() > zombie.config.attack_range * HIT_RANGE_TOLERANCE:
-		return
-	if absf(zombie.look.angle_to(offset)) > HIT_HALF_ANGLE:
+	if offset.length() > zombie.config.attack_range * HIT_RANGE_TOLERANCE or absf(zombie.look.angle_to(offset)) > HIT_HALF_ANGLE:
+		target.notice_miss(zombie)
 		return
 	if zombie.perception.has_clear_line(target.global_position):
 		target.receive_hit(zombie.config.attack_damage, zombie)
