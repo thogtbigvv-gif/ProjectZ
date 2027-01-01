@@ -84,6 +84,8 @@ func get_unease() -> float:
 		value += 10.0 + (0.0 if stove != null and stove.is_burning else 12.0)
 	if weather != null:
 		value += 14.0 * weather.wind
+	if _sister.home != null:
+		value += _sister.home.get_worry()
 	if not is_with_brother:
 		value += 10.0 + minf(_sister.needs.hours_alone, 8.0) * 3.0
 	if _sister.has_comforter():

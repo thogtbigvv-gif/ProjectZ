@@ -12,6 +12,8 @@ signal finished(entry: Entry)
 signal day_well_spent
 
 const NUMBER := 3
+## One of them is always about her or about the house: that is what he does the others for.
+const FOR_HOME: Array[StringName] = [&"nomin", &"home", &"house", &"warm"]
 ## Before that nobody makes plans.
 const FROM_HOUR := 6.0
 ## The first day has the story's own.
@@ -163,6 +165,9 @@ func _choose() -> void:
 	for plan: StoryBook.Plan in open:
 		weights[plan] = plan.weight * clampf(float(_day - _last.get(plan.id, _day - 9)) - 0.6, 0.15, 5.0) * rng.randf_range(0.6, 1.4)
 	open.sort_custom(func(a: StoryBook.Plan, b: StoryBook.Plan) -> bool: return weights[a] > weights[b])
+	var first := open.find_custom(func(plan: StoryBook.Plan) -> bool: return plan.kind in FOR_HOME)
+	if first > 0:
+		open.push_front(open.pop_at(first))
 	var kinds: Array[StringName] = []
 	for plan: StoryBook.Plan in open:
 		if plans.size() < NUMBER and plan.kind not in kinds:

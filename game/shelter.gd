@@ -6,10 +6,11 @@ extends RefCounted
 ## What the survivor has to fear from those around.
 enum Threat { NONE, SEARCHED, HUNTED }
 
-## Zombies further away than this never find a sleeper by accident.
-const AROUND_M := 40.0
+## Zombies further away than this never find a sleeper by accident. That is the whole settlement: with
+## 40 m hardly anybody was ever near enough, since they keep away from the house by themselves.
+const AROUND_M := 60.0
 ## Chance per hour that one zombie right outside comes to look; less the further away.
-const CHANCE_PER_ZOMBIE := 0.015
+const CHANCE_PER_ZOMBIE := 0.008
 const MOST_LIKELY := 0.25
 ## Hunters and searchers within this distance make resting impossible.
 const HUNT_M := 25.0

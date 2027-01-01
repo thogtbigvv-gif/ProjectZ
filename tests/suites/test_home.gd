@@ -551,6 +551,28 @@ func test_a_well_kept_house_is_left_alone() -> void:
 	check(home.get_exposure() > boarded * 1.4, "an open yard")
 
 
+## What he does for the house is also done for her.
+func test_a_sound_house_lets_her_sleep() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	for door in home.get_outer_doors():
+		door.repair()
+	var sound := home.get_worry()
+	var unease := main.sister.senses.get_unease()
+	check(sound == 0.0, "nothing to worry about: %.0f" % sound)
+	home.get_windows()[0].receive_hit(100000.0, null)
+	check(home.get_worry() > sound + 5.0 and main.sister.senses.get_unease() > unease + 5.0, "a broken window")
+	home.get_front_door().receive_hit(100000.0, null)
+	check(home.get_worry() > sound + 20.0, "and no front door: %.0f" % home.get_worry())
+	home.get_front_door().repair()
+	home.get_windows()[0].board_up()
+	check(home.get_worry() <= sound + 3.0, "boards and a door that shuts: %.0f" % home.get_worry())
+	home.get_windows()[0].load_state({})
+	_build(home, &"door")
+	_build(home, &"windows")
+	check(home.get_worry() < sound - 4.0 and main.sister.senses.get_unease() < unease - 4.0, "a strong door and shutters")
+
+
 func test_somebody_comes() -> void:
 	var main := await start_story()
 	var home := main.sister.home

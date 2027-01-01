@@ -1,5 +1,50 @@
 # Development log
 
+## 2026-12-31 · What it is all for
+
+Version 0.7.8. The task was to improve the systems of chapter 1 without adding new ones: zombies that vanish after the first days, loot that is gone by day 3, and a house and a sister that are the reason for everything. Diagnosis, numbers, changes and what was left alone are in the [audit](GAMEPLAY_AUDIT_078.md). While it was being made, a player asked for subtitles instead of words above the heads.
+
+### Decisions
+
+- **Measure first, with zombies in the way.** The simulated player of 0.7.6 met nobody. The new one walks through the real world with its sight, sound and doors, and is hunted.
+- **The cause, not the number.** More zombies at the start would have hidden for two days that nobody came back. How many there are, how strong they are and what is in the cupboards has not changed.
+- **Time is what makes loot last.** Less in the cupboards would have been the easy way, and unfair to everybody who plays slowly.
+- **Being away costs trust, not health.** He has to go out. What hurts is a whole day, every day, and it can be made up for.
+- **One voice at a time.** Two bubbles are a picture, two subtitles are a riddle. So everything goes through one queue, and what would come too late is not said.
+- **What is said in the same frame is one talk.** That is all the queue has to know about conversations.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Clearing a street shut the edges of the map | The quiet zone around a fallen zombie counted everywhere | Not at the edge |
+| A test with thousands of zombies never ended | `queue_free()` does nothing before the frame is over, and the test did it all in one | `free()` in the test |
+| With slower searching, a careful player had too little wood | Woodpiles had become as slow as cupboards | An open heap needs no searching |
+| Nomin's panel was too high for a phone | One more row, and three troubles at once | One line less there; the bars show the rest |
+| A subtitle was 400 px high for one frame | The height of a wrapped label is that of its old width until it is laid out again | First the width, then the words |
+| The simulation crashes now and then | See "What remains" in the audit | None. It is the engine at a hundred times the speed |
+
+### Files
+
+| Part | Files | Why |
+| --- | --- | --- |
+| Population | `world/population.gd`, `world/population_config.gd` | Sooner, from the edges, moving on |
+| Hearing | `entities/zombie/states/zombie_listen_state.gd` (new), `zombie_state.gd`, `zombie_idle_state.gd`, `zombie_roam_state.gd`, `zombie.gd`, `zombie_config.gd`, `zombie_perception.gd` | A faint sound is not a lead yet |
+| Loot | `data/containers/`, `loot/loot_container_type.gd` | How long a search takes |
+| The house | `home/home.gd`, `home/home_watch.gd`, `game/shelter.gd`, `ui/home/work_panel.gd` | What it is worth that a house holds |
+| Nomin | `entities/sister/sister_needs.gd`, `sister_mind.gd`, `sister_senses.gd`, `sister_report.gd`, `ui/sister/sister_panel.gd` | Hours alone, sleep, trust |
+| Motivation | `data/story/story.json`, `data/story/lines.json`, `narrative/day_plan.gd`, `narrative/facts.gd`, `entities/player/deeds_component.gd`, `main/story_teller.gd`, `locale/story.csv` | Plans, goals and thoughts |
+| Subtitles | `ui/story/speech.gd`, `ui/story/speech.tscn`, `ui/notices/notices.gd`, `ui/ui_style.gd`, `main/main.gd` | One place, one voice |
+| Tests | `test_subtitles.gd` (new); more in `test_population.gd`, `test_zombie.gd`, `test_combat.gd`, `test_sister.gd`, `test_home.gd`, `test_day_plan.gd`, `test_events.gd`, `test_story.gd` | |
+
+### Testing
+
+- **All 43 suites on Godot 4.8 and 4.7.2,** about 101,500 checks each. New is `subtitles`: every line of the story in both languages on nine screens, at most two rows, inside the screen, never over a button.
+- **New permanent tests:** a week in which eight zombies fall every day and the game is saved and loaded every day; the edges of the map are always open; they move on; a brother who is away for long; how the house looks from the street.
+- **Simulated days:** zombies four runs of six days, loot three kinds of players over seven days, Nomin a week with 4 and 10 hours alone. The numbers are in the [audit](GAMEPLAY_AUDIT_078.md).
+- **Speed:** the first full run on 4.7.2 failed one check, 200 alerted zombies in 6.97 ms where 6 are allowed. Measured three times in turns with 0.7.7, both need the same: 4.0 to 5.2 ms before, 4.5 to 5.3 now. The full run was repeated.
+- **Not tested:** nobody has played it by hand, and it has not run on a real phone or a Windows PC. The new Mongolian texts have not been read by a second person.
+
 ## 2026-12-30 · The logo
 
 Version 0.7.7. The game got its logo. It replaces the written title on the title screen, the empty ground while the game loads, and the drawn icon of the app. Nothing in the game itself has changed.

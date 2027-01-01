@@ -9,7 +9,7 @@ const EFFECTS := {"flag": 1, "unflag": 1, "count": 1, "mark": 1, "joy": 1, "fear
 	"shots": 2, "blast": 1, "weather": 3, "voice": 2, "trail": 2, "door": 1, "leave": 3, "herd": 1, "steps": 0, "behind_the_wall": 0, "indoors": 0, "pane": 0, "lamp": 2, "crate": 0, "later": 3}
 ## Topics that the code asks for by name; those it puts together are tested below.
 const TOPICS: Array[StringName] = [&"talk", &"tale", &"tale_end", &"do_wrap_up", &"ask_yes", &"ask_no", &"comfort", &"comfort_calm", &"together", &"fed", &"fed_warm", &"fed_full", &"gift",
-	&"medicine", &"left", &"greet", &"greet_late", &"harmed", &"built", &"drawing_done", &"visitor", &"tins", &"fire_low", &"helped_him", &"promise_kept", &"promise_late", &"spotted", &"looked_in", &"scared_window", &"drawn_together",
+	&"medicine", &"left", &"leaving", &"greet", &"greet_late", &"harmed", &"built", &"drawing_done", &"visitor", &"tins", &"fire_low", &"helped_him", &"promise_kept", &"promise_late", &"spotted", &"looked_in", &"scared_window", &"drawn_together",
 	&"race_start", &"race_her_good", &"race_her_none", &"race_his_good", &"race_his_none", &"race_won", &"race_lost", &"race_let", &"nightmare", &"scared_noise", &"scared_intruder", &"neighbour",
 	&"radio", &"radio_dead", &"hare",
 	&"shots", &"shots_signal", &"blast", &"steps_above", &"steps_below", &"behind_the_wall", &"in_that_house", &"pane", &"lamp", &"lost_things",

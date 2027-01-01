@@ -24,4 +24,4 @@ func think(elapsed: float) -> void:
 
 
 func on_noise() -> void:
-	zombie.change_state(&"search")
+	look_into_it()

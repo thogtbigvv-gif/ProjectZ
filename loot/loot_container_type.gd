@@ -14,7 +14,7 @@ extends Resource
 
 @export_group("Hands")
 ## Seconds until somebody who does not know it yet has seen all of it.
-@export var search_seconds := 0.9
+@export var search_seconds := 2.2
 ## One has to get down on a knee.
 @export var is_low := false
 ## Has doors, drawers or a lid on one side. Otherwise one can get at it from all around.

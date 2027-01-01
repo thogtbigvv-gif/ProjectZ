@@ -10,11 +10,12 @@ enum Page { MAIN, GIVE, TOGETHER, ASK }
 const PICTURES := "res://assets/prototype/ui/together/%s.png"
 
 const BARS: Array[Array] = [["satiety", "HER_NEED_FOOD", &"hungry"], ["warmth", "HER_NEED_WARMTH", &"cold"], ["energy", "HER_NEED_SLEEP", &"tired"],
-	["joy", "HER_NEED_JOY", &"sad"], ["calm", "HER_NEED_CALM", &"afraid"], ["health", "HER_NEED_HEALTH", &"weak"]]
+	["joy", "HER_NEED_JOY", &"sad"], ["calm", "HER_NEED_CALM", &"afraid"], ["health", "HER_NEED_HEALTH", &"weak"], ["bond", "HER_NEED_TRUST", &""]]
 
 var _page := Page.MAIN
 var _care: SisterCare
 var _bars: Array[StatBar] = []
+var _most_lines := 3
 var _labels: Array[Label] = []
 var _grid: GridContainer
 var _face: SisterFace
@@ -65,6 +66,8 @@ func open(sister: Sister) -> void:
 
 
 func set_touch(enabled: bool) -> void:
+	_most_lines = 2 if enabled else 3            # less room; the bars show all of it anyway
+	_grid.add_theme_constant_override(&"v_separation", 3 if enabled else 4)
 	for bar in _bars:
 		bar.custom_minimum_size = Vector2(90, 7) if enabled else Vector2(60, 5)
 	_face.set_size_factor(2 if enabled else 1)
@@ -77,7 +80,7 @@ func _get_title() -> String:
 
 func _get_summary() -> Array[Condition.Line]:
 	var sister := _thing as Sister
-	return [Condition.Line.new(SisterReport.get_doing(sister), Condition.Level.FINE)] as Array[Condition.Line] + SisterReport.get_lines(sister).slice(0, 3)
+	return [Condition.Line.new(SisterReport.get_doing(sister), Condition.Level.FINE)] as Array[Condition.Line] + SisterReport.get_lines(sister).slice(0, _most_lines)
 
 
 func _refresh() -> void:

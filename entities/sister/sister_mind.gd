@@ -237,7 +237,7 @@ func _on_ticked() -> void:
 		return
 	minutes_left -= GameClock.TICK_MINUTES
 	if activity.joy != 0.0:
-		_sister.needs.joy = clampf(_sister.needs.joy + activity.joy * (1.0 + 0.4 * _sister.count_gifts(activity.likes)) * GameClock.TICK_MINUTES / 60.0, 0.0, SisterNeeds.MAXIMUM)
+		_sister.needs.joy = clampf(_sister.needs.joy + activity.joy * (_sister.needs.get_zest() if activity.joy > 0.0 else 1.0) * (1.0 + 0.4 * _sister.count_gifts(activity.likes)) * GameClock.TICK_MINUTES / 60.0, 0.0, SisterNeeds.MAXIMUM)
 	if activity.id == &"sleep" and is_bedtime() and _sister.needs.fear < AFRAID_ENOUGH_TO_HIDE:
 		return
 	if activity.id == &"watch" and minutes_left > 5.0:
@@ -293,13 +293,17 @@ func _eat() -> void:
 		_sister.ate.emit(item, false)
 
 
+## Something she can take out of the cupboard when nobody cooks for her.
+static func is_meal(item: ItemDefinition) -> bool:
+	var food := item.find(ConsumableProperties) as ConsumableProperties
+	return food != null and item.category in [ItemDefinition.Category.FOOD, ItemDefinition.Category.DRINK] and food.satiety >= 5.0
+
+
 ## She takes what does not need cooking and leaves the best for her brother.
 func _find_meal() -> ItemDefinition:
 	if _sister.home == null:
 		return null
-	var foods := _sister.home.get_stores().find_all(func(item: ItemDefinition) -> bool:
-		var food := item.find(ConsumableProperties) as ConsumableProperties
-		return food != null and item.category in [ItemDefinition.Category.FOOD, ItemDefinition.Category.DRINK] and food.satiety >= 5.0,
+	var foods := _sister.home.get_stores().find_all(is_meal,
 		func(item: ItemDefinition) -> float: return -absf((item.find(ConsumableProperties) as ConsumableProperties).satiety - 26.0))
 	return foods[0].item if not foods.is_empty() else null
 

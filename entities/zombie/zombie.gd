@@ -17,7 +17,7 @@ const SEPARATION_RADIUS_M := 0.55
 ## States that belong to one and the same hunt.
 const HUNTING: Array[StringName] = [&"chase", &"attack", &"bash", &"climb", &"stairs", &"stagger", &"down"]
 ## It knows that somebody was there.
-const WARY: Array[StringName] = [&"search"]
+const WARY: Array[StringName] = [&"search", &"listen"]
 ## Physics frames per step while far from the player and off the screen.
 const FAR_STEP := 4
 ## Slightly different looks, one of them for each individual.
@@ -103,6 +103,7 @@ func _ready() -> void:
 		&"chase": ZombieChaseState.new(self),
 		&"attack": ZombieAttackState.new(self),
 		&"search": ZombieSearchState.new(self),
+		&"listen": ZombieListenState.new(self),
 		&"stagger": ZombieStaggerState.new(self),
 		&"down": ZombieDownState.new(self),
 		&"bash": ZombieBashState.new(self),
@@ -164,7 +165,7 @@ func load_state(data: Dictionary) -> void:
 	var id := StringName(data.get("state", "idle"))
 	if id in [&"attack", &"stagger", &"down", &"bash", &"climb", &"stairs"]:
 		id = &"chase"                   # over in a moment; the chase leads back to it
-	if not _states.has(id) or (id in [&"chase", &"search"] and not perception.has_lead):
+	if not _states.has(id) or (id in [&"chase", &"search", &"listen"] and not perception.has_lead):
 		id = &"idle"
 	change_state(id)
 

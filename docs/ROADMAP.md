@@ -244,6 +244,18 @@ After an [audit](LOOT_AUDIT_076.md): whoever was quick had searched everything b
 - **The game has its logo:** on the title screen, while it loads, and as the icon on Android (round, square and in one colour) and on Windows.
 - The name in it is always *LAST DAWN*. In Mongolian, the line below it says *Сүүлчийн үүр*.
 
+## 0.7.8, the systems of chapter 1: done
+
+After an [audit](GAMEPLAY_AUDIT_078.md) with simulated players. Nothing new was added; what was there works together better.
+
+- **Zombies do not vanish after the first days.** They are replaced sooner, come in from the edges, and move on from street to street.
+- **They listen:** a faint noise makes them stop and turn their heads before they come.
+- **Searching takes a moment,** so a settlement is not searched in a day and a half.
+- **Being away for long** matters to Nomin, and so does a broken door. Her trust can be seen.
+- **The state of the house** decides how many visitors come.
+- **Plans, goals and thoughts** are about her and about home. The three that were only exercises are gone.
+- **Subtitles** instead of words above the heads: one voice at a time, two rows, the name in front.
+
 ## Known gaps
 
 - The logo comes from a small picture with a ground of its own. A larger one would make the icons sharper.
@@ -290,7 +302,7 @@ After an [audit](LOOT_AUDIT_076.md): whoever was quick had searched everything b
 - The survivor cannot climb through a window. Only the windows and doors of the family house can be repaired or boarded up.
 - Cold does nothing to zombies. A fire attracts them only at the family house.
 - Quitting in the middle of a sound, such as a burning stove, writes a "resources still in use" line to the log. It has no effect.
-- The whole settlement can still be searched in two days by somebody who does nothing else.
+- Nearly the whole settlement (about 90 %) can still be searched in two days by somebody who does nothing else.
 - Nobody is seen refilling the cupboards, and the aeroplane is only heard.
 - Whoever comes from the edge of the map appears there. It is out of sight, but nobody walks in from beyond it.
 - Zombies cannot open doors, only break them.

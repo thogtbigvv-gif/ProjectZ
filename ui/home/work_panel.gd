@@ -8,6 +8,8 @@ const HOUSE := &"house"
 const MAKE := &"make"
 const MEND := &"mend"
 const APART := &"apart"
+## Home.get_worry() from which Nomin sleeps badly in it.
+const UNSAFE_FROM := 6.0
 ## Home.get_exposure() below this: one has to know that somebody lives here.
 const HIDDEN_BELOW := 0.55
 
@@ -95,6 +97,11 @@ func _get_state(home: Home) -> Array[Condition.Line]:
 	lines.append(Condition.Line.new(tr("WORK_WINDOWS") % [windows.size(), boarded, broken], Condition.Level.WARN if broken > 0 else Condition.Level.FINE))
 	var exposure := home.get_exposure()
 	lines.append(Condition.Line.new(tr("WORK_EASY_TO_FIND" if exposure > 1.0 else "WORK_HARD_TO_FIND" if exposure < HIDDEN_BELOW else "WORK_LIKE_OTHERS"), Condition.Level.WARN if exposure > 1.0 else Condition.Level.FINE))
+	var worry := home.get_worry()
+	if worry >= UNSAFE_FROM:
+		lines.append(Condition.Line.new(tr("WORK_SHE_IS_AFRAID"), Condition.Level.WARN))
+	elif worry < 0.0:
+		lines.append(Condition.Line.new(tr("WORK_SHE_FEELS_SAFE")))
 	return lines
 
 

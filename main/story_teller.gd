@@ -4,8 +4,9 @@ extends RefCounted
 ## story wants into the world. One for every session; Main only starts it.
 
 ## Below this distance one hears what she says.
-const HEARD_M := Speech.HEARD_M
+const HEARD_M := 14.0
 const NIGHTMARE_FEAR := 45.0
+const LOOKS_BACK_SECONDS := 4.0
 ## Remarks after which a brother who is asleep wakes up.
 const LOUD: Array[StringName] = [&"scared_intruder", &"nightmare", &"harmed"]
 
@@ -14,9 +15,11 @@ var _sister: Sister
 var _home: Home
 var _new_objective: StoryBook.Objective
 ## The one that talked last. Nobody interrupts it.
-var _radio: Node2D
+var _is_urgent := false
 ## The last day that was told how it begins.
 var _told_day := 1
+## From the door to the moment in which he thinks of what he leaves behind.
+var _on_the_way: Timer
 
 
 func _init(main: Main) -> void:
@@ -30,8 +33,14 @@ func follow(sister: Sister, home: Home) -> void:
 	sister.senses.startled.connect(_on_startled)
 	sister.senses.brother_left.connect(func() -> void:
 		_remark(&"left")
-		sister.mind.see_him_off())
+		sister.mind.see_him_off()
+		_on_the_way.start())
 	sister.senses.brother_came.connect(_on_brother_came)
+	_on_the_way = Timer.new()
+	_on_the_way.one_shot = true
+	_on_the_way.wait_time = LOOKS_BACK_SECONDS
+	_on_the_way.timeout.connect(_look_back)
+	sister.add_child(_on_the_way)
 	sister.needs.trouble_changed.connect(_on_trouble)
 	sister.company.brother_looked_in.connect(_on_looked_in)
 	sister.lookout.spotted.connect(_on_spotted)
@@ -39,7 +48,7 @@ func follow(sister: Sister, home: Home) -> void:
 		if not activity.says.is_empty() and sister.senses.is_with_brother:
 			_remark(activity.says))
 	sister.mind.finished.connect(_on_finished)
-	sister.harmed.connect(func() -> void: _remark(&"harmed"))
+	sister.harmed.connect(func() -> void: _remark(&"harmed", true))
 	sister.died.connect(func() -> void:
 		var pages: Array[String] = ["ENDING_1", "ENDING_2"]
 		_main.end_story(pages))
@@ -125,29 +134,27 @@ func _connect(source: Signal, target: Callable) -> void:
 	_sister.tree_exiting.connect(func() -> void: source.disconnect(target))
 
 
-func _remark(topic: StringName) -> void:
+## `is_urgent`: it cannot wait until somebody has finished a sentence.
+func _remark(topic: StringName, is_urgent := false) -> void:
 	if not _sister.needs.is_paused:
+		_is_urgent = is_urgent
 		_main.story.remark(topic)
+		_is_urgent = false
 
 
 func _on_remarked(who: StringName, text_key: String) -> void:
 	if who == &"him":
-		_main.speech.say(_main.player, _main.tr(text_key), _get_radio())
+		_main.speech.say(_main.player, _main.tr(text_key), _is_urgent)
 	elif who == &"radio":
 		_say_on_the_radio(text_key)
 	elif Iso.distance(_sister.global_position, _main.player.global_position) < HEARD_M:
-		_main.speech.say(_sister, _main.tr(text_key), _get_radio())
-
-
-func _get_radio() -> Node2D:
-	return _radio if is_instance_valid(_radio) else null
+		_main.speech.say(_sister, _main.tr(text_key), _is_urgent)
 
 
 ## From the one that he can hear: father's at home, or that of the man on the fifth floor.
 func _say_on_the_radio(text_key: String) -> void:
 	for radio: Node2D in _main.get_tree().get_nodes_in_group(&"radios"):
 		if Iso.distance(radio.global_position, _main.player.global_position) < HEARD_M:
-			_radio = radio
 			_main.speech.say(radio, _main.tr(text_key))
 			return
 
@@ -155,22 +162,27 @@ func _say_on_the_radio(text_key: String) -> void:
 func _on_startled(reason: StringName) -> void:
 	if _sister.mind.get_urgent() == &"hide":     # nobody finishes a sentence now
 		_main.break_off_talk()
-	_remark(reason)
+	_remark(reason, true)
 	if reason in LOUD:
 		_main.player.sleep.wake("WOKE_SISTER")
+
+
+## Every time he goes he leaves her alone: what is not in order at home, or why it is hard anyway.
+func _look_back() -> void:
+	var player := _main.player
+	if not _sister.senses.is_with_brother and player.is_alive() and not player.sleep.is_active() and Condition.get_threat(player) == Shelter.Threat.NONE:
+		_remark(&"leaving")
 
 
 func _on_brother_came(hours: float) -> void:
 	if hours < 0.4:
 		return
 	var needs := _sister.needs
-	needs.cheer(minf(3.0 + hours * 2.0, 14.0))
-	needs.fear = maxf(needs.fear - 20.0, 0.0)
-	needs.trust(minf(hours * 0.5, 2.0))
+	needs.welcome(hours)
 	if needs.is_asleep:
 		return
 	if not _is_promise_due(hours):
-		_remark(&"greet_late" if hours > 5.0 else &"greet")
+		_remark(&"greet_late" if hours > SisterNeeds.LONG_HOURS else &"greet")
 	elif _is_dark():
 		_remark(&"promise_late")
 	else:

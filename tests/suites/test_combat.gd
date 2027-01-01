@@ -388,7 +388,13 @@ func test_a_fight_is_heard() -> void:
 	player.try_attack(Vector2.RIGHT)
 	await seconds(0.5)
 	check(zombie.health.current < 100.0, "hit")
-	check(listener.state_id in [&"search", &"chase"], "7 m away: %s" % listener.state_id)
+	check(listener.state_id in [&"listen", &"search", &"chase"], "7 m away: %s" % listener.state_id)
+	for _blow in 3:
+		if is_instance_valid(zombie) and listener.state_id == &"listen":
+			zombie.global_position = Iso.to_screen(Vector2(0.8, 0))
+			player.melee.strike(Vector2.RIGHT)
+			await seconds(0.4)
+	check(listener.state_id in [&"search", &"chase"], "and it goes on: %s" % listener.state_id)
 
 
 # --- zombies ----------------------------------------------------------------------------------------
