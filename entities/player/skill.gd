@@ -18,6 +18,8 @@ const POINTS: Array[float] = [20.0, 60.0, 140.0, 280.0, 500.0]
 @export var deeds: Dictionary[StringName, float] = {}
 ## What a level is worth, see SkillsComponent.EFFECTS.
 @export var effects: Dictionary[StringName, float] = {}
+## Level -> what he can do from then on that he could not do before, as a translation key.
+@export var milestones: Dictionary[int, String] = {}
 
 static var _all: Array[Skill] = []
 

@@ -399,8 +399,8 @@
 	{"id": "HIM_SALVAGE_2", "topic": "salvaged", "rest": 40},
 	{"id": "HIM_LEARNED_ENDURANCE_1", "topic": "learned_endurance", "rest": 0},
 	{"id": "HIM_LEARNED_ENDURANCE_2", "topic": "learned_endurance", "rest": 0},
-	{"id": "HIM_LEARNED_FIGHT_1", "topic": "learned_fight", "rest": 0},
-	{"id": "HIM_LEARNED_FIGHT_2", "topic": "learned_fight", "rest": 0},
+	{"id": "HIM_LEARNED_FIGHT_1", "topic": "learned_fight", "rest": 0, "when": ["skill.fight <= 2"]},
+	{"id": "HIM_LEARNED_FIGHT_2", "topic": "learned_fight", "rest": 0, "when": ["skill.fight <= 2"]},
 	{"id": "HIM_LEARNED_QUIET_1", "topic": "learned_quiet", "rest": 0},
 	{"id": "HIM_LEARNED_QUIET_2", "topic": "learned_quiet", "rest": 0},
 	{"id": "HIM_LEARNED_SEARCH_1", "topic": "learned_search", "rest": 0},
@@ -481,5 +481,15 @@
 	{"id": "HIM_LEAVING_8", "topic": "leaving", "when": ["food_days >= 5", "firewood >= 20"], "rest": 30},
 	{"id": "HIM_LEAVING_9", "topic": "leaving", "when": ["fire_hours >= 5", "her_meals >= 2"], "rest": 40},
 	{"id": "HIM_LEAVING_10", "topic": "leaving", "rest": 50},
-	{"id": "HIM_LEAVING_11", "topic": "leaving", "rest": 30}
+	{"id": "HIM_LEAVING_11", "topic": "leaving", "rest": 30},
+	{"id": "HIM_LEARNED_FIGHT_3", "topic": "learned_fight", "rest": 0, "when": ["skill.fight >= 3", "skill.fight <= 4"]},
+	{"id": "HIM_LEARNED_FIGHT_4", "topic": "learned_fight", "rest": 0, "when": ["skill.fight >= 5"]},
+	{"id": "HIM_FIGHT_6", "topic": "after_fight", "rest": 30, "when": ["skill.fight <= 1"]},
+	{"id": "HIM_FIGHT_7", "topic": "after_fight", "rest": 30, "when": ["skill.fight >= 3"]},
+	{"id": "HIM_FIGHT_8", "topic": "after_fight", "rest": 30, "when": ["skill.fight >= 2"]},
+	{"id": "HIM_EVADED_1", "topic": "evaded", "rest": 40, "when": ["skill.fight <= 1"]},
+	{"id": "HIM_EVADED_2", "topic": "evaded", "rest": 40, "when": ["skill.fight >= 2"]},
+	{"id": "HIM_PRACTISED_1", "topic": "practised", "rest": 40, "when": ["skill.fight <= 2"]},
+	{"id": "HIM_PRACTISED_2", "topic": "practised", "rest": 40, "when": ["skill.fight >= 1", "skill.fight <= 3"]},
+	{"id": "HIM_PRACTISED_3", "topic": "practised", "rest": 40, "when": ["skill.fight >= 3"]}
 ]

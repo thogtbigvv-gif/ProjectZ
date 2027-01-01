@@ -363,6 +363,32 @@ _CH_HIT = _at(BRACE, hip=(0.12, 0.0, 0.690), turn=0.0, twist=-0.10, lean=0.46, f
 _CH_LOW = _at(_CH_HIT, hip=(0.08, 0.0, 0.640), lean=0.62, hand_r=(0.36, 0.05, -0.28), hand_l=(0.28, -0.05, -0.30), axis=(0.72, 0.0, -0.69), head=(-0.20, 0, 0))
 chop = _through((BRACE, _CH_UP, 0.55), _CH_UP, (_CH_UP, _CH_TOP, 0.25), _CH_TOP, _CH_HIT, _CH_LOW, (_CH_LOW, BRACE, 0.10), (_CH_LOW, BRACE, 0.50), (_CH_LOW, BRACE, 0.84))
 
+# --- what follows out of the blow before, for somebody who has learned it ---
+# Each begins where the other one has ended, and ends in the stance: no way back in between.
+# The left hook after the right. Lands on frame 2.
+_HK_LOAD = _at(GUARD, hip=(0.06, -0.05, 0.745), turn=-0.30, twist=-0.72, lean=0.20, foot_l=(0.28, -0.12, 0), hand_l=(0.10, -0.28, 0.03), hand_r=(0.20, 0.08, 0.08), elbow_l=(-0.3, -0.9, 0.2), head=(-0.02, 0, 0.14))
+_HK_OUT = _at(GUARD, hip=(0.10, 0.04, 0.750), turn=0.55, twist=0.55, lean=0.18, foot_l=(0.28, -0.11, 0.03), toes=(-0.45, 0), hand_r=(0.18, 0.09, 0.09), elbow_l=(0.1, -1.0, 0.15), head=(-0.03, 0, -0.15))
+_HK_OUT = _at(_HK_OUT, hand_l=reach(_HK_OUT, 0.50, 0.03, 0.12))
+_HK_PAST = _at(_HK_OUT, turn=0.68, twist=0.98, hand_l=reach(_HK_OUT, 0.40, 0.22, 0.10))
+hook = _through(_HK_LOAD, (_HK_LOAD, _HK_OUT, 0.55), _HK_OUT, _HK_PAST, (_HK_PAST, GUARD, 0.42), (_HK_PAST, GUARD, 0.82))
+
+# One hand, back up from below. Lands on frame 2.
+_SB_LOW = _at(_SW_LOW, hip=(0.08, -0.04, 0.690), twist=-0.78, lean=0.40, hand_r=(0.27, -0.12, -0.24), axis=(0.25, -0.75, -0.60))
+_SB_HIT = _at(READY, hip=(0.14, 0.0, 0.745), turn=0.05, twist=0.02, lean=0.24, foot_l=(0.29, -0.11, 0), foot_r=(-0.20, 0.15, 0.05), toes=(0, -0.38), hand_r=(0.45, 0.10, 0.06), hand_l=(0.14, -0.22, -0.08), axis=(0.95, 0.10, 0.28), elbow_r=(-0.3, 0.7, -0.6))
+_SB_PAST = _at(_SB_HIT, hip=(0.08, 0.03, 0.775), turn=0.30, twist=0.55, lean=0.08, hand_r=(0.26, 0.30, 0.20), hand_l=(0.26, -0.12, -0.03), axis=(0.25, 0.65, 0.72), elbow_r=(-0.3, 0.8, -0.4))
+swing_back = _through(_SB_LOW, (_SB_LOW, _SB_HIT, 0.55), _SB_HIT, _SB_PAST, (_SB_PAST, READY, 0.45), (_SB_PAST, READY, 0.84))
+
+# The point again, before the arm is all the way back. Lands on frame 2.
+_SA_BACK = _at(GUARD, hip=(0.04, 0.02, 0.745), turn=0.30, twist=0.30, lean=0.22, foot_l=(0.33, -0.11, 0), hand_r=(0.16, 0.22, -0.06), hand_l=(0.24, -0.12, 0.02), elbow_r=(-0.9, 0.3, -0.2), axis=(0.98, -0.08, 0.14))
+_SA_OUT = _at(_ST_OUT, hip=(0.20, -0.02, 0.715), twist=-0.60, lean=0.36, foot_l=(0.38, -0.11, 0), hand_r=(0.50, 0.10, 0.07), axis=(0.98, 0.0, 0.16))
+stab_back = _through(_SA_BACK, (_SA_BACK, _SA_OUT, 0.60), _SA_OUT, (_SA_OUT, GUARD, 0.14), (_SA_OUT, GUARD, 0.50), (_SA_OUT, GUARD, 0.86))
+
+# Two hands, back the way it came. Lands on frame 2.
+_WB_MID = _at(_WP_PAST, hip=(0.08, -0.03, 0.735), turn=-0.30, twist=-0.62, hand_r=(0.34, 0.00, -0.06), hand_l=(0.25, -0.15, -0.08), axis=(0.30, -0.95, 0.08), head=(0, 0, 0.14))
+_WB_HIT = _at(_WP_HIT, hip=(0.12, 0.02, 0.740), turn=0.05, twist=0.10, hand_r=(0.38, 0.10, -0.05), hand_l=(0.33, -0.05, -0.08), axis=(0.98, -0.12, 0.10), head=(0, 0, -0.04))
+_WB_PAST = _at(_WB_HIT, hip=(0.06, 0.05, 0.750), turn=0.45, twist=0.72, lean=0.18, hand_r=(0.26, 0.21, -0.02), hand_l=(0.26, 0.06, -0.08), axis=(0.05, 0.96, 0.30), head=(0, 0, -0.25))
+swipe_back = _through(_WP_END, _WB_MID, _WB_HIT, _WB_PAST, (_WB_PAST, BRACE, 0.45), (_WB_PAST, BRACE, 0.84))
+
 # --- being hit, getting away -------------------------------------------------------------------
 _HURT = _at(GUARD, hip=(-0.10, 0.02, 0.765), turn=0.25, lean=-0.26, roll=0.08, twist=0.55, head=(-0.30, 0.18, 0.25), foot_l=(0.16, -0.12, 0), foot_r=(-0.30, 0.16, 0), hand_l=(0.30, -0.24, 0.02), hand_r=(0.14, 0.36, -0.10), elbow_l=(0, -0.8, -0.5), elbow_r=(0, 0.8, -0.5), axis=(0.2, 0.5, 0.8))
 hurt = _through((GUARD, _HURT, 0.65), _HURT, (_HURT, GUARD, 0.35), (_HURT, GUARD, 0.78))
@@ -424,15 +450,18 @@ MOVES = {
     "jab": (jab, 6, 14, False, 0, {"hit": 2}), "cross": (cross, 7, 13, False, 0, {"hit": 3}), "shove": (shove, 6, 14, False, 0, {"hit": 2}),
     "swing": (swing, 8, 13, False, 0, {"hit": 3}), "stab": (stab, 7, 15, False, 0, {"hit": 2}),
     "swipe": (swipe, 8, 12, False, 0, {"hit": 3}), "chop": (chop, 9, 10, False, 0, {"hit": 4}),
+    "hook": (hook, 6, 14, False, 0, {"hit": 2}), "swing_back": (swing_back, 6, 13, False, 0, {"hit": 2}),
+    "stab_back": (stab_back, 6, 15, False, 0, {"hit": 2}), "swipe_back": (swipe_back, 6, 12, False, 0, {"hit": 2}),
     "hurt": (hurt, 4, 13, False, 0, {}), "hurt_back": (hurt_back, 4, 13, False, 0, {}),
     "dodge": (dodge, 6, 14, False, 0, {}), "backstep": (backstep, 6, 14, False, 0, {}),
     "sidestep_l": (sidestep_l, 6, 14, False, 0, {}), "sidestep_r": (sidestep_r, 6, 14, False, 0, {}),
     "death": (death, 10, 11, False, 0, {}),
 }
-_FIGHTS = {"guard", "guard_walk", "lower_guard", "ready", "ready_walk", "lower_ready", "brace", "brace_walk", "lower_brace", "jab", "cross", "swing", "stab", "swipe", "chop"}
+_FIGHTS = {"guard", "guard_walk", "lower_guard", "ready", "ready_walk", "lower_ready", "brace", "brace_walk", "lower_brace", "jab", "cross", "swing", "stab", "swipe", "chop",
+           "hook", "swing_back", "stab_back", "swipe_back"}
 _ALWAYS = [a for a in MOVES if a not in _FIGHTS and a != "death"]
-# What is drawn with each thing in hand. WeaponProperties.stance and .blow name the same actions.
-HELD_MOVES = {look: _ALWAYS + [stance, stance + "_walk", "lower_" + stance, blow] for look, stance, blow in (
+# What is drawn with each thing in hand. WeaponProperties.stance, .blow and .link name the same actions.
+HELD_MOVES = {look: _ALWAYS + [stance, stance + "_walk", "lower_" + stance, blow] + ([blow + "_back"] if blow + "_back" in MOVES else []) for look, stance, blow in (
     ("flashlight", "guard", "swing"), ("blade", "guard", "stab"), ("hammer", "ready", "swing"), ("pan", "ready", "swing"),
     ("club", "brace", "swipe"), ("crowbar", "brace", "swipe"), ("plank", "brace", "swipe"), ("axe", "brace", "chop"),
     ("spiked", "brace", "swipe"), ("spear", "brace", "stab"), ("hatchet", "ready", "swing"))}

@@ -25,6 +25,7 @@ door_damage = 8.0
 look = &"spiked"
 stance = &"brace"
 blow = &"swipe"
+link = &"swipe_back"
 hit_sound = &"hit_blade"
 
 [sub_resource type="Resource" id="fuel_"]

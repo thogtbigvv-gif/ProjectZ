@@ -71,6 +71,8 @@ var _invulnerable_left := 0.0
 var _way_in := Vector2.INF
 var _footing_left := 0.0
 var _rest_posture: StringName = &"sit"
+## How long the last hit throws him off, see PracticeComponent.
+var _hurt_seconds := 0.0
 
 @onready var health: HealthComponent = $Health
 @onready var stamina: StaminaComponent = $Stamina
@@ -92,6 +94,7 @@ var _rest_posture: StringName = &"sit"
 @onready var interaction: PlayerInteraction = $Interaction
 @onready var deeds: DeedsComponent = $Deeds
 @onready var skills: SkillsComponent = $Skills
+@onready var practice: PracticeComponent = $Practice
 
 
 func _ready() -> void:
@@ -139,7 +142,7 @@ func _physics_process(delta: float) -> void:
 			_follow_up()
 		State.HURT:
 			_process_move(delta, config.hurt_speed_factor)
-			if _state_time >= config.hurt_time:
+			if _state_time >= _hurt_seconds:
 				_enter(State.MOVE)
 		State.SHOVE, State.ATTACK:
 			_process_strike(delta)
@@ -188,7 +191,7 @@ func try_shove(aim := Vector2.ZERO) -> bool:
 ## the body out of the way, and costs too much to be a way of travelling.
 func try_dodge() -> bool:
 	sleep.wake()
-	if _is_too_early(try_dodge) or not is_free() or _dodge_ready_in > 0.0 or not stamina.demand(config.dodge_stamina):
+	if _is_too_early(try_dodge) or not is_free() or _dodge_ready_in > 0.0 or not stamina.demand(config.dodge_stamina * practice.get_factor(&"footwork")):
 		return false
 	var move := input.get_move()
 	_dodge_direction = -motion.heading if move.is_zero_approx() else move.normalized()
@@ -205,7 +208,8 @@ func try_dodge() -> bool:
 	is_running = false
 	if Condition.get_threat(self) == Shelter.Threat.HUNTED:
 		deeds.add(&"dodge")
-	stamina.spend(config.dodge_stamina * get_load_effort())
+	stamina.spend(config.dodge_stamina * get_load_effort() * practice.get_factor(&"footwork"))
+	practice.on_dodged()
 	_enter(State.DODGE)
 	Sounds.play(&"rustle", global_position, self, config.dodge_noise)
 	animation.update(0.0)
@@ -230,6 +234,11 @@ func set_crouching(value: bool) -> void:
 ## Hands up, because there was a fight just now.
 func is_on_guard() -> bool:
 	return _guard_left > 0.0 and not is_running and not is_crouching
+
+
+## Hands up for so long at least, because somebody is coming.
+func raise_guard(duration: float) -> void:
+	_guard_left = maxf(_guard_left, duration)
 
 
 ## Works on a locked door, if there is something in hand to do it with. Quieter than blows.
@@ -356,13 +365,24 @@ func receive_hit(amount: float, source: Node2D) -> bool:
 	health.take_damage(Damage.after_protection(amount, inventory.get_protection()), source)
 	if state != State.DEAD:
 		var from := Vector2.ZERO if source == null else Iso.direction(global_position, source.global_position)
+		var balance := practice.get_factor(&"balance")
+		_hurt_seconds = config.hurt_time * balance
 		set_crouching(false)
 		_guard_left = config.guard_time
-		motion.velocity -= from * config.hurt_push
+		motion.velocity -= from * config.hurt_push * balance
 		motion.aim(motion.heading)
 		animation.react(motion.heading.angle_to(from) if not from.is_zero_approx() else 0.0)
 		_enter(State.HURT)
 	return true
+
+
+## Somebody lunged at him and hit the air.
+func notice_miss(zombie: Zombie) -> void:
+	practice.on_missed(zombie)
+
+
+func get_hurt_seconds() -> float:
+	return _hurt_seconds
 
 
 func save_state() -> Dictionary:
@@ -414,7 +434,7 @@ func is_limping() -> bool:
 
 ## How quickly the body gets going, stops and turns: a full rucksack wants to go on.
 func get_agility() -> float:
-	return remap(get_load_factor(), config.full_load_speed, 1.0, config.full_load_agility, 1.0) * (config.limp_speed if is_limping() else 1.0)
+	return remap(get_load_factor(), config.full_load_speed, 1.0, config.full_load_agility, 1.0) * (config.limp_speed if is_limping() else 1.0) * practice.get_factor(&"agility")
 
 
 func get_state_time() -> float:
@@ -433,6 +453,8 @@ func _process_move(delta: float, speed_factor: float) -> void:
 	if is_running:
 		stop_work()
 	var speed := (config.crouch_speed * skills.get_factor(&"sneak") if is_crouching else config.run_speed if is_running else config.walk_speed) * speed_factor * get_speed_factor() * footing
+	if move.is_zero_approx() and is_on_guard() and is_instance_valid(practice.watched):
+		motion.aim(Iso.direction(global_position, practice.watched.global_position))         # does not take his eyes off them
 	motion.steer(move, speed, get_agility(), delta)
 	_go(motion.velocity, move, delta)
 	if is_running and ground_velocity.length() > 0.5:
@@ -449,7 +471,11 @@ func _process_strike(delta: float) -> void:
 	motion.approach(goal, get_agility(), delta)
 	motion.turn(deg_to_rad(config.strike_turn_rate_deg), delta)
 	_go(motion.velocity, goal, delta)
-	if not strikes.advance(delta):
+	var is_going_on := strikes.advance(delta)
+	if _next_action_left > 0.0 and _next_action.is_valid() and _next_action.get_method() == &"try_attack" and strikes.can_link() \
+			and strikes.begin(strikes.kind, _next_action.get_bound_arguments()[0], motion.heading, true):
+		_start_strike(State.ATTACK)
+	elif not is_going_on:
 		_enter(State.MOVE)
 	elif strikes.can_walk_on() and not input.get_move().is_zero_approx():
 		_recovery_left = strikes.get_time_left()
@@ -463,7 +489,7 @@ func _process_dodge(delta: float) -> void:
 	motion.turn(deg_to_rad(config.strike_turn_rate_deg), delta)
 	_go(motion.velocity, _dodge_direction, delta)
 	if share >= 1.0:
-		_dodge_ready_in = config.dodge_cooldown
+		_dodge_ready_in = config.dodge_cooldown * practice.get_factor(&"footwork")
 		_enter(State.MOVE)
 		_on_stepped()
 
@@ -488,13 +514,17 @@ func _try_strike(kind: PlayerStrikes.Kind, aim: Vector2, again: Callable) -> boo
 		return false
 	stop_work()
 	set_crouching(false)
+	_start_strike(State.SHOVE if kind == PlayerStrikes.Kind.SHOVE else State.ATTACK)
+	return true
+
+
+func _start_strike(as_state: State) -> void:
 	_next_action = Callable()
 	_guard_left = config.guard_time
 	motion.aim(strikes.direction)
 	interactor.look = strikes.direction
-	_enter(State.SHOVE if kind == PlayerStrikes.Kind.SHOVE else State.ATTACK)
+	_enter(as_state)
 	animation.update(0.0)
-	return true
 
 
 ## Remembers `action` if somebody is still busy with the last one, so that a click a moment

@@ -27,6 +27,7 @@ door_damage = 2.0
 look = &"flashlight"
 stance = &"guard"
 blow = &"swing"
+link = &"swing_back"
 
 [resource]
 script = ExtResource("1")

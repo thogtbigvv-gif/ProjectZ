@@ -608,6 +608,10 @@ func _stage(main: Main, stage: String) -> void:
 			main.player.deeds.add(&"chop", 3.0)
 			main.player.deeds.add(&"cook", 2.0)
 			main.story.counts[&"errand_open"] = 1
+			await _frames(70)
+			main.card.close()                # the chapter begins on that day
+			await _frames(20)
+			main.player.rest.set_value(25.0)
 			if stage != "plans":
 				main.hero_panel.open()
 				main.hero_panel.turn_to(StringName(stage.trim_prefix("hero_")) if stage != "hero_one" else HeroPanel.SKILLS)

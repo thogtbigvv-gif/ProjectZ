@@ -14,6 +14,8 @@ deeds = Dictionary[StringName, float]({
 &"hit": 0.3,
 &"kill": 3.0,
 &"dodge": 0.3,
+&"evade": 1.5,
+&"faced": 2.0,
 &"horde": 8.0,
 &"taught_fight": 1.0
 })
@@ -21,5 +23,15 @@ effects = Dictionary[StringName, float]({
 &"damage": 0.05,
 &"effort": -0.04,
 &"wear": -0.08,
-&"critical": 0.015
+&"critical": 0.015,
+&"recovery": -0.05,
+&"footwork": -0.06,
+&"balance": -0.08,
+&"counter": 0.06
+})
+milestones = Dictionary[int, String]({
+1: "SKILL_FIGHT_1",
+2: "SKILL_FIGHT_2",
+3: "SKILL_FIGHT_3",
+4: "SKILL_FIGHT_4"
 })

@@ -25,6 +25,7 @@ pries = true
 look = &"crowbar"
 stance = &"brace"
 blow = &"swipe"
+link = &"swipe_back"
 
 [resource]
 script = ExtResource("1")

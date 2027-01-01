@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://entities/player/practice_component.gd" id="practice"]
 [ext_resource type="Script" path="res://entities/player/player.gd" id="1"]
 [ext_resource type="Resource" path="res://entities/player/player_config.tres" id="2"]
 [ext_resource type="Script" path="res://components/health_component.gd" id="3"]
@@ -198,8 +199,12 @@ deeds = NodePath("../Deeds")
 stamina = NodePath("../Stamina")
 inventory = NodePath("../Inventory")
 
-[node name="Melee" type="Node" parent="." node_paths=PackedStringArray("inventory", "stamina", "skills")]
+[node name="Practice" type="Node" parent="."]
+script = ExtResource("practice")
+
+[node name="Melee" type="Node" parent="." node_paths=PackedStringArray("inventory", "stamina", "skills", "practice")]
 script = ExtResource("13")
+practice = NodePath("../Practice")
 skills = NodePath("../Skills")
 inventory = NodePath("../Inventory")
 stamina = NodePath("../Stamina")
@@ -238,8 +243,9 @@ script = ExtResource("18")
 body = NodePath("..")
 held_light = NodePath("../HeldLight")
 
-[node name="Strikes" type="Node" parent="." node_paths=PackedStringArray("melee", "stamina")]
+[node name="Strikes" type="Node" parent="." node_paths=PackedStringArray("melee", "stamina", "practice")]
 script = ExtResource("27")
+practice = NodePath("../Practice")
 config = ExtResource("2")
 melee = NodePath("../Melee")
 stamina = NodePath("../Stamina")

@@ -20,6 +20,8 @@ var _direction := Vector2.ZERO
 var _reach := 0.0
 var _half_angle := 0.0
 var _has_hit := false
+## 1 from left to right, -1 back again.
+var _side := 1.0
 
 
 func _ready() -> void:
@@ -31,10 +33,11 @@ func _ready() -> void:
 	set_process(false)
 
 
-func show_blow(direction: Vector2, reach_m: float, half_angle_deg: float, has_hit: bool) -> void:
+func show_blow(direction: Vector2, reach_m: float, half_angle_deg: float, has_hit: bool, is_back := false) -> void:
 	_direction = direction
 	_reach = reach_m
 	_half_angle = deg_to_rad(half_angle_deg)
+	_side = -1.0 if is_back else 1.0
 	_has_hit = has_hit
 	_time = 0.0
 	set_process(true)
@@ -63,7 +66,7 @@ func _draw() -> void:
 		var strength := 1.0 - (head - share) / TAIL
 		if strength <= 0.0 or strength > 1.0:
 			continue
-		var at := (Iso.to_screen(_direction.rotated(lerpf(-_half_angle, _half_angle, share)) * _reach) - Vector2(0, HEIGHT_PX)).round()
+		var at := (Iso.to_screen(_direction.rotated(lerpf(-_half_angle, _half_angle, share) * _side) * _reach) - Vector2(0, HEIGHT_PX)).round()
 		if at == last:
 			continue
 		last = at

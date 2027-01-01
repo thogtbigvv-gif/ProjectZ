@@ -41,6 +41,9 @@ const SIDE_TOUCH := 300.0
 ## So much of the screen may the list take before it scrolls.
 const MOST_PC := 210.0
 const MOST_TOUCH := 232.0
+## The same for what stands beside it.
+const WORDS_PC := 256.0
+const WORDS_TOUCH := 232.0
 const PAGE_PC := 20.0
 const PAGE_TOUCH := 32.0
 
@@ -59,6 +62,7 @@ var _tab: StringName = &""
 @onready var _frame: Control = %Frame
 @onready var _picture: TextureRect = %Picture
 @onready var _name: Label = %Name
+@onready var _words: ScrollContainer = %Words
 @onready var _lines: ConditionReport = %Lines
 @onready var _action: Button = %Action
 
@@ -66,11 +70,12 @@ var _tab: StringName = &""
 func _ready() -> void:
 	super()
 	_action.pressed.connect(_act)
+	_lines.minimum_size_changed.connect(_fit_words)
 
 
 func set_touch(enabled: bool) -> void:
 	_side.custom_minimum_size.x = SIDE_TOUCH if enabled else SIDE_PC
-	_lines.custom_minimum_size.x = _side.custom_minimum_size.x
+	_lines.custom_minimum_size.x = _side.custom_minimum_size.x - 8.0    # room for the scroll bar
 	# As the rest panel: on a phone at the lower edge, so that the clock stays free.
 	_panel.anchor_top = 1.0 if enabled else 0.5
 	_panel.anchor_bottom = _panel.anchor_top
@@ -203,6 +208,7 @@ func _refresh() -> void:
 
 
 func _show_side() -> void:
+	_words.scroll_vertical = 0
 	var entry := _find(_chosen)
 	_shown.visible = entry != null
 	_action.visible = entry != null and not entry.action.is_empty()
@@ -265,8 +271,20 @@ func _shrink() -> void:
 	if _page_row.visible:
 		most -= (PAGE_TOUCH if _touch else PAGE_PC) + 6.0
 		height = most                        # so that nothing jumps when one turns a page
+	_fit_words()
 	_scroll.custom_minimum_size = Vector2(LIST_TOUCH if _touch else LIST_PC, minf(height, most))
 	super()
+
+
+## What stands beside the list scrolls as well, if it is more than the screen can hold.
+func _fit_words() -> void:
+	var most := WORDS_TOUCH if _touch else WORDS_PC
+	if _page_row.visible:
+		most -= (PAGE_TOUCH if _touch else PAGE_PC) + 6.0
+	for child: Control in _side.get_children():
+		if child != _words and child.visible:
+			most -= child.get_combined_minimum_size().y + _side.get_theme_constant(&"separation")
+	_words.custom_minimum_size.y = minf(_lines.get_combined_minimum_size().y, maxf(most, 40.0))
 
 
 ## What something costs, with what there is of it.

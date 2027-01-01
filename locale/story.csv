@@ -983,3 +983,13 @@ PLAN_CHEER_TEXT,"She has gone quiet. A game, a story, something new to play with
 HER_NEED_TRUST,Trust,Итгэл
 WORK_SHE_IS_AFRAID,Nomin does not feel safe behind these doors and windows. She sleeps badly.,"Номин ийм хаалга, цонхны цаана айж, муу унтдаг."
 WORK_SHE_FEELS_SAFE,Nomin knows that it holds. She sleeps better.,Номин гэр нь бат бөх гэдгийг мэддэг. Тэр илүү тайван унтдаг.
+HIM_LEARNED_FIGHT_3,"One, two, three. My arms do it before I have thought of it.","Нэг, хоёр, гурав. Бодож амжаагүй байхад гар минь хийчихэж байна."
+HIM_LEARNED_FIGHT_4,I am good at this now. I wish I were good at something else.,Би үүнд сайн болчихож. Өөр юманд сайн болсон ч болоосой.
+HIM_FIGHT_6,I swung like a blind man. Next time I look first.,Сохор хүн шиг далайлаа. Дараагийн удаа эхлээд харна.
+HIM_FIGHT_7,And I still have breath left. At the beginning I would have run.,Амьсгаа минь ч хүрэлцэж байна. Эхэндээ бол би зугтах байсан.
+HIM_FIGHT_8,Wipe your hands. Nomin should not see them like this.,Гараа арч. Номин ийм байхыг нь харах ёсгүй.
+HIM_EVADED_1,That was close. Much too close.,Ойрхон байлаа. Дэндүү ойрхон.
+HIM_EVADED_2,The shoulder goes first. Now I see it.,Эхлээд мөр нь хөдөлдөг юм байна. Одоо харж байна.
+HIM_PRACTISED_1,My arms ache. But they remember yesterday.,Гар янгинаж байна. Гэхдээ өчигдрийг санаж байна.
+HIM_PRACTISED_2,Yesterday I stumbled over my own feet. Today they know where to go.,Өчигдөр өөрийнхөө хөлд бүдэрч байлаа. Өнөөдөр хөл минь хаашаа гишгэхээ мэдэж байна.
+HIM_PRACTISED_3,"I dreamed of it, and in the dream I did not miss. Awake I still do.",Зүүдэндээ нэг ч алдсангүй. Сэрүүн үедээ алддаг л хэвээр.

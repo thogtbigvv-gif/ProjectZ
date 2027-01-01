@@ -256,6 +256,17 @@ After an [audit](GAMEPLAY_AUDIT_078.md) with simulated players. Nothing new was 
 - **Plans, goals and thoughts** are about her and about home. The three that were only exercises are gone.
 - **Subtitles** instead of words above the heads: one voice at a time, two rows, the name in front.
 
+## 0.7.9, Temuulen learns to fight: done
+
+Only about him. On day 1 he is exactly who he was before.
+
+- **Blows that flow:** two in a row from level 1 of fighting, three from level 3, each with a movement of its own. Not with the axe.
+- **His body learns with every deed,** not only with every level: recovering from a blow, dodging, keeping his balance, getting going.
+- **Eyes and hands:** he watches whoever is closest and raises his hands before it begins.
+- **Not perfect:** breath, cold, tiredness, wounds and too many of them take part of it away again.
+- **He learns from getting out of it,** not only from killing: making them miss, and every encounter survived.
+- **His page** says what he can do, what comes next, and why it does not work just now. He says some of it himself.
+
 ## Known gaps
 
 - The logo comes from a small picture with a ground of its own. A larger one would make the icons sharper.

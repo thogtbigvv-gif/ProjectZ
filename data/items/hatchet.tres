@@ -24,6 +24,7 @@ door_damage = 42.0
 look = &"hatchet"
 stance = &"ready"
 blow = &"swing"
+link = &"swing_back"
 hit_sound = &"hit_blade"
 
 [resource]

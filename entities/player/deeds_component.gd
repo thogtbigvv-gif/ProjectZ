@@ -9,7 +9,7 @@ signal done(deed: StringName, amount: float)
 ## A new day begins when it gets light, not at midnight.
 const DAY_BEGINS_HOUR := 5.0
 ## Everything that is counted. For the tests, and so that nobody counts what does not exist.
-const ALL: Array[StringName] = [&"walk", &"run", &"sneak", &"hit", &"kill", &"ambush", &"dodge", &"chop", &"search", &"crate", &"salvage", &"open_door",
+const ALL: Array[StringName] = [&"walk", &"run", &"sneak", &"hit", &"kill", &"ambush", &"dodge", &"evade", &"faced", &"chop", &"search", &"crate", &"salvage", &"open_door",
 	&"build", &"repair", &"make", &"mend", &"take_apart", &"cook", &"feed", &"moment", &"heal", &"gift", &"hare", &"errand", &"horde", &"storm_hours", &"home_by_dark",
 	&"taught_endurance", &"taught_fight", &"taught_quiet", &"taught_search", &"taught_craft", &"taught_care"]
 

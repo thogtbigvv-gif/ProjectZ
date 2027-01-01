@@ -10,8 +10,12 @@ const EFFECTS: Dictionary[StringName, String] = {
 	&"stamina": "%+d", &"capacity": "%+.1f kg", &"chop": "%+d%%", &"hardy": "%+.1f °C",
 	&"damage": "%+d%%", &"effort": "%+d%%", &"wear": "%+d%%", &"critical": "%+d%%",
 	&"noise": "%+d%%", &"sneak": "%+d%%", &"search_time": "%+d%%", &"extra_find": "%+d%%",
+	&"recovery": "%+d%%", &"footwork": "%+d%%", &"balance": "%+d%%", &"counter": "%+d%%", &"agility": "%+d%%",
 	&"work_time": "%+d%%", &"quality": "%+d%%", &"healing": "%+d%%", &"extra_portion": "%+d%%", &"joy": "%+d%%",
 }
+
+## These are in the body, not in the head: they grow with every deed, not from level to level.
+const GRADUAL: Array[StringName] = [&"recovery", &"footwork", &"balance", &"counter", &"agility"]
 
 @export var deeds: DeedsComponent
 @export var stamina: StaminaComponent
@@ -49,11 +53,18 @@ func get_progress(skill: Skill) -> float:
 	return clampf((get_points(skill) - before) / (Skill.POINTS[level] - before), 0.0, 1.0)
 
 
+## How far he has come with it, from 0 to 1, a little further with every deed.
+func get_growth(id: StringName) -> float:
+	var level := get_level(id)
+	return 1.0 if level >= Skill.POINTS.size() else (level + get_progress(Skill.find(id))) / Skill.POINTS.size()
+
+
 ## What all levels together are worth.
 func get_bonus(effect: StringName) -> float:
 	var sum := 0.0
 	for skill in Skill.get_all():
-		sum += skill.effects.get(effect, 0.0) * get_level(skill.id)
+		if skill.effects.has(effect):
+			sum += skill.effects[effect] * (get_growth(skill.id) * Skill.POINTS.size() if effect in GRADUAL else float(get_level(skill.id)))
 	return sum
 
 

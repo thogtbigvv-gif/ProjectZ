@@ -21,5 +21,6 @@ effects = Dictionary[StringName, float]({
 &"stamina": 7.0,
 &"capacity": 1.2,
 &"chop": 0.08,
-&"hardy": 0.8
+&"hardy": 0.8,
+&"agility": 0.04
 })

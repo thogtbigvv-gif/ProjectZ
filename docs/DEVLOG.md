@@ -1,5 +1,70 @@
 # Development log
 
+## 2027-01-01 · He learns to fight
+
+Version 0.7.9. The task: develop only the main character. Every day he should get better at fighting zombies and move more smoothly, but not perfectly. Until now the skill of fighting only changed hidden percentages: on day 10 he moved exactly as on day 1.
+
+### What changed
+
+| | From | What one sees |
+| --- | --- | --- |
+| A second blow straight out of the first | level 1 | New movements for knife, hammer, pan, pipe and everything held with two hands. Not for the axe |
+| He does not take his eyes off whoever is closest | level 1 | He turns with them while he stands on guard |
+| Hands up before it begins | level 2 | On guard as soon as somebody who is after him is 3.5 m away |
+| A third blow; with bare hands a left hook | level 3 | Left, right, hook |
+| Calm among several | every second level one more | The form (below) suffers less |
+| Recovery, dodge, balance, an opening after a dodge | with every deed | At most 25, 30 and 40 % less, and 30 % more critical hits |
+| Lighter steps | endurance, with every deed | Gets going and turns sooner. He is not faster |
+
+**Not perfect.** Breath, cold, tiredness, wounds and a crowd take away part of what he has learned, down to 30 %, and below 60 % one blow less in a row. His page names the reason.
+
+**He learns from getting out of it as well:** making one miss by dodging, and every encounter survived (at most one in an hour of the game).
+
+### Decisions
+
+- **The beginner has not changed.** All of it is added to what was there. What he has not learned cannot fail him either.
+- **New movements instead of faster ones.** Playing the old blow at a higher speed would have looked like a film in fast motion. The second blow begins where the first one ends.
+- **Done sooner, not endlessly.** Every blow costs its strength, a linked one a little less, and has less behind it.
+- **Nothing new is saved.** Everything follows from the deeds, so old saves are as good as they were. Whoever has fought much already has it at once.
+
+### Measured
+
+A hammer and somebody who stands still, without a pause between the blows:
+
+| Level | 0 | 1 | 3 | 5 |
+| --- | --- | --- | --- | --- |
+| Seconds for 100 health | 1.50 | 1.30 | 1.03 | 0.95 |
+| Damage in ten seconds | 217 | 215 | 227 | 296 |
+
+Over ten seconds his breath decides, not his skill. That is as it should be: even a master cannot stand and strike.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| His page was higher than the screen of a phone | Three times as many words, and what stands beside a list could not scroll | Fewer words, and it scrolls now, on every panel of this kind |
+| The trace of the second blow ran the wrong way | It always went from left to right | It is told from which side the blow comes |
+| One dodge could count several times | The time since it ran on | Once for every dodge |
+| The pictures of his page showed a black card | Day 5 opens the second chapter, since 0.7.8 | `tests/capture.gd` closes it |
+
+### Files
+
+| Part | Files |
+| --- | --- |
+| What his body has at hand | `entities/player/practice_component.gd` (new) |
+| Blows | `entities/player/player_strikes.gd`, `player.gd`, `player_animation.gd`, `player_motion.gd`, `combat/melee_component.gd`, `fx/swing_arc.gd`, `data/combat/hook.tres` (new), `items/properties/weapon_properties.gd`, the weapons in `data/items/` |
+| Skills and deeds | `entities/player/skill.gd`, `skills_component.gd`, `deeds_component.gd`, `data/skills/fight.tres`, `endurance.tres`, `entities/zombie/states/zombie_attack_state.gd` |
+| His page and his words | `ui/hero/hero_panel.gd`, `ui/list_panel.gd`, `game/hero_report.gd`, `main/hero_teller.gd`, `data/story/lines.json`, `locale/` |
+| Drawings | `tools/art/survivor_moves.py` and everything drawn by it: the body, 11 things in the hand, all clothes and wounds |
+| Tests | `test_practice.gd` (new), `tests/film.gd` (four films of linked blows) |
+
+### Testing
+
+- **All 44 suites on Godot 4.8 and 4.7.2,** about 102,700 checks each. New is `practice`: which blow follows which at every level and with every kind of weapon, that the axe never does, that the frame shown is the one that hits, what each state of his body costs him, that a beginner loses nothing, what teaches him, saving and loading, and that his page stays inside the screen on PC and with touch.
+- **Films** of linked blows with a hammer, a pipe, a knife and bare hands were looked at picture by picture (`tests/film.gd`, `--only=hammer_learned,pipe_learned,knife_learned,punch_learned`).
+- **Two hundred alerted zombies** need 4.9 ms per frame on 4.8, as before.
+- **Not tested:** nobody has played it by hand, and it has not run on a real phone or a Windows PC. How quickly he learns was calculated from the deeds, not measured with a player who fights. The new Mongolian texts have not been read by a second person.
+
 ## 2026-12-31 · What it is all for
 
 Version 0.7.8. The task was to improve the systems of chapter 1 without adding new ones: zombies that vanish after the first days, loot that is gone by day 3, and a house and a sister that are the reason for everything. Diagnosis, numbers, changes and what was left alone are in the [audit](GAMEPLAY_AUDIT_078.md). While it was being made, a player asked for subtitles instead of words above the heads.

@@ -312,7 +312,7 @@ func test_hammering_the_button_gains_nothing() -> void:
 	var player := _armed_player(&"crowbar")
 	await seconds(0.1)
 	var swings := [0]
-	player.melee.swept.connect(func(_direction: Vector2, _reach: float, _angle: float, _has_hit: bool) -> void: swings[0] += 1)
+	player.melee.swept.connect(func(_direction: Vector2, _reach: float, _angle: float, _has_hit: bool, _is_back: bool) -> void: swings[0] += 1)
 	for _i in 120:
 		player.stamina.current = 100.0
 		player.try_attack(Vector2.RIGHT)
@@ -583,7 +583,7 @@ func test_the_way_of_a_blow_is_seen() -> void:
 	var weapon := _numbers(&"crowbar")
 	var arc := player.get_node(^"SwingArc") as SwingArc
 	var seen: Array = []
-	player.melee.swept.connect(func(_direction: Vector2, reach_m: float, _angle: float, has_hit: bool) -> void: seen.append([reach_m, has_hit]))
+	player.melee.swept.connect(func(_direction: Vector2, reach_m: float, _angle: float, has_hit: bool, _is_back: bool) -> void: seen.append([reach_m, has_hit]))
 	await seconds(0.1)
 	player.try_attack(Vector2.RIGHT)
 	await seconds(weapon.hit_time - 0.1)

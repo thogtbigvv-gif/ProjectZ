@@ -7,7 +7,7 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.7.8.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.7.9.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, a clinic, a warehouse, gers and garages, some of them looted before you, past zombies that hear you,
 search for you and call each other. The five-storey block can be explored up to the fifth floor, and things happen in the settlement
@@ -158,6 +158,8 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
 
 - **Every morning Temuulen sets himself three things,** by what the day needs: wood, food, a repair, time for Nomin. One of them is always for her or for the house. The next one stands under the clock, all of them on his page. Doing them teaches him something. Leaving them costs nothing.
 - **He gets better at what he does.** Chopping and long ways make him strong, sneaking makes him quiet, searching makes him find more. Six skills with five levels, and five books that help.
+- **Fighting is learned with the body.** At first he strikes one blow at a time. Later the second comes straight out of the first, then a third; he keeps his eyes on whoever is
+  closest, has his hands up in time, and is sooner on his feet again. But he is sixteen: cold, tired, hurt, out of breath or surrounded he can do less of it. His page (H) says what, and why.
 - **Make things** anywhere, more of them at father's bench: bandages, a nailed club, a spear, mittens, felt boots, a bag, toys. The better he is, the better they are.
 - **Mend** a tool before it breaks, and **take apart** what is of no use for rags, wire, felt and metal. A crowbar or a hammer also takes apart cars, wrecks and barrels.
 - **Dulmaa, the neighbour,** asks for things once she trusts you, and always gives something back.

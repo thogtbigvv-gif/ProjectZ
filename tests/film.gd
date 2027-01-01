@@ -18,6 +18,10 @@ const FILMS := {
 	knife = {weapon = &"kitchen_knife", steps = [[4, &"try_attack", Vector2.RIGHT]], enemy = Vector2(0.9, 0), ticks = 60, every = 3},
 	hammer = {weapon = &"hammer", steps = [[4, &"try_attack", Vector2.RIGHT]], enemy = Vector2(0.9, 0), ticks = 60, every = 3},
 	pipe = {weapon = &"steel_pipe", steps = [[4, &"try_attack", Vector2.RIGHT]], enemy = Vector2(1.0, 0), ticks = 72, every = 3},
+	hammer_learned = {weapon = &"hammer", fight = 3, steps = [[4, &"try_attack", Vector2.RIGHT], [18, &"try_attack", Vector2.RIGHT], [20, &"try_attack", Vector2.RIGHT]], enemy = Vector2(0.9, 0), ticks = 90, every = 3},
+	pipe_learned = {weapon = &"steel_pipe", fight = 3, steps = [[4, &"try_attack", Vector2.RIGHT], [22, &"try_attack", Vector2.RIGHT], [24, &"try_attack", Vector2.RIGHT]], enemy = Vector2(1.0, 0), ticks = 105, every = 3},
+	knife_learned = {weapon = &"kitchen_knife", fight = 3, steps = [[4, &"try_attack", Vector2.DOWN], [12, &"try_attack", Vector2.DOWN], [14, &"try_attack", Vector2.DOWN]], enemy = Vector2(0, 0.9), ticks = 70, every = 2},
+	punch_learned = {fight = 3, steps = [[4, &"try_attack", Vector2.RIGHT], [12, &"try_attack", Vector2.RIGHT], [17, &"try_attack", Vector2.RIGHT]], enemy = Vector2(0.85, 0), ticks = 90, every = 3},
 	axe = {weapon = &"axe", steps = [[4, &"try_attack", Vector2.DOWN]], enemy = Vector2(0, 1.0), ticks = 90, every = 4},
 	hurt = {steps = [[4, &"receive_hit", 10.0]], enemy = Vector2(0.8, 0), ticks = 50, every = 3},
 	shove = {steps = [[4, &"try_shove", Vector2.RIGHT]], enemy = Vector2(0.9, 0), ticks = 50, every = 3},
@@ -85,6 +89,8 @@ func _shoot(main: Main, film: Dictionary, path: String) -> void:
 		zombie.queue_free()
 	RenderingServer.render_loop_enabled = false
 	player.inventory.load_dict({})
+	if film.has("fight"):
+		player.deeds.add(&"taught_fight", Skill.POINTS[film.fight - 1])
 	if film.has("weapon"):
 		player.inventory.grid.add(ItemDatabase.make(film.weapon))
 		player.inventory.equip(player.inventory.grid.stacks[0])

@@ -27,6 +27,11 @@ const STOP_ABOVE := 0.9
 const BRAKE_ABOVE := 2.4
 const CROUCH_SECONDS := 0.2
 const GUARD_SECONDS := 0.18
+## The same for somebody who has done it a hundred times, and how he breathes with his hands up:
+## fast while it is new to him, slowly later.
+const PRACTISED_GUARD_SECONDS := 0.1
+const NERVOUS := 1.6
+const SETTLED := 0.9
 ## A larger turn than this on the spot takes steps.
 const PIVOT_ANGLE := deg_to_rad(50.0)
 const PIVOT_FPS := 14.0
@@ -95,9 +100,10 @@ func _ready() -> void:
 
 func update(delta: float) -> void:
 	_ease = _ease + delta if animator.action in [&"idle", &"glance"] else 0.0
-	_breath += delta * lerpf(PANTING, 1.0, _player.stamina.current / _player.stamina.maximum)
+	var calm := _player.practice.get_calm()
+	_breath += delta * lerpf(PANTING, 1.0, _player.stamina.current / _player.stamina.maximum) * lerpf(1.0, lerpf(NERVOUS, SETTLED, calm), _guard)
 	_low = move_toward(_low, float(_player.is_crouching and not _is_upright(_posture)), delta / CROUCH_SECONDS)
-	_guard = move_toward(_guard, float(_player.is_on_guard()), delta / GUARD_SECONDS)
+	_guard = move_toward(_guard, float(_player.is_on_guard()), delta / lerpf(GUARD_SECONDS, PRACTISED_GUARD_SECONDS, calm))
 	var is_walking := _player.interaction.is_walking() if _player.state == Player.State.INTERACT else _player.state == Player.State.MOVE and not _player.get_wanted_move().is_zero_approx()
 	_advance_posture(is_walking, delta)
 	_advance_gesture(is_walking, delta)
@@ -115,7 +121,7 @@ func update(delta: float) -> void:
 			_show(action, _player.strikes.get_frame(_hits.get(action, 1), _count(action)))
 		Player.State.HURT:
 			_guard = 1.0
-			_show_share(_reaction, _player.get_state_time() / _player.config.hurt_time)
+			_show_share(_reaction, _player.get_state_time() / _player.get_hurt_seconds())
 		Player.State.DODGE:
 			_show_share(_reaction, _player.get_state_time() / _player.config.dodge_time)
 		Player.State.REST:
@@ -131,6 +137,10 @@ func gesture(action: StringName) -> float:
 	_gesture_end = part.y
 	_clip = &""
 	return (float(_hits.get(action, 1)) - part.x) / animator.get_fps(action)
+
+
+func is_gesturing() -> bool:
+	return not _gesture.is_empty()
 
 
 func get_lead_seconds(posture: StringName) -> float:

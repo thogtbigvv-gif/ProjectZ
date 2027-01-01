@@ -32,7 +32,7 @@ func _init(config: PlayerConfig) -> void:
 
 
 ## One step of walking. `wanted` is the direction on the ground, length 0..1. `agility` is 1
-## for somebody healthy with empty pockets, less for the loaded and the hurt.
+## for somebody healthy with empty pockets, less for the loaded and the hurt, more with practice.
 func steer(wanted: Vector2, top_speed: float, agility: float, delta: float) -> void:
 	_aim_age += delta
 	var goal := Vector2.ZERO
@@ -47,7 +47,7 @@ func steer(wanted: Vector2, top_speed: float, agility: float, delta: float) -> v
 		_aim = _aim_before
 	_was_moving = tilt > 0.0
 	var pace := clampf(velocity.length() / _config.run_speed, 0.0, 1.0)
-	turn(deg_to_rad(lerpf(_config.turn_rate_deg, _config.run_turn_rate_deg, pace)) * (PLANTED_TURN if is_planting else 1.0), delta)
+	turn(deg_to_rad(lerpf(_config.turn_rate_deg, _config.run_turn_rate_deg, pace)) * (PLANTED_TURN if is_planting else 1.0) * maxf(agility, 1.0), delta)
 	approach(goal, agility, delta)
 
 
