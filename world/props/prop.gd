@@ -25,6 +25,8 @@ var is_open := false
 
 var _check_left := 0.0
 var _faded := false
+## He stands on it, not behind it.
+var is_climbed := false
 var _closed_picture: Texture2D
 var _closed_origin := Vector2.ZERO
 
@@ -95,6 +97,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var offset := player.global_position - global_position
 	var covered := offset.y < 0.0 and cover_rect.grow_individual(-6, 0, -6, 0).has_point(offset - Vector2(0, 14))
+	covered = covered and not is_climbed
 	if covered != _faded:
 		_faded = covered
 		create_tween().tween_property($Visual, "modulate:a", FADED_ALPHA if covered else 1.0, 0.2)

@@ -5,6 +5,8 @@ extends RefCounted
 ## for his sister and WorldTeller for the settlement.
 
 ## So many minutes of the game after his last word he thinks aloud again.
+## So many of the works that a book opens are named when he has read it.
+const TOLD_OF_A_BOOK := 3
 const THINKS_EVERY := 75.0
 ## A fight is over when it has been quiet for so many real seconds, and counts from so many on.
 const AFTER_FIGHT_SECONDS := 6.0
@@ -29,6 +31,7 @@ func _init(main: Main) -> void:
 func follow(player: Player) -> void:
 	player.set_meta(&"hero_teller", self)        # lives as long as he does
 	player.skills.learned.connect(_on_learned)
+	player.item_use.used.connect(_on_read)
 	_connect(_main.day_plan.planned, _on_planned)
 	_connect(_main.day_plan.finished, func(entry: DayPlan.Entry) -> void:
 		_main.notices.show_toast(_main.tr("NOTICE_PLAN_DONE") % entry.text))
@@ -103,6 +106,15 @@ func _connect(source: Signal, target: Callable) -> void:
 
 func _on_planned(entries: Array[DayPlan.Entry]) -> void:
 	_main.notices.show_toast(_main.tr("NOTICE_PLANS") % ", ".join(PackedStringArray(entries.map(func(entry: DayPlan.Entry) -> String: return entry.text))))
+
+
+## What a book is good for, as long as there is something of it to be built.
+func _on_read(item: ItemDefinition) -> void:
+	var home := Home.find(_main)
+	var opened := home.get_opened_by(item.id) if home != null and item.find(LessonProperties) != null else PackedStringArray()
+	if not opened.is_empty():
+		var more := opened.size() - TOLD_OF_A_BOOK
+		_main.notices.show_toast(_main.tr("NOTICE_BOOK_OPENS") % ", ".join(opened.slice(0, TOLD_OF_A_BOOK)) + (" +%d" % more if more > 0 else ""))
 
 
 func _on_learned(skill: Skill, level: int) -> void:

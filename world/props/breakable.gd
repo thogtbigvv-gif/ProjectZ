@@ -1,6 +1,7 @@
 class_name Breakable
 extends Node
-## Wooden furniture that gives firewood when it is smashed. Costs strength and the edge of
+## Furniture that gives firewood when it is smashed, or metal if it is a machine or a shelf of steel.
+## Costs strength and the edge of
 ## the weapon, makes noise with every blow, and the bed or the cupboard is gone for good.
 ## Child of the prop it belongs to; blows find it through MeleeComponent.
 
@@ -11,11 +12,14 @@ const LEAST_DAMAGE := 5.0
 ## What an axe does to a door.
 const AXE_DAMAGE := 40.0
 const SPLINTERS := Color("8a6d52")
+const SPARKS := Color("c9b98a")
 
 ## Same scale as the health of doors and the `door_damage` of weapons.
 @export var toughness := 80.0
 ## Item ID -> number of pieces.
 @export var yields: Dictionary[StringName, int] = {}
+## Steel: louder, and sparks instead of splinters.
+@export var is_metal := false
 ## A living tree: everything else than an edge only takes off bark.
 @export var needs_axe := false
 
@@ -34,14 +38,14 @@ func receive_hit(amount: float, source: Node2D) -> void:
 		return
 	damage += amount
 	var towards := Iso.to_screen(Iso.direction(_prop.global_position, source.global_position)).normalized()
-	Burst.spawn(_prop.get_parent(), _prop.position, towards, SPLINTERS, 18 if damage >= toughness else 7)
+	Burst.spawn(_prop.get_parent(), _prop.position, towards, SPARKS if is_metal else SPLINTERS, 18 if damage >= toughness else 7)
 	if damage >= toughness:
 		_spill(source.global_position)
 		_break()
-		Sounds.play(&"door_break_wood", _prop.global_position, source)
+		Sounds.play(&"door_break_steel" if is_metal else &"door_break_wood", _prop.global_position, source)
 		broken.emit()
 		return
-	Sounds.play(&"door_hit_wood", _prop.global_position, source)
+	Sounds.play(&"door_hit_steel" if is_metal else &"door_hit_wood", _prop.global_position, source)
 	var visual := _prop.get_node(^"Visual") as Node2D
 	var shake := create_tween()
 	for x: float in [1.5, -1.0, 0.0]:

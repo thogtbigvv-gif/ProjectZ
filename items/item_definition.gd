@@ -15,6 +15,8 @@ enum Rarity { COMMON, UNCOMMON, RARE, EXCEPTIONAL }
 @export var id: StringName
 @export var name_key := ""
 @export var description_key := ""
+## Where one has the best chance to find it, for somebody who needs it. May be empty.
+@export var where_key := ""
 @export var category := Category.FOOD
 @export var rarity := Rarity.COMMON
 @export var icon: Texture2D

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="1_ff24r"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_e8484"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eu0ct"]
+atlas = ExtResource("2_e8484")
+region = Rect2(571, 1258, 31, 65)
+
+[node name="Steel" type="Node2D" unique_id=1761261416]
+y_sort_enabled = true
+script = ExtResource("1_ff24r")
+texture = SubResource("AtlasTexture_eu0ct")
+origin = Vector2(2, 52)
+span = Vector2(0, 32)
+base_y = 1.0

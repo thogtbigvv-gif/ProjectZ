@@ -15,14 +15,19 @@ HOUSE = (8, 6)
 CHIMNEY = (3.0, 3.36)                 # above the stove
 
 
-def house_roof():
-    """Corrugated sheets, once red, over a gable of painted boards. The origin is the far corner of the house."""
+def house_roof(is_mended=False, is_fine=False):
+    """Corrugated sheets, once red, over a gable of painted boards. The origin is the far corner of the house.
+    Mended: the rust is gone, some sheets are new, and the chimney has got a hood. Must keep the size.
+    Fine: painted deep blue, with a white ridge and horns on the gable."""
     lng, dep = HOUSE[0] * TILE, HOUSE[1] * TILE
     ridge, slope, eave = WALL_H + 1.55, 1.55 / (dep / 2), 0.32
     tilt = np.sqrt(1 + slope * slope)
 
     def local(p):
         return p[..., 0] - lng / 2, np.abs(p[..., 1] - dep / 2), p[..., 2]
+
+    def p_side(p):
+        return p[..., 1] - dep / 2
 
     def sheets(p):
         x, y, z = local(p)
@@ -36,13 +41,24 @@ def house_roof():
         x, y, z = local(q)
         r = np.full(len(q), I["red"])
         b = np.sin(q[:, 0] * 2 * np.pi * 4.2) * 0.55 + (noise.fbm(q[:, 0] / 6 + 3, q[:, 1] / 6 + 3, 4, 32, 4, 3) - 0.5) * 1.5 + 0.2
-        rust = noise.fbm(q[:, 0] / 4 + 3, q[:, 1] / 4 + 3, 4, 32, 8, 3) > 0.57
-        r[rust] = I["rust"]
+        if is_mended:
+            b = np.sin(q[:, 0] * 2 * np.pi * 4.2) * 0.55 + (noise.fbm(q[:, 0] / 6 + 3, q[:, 1] / 6 + 3, 4, 32, 4, 3) - 0.5) * 0.7 + 0.55
+            row, col = np.floor(y / tilt / 1.45), np.floor((q[:, 0] + 0.7 * (np.floor(y / tilt / 1.45) % 2)) / 1.9)
+            new = noise.cells(col / 16 + 0.01, (row + 4 * (p_side(q) > 0)) / 16 + 0.01, 16, 64, 5) > 0.74
+            r[new], b[new] = I["metal"], b[new] + 0.7
+            b[np.abs(((q[:, 0] + 0.7 * (row % 2)) % 1.9) - 0.02) < 0.03] -= 0.9
+            if is_fine:
+                r[:], b = I["blue"], np.sin(q[:, 0] * 2 * np.pi * 4.2) * 0.55 + 0.05
+                trim = (y < 0.16) | (y > dep / 2 + eave - 0.16)
+                r[trim], b[trim] = I["white"], 0.9
+        else:
+            rust = noise.fbm(q[:, 0] / 4 + 3, q[:, 1] / 4 + 3, 4, 32, 8, 3) > 0.57
+            r[rust] = I["rust"]
         b[(np.abs(((y / tilt) % 1.45) - 0.03) < 0.035)] -= 1.0
         up = n[:, 2] > 0.4
-        cover = noise.fbm(q[:, 0] / 5 + 9, q[:, 1] / 5 + 9, 3, 32, 15, 3) + 0.05 * (y > dep / 2 - 0.9) > 0.47
+        cover = noise.fbm(q[:, 0] / 5 + 9, q[:, 1] / 5 + 9, 3, 32, 15, 3) + 0.05 * (y > dep / 2 - 0.9) > (0.60 if is_fine else 0.56 if is_mended else 0.47)
         r[up & cover], b[up & cover] = I["snow"], (0.25 + (noise.fbm(q[:, 0] / 4 + 3, q[:, 1] / 4 + 3, 6, 32, 5, 2) - 0.5) * 1.2)[up & cover]
-        rim = up & ~cover & (noise.fbm(q[:, 0] / 5 + 9, q[:, 1] / 5 + 9, 3, 32, 15, 3) + 0.05 * (y > dep / 2 - 0.9) > 0.455)
+        rim = up & ~cover & (noise.fbm(q[:, 0] / 5 + 9, q[:, 1] / 5 + 9, 3, 32, 15, 3) + 0.05 * (y > dep / 2 - 0.9) > (0.585 if is_fine else 0.545 if is_mended else 0.455))
         r[rim], b[rim] = I["snow"], -1.7
         return r, b
 
@@ -54,6 +70,13 @@ def house_roof():
         r[hatch], b[hatch] = I["white"], 0.0
         pane = (np.abs(y) < 0.27) & (np.abs(z) < 0.27) & (np.abs(y) > 0.03)
         r[pane], b[pane] = I["glass"], -0.6
+        if is_fine:
+            r[~hatch] = I["ornament"]
+            for side in (-1, 1):
+                curl = ~hatch & (np.abs(np.hypot(np.abs(y) - 0.86, z + 0.30 + 0.12 * (side > 0)) - 0.17 - 0.16 * (side > 0)) < 0.045) & (np.abs(y) < 1.3)
+                r[curl], b[curl] = I["white"], 1.0
+            hem = z < -0.48
+            r[hem], b[hem] = I["white"], 0.7
         return r, b
     cx, cy = CHIMNEY[0] * TILE, CHIMNEY[1] * TILE
     stack = moved(box((0.52, 0.46, 1.9)), (cx, cy, ridge - 0.35))
@@ -67,7 +90,12 @@ def house_roof():
         r[joint], b[joint] = I["concrete"], -0.5
         b[q[:, 2] > ridge + 0.42] -= 1.4
         return r, b
-    return dict(parts=[tile_part(sheets, tin), tile_part(gable, boards), tile_part(stack, bricks), tile_part(cap, mat("concrete", 0.6, 4, snow_top=0.8))],
+    top = [tile_part(cap, mat("concrete", 0.6, 4, snow_top=0.8))]
+    if is_mended:
+        hood = union(*[limb((cx + x, cy + y, ridge + 0.64), (cx + x, cy + y, ridge + 0.90), 0.025) for x in (-0.20, 0.20) for y in (-0.16, 0.16)])
+        lid = union(moved(box((0.62, 0.56, 0.05)), (cx, cy, ridge + 0.92)), moved(box((0.34, 0.30, 0.08)), (cx, cy, ridge + 0.98)))
+        top += [tile_part(hood, mat("metal", 0.3, 5)), tile_part(lid, mat("metal", 0.4, 6, bias=1.0))]
+    return dict(parts=[tile_part(sheets, tin), tile_part(gable, boards), tile_part(stack, bricks)] + top,
                 size=(1, 1), height=4.2, sight=False, no_shadow=True, wall="roof", canvas=(520, 400, 220, 150, 18.0, 160))
 
 
@@ -498,6 +526,181 @@ def basket():
     return solid([tile_part(body, weave), tile_part(handle, mat("pack", 0.5, 4, bias=0.6)), tile_part(moved(ellipsoid((0.17, 0.17, 0.06)), (0, 0, 0.20)), mat("felt", 0.6, 5, bias=0.4))], (0.48, 0.48), 0.4)
 
 
+# --- the second steps of what one can add ----------------------------------------------------------
+
+def door_plates(axis):
+    """Sheet iron over the whole door, riveted all around, and a beam in two hooks."""
+    sheet = moved(box((0.96, 0.02, 1.86)), (TILE / 2, 0.012, 1.0))
+    beam = moved(box((1.20, 0.07, 0.15), 0.01), (TILE / 2, 0.055, 1.10))
+    hooks = union(*[moved(box((0.07, 0.10, 0.26)), (TILE / 2 + x, 0.05, 1.07)) for x in (-0.50, 0.50)])
+
+    def iron(q, n):
+        x, z = q[:, 0] - TILE / 2, q[:, 2] - 1.0
+        r, b = np.full(len(q), I["metal"]), (n3(q, 6, 3) - 0.5) * 0.9 + 0.5
+        b[np.abs(z - 0.02) < 0.02] -= 1.2
+        rim = (np.abs(x) > 0.41) | (np.abs(z) > 0.86)
+        b[rim] -= 0.5
+        rivet = rim & (((z + 5) % 0.22 < 0.07) | (np.abs(z) > 0.86) & ((x + 5) % 0.22 < 0.07))
+        b[rivet] += 1.8
+        rust = n3(q, 7, 9) > 0.80
+        r[rust], b[rust] = I["rust"], 0.2
+        return r, b
+    return wall_prop([(sheet, iron), (beam, mat("wood", 0.7, 4, bias=0.9)), (hooks, mat("dark", 0.3, 5, bias=1.2))], axis)
+
+
+def stove_wall():
+    """Brick and clay behind the stove: it drinks the heat by day and gives it back at night. His mittens dry on it."""
+    lng, dep, h = 2.30, 0.20, 0.92
+    body = moved(box((lng, dep, h), 0.01), (0, 0, h / 2))
+    ledge = moved(box((lng + 0.08, dep + 0.08, 0.06), 0.01), (0, 0, h + 0.03))
+
+    def bricks(q, n):
+        row = np.floor(q[:, 2] * 7.5)
+        joint = ((q[:, 2] * 7.5) % 1 < 0.20) | ((q[:, 0] * 3.8 + (row % 2) * 0.5) % 1 < 0.10)
+        tone = noise.cells(np.floor(q[:, 0] * 3.8 + (row % 2) * 0.5) / 32 + 0.51, row / 32 + 0.01, 32, 64, 5)
+        r, b = np.full(len(q), I["brick"]), (tone - 0.5) * 1.3 + 0.9
+        r[joint], b[joint] = I["concrete"], -0.2
+        return r, b
+    pots = union(moved(cylinder(0.075, 0.13, 0.02), (-0.92, 0, h + 0.12)), moved(cylinder(0.06, 0.18, 0.02), (-0.72, 0, h + 0.15)))
+    mittens = union(*[moved(box((0.11, 0.09, 0.07), 0.03), (x, 0.03, h + 0.09)) for x in (0.86, 1.00)])
+    return solid([tile_part(body, bricks), tile_part(ledge, mat("white", 0.5, 4, bias=0.2)), tile_part(pots, mat("ornament", 0.4, 5, bias=0.9)), tile_part(mittens, mat("red", 0.4, 6, bias=0.9))],
+                 (lng, dep), 1.1, "x") | {"solids": []}
+
+
+def bed_canopy():
+    """A curtain around the head of her bed, blue with yellow stars, and a string of paper flags. Stands behind the bed."""
+    lng, wid, h = 1.62, 0.82, 1.62
+    posts = union(*[limb((x, -wid / 2, 0.1), (x, -wid / 2, h), 0.028) for x in (-lng / 2, lng / 2)],
+                  limb((-lng / 2, -wid / 2, h), (lng / 2, -wid / 2, h), 0.026), limb((-lng / 2, -wid / 2, h), (-lng / 2, wid / 2 - 0.06, h), 0.026))
+
+    def drape(p):                                    # hangs in folds, and is gathered towards the foot
+        fold = 0.025 * np.sin(p[..., 0] * 26)
+        back = np.maximum(np.maximum(np.abs(p[..., 1] + wid / 2 + fold) - 0.02, np.abs(p[..., 0] + 0.10) - lng / 2 + 0.10), np.maximum(0.50 + 0.55 * np.clip(p[..., 0] + 0.15, 0, 1) - p[..., 2], p[..., 2] - h))
+        fold = 0.025 * np.sin(p[..., 1] * 26)
+        side = np.maximum(np.maximum(np.abs(p[..., 0] + lng / 2 + fold) - 0.02, np.abs(p[..., 1] + 0.03) - wid / 2 + 0.03), np.maximum(0.60 - p[..., 2], p[..., 2] - h))
+        return np.minimum(back, side) * 0.7
+
+    def stars(q, n):
+        along = np.where(np.abs(q[:, 1] + wid / 2) < 0.06, q[:, 0], q[:, 1] + 3)
+        r, b = np.full(len(q), I["ornament"]), (n3(q, 5, 3) - 0.5) * 0.6 - 0.1 + np.sin(along * 26) * 0.5
+        row = np.floor(q[:, 2] / 0.24)
+        dot = np.hypot(((along + 9 + 0.15 * (row % 2)) % 0.30) - 0.15, (q[:, 2] % 0.24) - 0.12) < 0.036
+        r[dot], b[dot] = I["sash"], 1.4
+        hem = q[:, 2] > h - 0.10
+        r[hem], b[hem] = I["white"], 0.3
+        return r, b
+    return solid([tile_part(posts, mat("pack", 0.5, 4, bias=0.9)), tile_part(drape, stars)], (lng, wid), 1.6, "x") | {"solids": []}
+
+
+def curtain(axis):
+    """Two curtains on a rod, drawn to the sides of the window."""
+    rod = limb((0.02, 0.07, 2.26), (TILE - 0.02, 0.07, 2.26), 0.020)
+
+    def cloth(p):
+        s = p[..., 0] - TILE / 2
+        fold = 0.022 * np.sin(s * 42)
+        waist = 0.05 * np.exp(-((p[..., 2] - 1.30) / 0.16) ** 2)
+        inner = 0.44 + waist
+        return np.maximum(np.maximum(np.abs(p[..., 1] - 0.07 - fold) - 0.018, np.maximum(inner - np.abs(s), np.abs(s) - 0.68)), np.maximum(0.84 - p[..., 2], p[..., 2] - 2.25)) * 0.7
+
+    def m(q, n):
+        s = q[:, 0] - TILE / 2
+        r, b = np.full(len(q), I["green"]), np.sin(s * 42) * 0.6 + (n3(q, 6, 3) - 0.5) * 0.5 + 1.0
+        hem = (q[:, 2] < 0.94) | (np.abs(q[:, 2] - 1.30) < 0.035)
+        r[hem], b[hem] = I["sash"], 0.7
+        return r, b
+    return wall_prop([(rod, mat("pack", 0.3, 4, bias=0.8)), (cloth, m)], axis)
+
+
+def garland(axis):
+    """Paper flags that Nomin has cut out, on a string from wall to wall."""
+    def height(s):
+        return 2.44 - 0.16 * np.sin(np.pi * s / TILE)
+    at = np.linspace(0, TILE, 9)
+    string = union(*[limb((a, 0.05, height(a)), (c, 0.05, height(c)), 0.010) for a, c in zip(at, at[1:])])
+    parts = [(string, mat("white", 0.2, 4, bias=0.4))]
+    for i, ramp in enumerate(("red", "sash", "ornament", "white", "green")):
+        s = TILE * (i + 0.5) / 5
+
+        def flag(p, s=s):
+            down = height(s) - p[..., 2]
+            return np.maximum(np.maximum(np.abs(p[..., 1] - 0.05) - 0.012, -down), np.abs(p[..., 0] - s) - 0.115 + down * 0.36) * 0.8
+        parts.append((lambda p, flag=flag, s=s: np.maximum(flag(p), (height(s) - p[..., 2]) - 0.29), mat(ramp, 0.3, 5 + i, bias=1.2)))
+    return wall_prop(parts, axis)
+
+
+def bowl_shelf():
+    """A shelf over the washstand with their good bowls, and a jug."""
+    x0 = TILE / 2
+    shelf = union(moved(box((1.16, 0.22, 0.04)), (x0, 0.12, 1.86)), *[moved(box((0.04, 0.18, 0.18)), (x0 + x, 0.10, 1.76)) for x in (-0.46, 0.46)])
+    bowls = union(*[moved(cylinder(0.075, 0.08, 0.02), (x0 + x, 0.12, z)) for x, z in ((-0.44, 1.92), (-0.44, 1.99), (-0.25, 1.92), (-0.25, 1.99), (-0.06, 1.92))])
+    jug = moved(cylinder(0.07, 0.22, 0.03), (x0 + 0.20, 0.12, 2.0))
+    plant = union(*[limb((x0 + 0.43, 0.12, 1.98), (x0 + 0.43 + dx, 0.14, 2.20 + dz), 0.022) for dx, dz in ((-0.12, 0.0), (-0.03, 0.08), (0.06, 0.05), (0.13, -0.05))])
+    pot = moved(cylinder(0.065, 0.11, 0.01), (x0 + 0.43, 0.12, 1.94))
+    return wall_prop([(shelf, mat("wood", 0.6, 4, bias=0.8)), (bowls, mat("ornament", 0.4, 5, bias=1.1)), (jug, mat("white", 0.4, 6, bias=0.8)), (pot, mat("brick", 0.4, 7, bias=0.8)), (plant, mat("green", 0.4, 8, bias=1.3))], "n")
+
+
+def table_cloth():
+    """A cloth with a border over the table."""
+    top = moved(box((1.11, 0.81, 0.03), 0.01), (0, 0, 0.745))
+    fall = cut(moved(box((1.12, 0.82, 0.24), 0.01), (0, 0, 0.63)), moved(box((1.07, 0.77, 0.30)), (0, 0, 0.60)))
+
+    def m(q, n):
+        r, b = np.full(len(q), I["white"]), (n3(q, 5, 3) - 0.5) * 0.5 + 0.5
+        side = q[:, 2] < 0.72
+        x = np.where(np.abs(n[:, 0]) > 0.5, q[:, 1], q[:, 0])
+        zig = side & (np.abs(q[:, 2] - 0.60 - 0.05 * np.abs(((x * 7) % 1) - 0.5)) < 0.020)
+        r[zig], b[zig] = I["blood"], 0.8
+        b[side] -= 0.5
+        edge = ~side & (np.maximum(np.abs(q[:, 0]) / 0.55, np.abs(q[:, 1]) / 0.40) > 0.80) & (np.maximum(np.abs(q[:, 0]) / 0.55, np.abs(q[:, 1]) / 0.40) < 0.90)
+        r[edge], b[edge] = I["ornament"], 0.8
+        return r, b
+    stuff = union(moved(cylinder(0.10, 0.09, 0.01), (0.2, 0.05, 0.81)), moved(cylinder(0.045, 0.24, 0.01), (-0.2, -0.1, 0.88)))      # that of the table below
+    return dict(parts=[tile_part(top, m), tile_part(fall, m), tile_part(stuff, mat("ornament", 0.5, 5, bias=0.4))], size=(1.05, 0.75), height=0.75, sight=False, solids=[], no_shadow=True)
+
+
+# --- what stands in the rooms since 0.8.1 ------------------------------------------------------------
+
+def shoe_rack():
+    """Boots in a row inside the door: father's, mother's, his, hers."""
+    lng, dep = 0.74, 0.30
+    rack = union(*[moved(box((lng, dep, 0.03)), (0, 0, z)) for z in (0.10, 0.40)], *[moved(box((0.04, dep, 0.44)), (x, 0, 0.22)) for x in (-lng / 2, lng / 2)])
+
+    def boot(x, z, size):
+        return union(moved(box((0.085, 0.09, 0.22 * size), 0.02), (x, -0.06, z + 0.11 * size)), moved(box((0.085, 0.20, 0.08 * size), 0.02), (x, 0.0, z + 0.04 * size)))
+    pairs = [((-0.27, -0.16), 0.415, 1.15, "dark"), ((-0.01, 0.10), 0.415, 1.0, "pack"), ((0.23, 0.31), 0.415, 0.65, "red"), ((-0.25, -0.14), 0.115, 0.9, "felt"), ((0.12, 0.23), 0.115, 0.8, "blue")]
+    return solid([tile_part(rack, mat("wood", 0.6, 3, bias=0.6))] + [tile_part(union(*[boot(x, z, size) for x in xs]), mat(ramp, 0.4, 4 + i, bias=0.7)) for i, (xs, z, size, ramp) in enumerate(pairs)], (lng, dep), 0.7, "x")
+
+
+def foot_mat():
+    """Plaited from old cloth, for the snow on the boots."""
+    def m(q, n):
+        ring = np.floor(np.maximum(np.abs(q[:, 0]) / 0.50, np.abs(q[:, 1]) / 0.34) * 5.2).astype(int) % 3
+        return np.choose(ring, [I["blue"], I["straw"], I["red"]]), (n3(q, 12, 3) - 0.5) * 1.6 + 0.2
+    return dict(parts=[tile_part(moved(box((1.0, 0.68, 0.02), 0.01), (0, 0, 0.01)), m, outline=False)], size=(1.0, 0.68), height=0.05, sight=False, solids=[], no_shadow=True)
+
+
+def prep_table():
+    """Where the dough is rolled out: a board, flour, a rolling pin and a bowl."""
+    lng, dep = 0.96, 0.58
+    body = union(moved(box((lng, dep, 0.05), 0.01), (0, 0, 0.74)), moved(box((lng - 0.08, dep - 0.08, 0.03)), (0, 0, 0.22)), *[moved(box((0.06, 0.06, 0.72)), (x, y, 0.36)) for x in (-lng / 2 + 0.06, lng / 2 - 0.06) for y in (-dep / 2 + 0.06, dep / 2 - 0.06)])
+    board = moved(box((0.48, 0.36, 0.03), 0.01), (-0.16, 0.02, 0.78))
+    pin = limb((-0.36, 0.10, 0.82), (0.00, 0.02, 0.82), 0.026)
+    dough = moved(ellipsoid((0.11, 0.09, 0.035)), (-0.12, -0.07, 0.80))
+    bowl = cut(moved(cylinder(0.12, 0.10, 0.02), (0.28, 0.0, 0.81)), moved(cylinder(0.095, 0.10), (0.28, 0.0, 0.85)))
+    pots = union(moved(cylinder(0.14, 0.17, 0.02), (-0.22, 0, 0.33)), moved(cylinder(0.11, 0.13, 0.02), (0.14, 0.03, 0.31)))
+    return solid([tile_part(body, mat("wood", 0.7, 3, bias=0.5)), tile_part(board, mat("straw", 0.4, 4, bias=0.8)), tile_part(union(pin), mat("pack", 0.3, 5, bias=1.0)), tile_part(dough, mat("white", 0.2, 6, bias=0.9)),
+                  tile_part(bowl, mat("ornament", 0.4, 7, bias=1.0)), tile_part(pots, mat("metal", 0.5, 8, bias=0.9))], (lng, dep), 0.85, "x")
+
+
+def water_cans():
+    """Water is fetched from the kiosk, in cans and in grandmother's churn."""
+    cans = union(*[union(moved(box((0.22, 0.30, 0.38), 0.04), (x, y, 0.20)), moved(cylinder(0.035, 0.07), (x - 0.04, y, 0.41)), limb((x + 0.02, y - 0.08, 0.43), (x + 0.02, y + 0.08, 0.43), 0.018)) for x, y in ((-0.24, 0.0), (0.02, 0.06))])
+    churn = union(moved(cylinder(0.13, 0.42, 0.03), (0.28, -0.04, 0.22)), moved(cylinder(0.085, 0.14, 0.01), (0.28, -0.04, 0.48)), moved(cylinder(0.10, 0.03, 0.01), (0.28, -0.04, 0.56)))
+    ladle = limb((0.30, 0.10, 0.10), (0.36, 0.06, 0.60), 0.014)
+    return solid([tile_part(cans, mat("blue", 0.5, 3, bias=0.9)), tile_part(churn, mat("metal", 0.5, 4, bias=1.0)), tile_part(ladle, mat("sash", 0.3, 5, bias=0.5))], (0.80, 0.40), 0.6, "x")
+
+
 CATALOGUE = {
     "house_roof": house_roof, "home_stove": home_stove, "child_bed": child_bed, "bookshelf_x": lambda: bookshelf("x"), "bookshelf_y": lambda: bookshelf("y"),
     "family_photos_w": lambda: family_photos("w"), "play_corner": play_corner, "radio_table_x": lambda: radio_table("x"), "radio_table_y": lambda: radio_table("y"), "telephone": telephone,
@@ -507,4 +710,7 @@ CATALOGUE = {
     "child_bed_cover": lambda: _bed_cover("x", (1.62, 0.82), 0.44, 0.44, 0.60), "stove_box": stove_box,
     "tool_wall_n": tool_wall, "drying_rack": drying_rack, "drying_rack_full": lambda: drying_rack(True), "onion_jars": onion_jars, "onion_jars_full": lambda: onion_jars(True), "spike_row": spike_row,
     "snare": snare, "basket": basket, "door_n_braces": lambda: door_braces("n"), "door_w_braces": lambda: door_braces("w"),
+    "door_n_plates": lambda: door_plates("n"), "door_w_plates": lambda: door_plates("w"), "house_roof_mended": lambda: house_roof(True), "stove_wall": stove_wall, "bed_canopy": bed_canopy,
+    "curtain_n": lambda: curtain("n"), "curtain_w": lambda: curtain("w"), "garland_n": lambda: garland("n"), "garland_w": lambda: garland("w"), "bowl_shelf_n": bowl_shelf, "table_cloth": table_cloth,
+    "shoe_rack": shoe_rack, "foot_mat": foot_mat, "prep_table": prep_table, "water_cans": water_cans,
 } | {f"drawings_n_{i}": (lambda i=i: drawings("n", i)) for i in (1, 2, 3)}

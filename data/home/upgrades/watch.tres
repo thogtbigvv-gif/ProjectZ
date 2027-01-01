@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="HomeUpgrade" format=3]
+
+[ext_resource type="Script" path="res://home/home_upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://home/home_step.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/watch.png" id="icon1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/watch_2.png" id="icon2"]
+
+[sub_resource type="Resource" id="step1"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"wooden_plank": 8, &"nails": 3, &"camel_bell": 1})
+seconds = 14.0
+icon = ExtResource("icon1")
+effects = Dictionary[StringName, float]({&"calm": 3.0, &"watch": 10.0})
+
+[sub_resource type="Resource" id="step2"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"sheet_metal": 4, &"wooden_plank": 3, &"nails": 2, &"rag": 4})
+seconds = 14.0
+icon = ExtResource("icon2")
+effects = Dictionary[StringName, float]({&"calm": 5.0, &"watch": 20.0})
+book = &"book_smith"
+
+[resource]
+script = ExtResource("1")
+id = &"watch"
+name_key = "UPGRADE_WATCH"
+text_key = "UPGRADE_WATCH_TEXT"
+works_with = Array[StringName]([&"fence", &"tins"])
+order = 8
+levels = 2
+steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2")])

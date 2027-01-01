@@ -54,7 +54,7 @@ func get_light_at(point: Vector2) -> float:
 static func set_place(node: Node, place: int) -> void:
 	if node is CanvasItem:
 		(node as CanvasItem).light_mask = place
-	for child in node.get_children():
+	for child in node.get_children(true):         # also the strips of a DepthSlicedSprite2D
 		set_place(child, place)
 
 

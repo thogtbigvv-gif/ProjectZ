@@ -1,51 +1,72 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_uhh34"]
-[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_ceph5"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_35fi4"]
-[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_cisla"]
-[ext_resource type="Resource" path="res://data/containers/shop_shelf.tres" id="5_mk64w"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_ceph5"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_35fi4"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_cisla"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_mk64w"]
+[ext_resource type="Resource" path="res://data/containers/shop_shelf.tres" id="5_fpp6v"]
+[ext_resource type="Script" path="res://world/props/breakable.gd" id="6_ns82w"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_fpp6v"]
-atlas = ExtResource("2_ceph5")
-region = Rect2(810, 1281, 79, 31)
+[sub_resource type="AtlasTexture" id="AtlasTexture_ghc5w"]
+atlas = ExtResource("2_35fi4")
+region = Rect2(810, 1683, 79, 31)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ns82w"]
-atlas = ExtResource("2_ceph5")
-region = Rect2(692, 828, 42, 67)
+[sub_resource type="AtlasTexture" id="AtlasTexture_xftp0"]
+atlas = ExtResource("2_35fi4")
+region = Rect2(265, 1185, 42, 67)
 
-[node name="ShelfY" type="StaticBody2D" unique_id=62936587]
+[sub_resource type="AtlasTexture" id="AtlasTexture_rwe7u"]
+atlas = ExtResource("2_35fi4")
+region = Rect2(739, 1847, 33, 12)
+
+[node name="ShelfY" type="StaticBody2D" unique_id=1678423741]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
-script = ExtResource("1_uhh34")
+script = ExtResource("1_ceph5")
 fades = true
 cover_rect = Rect2(-21, -57, 42, 67)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=296856264]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=547438145]
 z_index = -10
-texture = SubResource("AtlasTexture_fpp6v")
+texture = SubResource("AtlasTexture_ghc5w")
 centered = false
 offset = Vector2(-20, -21)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1340183935]
+[node name="Visual" type="Node2D" parent="." unique_id=214834726]
 y_sort_enabled = true
-script = ExtResource("3_35fi4")
-texture = SubResource("AtlasTexture_ns82w")
+script = ExtResource("3_cisla")
+texture = SubResource("AtlasTexture_xftp0")
 origin = Vector2(21, 57)
 slope = -0.5
 span = Vector2(-15.386632, 15.386632)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=52164293]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1239964576]
 polygon = PackedVector2Array(10.182339, -10.295475, 20.59095, -5.0911694, -10.182339, 10.295475, -20.59095, 5.0911694)
 
-[node name="Container" type="Area2D" parent="." unique_id=373670435]
+[node name="Container" type="Area2D" parent="." unique_id=1242507015]
 position = Vector2(7.9195957, 3.9597979)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("4_cisla")
-type = ExtResource("5_mk64w")
+script = ExtResource("4_mk64w")
+type = ExtResource("5_fpp6v")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=495062010]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1571709986]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
+
+[node name="Breakable" type="Node" parent="." unique_id=1710164214]
+script = ExtResource("6_ns82w")
+toughness = 110.0
+yields = Dictionary[StringName, int]({
+&"sheet_metal": 1,
+&"steel_pipe": 1
+})
+is_metal = true
+
+[node name="Debris" type="Sprite2D" parent="." unique_id=759380369]
+visible = false
+z_index = -8
+texture = SubResource("AtlasTexture_rwe7u")
+centered = false
+offset = Vector2(-16, -8)

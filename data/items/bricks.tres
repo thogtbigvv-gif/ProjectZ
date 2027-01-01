@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/bricks.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"bricks"
+name_key = "ITEM_BRICKS"
+description_key = "ITEM_BRICKS_DESC"
+where_key = "WHERE_BRICKS"
+category = 7
+icon = ExtResource("4")
+weight_kg = 2.5
+max_stack = 4

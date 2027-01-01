@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://data/items/book_carpentry.tres" id="book"]
+
+[sub_resource type="Resource" id="certain_book"]
+script = ExtResource("entry")
+item = ExtResource("book")
+
+[resource]
+script = ExtResource("table")
+certain = Array[ExtResource("entry")]([SubResource("certain_book")])

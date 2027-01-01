@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"sheet_metal"
 name_key = "ITEM_SHEET_METAL"
 description_key = "ITEM_SHEET_METAL_DESC"
+where_key = "WHERE_SHEET_METAL"
 category = 7
 rarity = 1
 icon = ExtResource("4")

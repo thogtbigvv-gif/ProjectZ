@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_mmpc7"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_ac0uu"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_onl2t"]
+[ext_resource type="Script" path="res://home/trap.gd" id="4_1ei7p"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bab6s"]
+atlas = ExtResource("2_ac0uu")
+region = Rect2(412, 1777, 54, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f3imy"]
+atlas = ExtResource("2_ac0uu")
+region = Rect2(661, 1550, 39, 45)
+
+[node name="LiveWireX" type="StaticBody2D" unique_id=100108439]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_mmpc7")
+cover_rect = Rect2(-21, -36, 39, 45)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1862865704]
+z_index = -10
+texture = SubResource("AtlasTexture_bab6s")
+centered = false
+offset = Vector2(-18, -15)
+
+[node name="Visual" type="Node2D" parent="." unique_id=2108168594]
+y_sort_enabled = true
+script = ExtResource("3_onl2t")
+texture = SubResource("AtlasTexture_f3imy")
+origin = Vector2(21, 36)
+span = Vector2(-16.97055, 16.97055)
+
+[node name="Trap" type="Area2D" parent="." unique_id=314337103]
+collision_layer = 0
+collision_mask = 132
+monitorable = false
+script = ExtResource("4_1ei7p")
+kind = &"current"
+damage = 14.0
+impact = 110.0
+
+[node name="Shape" type="CollisionPolygon2D" parent="Trap" unique_id=695078919]
+polygon = PackedVector2Array(-12.44508, -10.748024, 21.496048, 6.22254, 12.44508, 10.748024, -21.496048, -6.22254)

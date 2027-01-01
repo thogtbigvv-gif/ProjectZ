@@ -1,50 +1,71 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/props/prop.gd" id="1_3uubg"]
-[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_gccwd"]
-[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_xt0c3"]
-[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_k7c6m"]
-[ext_resource type="Resource" path="res://data/containers/shop_shelf.tres" id="5_xc47r"]
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_gccwd"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_xt0c3"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_k7c6m"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_xc47r"]
+[ext_resource type="Resource" path="res://data/containers/shop_shelf.tres" id="5_vlvee"]
+[ext_resource type="Script" path="res://world/props/breakable.gd" id="6_to10r"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_vlvee"]
-atlas = ExtResource("2_gccwd")
-region = Rect2(730, 1281, 79, 31)
+[sub_resource type="AtlasTexture" id="AtlasTexture_jjv2v"]
+atlas = ExtResource("2_xt0c3")
+region = Rect2(730, 1683, 79, 31)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_to10r"]
-atlas = ExtResource("2_gccwd")
-region = Rect2(649, 828, 42, 67)
+[sub_resource type="AtlasTexture" id="AtlasTexture_cs5fh"]
+atlas = ExtResource("2_xt0c3")
+region = Rect2(222, 1185, 42, 67)
 
-[node name="ShelfX" type="StaticBody2D" unique_id=698898605]
+[sub_resource type="AtlasTexture" id="AtlasTexture_613if"]
+atlas = ExtResource("2_xt0c3")
+region = Rect2(739, 1847, 33, 12)
+
+[node name="ShelfX" type="StaticBody2D" unique_id=866748609]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
-script = ExtResource("1_3uubg")
+script = ExtResource("1_gccwd")
 fades = true
 cover_rect = Rect2(-21, -57, 42, 67)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1262371089]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=2043245398]
 z_index = -10
-texture = SubResource("AtlasTexture_vlvee")
+texture = SubResource("AtlasTexture_jjv2v")
 centered = false
 offset = Vector2(-20, -21)
 
-[node name="Visual" type="Node2D" parent="." unique_id=264092309]
+[node name="Visual" type="Node2D" parent="." unique_id=2025319630]
 y_sort_enabled = true
-script = ExtResource("3_xt0c3")
-texture = SubResource("AtlasTexture_to10r")
+script = ExtResource("3_k7c6m")
+texture = SubResource("AtlasTexture_cs5fh")
 origin = Vector2(21, 57)
 span = Vector2(-15.386632, 15.386632)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1320422848]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=55403347]
 polygon = PackedVector2Array(-10.182339, -10.295475, 20.59095, 5.0911694, 10.182339, 10.295475, -20.59095, -5.0911694)
 
-[node name="Container" type="Area2D" parent="." unique_id=1084760754]
+[node name="Container" type="Area2D" parent="." unique_id=172350028]
 position = Vector2(-7.9195957, 3.9597979)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("4_k7c6m")
-type = ExtResource("5_xc47r")
+script = ExtResource("4_xc47r")
+type = ExtResource("5_vlvee")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=959603372]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=728509309]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
+
+[node name="Breakable" type="Node" parent="." unique_id=1821905479]
+script = ExtResource("6_to10r")
+toughness = 110.0
+yields = Dictionary[StringName, int]({
+&"sheet_metal": 1,
+&"steel_pipe": 1
+})
+is_metal = true
+
+[node name="Debris" type="Sprite2D" parent="." unique_id=795892708]
+visible = false
+z_index = -8
+texture = SubResource("AtlasTexture_613if")
+centered = false
+offset = Vector2(-16, -8)

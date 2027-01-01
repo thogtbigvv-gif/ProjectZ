@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"felt"
 name_key = "ITEM_FELT"
 description_key = "ITEM_FELT_DESC"
+where_key = "WHERE_FELT"
 category = 7
 rarity = 1
 icon = ExtResource("4")

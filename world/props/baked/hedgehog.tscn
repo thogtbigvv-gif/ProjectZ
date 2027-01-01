@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_dyvja"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_pnqlu"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_18n8t"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_318nc"]
+atlas = ExtResource("2_pnqlu")
+region = Rect2(954, 1826, 45, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tok04"]
+atlas = ExtResource("2_pnqlu")
+region = Rect2(667, 1643, 34, 35)
+
+[node name="Hedgehog" type="StaticBody2D" unique_id=1390285940]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_dyvja")
+cover_rect = Rect2(-17, -30, 34, 35)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=171855180]
+z_index = -10
+texture = SubResource("AtlasTexture_318nc")
+centered = false
+offset = Vector2(-12, -11)
+
+[node name="Visual" type="Node2D" parent="." unique_id=1577024053]
+y_sort_enabled = true
+script = ExtResource("3_18n8t")
+texture = SubResource("AtlasTexture_tok04")
+origin = Vector2(17, 30)
+span = Vector2(-9.05096, 9.05096)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=833187095]
+polygon = PackedVector2Array(0, -9.050967, 18.101934, 0, 0, 9.050967, -18.101934, 0)

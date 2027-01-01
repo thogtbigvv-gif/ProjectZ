@@ -132,6 +132,8 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 - The light of a street lamp is `fx/light_pool.png` on the ground, and the same picture small and faint as a halo at the top. See `_street_lamp()` in `tools/bake/prop_baker.gd`.
 - `audio/*.wav`: `<event>_<number>.wav`. A `.tres` in `data/sounds/` lists the variants of an event.
 
+- `tools/art/props_fine.py`, `props_fort.py` and the like: what is built at home. `*_stripped.png`: what is left of something that was taken apart (`with_stripped`).
+
 - `items/*.png`: 32x32 px per grid cell, so a 1x3 weapon is 32x96. The file name is the item ID.
 
 - `ui/works/*.png`: 24x24, the works at the bench and the repairs (`mend_*`), from `tools/art/works.py`. A `HomeUpgrade` names its own.

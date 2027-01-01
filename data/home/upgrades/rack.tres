@@ -1,15 +1,21 @@
 [gd_resource type="Resource" script_class="HomeUpgrade" format=3]
 
 [ext_resource type="Script" path="res://home/home_upgrade.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/rack.png" id="2"]
+[ext_resource type="Script" path="res://home/home_step.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/rack.png" id="icon1"]
+
+[sub_resource type="Resource" id="step1"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"wooden_plank": 2, &"wire": 2})
+seconds = 6.0
+icon = ExtResource("icon1")
 
 [resource]
 script = ExtResource("1")
 id = &"rack"
 name_key = "UPGRADE_RACK"
 text_key = "UPGRADE_RACK_TEXT"
-icon = ExtResource("2")
-order = 11
+works_with = Array[StringName]([&"snares"])
+order = 16
 levels = 1
-costs = Dictionary[StringName, int]({&"wooden_plank": 2, &"wire": 2})
-seconds = 6.0
+steps = Array[ExtResource("2")]([SubResource("step1")])

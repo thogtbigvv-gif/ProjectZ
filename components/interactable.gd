@@ -9,6 +9,8 @@ extends Area2D
 signal interacted(by: Node2D)
 
 ## Translation key shown in the prompt, e.g. "ACTION_OPEN_DOOR".
+## What ends it, if it goes on for a while.
+@export var stop_key := "ACTION_STOP"
 @export var prompt_key := "ACTION_USE"
 @export var enabled := true
 ## How tall it is on the screen, unless it is part of a Prop, which knows that itself.

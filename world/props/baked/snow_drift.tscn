@@ -5,15 +5,15 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qykdu"]
 atlas = ExtResource("2_o1f1h")
-region = Rect2(269, 1374, 34, 23)
+region = Rect2(119, 1802, 34, 23)
 
-[node name="SnowDrift" type="StaticBody2D" unique_id=157294960]
+[node name="SnowDrift" type="StaticBody2D" unique_id=268531860]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_y463u")
 cover_rect = Rect2(-16, -12, 34, 23)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1566026086]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1388224978]
 texture = SubResource("AtlasTexture_qykdu")
 centered = false
 offset = Vector2(-16, -12)

@@ -79,8 +79,6 @@ func _ready() -> void:
 
 
 func set_touch(enabled: bool) -> void:
-	_side.custom_minimum_size.x = SIDE_TOUCH if enabled else SIDE_PC
-	_lines.custom_minimum_size.x = _side.custom_minimum_size.x - 8.0    # room for the scroll bar
 	# As the rest panel: on a phone at the lower edge, so that the clock stays free.
 	_panel.anchor_top = 1.0 if enabled else 0.5
 	_panel.anchor_bottom = _panel.anchor_top
@@ -88,6 +86,11 @@ func set_touch(enabled: bool) -> void:
 	super(enabled)
 	if is_open():
 		_refresh()
+
+
+## How wide the list and what stands beside it are.
+func _get_widths() -> Vector2:
+	return Vector2(LIST_TOUCH, SIDE_TOUCH) if _touch else Vector2(LIST_PC, SIDE_PC)
 
 
 func close() -> void:
@@ -115,12 +118,19 @@ func _begin(work: Work, verb_key: String) -> void:
 		return
 	close()
 	_player.task.ended.connect(func(is_completed: bool) -> void:
-		if not is_completed or not is_instance_valid(thing) or is_open() or Condition.get_threat(_player) == Shelter.Threat.HUNTED:
+		if not is_completed or not await _see_result():
+			return
+		if not is_instance_valid(thing) or is_open() or _player.task.is_busy() or Condition.get_threat(_player) == Shelter.Threat.HUNTED:
 			return
 		_open_at(thing)
 		var again := _find(work.id)
 		if again != null and not again.is_dim:
 			choose(work.id), CONNECT_ONE_SHOT)
+
+
+## Waits until one has seen what has been made. False if one has gone on to something else meanwhile.
+func _see_result() -> bool:
+	return true
 
 
 ## As if somebody had pressed the entry.
@@ -197,6 +207,8 @@ func _refresh() -> void:
 	if not is_instance_valid(_thing):
 		return
 	_show_pages()
+	_side.custom_minimum_size.x = _get_widths().y
+	_lines.custom_minimum_size.x = _get_widths().y - 8.0    # room for the scroll bar
 	_head.title = _get_title()
 	_entries = _get_entries()
 	while _rows.size() < _entries.size():
@@ -281,7 +293,7 @@ func _shrink() -> void:
 		if child != _scroll and child.visible:
 			most -= child.get_combined_minimum_size().y + _left.get_theme_constant(&"separation")
 	_fit_words()
-	_scroll.custom_minimum_size = Vector2(LIST_TOUCH if _touch else LIST_PC, minf(height, most))
+	_scroll.custom_minimum_size = Vector2(_get_widths().x, minf(height, most))
 	super()
 
 
@@ -304,6 +316,9 @@ static func get_cost_lines(costs: Dictionary[StringName, int], stores: Stores) -
 		var is_enough := there >= costs[id]
 		lines.append(Condition.Line.new("%d x %s" % [costs[id], _get_item_name(id)], Condition.Level.FINE if is_enough else Condition.Level.WARN,
 				&"check" if is_enough else &"missing", TranslationServer.translate("COST_THERE") % there))
+		var item := ItemDatabase.get_item(id)
+		if not is_enough and item != null and not item.where_key.is_empty():
+			lines.append(Condition.Line.new(TranslationServer.translate("COST_WHERE") % TranslationServer.translate(item.where_key)))
 	return lines
 
 
@@ -320,6 +335,7 @@ static func get_missing(costs: Dictionary[StringName, int], stores: Stores) -> S
 func _make_entry(work: Work, stores: Stores, verb_key: String) -> Entry:
 	var entry := Entry.new(work.id, work.title, _begin.bind(work, verb_key))
 	entry.icon = work.icon
+	entry.aside = work.aside
 	entry.is_dim = not work.is_possible(stores)
 	entry.action = tr(work.action_key)
 	entry.lines = [Condition.Line.new(work.text)]
@@ -334,20 +350,34 @@ func _make_entry(work: Work, stores: Stores, verb_key: String) -> Entry:
 		entry.lines.append(Condition.Line.new(Tools.get_names(work.tool), Condition.Level.FINE if has_tool else Condition.Level.WARN, &"check" if has_tool else &"missing", tr("COST_TOOL")))
 	if work.fuel_minutes > 0.0:
 		entry.lines.append(Condition.Line.new(tr("COST_FIRE") % roundi(work.fuel_minutes)))
-	if not work.problem.is_empty() and (work.tool.is_empty() or work.problem != tr("NEEDS_TOOL") % Tools.get_names(work.tool)):
+	if work.is_unknown:
+		entry.lines.insert(1, Condition.Line.new(work.problem, Condition.Level.WARN, &"book"))
+		entry.lines.insert(2, Condition.Line.new(work.hint, Condition.Level.FINE))
+	elif not work.problem.is_empty() and (work.tool.is_empty() or work.problem != tr("NEEDS_TOOL") % Tools.get_names(work.tool)):
 		entry.lines.append(Condition.Line.new(work.problem, Condition.Level.WARN, &"missing"))
 	entry.section = tr("LIST_MISSING" if entry.is_dim else "LIST_POSSIBLE")
+	if work.is_unknown:
+		entry.section = tr("LIST_UNKNOWN")
+		missing = ""
 	entry.note = missing if not missing.is_empty() else work.problem
-	entry.refusal = tr("LIST_MISSING") if not missing.is_empty() else work.problem
+	entry.refusal = tr("LIST_MISSING") if not missing.is_empty() else tr("LIST_UNKNOWN") if work.is_unknown else work.problem
 	return entry
 
 
 ## What is possible first, then the rest, each in the order it came in.
 static func _in_sections(entries: Array[Entry]) -> Array[Entry]:
-	var result := entries.filter(func(entry: Entry) -> bool: return not entry.is_dim) + entries.filter(func(entry: Entry) -> bool: return entry.is_dim)
 	var numbers := {}
-	for entry in result:
+	for entry in entries.filter(func(one: Entry) -> bool: return not one.is_dim) + entries.filter(func(one: Entry) -> bool: return one.is_dim):
 		numbers[entry.section] = numbers.get(entry.section, 0) + 1
+	var sections := numbers.keys()
+	for key: String in ["LIST_UNKNOWN", "LIST_DONE"]:     # what cannot be done yet, and then what need not
+		var last := String(TranslationServer.translate(key))
+		if last in sections:
+			sections.erase(last)
+			sections.append(last)
+	var result: Array[Entry] = []
+	for section: String in sections:
+		result.append_array(entries.filter(func(entry: Entry) -> bool: return entry.section == section))
 	for entry in result:
 		entry.section += "  %d" % numbers[entry.section]
 	return result

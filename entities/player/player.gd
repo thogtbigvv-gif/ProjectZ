@@ -20,6 +20,8 @@ signal worked(work: Work)
 signal noticed(key: String)
 ## Something he says to himself, already translated.
 signal spoke(text: String)
+## The same, but it cannot wait until others have finished.
+signal called_out(text: String)
 signal crouch_changed(is_crouching: bool)
 
 enum State { MOVE, SHOVE, HURT, DEAD, ATTACK, REST, DODGE, INTERACT }

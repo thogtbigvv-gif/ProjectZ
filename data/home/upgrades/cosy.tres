@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="HomeUpgrade" format=3]
+
+[ext_resource type="Script" path="res://home/home_upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://home/home_step.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/cosy.png" id="icon1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/cosy_2.png" id="icon2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/cosy_3.png" id="icon3"]
+
+[sub_resource type="Resource" id="step1"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"rag": 4, &"felt": 1})
+seconds = 6.0
+icon = ExtResource("icon1")
+effects = Dictionary[StringName, float]({&"joy": 6.0, &"dim": 0.35})
+
+[sub_resource type="Resource" id="step2"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"wooden_plank": 2, &"nails": 1, &"wire": 1})
+seconds = 7.0
+icon = ExtResource("icon2")
+effects = Dictionary[StringName, float]({&"joy": 10.0, &"dim": 0.35, &"calm": 2.0})
+
+[sub_resource type="Resource" id="step3"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"felt": 2, &"rag": 6, &"wooden_plank": 2})
+seconds = 12.0
+icon = ExtResource("icon3")
+effects = Dictionary[StringName, float]({&"joy": 13.0, &"dim": 0.45, &"calm": 3.0})
+book = &"book_patterns"
+
+[resource]
+script = ExtResource("1")
+id = &"cosy"
+name_key = "UPGRADE_COSY"
+text_key = "UPGRADE_COSY_TEXT"
+works_with = Array[StringName]([&"windows"])
+order = 9
+levels = 3
+steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2"), SubResource("step3")])

@@ -39,6 +39,8 @@ const LONG_HOURS := 5.0
 
 ## What was added to her bed since.
 var extra_bedding := 0.0
+## How much there is about the house that a child likes to look at, see Home.get_value().
+var homely := 0.0
 
 var satiety := 78.0
 var warmth := 90.0
@@ -103,7 +105,7 @@ func _feel_the_cold(real_minutes: float) -> void:
 ## A child does not stay happy or sad for no reason: it slowly comes back to the middle, and
 ## everything that is wrong pulls it down.
 func _brood(hours: float) -> void:
-	var middle := 45.0 + bond * 0.12
+	var middle := 45.0 + bond * 0.12 + homely
 	for value in [satiety, warmth, health]:
 		middle -= maxf(40.0 - value, 0.0) * 0.5
 	middle -= fear * 0.2 + minf(hours_alone, 10.0) * 2.0 + illness * 0.15

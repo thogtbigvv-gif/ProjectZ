@@ -39,6 +39,8 @@ const WALLS_PER_BLOCK := 14
 var view := View.OUTSIDE
 ## Somebody looks in through a window.
 var is_peeked := false
+## Shown from the street although he stands in it: he looks at what is, or will be, out there.
+var is_seen_from_outside := false
 
 var _check_left := 0.0
 var _tween: Tween
@@ -61,7 +63,7 @@ func _physics_process(delta: float) -> void:
 	_check_left = CHECK_SECONDS
 	var player := get_tree().get_first_node_in_group(&"player") as Node2D
 	if player != null:
-		set_view(View.INSIDE if is_peeked else view_for(player.global_position))
+		set_view(View.OUTSIDE if is_seen_from_outside else View.INSIDE if is_peeked else view_for(player.global_position))
 
 
 ## The temperature of its rooms, or null.
@@ -121,6 +123,13 @@ static func put_wall(layer: TileMapLayer, axis: String, cell: Vector2i, row: int
 		var west := layer.get_node(^"West") as TileMapLayer
 		west.set_cell(sub + Vector2i(0, 1), 0, wall_tile(2, row))
 		west.set_cell(sub, 0, wall_tile(3, row))
+
+
+## The row of the wall that stands there, or -1.
+static func get_wall(layer: TileMapLayer, axis: String, cell: Vector2i) -> int:
+	var at := layer.get_cell_atlas_coords(cell * 2) if axis == "n" else (layer.get_node(^"West") as TileMapLayer).get_cell_atlas_coords(cell * 2 + Vector2i(0, 1))
+	@warning_ignore("integer_division")
+	return at.y + at.x / 4 * WALLS_PER_BLOCK if at.y >= 0 else -1
 
 
 ## Where half a wall is in the atlas, which is folded to fit beside the props.

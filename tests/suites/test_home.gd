@@ -317,37 +317,42 @@ func test_everything_can_be_built() -> void:
 	var home := main.sister.home
 	var toolbox := home.building.find_children("*", "Toolbox", true, false)[0] as Toolbox
 	_stand_at(main, toolbox)
+	read_all_books(main)
 	for upgrade in Home.get_upgrades():
 		for level in upgrade.levels:
 			main.work_panel.close()
 			toolbox.interact(main.player)
 			check(main.work_panel.is_open(), "%s: the panel opens" % upgrade.id)
-			for id in upgrade.costs:
+			var costs := upgrade.get_step(level + 1).costs
+			for id in costs:
 				while Stores.around(main.player).take(id):
 					pass
 			_do(main.work_panel, "build_" + upgrade.id)
 			check(not main.player.task.is_busy(), "%s: not without material" % upgrade.id)
-			for id in upgrade.costs:
+			for id in costs:
 				check(ItemDatabase.get_item(id) != null, "%s: %s does not exist" % [upgrade.id, id])
-				var left := upgrade.costs[id]
+				var left := costs[id]
 				while left > 0:
 					var stack := ItemDatabase.make(id, left)
 					left -= stack.count
 					Stores.around(main.player).put(stack)
 			main.work_panel.close()
 			toolbox.interact(main.player)
-			var parts := _count_parts(upgrade.id)
+			var parts := _get_parts(upgrade.id)
 			_do(main.work_panel, "build_" + upgrade.id)
 			check(main.player.task.is_busy(), "%s: he works" % upgrade.id)
-			await seconds(upgrade.seconds + 0.2)
+			await seconds(upgrade.get_step(level + 1).seconds + 0.2)
 			check(home.get_level(upgrade.id) == level + 1, "%s: level %d" % [upgrade.id, home.get_level(upgrade.id)])
 			if upgrade.id not in [&"door", &"windows"]:      # these put braces and boards on
-				check(_count_parts(upgrade.id) > parts, "%s: one can see it" % upgrade.id)
-			for id in upgrade.costs:
+				check(_get_parts(upgrade.id).any(func(part: UpgradePart) -> bool: return part not in parts), "%s %d: one can see it" % [upgrade.id, level + 1])
+			home.site.finish()
+			for id in costs:
 				check(Stores.around(main.player).count(id) == 0, "%s: %s is used up" % [upgrade.id, id])
 			main.player.health.current = 100.0
 	main.work_panel.close()
 	toolbox.interact(main.player)
+	if not main.work_panel.is_open():
+		toolbox.interact(main.player)
 	_do(main.work_panel, "build_door")
 	check(not main.player.task.is_busy(), "once is enough")
 
@@ -660,7 +665,7 @@ func test_what_things_are_good_for() -> void:
 	var home := main.sister.home
 	check(home.get_uses(&"felt").has(tr("UPGRADE_BEDS")) and home.get_uses(&"felt").has(tr("UPGRADE_INSULATION")), "felt: %s" % home.get_uses(&"felt"))
 	_build(home, &"insulation")
-	check(not home.get_uses(&"felt").has(tr("UPGRADE_INSULATION")), "that is done")
+	check(not home.get_uses(&"felt").has(tr("UPGRADE_INSULATION")) and home.get_uses(&"felt").has(tr("UPGRADE_INSULATION_2")), "that is done, and the next comes")
 	check(not home.get_uses(&"flour").is_empty() and home.get_uses(&"wooden_plank").has(tr("WORK_REPAIRS")), "food and planks too")
 	check(home.get_uses(&"hammer").is_empty(), "nothing is made from a hammer")
 	main.player.inventory.load_dict({})
@@ -668,7 +673,7 @@ func test_what_things_are_good_for() -> void:
 	main.inventory_screen.open()
 	main.inventory_screen.call(&"_select", main.player.inventory.grid.stacks[0], main.player.inventory.grid)
 	var text := (main.inventory_screen.get_node(^"%ItemText") as Label).text
-	check(text.contains(tr("ITEM_GOOD_FOR") % tr("UPGRADE_BEDS")), "one can read it: " + text)
+	check(text.contains(tr("ITEM_GOOD_FOR") % tr("UPGRADE_INSULATION_2")) and text.contains(tr("UPGRADE_BEDS")), "one can read it: " + text)
 
 
 func test_the_stove_says_whether_it_lasts() -> void:
@@ -685,7 +690,7 @@ func test_the_stove_says_whether_it_lasts() -> void:
 	main.clock.minutes = 36.0 * 60.0
 	main.stove_panel._refresh()
 	check(not main.stove_panel.get_state_text().contains(tr("STOVE_UNTIL_MORNING")), "at noon nobody asks")
-	stove.type = load(Home.BETTER_STOVE)
+	stove.type = Home.find_upgrade(&"stove").get_step(1).stove
 	check(stove.type.capacity_minutes > (load("res://data/heat/home_stove.tres") as HeatSourceType).capacity_minutes, "the better one has the room it promises")
 
 
@@ -830,8 +835,12 @@ func test_everything_has_words() -> void:
 	for locale: String in ["en", "mn"]:
 		TranslationServer.set_locale(locale)
 		for upgrade in Home.get_upgrades():
-			for key: String in [upgrade.name_key, upgrade.text_key]:
-				check(tr(key) != key, "%s in %s" % [key, locale])
+			for level in range(1, upgrade.levels + 1):
+				for key: String in [upgrade.get_name_key(level), upgrade.get_text_key(level)]:
+					check(tr(key) != key, "%s in %s" % [key, locale])
+				for effect in upgrade.get_step(level).effects:
+					var key := "HOUSE_" + String(effect).to_upper()
+					check(tr(key) != key or effect == &"dim", "%s in %s" % [key, locale])
 		for recipe in HomeStove.get_recipes():
 			check(tr(recipe.get_name_key()) != recipe.get_name_key(), "%s in %s" % [recipe.get_name_key(), locale])
 		for key: String in ["DOOR_GATE", "DOOR_BACK_GATE", "DOOR_FRONT", "DOOR_INNER", "WORK_REPAIR_TRAP"]:
@@ -880,7 +889,11 @@ func _until_asleep(sister: Sister) -> void:
 
 
 func _count_parts(id: StringName) -> int:
-	return get_tree().get_nodes_in_group(&"upgrade_parts").filter(func(part: UpgradePart) -> bool: return part.upgrade == id and part.thing != null).size()
+	return _get_parts(id).size()
+
+
+func _get_parts(id: StringName) -> Array[Node]:
+	return get_tree().get_nodes_in_group(&"upgrade_parts").filter(func(part: UpgradePart) -> bool: return part.upgrade == id and part.is_there())
 
 
 func _part(id: StringName) -> Node2D:

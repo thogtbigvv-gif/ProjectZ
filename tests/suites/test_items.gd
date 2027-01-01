@@ -32,7 +32,8 @@ func test_released_ids_still_exist() -> void:
 func _needed_somewhere() -> Array[StringName]:
 	var result: Array[StringName] = [&"battery"]             # for the radio
 	for upgrade in Home.get_upgrades():
-		result.append_array(upgrade.costs.keys())
+		for step in upgrade.steps:
+			result.append_array(step.costs.keys())
 	for recipe in Recipe.get_all([Recipe.Place.STOVE, Recipe.Place.BENCH, Recipe.Place.ANYWHERE]):
 		result.append_array(recipe.costs.keys())
 	for number in range(2, 6):                                # behind some doors of the block

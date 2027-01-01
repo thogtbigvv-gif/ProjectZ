@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/camel_bell.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"camel_bell"
+name_key = "ITEM_CAMEL_BELL"
+description_key = "ITEM_CAMEL_BELL_DESC"
+where_key = "WHERE_CAMEL_BELL"
+category = 7
+rarity = 1
+icon = ExtResource("4")
+weight_kg = 0.8
+max_stack = 1

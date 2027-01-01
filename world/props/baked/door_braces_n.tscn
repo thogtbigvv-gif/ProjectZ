@@ -5,9 +5,9 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qqabc"]
 atlas = ExtResource("2_trn2u")
-region = Rect2(619, 971, 22, 59)
+region = Rect2(425, 1325, 22, 59)
 
-[node name="Braces" type="Node2D" unique_id=1226172858]
+[node name="Braces" type="Node2D" unique_id=100561624]
 y_sort_enabled = true
 script = ExtResource("1_xk43c")
 texture = SubResource("AtlasTexture_qqabc")

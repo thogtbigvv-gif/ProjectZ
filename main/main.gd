@@ -348,6 +348,7 @@ func _spawn_player() -> void:
 	player.died.connect(_on_player_died.bind(player))
 	player.container_opened.connect(inventory_screen.open_container)
 	player.spoke.connect(func(text: String) -> void: speech.say(player, text))
+	player.called_out.connect(func(text: String) -> void: speech.say(player, text, true))
 	player.note_opened.connect(func(_note: Note) -> void: _close_panels())
 	player.worked.connect(func(work: Work) -> void:
 		notices.show_toast.call_deferred(tr(work.done_key) % work.get_short_title()))      # after the panel is back

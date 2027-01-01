@@ -131,6 +131,11 @@ func start_game(with_story := false) -> Main:
 	return main
 
 
+## Everything that is written about houses.
+func read_all_books(main: Main) -> void:
+	main.player.deeds.lessons.append_array(Home.get_books().filter(func(book: StringName) -> bool: return book not in main.player.deeds.lessons))
+
+
 ## With everything the story brings: the prologue has been read, and nobody is outside.
 func start_story() -> Main:
 	var main := await start_game(true)

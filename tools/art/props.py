@@ -16,6 +16,7 @@ import numpy as np
 import noise
 import props_block
 import props_family
+import props_fine
 import props_homes
 import props_street
 from prop_kit import I, _axis_part, _front, drawer, drawn, hollow, inside, leaf, mat, n3, rusty, text_mask, wall_prop, with_open
@@ -981,6 +982,7 @@ for _a in ("n", "w"):
 CATALOGUE.update(props_homes.CATALOGUE)
 CATALOGUE.update(props_street.CATALOGUE)
 CATALOGUE.update(props_family.CATALOGUE)
+CATALOGUE.update(props_fine.CATALOGUE)
 CATALOGUE.update(props_block.CATALOGUE)
 
 

@@ -8,25 +8,25 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ik0nu"]
 atlas = ExtResource("2_u4ynm")
-region = Rect2(267, 1194, 97, 44)
+region = Rect2(875, 1550, 97, 44)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d2ssq"]
 atlas = ExtResource("2_u4ynm")
-region = Rect2(0, 904, 78, 66)
+region = Rect2(560, 1185, 78, 66)
 
-[node name="CounterY" type="StaticBody2D" unique_id=1414924185]
+[node name="CounterY" type="StaticBody2D" unique_id=403698350]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_jhjo4")
 cover_rect = Rect2(-39, -48, 78, 66)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=869034305]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=585652035]
 z_index = -10
 texture = SubResource("AtlasTexture_ik0nu")
 centered = false
 offset = Vector2(-36, -26)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1191845010]
+[node name="Visual" type="Node2D" parent="." unique_id=418108597]
 y_sort_enabled = true
 script = ExtResource("3_asrk3")
 texture = SubResource("AtlasTexture_d2ssq")
@@ -34,10 +34,10 @@ origin = Vector2(39, 48)
 slope = -0.5
 span = Vector2(-30.54699, 30.54699)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1401373163]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1048405396]
 polygon = PackedVector2Array(23.532515, -18.780758, 37.561516, -11.766257, -23.532515, 18.780758, -37.561516, 11.766257)
 
-[node name="Container" type="Area2D" parent="." unique_id=1027255637]
+[node name="Container" type="Area2D" parent="." unique_id=1554257316]
 position = Vector2(9.72979, 4.864895)
 collision_layer = 8
 collision_mask = 0
@@ -45,5 +45,5 @@ monitoring = false
 script = ExtResource("4_6n0bq")
 type = ExtResource("5_up441")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1725597471]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1548850006]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

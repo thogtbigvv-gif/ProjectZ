@@ -53,6 +53,8 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 		var step := Vector2i(1, 0) if run[0] == "n" else Vector2i(0, 1)
 		for i in int(run[3]):
 			_builder.put(fences, run[0], Vector2i(run[1], run[2]) + step * i, run[4] if run.size() > 4 else "fence_solid")
+	for item: Array in plan.better_fence:
+		_builder.add_better_fence(sorted, item, (plan.fences as Array).filter(func(run: Array) -> bool: return run in plan.own_fences), ^"../Fences")
 	for item: Array in plan.gates:
 		var gate := (load(PROPS + "door_gate_%s.tscn" % item[0]) as PackedScene).instantiate() as Door
 		gate.position = Iso.tile_to_screen(Vector2(item[1], item[2]))

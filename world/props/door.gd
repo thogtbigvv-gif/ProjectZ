@@ -41,6 +41,10 @@ const SWING_SECONDS := 0.12
 @export var boards: PackedScene
 ## Picture of the iron on a reinforced door.
 @export var braces: PackedScene
+## And of the sheet iron that covers all of it.
+@export var plates: PackedScene
+## And of the door of steel that stands in its place one day.
+@export var steel: PackedScene
 ## Whoever lives behind it keeps it shut, and it holds. One can only knock.
 @export var is_sealed := false
 ## It lies on the ground from the beginning, until somebody repairs it.
@@ -86,15 +90,23 @@ func repair() -> void:
 	_apply()
 
 
-## Iron bands and a bar: it holds `factor` times as long. Wounds of the wood stay.
-func reinforce(factor: float) -> void:
+## Iron bands and a bar, sheet iron all over, or steel, by `step`: it holds `factor` times as long.
+## Wounds of the wood stay.
+func reinforce(factor: float, step := 1) -> void:
 	var share := health.current / health.maximum
 	health.maximum = _usual_health * factor
 	health.restore(health.maximum * share)
-	if _iron == null and braces != null:
-		_iron = braces.instantiate() as Node2D
+	var iron := get_iron(step)
+	if iron != null and (_iron == null or _iron.scene_file_path != iron.resource_path):
+		if _iron != null:
+			_iron.free()
+		_iron = iron.instantiate() as Node2D
 		add_child(_iron)
 	_apply()
+
+
+func get_iron(step: int) -> PackedScene:
+	return [braces, plates, steel][clampi(step, 1, 3) - 1]
 
 
 func set_open(open: bool) -> bool:

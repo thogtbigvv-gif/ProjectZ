@@ -75,6 +75,7 @@ func _add_strip(left: int, width: int, height: float) -> void:
 	var depth := base_y + clampf(centre, span.x, span.y) * slope
 	var strip := Sprite2D.new()
 	strip.texture = texture
+	strip.light_mask = light_mask
 	strip.centered = false
 	strip.region_enabled = true
 	strip.region_rect = Rect2(left, 0, width, height)

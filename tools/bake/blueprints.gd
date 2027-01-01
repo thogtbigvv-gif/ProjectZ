@@ -114,7 +114,7 @@ static func garages() -> Dictionary:
 		doors = [["steel", "n", 2, 4], ["steel", "n", 6, 4, "locked", -1]],
 		places = [["workshop", "workshop", [Rect2i(0, 0, 4, 4)]], ["store", "cache", [Rect2i(4, 0, 4, 4)]]],
 		furniture = [
-			["car_red_y", 0.76, 1.95], ["workbench", 2.75, 0.3], ["fire_barrel", 3.6, 1.35], ["mattress", 3.22, 2.45], ["note", 2.2, 1.6, "NOTE_GARAGE"],
+			["car_red_y", 0.76, 1.95], ["workbench", 2.75, 0.3], ["fire_barrel", 3.6, 1.35], ["mattress", 3.22, 2.45], ["note", 2.2, 1.6, "NOTE_GARAGE"], ["book_pile", 3.55, 0.3, "books_carpentry"],
 			["shelf_x", 4.75, 0.3, "garage_shelf"], ["shelf_x", 5.85, 0.3, "garage_shelf"], ["woodpile", 7.05, 0.42], ["coal_bin", 7.4, 2.1], ["crates", 4.7, 1.9],
 		],
 	}
@@ -154,7 +154,7 @@ static func warehouse() -> Dictionary:
 		places = [["hall", "warehouse", []]],
 		furniture = [
 			["shelf_x", 0.75, 0.3, "warehouse_shelf"], ["shelf_x", 1.85, 0.3, "warehouse_shelf"], ["shelf_x", 2.95, 0.3, "warehouse_goods"], ["crates", 4.4, 0.45, "warehouse_goods"],
-			["crates", 4.45, 1.75, "warehouse_materials"], ["crates", 4.45, 2.55, "warehouse_materials"], ["woodpile", 0.85, 1.9, "warehouse_timber"], ["barrel", 4.65, 3.6], ["barrel", 0.3, 3.0],
+			["crates", 4.45, 1.75, "warehouse_materials"], ["crates", 4.45, 2.55, "warehouse_materials"], ["woodpile", 0.85, 1.9, "warehouse_timber"], ["barrel", 4.65, 3.6], ["barrel", 0.3, 3.0], ["book_pile", 3.65, 3.6, "books_smith"],
 		],
 	}
 
@@ -165,6 +165,7 @@ static func warehouse() -> Dictionary:
 ##   hangings  [prop, x, y] on the far walls
 ##   spots     [what for, x, y, facing, height of the seat in pixels], see ActivitySpot
 ##   upgrades  [upgrade, from which level on, prop, x, y], see UpgradePart
+##   better_*  what becomes of the roof, the outer walls and the floors, see UpgradeRoof and UpgradeTiles
 static func family_house() -> Dictionary:
 	return {
 		size = Vector2i(8, 6), storeys = 1, skin = "home", holds_warmth_for = 150.0, is_home = true,
@@ -190,7 +191,7 @@ static func family_house() -> Dictionary:
 			["table", 3.3, 5.1], ["chair_x", 3.3, 4.64], ["chair_y", 2.74, 5.12], ["letter", 3.42, 5.02, "NOTE_MOTHER"], ["oil_lamp", 3.14, 5.16], ["radio_table_x", 5.5, 3.24], ["telephone", 5.7, 5.68],
 			["kitchen_cabinet_x", 4.5, 0.32, "home_kitchen"], ["washstand", 3.4, 0.24], ["fridge", 5.62, 0.35, "home_fridge"],
 			["child_bed", 0.74, 0.38], ["bed_y", 0.42, 2.22], ["bookshelf_y", 0.2, 1.1], ["desk_x", 2.25, 0.27, "home_desk"], ["play_corner", 2.05, 1.72],
-			["coat_rack", 6.4, 3.32], ["toolbox", 7.5, 3.26],
+			["coat_rack", 6.4, 3.32], ["toolbox", 7.5, 3.26], ["shoe_rack", 6.98, 3.2], ["foot_mat", 7.42, 4.5], ["prep_table", 3.5, 2.62], ["water_cans", 5.58, 2.7],
 			["pantry_shelf", 6.5, 0.24, "home_pantry"], ["workbench", 7.38, 0.3, "home_tools"], ["crates", 7.5, 2.45, "home_materials"],
 		],
 		upgrades = [
@@ -198,7 +199,26 @@ static func family_house() -> Dictionary:
 			["bench", 1, "tool_wall_n", 7, 0], ["rack", 1, "drying_rack", 7.4, 5.55], ["jars", 1, "onion_jars", 5.0, 5.68],
 			["chest", 1, "big_chest", 6.75, 2.6], ["stove", 1, "stove_box", 3.68, 3.22],
 			["beds", 1, "bed_cover_x", 1.06, 5.59], ["beds", 1, "bed_cover_y", 0.43, 2.23], ["beds", 1, "child_bed_cover", 0.75, 0.39],
+			["stove", 2, "stove_wall", 3.05, 3.07], ["beds", 2, "bed_canopy", 0.74, 0.36],
+			["cosy", 1, "curtain_n", 1, 0], ["cosy", 1, "curtain_n", 4, 0], ["cosy", 1, "curtain_w", 0, 4], ["cosy", 1, "table_cloth", 3.3, 5.11],
+			["cosy", 2, "garland_w", 0, 0], ["cosy", 2, "garland_w", 0, 1], ["cosy", 2, "garland_n", 0, 0], ["cosy", 2, "bowl_shelf_n", 3, 0],
+			["stove", 1, "fire_tools", 2.5, 3.5], ["stove", 2, "pan_rack", 3.02, 3.12], ["stove", 3, "stove_tiles", 3.06, 3.33],
+			["stove", 4, "boiler", 3.72, 3.26], ["stove", 4, "radiator_n", 1, 0], ["stove", 4, "radiator_n", 4, 0], ["stove", 4, "radiator_w", 0, 4],
+			["bench", 2, "master_bench", 7.39, 0.32], ["bench", 2, "weapon_rack", 6.17, 5.36], ["power", 1, "battery_bank", 7.72, 1.3], ["beds", 3, "bed_fine_x", 1.06, 5.60], ["beds", 3, "bed_fine_y", 0.43, 2.24], ["beds", 3, "child_bed_fine", 0.75, 0.40],
+			["cosy", 3, "khuur_stand", 2.3, 5.72], ["cosy", 3, "flower_stand", 3.9, 5.74],
+			["power", 1, "floor_lamp", 5.72, 5.14], ["power", 2, "bulbs_w", 0, 3], ["power", 2, "bulbs_w", 0, 5], ["power", 2, "bulbs_n", 2, 0], ["power", 2, "bulbs_n", 5, 0],
 		],
+		better_roof = [["shell", 1, "house_roof_mended"], ["shell", 3, "house_roof_fine"]],
+		## The same, for what lies on top of it.
+		on_roof = [["power", 2, "roof_panels"], ["power", 3, "roof_panels_more"]],
+		better_walls = [["shell", 2, "clad"], ["shell", 3, "ornate"]],
+		## [upgrade, from which level on, skin of the rooms now, and then]
+		better_rooms = [["insulation", 3, "cosy", "fine"]],
+		## [upgrade, from which level on, material, where]
+		better_floors = [["insulation", 2, "shirdeg", Rect2i(1, 1, 2, 2)], ["insulation", 2, "shirdeg", Rect2i(0, 4, 1, 1)], ["insulation", 2, "shirdeg", Rect2i(2, 5, 3, 1)],
+			["insulation", 3, "parquet", Rect2i(0, 3, 6, 1)], ["insulation", 3, "parquet", Rect2i(5, 4, 1, 2)], ["insulation", 3, "parquet", Rect2i(0, 5, 2, 1)],
+			["insulation", 3, "parquet", Rect2i(0, 0, 3, 1)], ["insulation", 3, "parquet", Rect2i(0, 1, 1, 2)],
+			["cosy", 3, "ulzii", Rect2i(1, 4, 4, 1)]],
 		spots = [
 			["bed", 0.74, 0.62, "se", 16.0], ["chair", 3.3, 4.68, "sw", 0.0], ["chair_brother", 2.78, 5.12, "se", 0.0], ["armchair", 0.46, 4.6, "se", 0.0],
 			["shelf", 0.95, 1.15, "se"], ["toys", 1.75, 1.95, "e"], ["rug", 1.9, 4.45, "s"], ["rug", 4.0, 4.4, "sw"], ["stove", 3.55, 3.95, "nw"], ["stove", 2.55, 3.95, "n"],
@@ -214,14 +234,14 @@ static func family_house() -> Dictionary:
 static func gers() -> Dictionary:
 	return {
 		# Left in good order: they meant to come back.
-		ger_a = {look = "a", door = "n", places = [["ger", "house", []]], furniture = [["ger_stove", 0, 0], ["bed_y", -1.13, 0.1], ["bed_y", 1.13, 0.1], ["cabinet_x", 0, -1.42],
+		ger_a = {look = "a", door = "n", places = [["ger", "house", []]], furniture = [["ger_stove", 0, 0], ["bed_y", -1.13, 0.1], ["bed_y", 1.13, 0.1], ["cabinet_x", 0, -1.42, "herders_chest"],
 			["ger_shelf_x", -0.86, -1.1], ["nightstand", 0.86, -1.1], ["note", 0.45, 0.95, "NOTE_GER"]]},
 		# A driver's home, half packed.
 		ger_b = {look = "b", door = "w", places = [["ger", "house", []]], furniture = [["ger_stove", 0, 0], ["bed_x", -0.1, -1.08], ["bed_x", -0.1, 1.08], ["cabinet_y", -1.42, 0],
 			["ger_shelf_y", -1.1, -0.86, "", 0.6], ["crates", 1.02, -0.72, "moving_box"]]},
 		# Ransacked. Somebody slept on the floor since.
 		ger_c = {look = "a", door = "n", places = [["ger", "house", []]], furniture = [["ger_stove", 0, 0], ["bed_y", -1.13, 0.1], ["cabinet_x", 0, -1.42, "", 0.4],
-			["ger_shelf_x", 0.86, -1.1, "", 0.3], ["mattress", 0.95, 0.55]]},
+			["ger_shelf_x", 0.86, -1.1, "", 0.3], ["mattress", 0.95, 0.55], ["book_pile", -0.86, -1.08, "books_stoves"]]},
 		# Nailed up from the outside. They had everything they needed for the winter but time.
 		ger_d = {look = "b", door = "w", lock = "boarded", places = [["ger", "cache", []]], furniture = [["ger_stove", 0, 0], ["woodpile", 0.1, -1.12], ["bed_x", -0.1, 1.08], ["cabinet_y", -1.42, 0, "", 1.4],
 			["ger_shelf_y", -1.1, -0.86, "", 1.4], ["ger_shelf_y", -1.1, 0.86, "", 1.4], ["note", 0.85, 0.15, "NOTE_NAILED"]]},
@@ -280,12 +300,17 @@ static func test_district() -> Dictionary:
 		],
 		## [axis, x, y, "broken"]: gates in the fences. The last is optional.
 		gates = [["n", 52, 26], ["w", 42, 35, "broken"]],
+		## Which of them belong to the family, and what becomes of those: [upgrade, from which level on, wall].
+		own_fences = [["n", 42, 26, 10], ["n", 53, 26, 1], ["w", 42, 26, 9], ["w", 42, 36, 2], ["w", 54, 26, 12], ["n", 42, 38, 12]],
+		better_fence = [["fence", 1, "fence_high"], ["fence", 2, "fence_iron"], ["fence", 3, "fence_fort"]],
 		## Like those of a building, see family_house().
 		upgrades = [
 			["nails", 1, "nail_board", 52.5, 25.35], ["nails", 2, "nail_board", 41.35, 35.5],
 			["tins", 1, "tin_line_x", 51.0, 28.2], ["tins", 1, "tin_line_y", 45.2, 35.6],
 			["snares", 1, "snare", 55.35, 33.2], ["snares", 2, "snare", 50.8, 6.2], ["snares", 3, "snare", 47.6, 3.3], ["snares", 4, "snare", 40.6, 7.4], ["snares", 5, "snare", 12.5, 30.6],
-			["spikes", 1, "spike_row", 52.5, 24.75], ["spikes", 2, "spike_row", 40.7, 35.5],
+			["spikes", 1, "spike_row", 52.5, 24.75, 3], ["spikes", 2, "spike_row", 40.7, 35.5, 3], ["spikes", 3, "spike_row_iron", 52.5, 24.75], ["spikes", 3, "spike_row_iron", 40.7, 35.5],
+			["door", 2, "sandbags_x", 52.15, 30.2], ["fence", 3, "hedgehog", 51.3, 24.95], ["fence", 3, "hedgehog", 53.75, 24.95], ["watch", 1, "lookout", 53.3, 29.0, 2], ["watch", 2, "lookout_fort", 53.3, 29.0],
+			["power", 3, "live_wire_x", 52.5, 26.7], ["power", 3, "live_wire_y", 42.75, 35.5],
 			["signal", 1, "letter_in_van", 30.5, 23.05],        # a flag of the story, not an upgrade
 		],
 		props = [
@@ -306,6 +331,10 @@ static func test_district() -> Dictionary:
 			["woodpile", 13.0, 27.4], ["outhouse", 18.6, 36.4], ["car_wreck_x", 17.2, 28.2], ["barrel", 18.8, 33.4], ["barrel", 12.0, 37.0],
 			# Yard three
 			["outhouse", 37.8, 36.8], ["woodpile", 36.8, 33.2], ["crates", 31.2, 27.2, "yard_box"], ["utility_pole", 31.4, 37.2],
+			# Beside every ger, where the sun gets to them
+			["solar_stand", 6.2, 35.5], ["solar_stand", 16.0, 36.3], ["solar_stand", 37.5, 30.0], ["solar_stand", 31.3, 34.2], ["solar_stand", 51.8, 13.7],
+			# For a wall that nobody built
+			["brick_pile", 26.6, 1.6], ["brick_pile", 14.0, 27.6], ["brick_pile", 37.6, 34.6],
 			# Somebody kept warm here
 			["fire_barrel", 12.9, 17.4], ["fire_barrel", 28.4, 24.4], ["fire_barrel", 32.6, 32.6],
 			# The bus stop: a roof, a seat and no wind. The kiosk across the crossing.

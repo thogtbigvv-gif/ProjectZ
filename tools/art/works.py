@@ -189,8 +189,238 @@ def flue():
     return pipe + brush
 
 
+# --- the second steps, and what came with 0.8.1 -----------------------------------------------------
+
+def door_2():
+    metal = paint("metal", 0.5, 0.9, 5, [(lambda q, n: (np.maximum(np.abs(q[:, 0]) / 0.27 / U, np.abs(q[:, 2]) / up(0.48 * U)) > 0.80) & ((q[:, 2] * 9) % 1 < 0.45), "metal", 2.3)])
+    return [_door(), part(_slab(0.54, 0.05, 0.96), metal, np.array(_at(0, 0.06, 0)) @ FRONT, FRONT), part(_slab(0.92, 0.10, 0.16, 0.01), paint("wood", 0.5, 1.9, 4), np.array(_at(0, 0.14, 0.02)) @ FRONT, FRONT),
+            *[part(_slab(0.09, 0.14, 0.28), paint("dark", 0.3, 1.4), np.array(_at(x, 0.12, -0.02)) @ FRONT, FRONT) for x in (-0.34, 0.34)]]
+
+
+def windows_2():
+    leaves = [part(_slab(0.42, 0.08, 0.84), paint("wood", 0.4, 1.3, 3 + i, [(lambda q, n: (q[:, 0] * 9 % 1) < 0.16, "wood", -0.6)]), np.array(_at(x, 0.08, 0.02)) @ FRONT, FRONT) for i, x in enumerate((-0.215, 0.215))]
+    iron = [part(_slab(0.88, 0.05, 0.08), paint("metal", 0.4, 1.4, 5), np.array(_at(0, 0.14, z)) @ FRONT, FRONT) for z in (-0.28, 0.32)]
+    return leaves + iron + [part(_slab(0.94, 0.07, 0.11), paint("rust", 0.4, 1.2, 4), np.array(_at(0, 0.18, 0.02)) @ FRONT, FRONT)]
+
+
+def insulation_2():
+    turn = yaw_basis(36)
+
+    def felt(q, n):
+        r, b = paint("felt", 0.4, 1.3, 4)(q, n)
+        x, y = np.abs(q[:, 0]) / U, np.abs(q[:, 1]) / U
+        edge = np.maximum(x / 0.46, y / 0.40)
+        rim = (edge > 0.74) & (edge < 0.92)
+        r[rim], b[rim] = I["blood"], 0.8
+        horn = (np.abs(np.hypot(x - 0.14, y - 0.08) - 0.09) < 0.032) & (edge < 0.66)
+        r[horn], b[horn] = I["pack"], 0.9
+        return r, b
+    return [part(_slab(0.92, 0.80, 0.09, 0.02), felt, _at(0, 0, -0.10), turn), part(limb((-0.42 * U, 0, 0), (0.42 * U, 0, 0), 0.085), paint("felt", 0.4, 0.9, 6), np.array(_at(0, -0.40, 0.02)) @ turn, turn)]
+
+
+def stove_2():
+    def bricks(q, n):
+        row = np.floor(q[:, 2] * 9)
+        joint = ((q[:, 2] * 9) % 1 < 0.20) | ((q[:, 0] * 5 + (row % 2) * 0.5) % 1 < 0.13)
+        r, b = paint("brick", 0.5, 1.3, 3)(q, n)
+        r[joint], b[joint] = I["concrete"], 0.2
+        return r, b
+    flame = [part(_slab(0.24, 0.05, 0.20), paint("orange", 0.3, 1.8), np.array(_at(-0.14, 0.24, -0.20)) @ FRONT, FRONT)]
+    return [part(_slab(0.88, 0.42, 0.66, 0.01), bricks, _at(0, 0, -0.10), FRONT), part(_slab(0.98, 0.50, 0.08, 0.01), paint("white", 0.3, 1.1), _at(0, 0, 0.27), FRONT),
+            part(cylinder(0.10 * U, up(0.16 * U), 0.02), paint("blue", 0.3, 1.5), np.array(_at(0.24, 0, 0.38)) @ FRONT, FRONT)] + flame
+
+
+def beds_2():
+    star = paint("ornament", 0.3, 0.6, 3, [(lambda q, n: np.hypot(((q[:, 0] + 9) % 0.16) - 0.08, ((q[:, 2] + 9) % 0.20) - 0.10) < 0.034, "sash", 1.6)])
+    return [part(_slab(0.84, 0.05, 0.62), star, np.array(_at(0, -0.24, 0.12)) @ FRONT, FRONT), part(limb((-0.46 * U, 0, 0), (0.46 * U, 0, 0), 0.030), paint("wood", 0.3, 1.6), np.array(_at(0, -0.22, 0.45)) @ FRONT, FRONT),
+            part(_slab(0.92, 0.54, 0.16), paint("blue", 0.4, 1.0), _at(0, 0, -0.34), FRONT), part(_slab(0.84, 0.50, 0.13, 0.04), paint("red", 0.3, 1.0, 5), _at(0.04, 0, -0.22), FRONT),
+            part(_slab(0.22, 0.40, 0.12, 0.04), paint("white", 0.2, 1.5), np.array(_at(-0.28, 0, -0.13)) @ FRONT, FRONT)]
+
+
+def shell():
+    def tin(q, n):
+        r, b = paint("red", 0.4, 1.0, 3)(q, n)
+        b[(q[:, 0] * 12 % 1) < 0.25] -= 1.0
+        new = (q[:, 0] > 0.0) & (q[:, 0] < 0.22)
+        r[new], b[new] = I["metal"], b[new] + 0.6
+        return r, b
+    sides = [part(_slab(0.60, 0.44, 0.10), tin, np.array(_at(x, 0.08, 0.10)) @ FRONT, tilt(0.0, lean) @ FRONT) for x, lean in ((-0.24, 0.55), (0.24, -0.55))]
+    return [part(_slab(0.17, 0.18, 0.40), paint("brick", 0.4, 1.0), np.array(_at(-0.26, -0.12, 0.28)) @ FRONT, FRONT), part(_slab(0.25, 0.24, 0.06), paint("metal", 0.3, 1.8), np.array(_at(-0.26, -0.12, 0.47)) @ FRONT, FRONT),
+            part(_slab(0.72, 0.30, 0.44), paint("blue", 0.3, 0.9), _at(0, 0, -0.24), FRONT), part(_slab(0.20, 0.06, 0.18), paint("white", 0.3, 1.0), np.array(_at(0, 0.16, -0.20)) @ FRONT, FRONT)] + sides
+
+
+def shell_2():
+    wall = [part(_slab(0.92, 0.10, 0.42), paint("white", 0.3, 0.9), np.array(_at(0, 0, 0.22)) @ FRONT, FRONT), part(_slab(0.92, 0.12, 0.08), paint("blue", 0.3, 1.0), np.array(_at(0, 0.02, 0.42)) @ FRONT, FRONT)]
+    skirt = [part(_slab(0.96, 0.10, 0.13), paint("wood", 0.5, 1.2 + 0.5 * (i % 2), 3 + i), np.array(_at(0, 0.08, z)) @ FRONT, FRONT) for i, z in enumerate((-0.28, -0.13, 0.02))]
+    return wall + skirt + [part(ellipsoid((0.48 * U, 0.20 * U, up(0.11 * U))), paint("white", 0.3, 1.5), np.array(_at(0, 0.14, -0.40)) @ FRONT)]
+
+
+def fence():
+    parts = [part(_slab(0.165, 0.07, 0.74 + 0.07 * (i * 5 % 3 - 1)), paint("wood", 0.5, 0.7 + 0.8 * (i % 2), 3 + i), np.array(_at(-0.40 + 0.20 * i, 0, -0.09)) @ FRONT, FRONT) for i in range(5)]
+    wire = [limb((a * U, 0, up(z * U)), ((a + 0.16) * U, 0, up((z + dz) * U)), 0.017) for z in (0.36, 0.46) for a, dz in ((-0.48, 0.03), (-0.32, -0.03), (-0.16, 0.03), (0.0, -0.03), (0.16, 0.03), (0.32, -0.03))]
+    return parts + [part(_slab(0.98, 0.05, 0.08), paint("wood", 0.4, 0.2), np.array(_at(0, 0.07, -0.18)) @ FRONT, FRONT), part(union(*wire), paint("metal", 0.2, 2.2), (0, 0, 0), FRONT)]
+
+
+def cosy():
+    sides = [part(_slab(0.24, 0.10, 0.82, 0.03), paint("green", 0.3, 1.3, 3, [(lambda q, n: (q[:, 0] * 14 % 1) < 0.3, "green", 0.2), (lambda q, n: q[:, 2] < up(-0.34 * U), "sash", 1.0)]), np.array(_at(x, 0.10, 0.0)) @ FRONT, FRONT) for x in (-0.34, 0.34)]
+    return _window() + sides + [part(limb((-0.50 * U, 0, 0), (0.50 * U, 0, 0), 0.030), paint("wood", 0.3, 1.5), np.array(_at(0, 0.12, 0.43)) @ FRONT, FRONT)]
+
+
+def cosy_2():
+    at = [(-0.48, 0.40), (-0.24, 0.26), (0.0, 0.21), (0.24, 0.26), (0.48, 0.40)]
+    parts = [part(union(*[limb(_at(a[0], 0, a[1]), _at(b[0], 0, b[1]), 0.016) for a, b in zip(at, at[1:])]), paint("white", 0.2, 1.2))]
+    for x, z, ramp in ((-0.36, 0.20, "red"), (-0.13, 0.10, "sash"), (0.12, 0.10, "ornament"), (0.36, 0.20, "green")):
+        parts.append(part(cone(0.012, 0.11 * U, up(0.26 * U)), paint(ramp, 0.3, 1.3), _at(x, 0, z)))
+    return parts + [part(_slab(0.90, 0.26, 0.07), paint("wood", 0.4, 1.3), _at(0, 0, -0.38)), part(cylinder(0.10 * U, up(0.14 * U), 0.02), paint("blue", 0.3, 1.5), _at(-0.24, 0, -0.27)),
+                    part(cylinder(0.08 * U, up(0.24 * U), 0.02), paint("white", 0.3, 1.2), _at(0.02, 0, -0.23)), part(ellipsoid((0.12 * U, 0.10 * U, up(0.12 * U))), paint("green", 0.4, 1.4), _at(0.28, 0, -0.20))]
+
+
+# --- what one only knows from books -----------------------------------------------------------------
+
+def door_3():
+    steel = paint("metal", 0.3, 1.5, 5, [(lambda q, n: np.abs((q[:, 0] + q[:, 2] * 0.5 + 2) % 0.5 - 0.2) < 0.05, "metal", 2.6)])
+    ribs = [part(_slab(0.66, 0.08, 0.07), paint("metal", 0.3, 2.2), np.array(_at(0, 0.07, z)) @ FRONT, FRONT) for z in (-0.44, 0.44)]
+    return [part(_slab(0.62, 0.10, 0.98, 0.01), steel, (0, 0, 0), FRONT)] + ribs + [part(_slab(0.90, 0.10, 0.10, 0.03), paint("dark", 0.3, 2.0), np.array(_at(0, 0.13, z)) @ FRONT, FRONT) for z in (-0.20, 0.18)]
+
+
+def fence_2():
+    def sheet(q, n):
+        r, b = paint("jacket", 0.3, 1.4, 3)(q, n)
+        b[(q[:, 0] * 12 % 1) < 0.3] -= 1.0
+        x, z = q[:, 0] / U, q[:, 2] / up(U)
+        mark = np.abs(np.abs(x) + np.abs(z) - 0.17) < 0.05
+        r[mark], b[mark] = I["sash"], 1.4
+        return r, b
+    points = union(*[limb(_at(x, 0, 0.30), _at(x, 0, 0.50), 0.022) for x in (-0.42, -0.21, 0.0, 0.21, 0.42)])
+    return [part(_slab(0.98, 0.09, 0.80), sheet, _at(0, 0, -0.08), FRONT), part(points, paint("metal", 0.2, 2.0), (0, 0, 0), FRONT), *[part(_slab(1.0, 0.12, 0.07), paint("metal", 0.3, 1.4), np.array(_at(0, 0.03, z)) @ FRONT, FRONT) for z in (-0.38, 0.22)]]
+
+
+def insulation_3():
+    def panel(q, n):
+        r, b = paint("orange", 0.4, 0.8, 3)(q, n)
+        x, z = np.abs(q[:, 0]) / U, np.abs(q[:, 2]) / up(U)
+        edge = np.maximum(x / 0.42, z / 0.40)
+        b[(edge > 0.72) & (edge < 0.86)] += 1.4
+        horn = (np.abs(np.hypot(x - 0.12, q[:, 2] / up(U) - 0.03) - 0.08) < 0.035) | (x < 0.03) & (z < 0.18)
+        r[horn], b[horn] = I["sash"], 1.6
+        return r, b
+    return [part(_slab(0.90, 0.10, 0.84, 0.01), panel, _at(0, 0, -0.06), FRONT), part(_slab(0.96, 0.13, 0.12), paint("blue", 0.3, 1.3), np.array(_at(0, 0.02, 0.43)) @ FRONT, FRONT)]
+
+
+def stove_3():
+    def tiles(q, n):
+        r, b = paint("white", 0.2, 1.2, 3)(q, n)
+        u, v = (q[:, 0] + q[:, 1] + 3) % 0.17 / 0.17 - 0.5, (q[:, 2] + 3) % 0.17 / 0.17 - 0.5
+        spot = np.abs(u) + np.abs(v) < 0.34
+        r[spot], b[spot] = I["blue"], 1.0
+        return r, b
+    return [part(_slab(0.74, 0.50, 0.50), tiles, _at(0, 0, -0.20), FRONT), part(_slab(0.84, 0.58, 0.07), paint("blue", 0.3, 1.4), _at(0, 0, 0.08), FRONT), part(_slab(0.32, 0.26, 0.40), tiles, np.array(_at(0.14, -0.08, 0.30)) @ FRONT, FRONT),
+            part(_slab(0.26, 0.05, 0.22), paint("orange", 0.3, 1.9), np.array(_at(-0.10, 0.26, -0.24)) @ FRONT, FRONT)]
+
+
+def beds_3():
+    turn = yaw_basis(38)
+    gold = paint("orange", 0.3, 1.0, 3, [(lambda q, n: np.hypot(q[:, 1], q[:, 2]) < 0.07, "sash", 1.6)])
+    def place(x, y, z):
+        return np.array(_at(x, y, z)) @ turn
+    return [part(_slab(0.92, 0.54, 0.16), paint("blue", 0.4, 1.0), place(0, 0, -0.24), turn), part(_slab(0.09, 0.62, 0.66, 0.02), gold, place(-0.46, 0, 0.02), turn), part(_slab(0.09, 0.62, 0.42, 0.02), gold, place(0.46, 0, -0.12), turn),
+            part(_slab(0.82, 0.52, 0.16, 0.04), paint("felt", 0.3, 1.0), place(0, 0, -0.11), turn), part(_slab(0.50, 0.58, 0.16, 0.06), paint("fur", 1.4, 0.8, 5), place(0.10, 0, -0.04), turn)]
+
+
+def windows_3():
+    steel = paint("metal", 0.3, 1.0, 5)
+    leaves = [part(_slab(0.42, 0.10, 0.86), steel, np.array(_at(x, 0.06, 0.02)) @ FRONT, FRONT) for x in (-0.215, 0.215)]
+    slots = [part(_slab(0.26, 0.05, 0.08), paint("dark", 0.1, -1.2), np.array(_at(x, 0.13, 0.28)) @ FRONT, FRONT) for x in (-0.215, 0.215)]
+    edge = [part(_slab(0.94, 0.07, 0.08), paint("dark", 0.2, 1.9), np.array(_at(0, 0.12, z)) @ FRONT, FRONT) for z in (-0.40, 0.44)]
+    return leaves + slots + edge + [part(_slab(0.98, 0.09, 0.12), paint("rust", 0.4, 1.4, 4), np.array(_at(0, 0.18, 0.0)) @ FRONT, FRONT)]
+
+
+def fence_3():
+    turns = np.linspace(0, 2 * np.pi * 4.5, 40)
+    xs = np.linspace(-0.48, 0.48, 40)
+    coil = union(*[limb(_at(xs[i], 0.1 * np.cos(turns[i]), 0.34 + 0.13 * np.sin(turns[i])), _at(xs[i + 1], 0.1 * np.cos(turns[i + 1]), 0.34 + 0.13 * np.sin(turns[i + 1])), 0.016) for i in range(39)])
+    bags = union(*[moved(ellipsoid((0.16 * U, 0.12 * U, up(0.09 * U))), _at(x, 0.16, z)) for z, xs2 in ((-0.42, (-0.34, 0.0, 0.34)), (-0.28, (-0.17, 0.17))) for x in xs2])
+    return fence_2()[:1] + [part(coil, paint("metal", 0.2, 2.3), (0, 0, 0), FRONT), part(bags, paint("straw", 0.5, 0.9), (0, 0, 0), FRONT)]
+
+
+def spikes_3():
+    poles = union(*[limb(_at(x, -0.1, -0.44), _at(x + 0.06, 0.1, 0.42 - 0.10 * (i % 2)), 0.050, 0.008) for i, x in enumerate((-0.36, -0.12, 0.12, 0.36))])
+    return [part(poles, paint("metal", 0.3, 1.9), (0, 0, 0), FRONT), part(union(*[limb(_at(-0.48, 0, z), _at(0.48, 0, z), 0.040) for z in (-0.36, -0.10)]), paint("rust", 0.4, 1.2), (0, 0, 0), FRONT)]
+
+
+def watch():
+    legs = union(*[limb(_at(x * 1.3, 0, -0.48), _at(x, 0, 0.06), 0.040) for x in (-0.26, 0.26)], limb(_at(-0.32, 0, -0.40), _at(0.28, 0, 0.0), 0.024), limb(_at(0.32, 0, -0.40), _at(-0.28, 0, 0.0), 0.024))
+    top = [part(_slab(0.78, 0.30, 0.09), paint("wood", 0.4, 1.4), np.array(_at(0, 0, 0.08)) @ FRONT, FRONT), part(_slab(0.74, 0.06, 0.07), paint("greywood", 0.4, 1.4), np.array(_at(0, 0.14, 0.34)) @ FRONT, FRONT)]
+    posts = union(*[limb(_at(x, 0.05, 0.08), _at(x, 0.05, 0.48), 0.030) for x in (-0.34, 0.34)])
+    return [part(legs, paint("wood", 0.4, 1.0), (0, 0, 0), FRONT), part(posts, paint("greywood", 0.4, 1.2), (0, 0, 0), FRONT)] + top + [part(ellipsoid((0.10 * U, 0.08 * U, up(0.12 * U))), paint("sash", 0.2, 1.8), _at(0, 0.10, 0.20))]
+
+
+def watch_2():
+    legs = union(*[limb(_at(x * 1.3, 0, -0.48), _at(x, 0, -0.06), 0.040) for x in (-0.26, 0.26)], limb(_at(-0.32, 0, -0.42), _at(0.28, 0, -0.1), 0.024), limb(_at(0.32, 0, -0.42), _at(-0.28, 0, -0.1), 0.024))
+    return [part(legs, paint("wood", 0.4, 1.0), (0, 0, 0), FRONT), part(_slab(0.80, 0.24, 0.28), paint("metal", 0.4, 1.3), np.array(_at(0, 0.05, 0.06)) @ FRONT, FRONT), part(_slab(0.40, 0.05, 0.07), paint("dark", 0.1, -1.0), np.array(_at(0, 0.18, 0.10)) @ FRONT, FRONT),
+            part(union(*[limb(_at(x, 0, 0.18), _at(x, 0, 0.40), 0.030) for x in (-0.34, 0.34)]), paint("greywood", 0.4, 1.2), (0, 0, 0), FRONT), part(_slab(0.98, 0.34, 0.11), paint("blue", 0.3, 1.4), np.array(_at(0, 0.02, 0.43)) @ FRONT, FRONT), part(ellipsoid((0.08 * U, 0.08 * U, up(0.09 * U))), paint("sash", 0.2, 1.8), _at(0.12, 0.12, 0.28))]
+
+
+def power_3():
+    bolt = union(limb(_at(0.12, 0.2, 0.46), _at(-0.12, 0.2, 0.02), 0.055), limb(_at(-0.12, 0.2, 0.02), _at(0.12, 0.2, 0.02), 0.045), limb(_at(0.12, 0.2, 0.02), _at(-0.10, 0.2, -0.44), 0.055, 0.01))
+    wires = union(*[limb(_at(-0.44, 0, z), _at(0.44, 0, z), 0.020) for z in (-0.26, 0.02, 0.30)])
+    return [part(wires, paint("orange", 0.2, 1.6), (0, 0, 0), FRONT), part(union(*[limb(_at(x, 0, -0.46), _at(x, 0, 0.44), 0.045) for x in (-0.44, 0.44)]), paint("dark", 0.3, 1.8), (0, 0, 0), FRONT), part(bolt, paint("sash", 0.1, 2.0), (0, 0, 0), FRONT)]
+
+
+def shell_3():
+    def wall(q, n):
+        r, b = paint("white", 0.3, 1.0, 3)(q, n)
+        z, x = q[:, 2] / up(U), (q[:, 0] / U + 3) % 0.22 - 0.11
+        for low, high in ((0.20, 0.5), (-0.5, -0.16)):
+            band = (z > low) & (z < high)
+            r[band], b[band] = I["blue"], 0.9
+        curl = (np.abs(np.hypot(x, z - 0.33) - 0.06) < 0.026) | (np.abs(np.hypot(x, z + 0.32) - 0.06) < 0.026)
+        r[curl], b[curl] = I["white"], 1.5
+        return r, b
+    return [part(_slab(0.92, 0.12, 0.92), wall, _at(0, 0, 0), FRONT), *[part(_slab(0.96, 0.15, 0.05), paint("sash", 0.3, 1.3), np.array(_at(0, 0.01, z)) @ FRONT, FRONT) for z in (0.19, -0.15)]]
+
+
+def cosy_3():
+    body = paint("green", 0.2, 1.6, 3, [(lambda q, n: np.maximum(np.abs(q[:, 0]) / 0.17, np.abs(q[:, 2]) / 0.19) > 0.78, "pack", 1.0), (lambda q, n: np.abs(np.abs(q[:, 0]) - 0.04) < 0.016, "white", 1.6)])
+    return [part(_slab(0.46, 0.14, 0.46, 0.01), body, _at(-0.06, 0, -0.22), FRONT), part(limb(_at(-0.06, 0, 0.0), _at(-0.02, 0, 0.36), 0.036), paint("pack", 0.3, 1.0), (0, 0, 0)), part(ellipsoid((0.08 * U, 0.08 * U, up(0.11 * U))), paint("pack", 0.3, 1.6), _at(0.0, 0, 0.42)),
+            part(union(limb(_at(-0.05, 0.1, 0.22), _at(0.10, 0.12, -0.10), 0.045), limb(_at(-0.05, 0.1, 0.22), _at(-0.20, 0.12, 0.0), 0.040)), paint("blue", 0.3, 2.4), (0, 0, 0)), part(limb(_at(0.30, 0, -0.42), _at(0.24, 0, 0.36), 0.020), paint("sash", 0.2, 1.5), (0, 0, 0))]
+
+
+def stove_4():
+    drum = paint("orange", 0.3, 0.9, 3, [(lambda q, n: np.abs(np.abs(q[:, 2]) - 0.13) < 0.022, "sash", 1.5), (lambda q, n: np.abs(np.arctan2(q[:, 1], q[:, 0]) - 1.2) < 0.18, "orange", 2.2)])
+    return [part(union(cylinder(0.25 * U, up(0.66 * U), 0.02), moved(ellipsoid((0.25 * U, 0.25 * U, up(0.14 * U))), (0, 0, up(0.33 * U)))), drum, _at(-0.10, 0, -0.06)), part(ellipsoid((0.10 * U, 0.05 * U, up(0.10 * U))), paint("white", 0.1, 2.0), _at(-0.08, 0.26, 0.10)),
+            part(union(limb(_at(-0.10, 0, 0.38), _at(-0.10, 0, 0.48), 0.030), limb(_at(-0.10, 0, 0.47), _at(0.36, 0, 0.47), 0.030), limb(_at(0.36, 0, 0.47), _at(0.36, 0, -0.44), 0.030)), paint("orange", 0.2, 1.7), (0, 0, 0)),
+            part(ellipsoid((0.09 * U, 0.05 * U, up(0.09 * U))), paint("red", 0.2, 1.8), _at(0.36, 0.08, 0.02)), *[part(limb(_at(x, 0.1, -0.46), _at(x, 0.1, -0.34), 0.030), paint("dark", 0.2, 1.6), (0, 0, 0)) for x in (-0.26, 0.06)]]
+
+
+def bench_2():
+    vise = union(moved(_slab(0.34, 0.20, 0.13), (-0.22 * U, 0, up(-0.06 * U))), moved(_slab(0.10, 0.22, 0.30), (-0.34 * U, 0, up(0.06 * U))), moved(_slab(0.10, 0.22, 0.30), (-0.10 * U, 0, up(0.06 * U))))
+    stone = lambda p: np.maximum(np.hypot(p[..., 0] - 0.24 * U, (p[..., 2] - up(0.10 * U)) * 0.9) - 0.19 * U, np.abs(p[..., 1]) - 0.07)
+    return [part(_slab(1.0, 0.44, 0.13, 0.01), paint("wood", 0.5, 1.3, 6), _at(0, 0.0, -0.26), FRONT), *[part(_slab(0.12, 0.34, 0.20), paint("wood", 0.4, 0.5), np.array(_at(x, 0, -0.42)) @ FRONT, FRONT) for x in (-0.38, 0.38)],
+            part(vise, paint("blue", 0.3, 1.4), (0, 0, 0), FRONT), part(stone, paint("concrete", 0.4, 1.9), (0, 0, 0), FRONT), part(limb(_at(0.24, 0.10, 0.10), _at(0.42, 0.14, 0.26), 0.022), paint("sash", 0.2, 1.5), (0, 0, 0), FRONT)]
+
+
+def power():
+    bulb = part(ellipsoid((0.20 * U, 0.20 * U, up(0.22 * U))), paint("sash", 0.1, 2.8), _at(0.10, 0, 0.18))
+    return [bulb, part(cylinder(0.10 * U, up(0.14 * U), 0.01), paint("metal", 0.3, 1.4), _at(0.10, 0, -0.06)), part(_slab(0.52, 0.34, 0.32, 0.01), paint("dark", 0.3, 1.8), _at(-0.12, 0, -0.30), FRONT),
+            *[part(cylinder(0.05 * U, up(0.10 * U)), paint(ramp, 0.3, 1.5), np.array(_at(-0.12 + x, 0, -0.10)) @ FRONT, FRONT) for x, ramp in ((-0.16, "red"), (0.10, "blue"))]]
+
+
+def power_2():
+    def cells(q, n):
+        r, b = paint("jeans", 0.2, 0.8, 3)(q, n)
+        lines = ((q[:, 0] + 3) % 0.15 < 0.022) | ((q[:, 2] + 3) % 0.15 < 0.025)
+        r[lines], b[lines] = I["metal"], 1.6
+        shine = np.abs((q[:, 0] + q[:, 2] + 3) % 0.6 - 0.2) < 0.045
+        b[shine] += 1.5
+        return r, b
+    return [part(_slab(0.90, 0.07, 0.66), cells, _at(0, 0, 0.14), FRONT), part(union(*[limb(_at(x, -0.1, 0.0), _at(x, -0.1, -0.48), 0.030) for x in (-0.28, 0.28)]), paint("metal", 0.3, 1.2), (0, 0, 0), FRONT), part(_slab(0.96, 0.05, 0.06), paint("metal", 0.2, 2.0), np.array(_at(0, 0.03, 0.48)) @ FRONT, FRONT)]
+
+
 WORKS = {"bench": bench, "rack": rack, "jars": jars, "spikes": spikes, "flue": flue, "door": door, "windows": windows, "insulation": insulation, "stove": stove, "beds": beds, "chest": chest, "nails": nails, "tins": tins, "snares": snares,
-         "mend_door": mend_door, "mend_window": mend_window, "mend_trap": mend_trap}
+         "mend_door": mend_door, "mend_window": mend_window, "mend_trap": mend_trap,
+         "door_2": door_2, "windows_2": windows_2, "insulation_2": insulation_2, "stove_2": stove_2, "beds_2": beds_2, "shell": shell, "shell_2": shell_2, "fence": fence, "cosy": cosy, "cosy_2": cosy_2,
+         "door_3": door_3, "fence_2": fence_2, "insulation_3": insulation_3, "stove_3": stove_3, "stove_4": stove_4, "windows_3": windows_3, "fence_3": fence_3, "spikes_3": spikes_3, "watch": watch, "watch_2": watch_2, "power_3": power_3, "bench_2": bench_2, "beds_3": beds_3, "shell_3": shell_3, "cosy_3": cosy_3, "power": power, "power_2": power_2}
 
 
 def build_all(out: Path):

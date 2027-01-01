@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_lcwp4"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_rowqt"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_qsdt8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yo516"]
+atlas = ExtResource("2_rowqt")
+region = Rect2(765, 1802, 51, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qpwf7"]
+atlas = ExtResource("2_rowqt")
+region = Rect2(106, 1643, 34, 38)
+
+[node name="PrepTable" type="StaticBody2D" unique_id=432968034]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_lcwp4")
+cover_rect = Rect2(-17, -30, 34, 38)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1427409899]
+z_index = -10
+texture = SubResource("AtlasTexture_yo516")
+centered = false
+offset = Vector2(-16, -13)
+
+[node name="Visual" type="Node2D" parent="." unique_id=1646913816]
+y_sort_enabled = true
+script = ExtResource("3_qsdt8")
+texture = SubResource("AtlasTexture_qpwf7")
+origin = Vector2(17, 30)
+span = Vector2(-10.861152, 10.861152)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1156018503]
+polygon = PackedVector2Array(-4.2992096, -8.7115555, 17.423111, 2.1496048, 4.2992096, 8.7115555, -17.423111, -2.1496048)

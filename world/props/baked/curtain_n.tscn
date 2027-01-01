@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_tddf3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_3328g"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17wxs"]
+atlas = ExtResource("2_3328g")
+region = Rect2(402, 1388, 33, 56)
+
+[node name="CurtainN" type="Node2D" unique_id=788947173]
+y_sort_enabled = true
+script = ExtResource("1_tddf3")
+base_offset = Vector2(-2, -71)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=385720331]
+position = Vector2(0, 9)
+texture = SubResource("AtlasTexture_17wxs")
+centered = false
+offset = Vector2(-2, -71)

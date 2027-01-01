@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"nails"
 name_key = "ITEM_NAILS"
 description_key = "ITEM_NAILS_DESC"
+where_key = "WHERE_NAILS"
 category = 7
 icon = ExtResource("4")
 weight_kg = 0.3

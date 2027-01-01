@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_3dyiy"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_v22s0"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_iqm07"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gadcw"]
+atlas = ExtResource("2_v22s0")
+region = Rect2(276, 1847, 35, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_32yqw"]
+atlas = ExtResource("2_v22s0")
+region = Rect2(596, 1717, 24, 29)
+
+[node name="ShoeRack" type="StaticBody2D" unique_id=1430894455]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_3dyiy")
+cover_rect = Rect2(-12, -23, 24, 29)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1797965489]
+z_index = -10
+texture = SubResource("AtlasTexture_gadcw")
+centered = false
+offset = Vector2(-12, -9)
+
+[node name="Visual" type="Node2D" parent="." unique_id=1231767523]
+y_sort_enabled = true
+script = ExtResource("3_iqm07")
+texture = SubResource("AtlasTexture_32yqw")
+origin = Vector2(12, 23)
+span = Vector2(-8.372138, 8.372138)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1904780839]
+polygon = PackedVector2Array(-4.978032, -5.8831286, 11.766257, 2.489016, 4.978032, 5.8831286, -11.766257, -2.489016)

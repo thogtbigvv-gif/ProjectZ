@@ -589,6 +589,19 @@ def storm_loop(rng):
     return low + 0.30 * hiss + 0.55 * howl
 
 
+def trap_wire(rng):
+    """Current finds a way through somebody: a crack, and a hum that breaks off."""
+    buzz = np.sign(np.sin(2 * np.pi * 50 * times(0.34))) * (0.5 + 0.5 * noise(rng, 0.34, 20, 90)) * hit(0.34, 0.002, 0.22)
+    sparks = grains(rng, 0.40, 420 * hit(0.40, 0.001, 0.30), 1800, 9000, (0.001, 0.006))
+    return mix(0.6, (0, 0.55, buzz), (0, 1.0, sparks), (0.0, 0.7, noise(rng, 0.03, 900, 8000) * hit(0.03, 0.0005, 0.02)), (0.22, 0.5, _flesh(rng)))
+
+
+def lookout_bell(rng):
+    """A small ship's bell on a wire, pulled three times."""
+    tones = [(880 * rng.uniform(0.99, 1.01), 0.55, 1.0), (1766, 0.35, 0.5), (2420, 0.22, 0.35), (3690, 0.12, 0.2)]
+    return mix(1.6, *[(at, level, ring(rng, 1.0, tones)) for at, level in ((0.0, 0.8), (0.22, 1.0), (0.43, 0.7))])
+
+
 def room_loop(rng):
     s = 10.0
     return noise(rng, s, 35, 150, LOOP_RATE, 2) * _drift(rng, s, 0.3, 0.7) + 0.10 * noise(rng, s, 300, 1200, LOOP_RATE, 2) * _drift(rng, s, 0.4, 0.4)
@@ -626,7 +639,7 @@ SOUNDS = {
     "door_wood_open": (door_wood_open, 2), "door_wood_close": (door_wood_close, 2), "door_steel_open": (door_steel_open, 1), "door_steel_close": (door_steel_close, 1),
     "door_hit_wood": (door_hit_wood, 3), "door_hit_steel": (door_hit_steel, 3), "door_break_wood": (door_break_wood, 1), "door_break_steel": (door_break_steel, 1),
     "glass_break": (glass_break, 3), "window_hit": (window_hit, 3), "door_locked": (door_locked, 1), "door_bolt": (door_bolt, 1), "body_fall": (body_fall, 2), "pry": (pry, 2), "paper": (paper, 2), "door_knock": (door_knock, 2), "build": (build, 2), "cook": (cook, 2),
-    "trap_nails": (trap_nails, 2), "trap_tins": (trap_tins, 2), "radio_noise": (radio_noise, 2), "radio_voice": (radio_voice, 4), "steps_above": (steps_above, 2), "bones": (bones, 3), "hum": (hum, len(HUMS)), "car_alarm": (car_alarm, 1),
+    "trap_nails": (trap_nails, 2), "trap_tins": (trap_tins, 2), "trap_wire": (trap_wire, 2), "lookout_bell": (lookout_bell, 1), "radio_noise": (radio_noise, 2), "radio_voice": (radio_voice, 4), "steps_above": (steps_above, 2), "bones": (bones, 3), "hum": (hum, len(HUMS)), "car_alarm": (car_alarm, 1),
     "swing": (swing, 3), "hit_blunt": (hit_blunt, 3), "punch": (punch, 3), "hit_blade": (hit_blade, 3), "shove": (shove, 2), "weapon_break": (weapon_break, 1),
     "zombie_groan": (zombie_groan, 5), "zombie_growl": (zombie_growl, 3), "zombie_attack": (zombie_attack, 3), "zombie_hurt": (zombie_hurt, 3), "zombie_death": (zombie_death, 2),
     "player_hurt": (player_hurt, 3), "player_death": (player_death, 1), "shiver": (shiver, 2), "pant": (pant, 2),

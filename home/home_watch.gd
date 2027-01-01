@@ -6,6 +6,9 @@ extends Node
 
 ## Somebody is on the way here.
 signal visited(zombie: Zombie)
+## Somebody who looks for people has come close to the fence and touched the wire of the lookout's bell.
+## `side` is "north", "east", "south" or "west".
+signal approached(zombie: Zombie, side: StringName)
 
 ## Chance per hour that one zombie right outside comes to look; less the further away.
 const CHANCE_PER_ZOMBIE := 0.008
@@ -18,11 +21,16 @@ const SMOKE := 1.25
 const PEACE_UNTIL_HOURS := 18.0
 ## Out of so many visitors one knows that somebody is in there, and tries the door.
 const SURE := 0.45
+const LISTEN_SECONDS := 0.5
+## The bell has rung enough for a while.
+const QUIET_SECONDS := 40.0
 
 var rng := RandomNumberGenerator.new()
 var is_paused := false
 
 var _until_look := LOOK_MINUTES
+var _listen_left := LISTEN_SECONDS
+var _quiet_left := 0.0
 
 
 func _ready() -> void:
@@ -30,6 +38,45 @@ func _ready() -> void:
 	var clock := GameClock.find(self)
 	if clock != null:
 		clock.ticked.connect(_on_ticked)
+
+
+func _physics_process(delta: float) -> void:
+	_quiet_left -= delta
+	_listen_left -= delta
+	if _listen_left <= 0.0:
+		_listen_left = LISTEN_SECONDS
+		if _quiet_left <= 0.0:
+			_listen()
+
+
+## Who is on the way to the house and already within reach of the bell's wires.
+func _listen() -> void:
+	var home := Home.find(self)
+	var reach := home.get_value(&"watch") if home != null else 0.0
+	if reach <= 0.0:
+		return
+	for zombie: Zombie in get_tree().get_nodes_in_group(&"zombies"):
+		if zombie.is_unaware() or zombie.is_down():
+			continue
+		var gap := _get_gap(home, zombie.global_position)
+		if gap != Vector2.ZERO and gap.length() * Iso.TILE_SIDE_M <= reach:
+			_quiet_left = QUIET_SECONDS
+			approached.emit(zombie, get_side(home, zombie.global_position))
+			return
+
+
+## The side of the yard that `point` is on: "north", "east", "south" or "west".
+static func get_side(home: Home, point: Vector2) -> StringName:
+	var gap := _get_gap(home, point)
+	if gap == Vector2.ZERO:                      # in the yard
+		gap = Iso.screen_to_tile(point - home.building.global_position) - Vector2(home.building.footprint) * 0.5
+	return (&"east" if gap.x > 0.0 else &"west") if absf(gap.x) > absf(gap.y) else (&"south" if gap.y > 0.0 else &"north")
+
+
+## From the fence to `point`, in tiles.
+static func _get_gap(home: Home, point: Vector2) -> Vector2:
+	var at := Iso.screen_to_tile(point - home.building.global_position)
+	return at - at.clamp(Vector2(home.yard.position), Vector2(home.yard.end))
 
 
 func _on_ticked() -> void:

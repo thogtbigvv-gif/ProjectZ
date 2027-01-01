@@ -355,6 +355,69 @@ def battery():
     return parts
 
 
+def solar_panel():
+    def cells(q, n):
+        r, b = np.full(len(q), I["blue"]), noise.value(q[:, 0] + 3, q[:, 2] + 3, 5, 64, 4) * 0.8 - 0.5
+        lines = (np.abs(q[:, 0] * 4.4 % 1 - 0.5) > 0.42) | (np.abs(q[:, 2] / up(1) * 4.4 % 1 - 0.5) > 0.42)
+        b[lines] += 1.5
+        rim = (np.abs(q[:, 0]) > 0.66) | (np.abs(q[:, 2]) > up(0.66))
+        r[rim], b[rim] = I["metal"], 1.5
+        return r, b
+    board = box((1.44, 0.08, up(1.44)), 0.01)
+    return [part(board, cells, basis=tilt(-0.30, 0.0, 24))]
+
+
+def car_battery():
+    case = box((1.30, 0.50, up(0.58)), 0.03)
+    m = paint("dark", 0.4, 0.7, 3, [(lambda q, n: (np.abs(q[:, 2] + up(0.03)) < up(0.11)) & (np.abs(n[:, 2]) < 0.5), "sash", 0.5), (lambda q, n: q[:, 2] > up(0.20), "jeans", 0.5)])
+    parts = [part(case, m, (0, 0, up(-0.10)), yaw_basis(24))]
+    for x, colour in ((-0.44, "red"), (0.44, "blue")):
+        parts.append(part(moved(cylinder(0.09, up(0.16)), (x, 0.0, up(0.33))), paint(colour, 0.2, 1.2), (0, 0, up(-0.10)), yaw_basis(24)))
+    parts.append(part(moved(box((0.56, 0.06, 0.05)), (0, 0, up(0.33))), paint("metal", 0.2, 1.0), (0, 0, up(-0.10)), yaw_basis(24)))
+    return parts
+
+
+def light_bulb():
+    glass = union(ellipsoid((0.25, 0.25, up(0.25))), moved(cylinder(0.12, up(0.24)), (0, 0, up(-0.24))), k=0.08)
+    m = paint("white", 0.5, 0.9, 2, [(lambda q, n: (np.abs(q[:, 0]) < 0.07) & (np.abs(q[:, 2]) < up(0.10)), "sash", 0.8)])
+    foot = paint("metal", 0.2, 1.0, 1, [(lambda q, n: (q[:, 2] * 9) % 1 < 0.4, "metal", -0.6)])
+    return [part(glass, m, (0, 0, up(0.10)), tilt(0, 0.35, 10)), part(moved(cylinder(0.12, up(0.18)), (0, 0, up(-0.42))), foot, (0, 0, up(0.10)), tilt(0, 0.35, 10))]
+
+
+def copper_pipe():
+    m = paint("orange", 0.5, 0.9, 5, [(lambda q, n: noise.value(q[:, 0] + 5, q[:, 2] + 5, 6, 64, 9) > 0.74, "pine", 0.9)])
+    tube = union(limb((-0.16, 0, up(-0.72)), (-0.16, 0, up(0.50)), 0.085), limb((-0.16, 0, up(0.50)), (0.0, 0, up(0.66)), 0.085), limb((0.0, 0, up(0.66)), (0.16, 0, up(0.50)), 0.085), limb((0.16, 0, up(0.50)), (0.16, 0, up(-0.30)), 0.085))
+    nuts = union(moved(cylinder(0.13, 0.12), (-0.16, 0, up(-0.66))), moved(cylinder(0.13, 0.12), (0.16, 0, up(-0.28))))
+    return [part(tube, m, basis=tilt(0, 0.16, 14)), part(nuts, paint("sash", 0.3, 0.9), basis=tilt(0, 0.16, 14))]
+
+
+def camel_bell():
+    """A tall brass bell with a clapper, as the lead camel of a caravan wears it."""
+    def shape(p):
+        z = np.clip(p[..., 2] / up(0.56) + 0.5, 0, 1)
+        return np.maximum(np.hypot(p[..., 0], p[..., 1]) - (0.29 - 0.12 * z), np.abs(p[..., 2]) - up(0.28)) * 0.9
+    m = paint("sash", 0.5, 0.5, 4, [(lambda q, n: np.abs(np.abs(q[:, 2]) - up(0.17)) < up(0.025), "sash", -1.2), (lambda q, n: q[:, 2] < up(-0.24), "sash", 1.6)])
+    strap = cut(moved(cylinder(0.15, 0.07), (0, 0, 0)), cylinder(0.09, 0.5))
+    return [part(shape, m, (0, 0, up(-0.06))), part(moved(ellipsoid((0.07, 0.07, 0.07)), (0, 0, up(-0.40))), paint("metal", 0.2, 1.0)), part(strap, paint("red", 0.3, 0.9), (0, 0, up(0.30)), lying(70))]
+
+
+def lock():
+    """A padlock with two hinges."""
+    body = box((0.38, 0.16, up(0.32)), 0.04)
+    m = paint("sash", 0.4, 0.6, 3, [(lambda q, n: (np.hypot(q[:, 0], q[:, 2] + 0.02) < 0.055) & (n[:, 1] > 0.3), "dark", -1.0)])
+    bow = union(limb((-0.12, 0, up(0.10)), (-0.12, 0, up(0.32)), 0.035), limb((-0.12, 0, up(0.32)), (0.12, 0, up(0.32)), 0.035), limb((0.12, 0, up(0.32)), (0.12, 0, up(0.10)), 0.035))
+    hinge = union(box((0.30, 0.04, up(0.22)), 0.01), moved(cylinder(0.04, up(0.26)), (0.15, 0, 0)))
+    return [part(body, m, (-0.12, 0.10, up(-0.14)), yaw_basis(16)), part(bow, paint("metal", 0.3, 1.2), (-0.12, 0.10, up(-0.04)), yaw_basis(16)), part(hinge, paint("metal", 0.5, 0.4, 7), (0.22, 0.14, up(-0.02)), yaw_basis(20))]
+
+
+def bricks():
+    parts = []
+    for i, (x, y, z, yaw) in enumerate([(-0.17, 0.05, -0.20, 18), (0.20, -0.04, -0.20, 24), (0.0, 0.0, 0.06, 64)]):
+        m = paint("brick", 0.7, 0.5, 3 + i, [(lambda q, n: noise.value(q[:, 0] + 4, q[:, 1] + 4, 7, 64, 5) > 0.76, "plaster", 0.3)])
+        parts.append(part(box((0.33, 0.60, up(0.20)), 0.02), m, (x, y, up(z)), yaw_basis(yaw)))
+    return parts
+
+
 def flour():
     sack = union(box((0.62, 0.40, up(1.05)), 0.12), moved(ellipsoid((0.36, 0.26, up(0.30))), (0, 0, up(-0.30))), k=0.1)
     m = paint("felt", 0.5, 0.8, 5, [
@@ -516,6 +579,10 @@ SIGNS = {
     "cross": lambda x, z: ((np.abs(x) < 0.045) & (np.abs(z) < 0.14)) | ((np.abs(z) < 0.045) & (np.abs(x) < 0.14)),
     "hare": lambda x, z: (np.hypot(x, (z + 0.06) * 0.9) < 0.09) | ((np.abs(np.abs(x) - 0.045) < 0.025) & (z > 0.0) & (z < 0.18)),
     "fist": lambda x, z: (np.abs(x) < 0.12) & (np.abs(z - 0.02) < 0.09) & ~((np.abs((x * 17) % 1 - 0.5) > 0.4) & (z > 0.0)) | ((np.abs(x) < 0.07) & (z < -0.05) & (z > -0.16)),
+    "flame": lambda x, z: (np.hypot(x * 1.15, z + 0.05) < 0.10) | ((np.abs(x + 0.02) < 0.075 - (z - 0.02) * 0.42) & (z > 0.0) & (z < 0.19)) & ~(np.hypot(x - 0.01, z + 0.07) < 0.035),
+    "anvil": lambda x, z: (np.abs(z - 0.05) < 0.045) & (x > -0.18) & (x < 0.15) | (np.abs(x) < 0.05) & (np.abs(z + 0.03) < 0.06) | (np.abs(x) < 0.11) & (np.abs(z + 0.11) < 0.03),
+    "bolt": lambda x, z: (np.abs(x - 0.03 - z * 0.55) < 0.045) & (z > -0.01) & (z < 0.18) | (np.abs(x + 0.01 - z * 0.55) < 0.040) & (z < 0.03) & (z > -0.17) | (np.abs(z - 0.01) < 0.03) & (np.abs(x) < 0.09),
+    "knot": lambda x, z: (np.abs(np.abs(x) + np.abs(z) - 0.13) < 0.026) | (np.abs(np.abs(x) - np.abs(z)) < 0.022) & (np.abs(x) + np.abs(z) < 0.13),
     "peak": lambda x, z: (z < 0.13 - np.abs(x + 0.04) * 1.5) & (z > -0.13) | (z < 0.05 - np.abs(x - 0.12) * 1.3) & (z > -0.13),
 }
 
@@ -525,7 +592,8 @@ CATALOGUE = {
     "nailed_club": (1, 3, nailed_club), "spear": (1, 3, spear), "hatchet": (1, 2, hatchet), "hare_pelt": (1, 1, pelt), "mittens": (1, 1, mittens), "felt_boots": (1, 1, felt_boots),
     "plated_jacket": (2, 2, plated_jacket), "onion": (1, 1, onions), "hare_stew": (1, 1, stew),
     "book_carpentry": (1, 1, lambda: manual("wood", SIGNS["saw"])), "book_first_aid": (1, 1, lambda: manual("green", SIGNS["cross"])), "book_hunter": (1, 1, lambda: manual("ochre", SIGNS["hare"])),
-    "book_wrestler": (1, 1, lambda: manual("red", SIGNS["fist"])), "book_mountains": (1, 1, lambda: manual("ornament", SIGNS["peak"])),
+    "book_stoves": (1, 1, lambda: manual("orange", SIGNS["flame"])), "book_smith": (1, 1, lambda: manual("metal", SIGNS["anvil"])), "book_electric": (1, 1, lambda: manual("blue", SIGNS["bolt"])),
+    "book_patterns": (1, 1, lambda: manual("deel", SIGNS["knot"])), "book_wrestler": (1, 1, lambda: manual("red", SIGNS["fist"])), "book_mountains": (1, 1, lambda: manual("ornament", SIGNS["peak"])),
     "canned_beef": (1, 1, lambda: can("red", "sash")), "canned_peas": (1, 1, lambda: can("green", "white")), "instant_noodles": (1, 1, noodles),
     "aaruul": (1, 1, lambda: lumps("felt", 3, 4, (0.20, 0.17, 0.13), 1.1)), "borts": (1, 1, strips), "boortsog": (1, 1, lambda: lumps("sash", 5, 4, (0.23, 0.15, 0.14), 0.9, 0.9)),
     "chocolate": (1, 1, chocolate), "jam_jar": (1, 1, jam),
@@ -542,6 +610,8 @@ CATALOGUE = {
     "flour": (1, 2, flour), "raw_hare": (2, 1, hare), "roast_hare": (1, 1, lambda: hare(True)), "hot_soup": (1, 1, soup),
     "shagai": (1, 1, shagai), "crayons": (1, 1, crayons), "rag_doll": (1, 2, rag_doll), "toy_horse": (1, 1, toy_horse), "story_book": (1, 1, story_book),
     "flat_key": (1, 1, flat_key),
+    "solar_panel": (2, 2, solar_panel), "car_battery": (2, 1, car_battery), "light_bulb": (1, 1, light_bulb), "copper_pipe": (1, 2, copper_pipe),
+    "camel_bell": (1, 1, camel_bell), "lock": (1, 1, lock), "bricks": (1, 1, bricks),
 }
 
 

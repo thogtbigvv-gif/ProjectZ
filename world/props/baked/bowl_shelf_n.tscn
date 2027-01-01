@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_gdgum"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_633w1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ltbm7"]
+atlas = ExtResource("2_633w1")
+region = Rect2(265, 1802, 31, 22)
+
+[node name="BowlShelfN" type="Node2D" unique_id=496716154]
+y_sort_enabled = true
+script = ExtResource("1_gdgum")
+base_offset = Vector2(-2, -62)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=1368541640]
+position = Vector2(0, 9)
+texture = SubResource("AtlasTexture_ltbm7")
+centered = false
+offset = Vector2(-2, -62)

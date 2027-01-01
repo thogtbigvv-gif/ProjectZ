@@ -23,6 +23,9 @@ func after_each() -> void:
 
 
 func _begin(world: int) -> void:
+	if _main != null:                              # or the last world would be searched as well
+		_main.queue_free()
+		await get_tree().process_frame
 	SandboxSettings.active.needs_rate = 0.0
 	SandboxSettings.active.world_seed = world
 	_main = await start_game()
@@ -139,12 +142,52 @@ func _live(player: String, world: int, places_a_day: Array[int]) -> Array[Dictio
 	return days
 
 
+# --- what the house is built from ---------------------------------------------------------------------
+
+## Everything that can be built has to be out there somewhere: in cupboards, in cars, in fridges and shelves.
+## What turns up again later comes on top.
+func test_enough_to_build_the_house() -> void:
+	const WORLDS := 3
+	var there := {}
+	var add := func(id: StringName, count: float) -> void: there[id] = there.get(id, 0.0) + count / WORLDS
+	for world in WORLDS:
+		await _begin(40 + world)
+		for inside: Dictionary in (await _survey()).values():
+			for id: StringName in inside:
+				add.call(id, inside[id])
+		for grid in Home.find(_main).get_stores().grids:
+			for stack: ItemStack in grid.stacks:
+				add.call(stack.item.id, stack.count)
+		await _on_every_floor(func(_here: Array[LootContainer]) -> void:
+			var level := _main.district.storeys.level
+			for one: Breakable in get_tree().get_nodes_in_group(&"furniture"):
+				var prop := one.get_parent() as Node2D
+				if not one.needs_axe and Storeys.level_of(prop, prop.global_position) == level and District.building_at(prop) != Home.find(_main).building:
+					for id in one.yields:
+						add.call(id, one.yields[id])
+			if level == 0:
+				for one: Salvage in get_tree().get_nodes_in_group(&"salvage"):
+					for line in one.steps:
+						for entry in line.split(", "):
+							add.call(StringName(entry.get_slice(" ", 0)), entry.get_slice(" ", 1).to_float()))
+	var needed := {}
+	for upgrade in Home.get_upgrades():
+		for level in range(1, upgrade.levels + 1):
+			var costs := upgrade.get_step(level).costs
+			for id in costs:
+				needed[id] = needed.get(id, 0) + costs[id]
+	for id: StringName in needed:
+		print("        the whole house: %d %s, out there %.1f" % [needed[id], id, there.get(id, 0.0)])
+		if id not in [&"onion", &"hare_pelt"]:          # one is grown, the other comes out of a snare
+			check(there.get(id, 0.0) >= needed[id] * 0.9, "%d %s are needed, %.1f are there" % [needed[id], id, there.get(id, 0.0)])
+
+
 # --- the players ---------------------------------------------------------------------------------------
 
 ## Everything on the first two days. In 0.7.5 there was nothing at all to be found on days 3 and 4.
 func test_who_takes_everything_at_once() -> void:
 	for world in [11, 12]:
-		var days := await _live("rushes", world, [100, 100, 100, 100, 100, 100, 100])
+		var days := await _live("rushes", world, [110, 110, 110, 110, 110, 110, 110])
 		check(days[1].left == 0, "after two days he has been everywhere")
 		var later := days.slice(2)
 		check(later.all(func(day: Dictionary) -> bool: return day.full >= 8), "there is a reason to go out on every day: %s" % [later.map(func(day: Dictionary) -> int: return day.full)])

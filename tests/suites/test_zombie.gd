@@ -52,6 +52,10 @@ func test_walls_block_sight() -> void:
 func test_hears_running_but_not_distant_walking() -> void:
 	var player := add_player(Iso.to_screen(Vector2(-8, 0)))
 	var zombie := add_zombie(Vector2.ZERO, Vector2.RIGHT)
+	# A blind one: now and then it turns its head by chance, and whoever it sees it need not hear.
+	var blind := zombie.config.duplicate() as ZombieConfig
+	blind.vision_range = 0.0
+	zombie.perception = ZombiePerception.new(zombie, blind)
 	await seconds(0.1)
 	key(KEY_W, true)
 	await seconds(0.8)

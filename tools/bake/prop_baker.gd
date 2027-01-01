@@ -16,8 +16,8 @@ const CONTAINERS := {
 	washer = "washing_machine", workbench = "workbench", ger_shelf_x = "dish_shelf", ger_shelf_y = "dish_shelf", counter_x = "counter", counter_y = "counter",
 	car_blue_x = "car", car_blue_y = "car", car_white_x = "car", car_white_y = "car", car_red_y = "car", car_wreck_x = "car", van_x = "van", van_y = "van",
 	kiosk = "kiosk", shed = "shed", outhouse = "outhouse", doghouse = "doghouse", water_cart = "water_cart", coal_bin = "coal_bin",
-	pantry_shelf = "pantry", wood_box = "wood_box", big_chest = "big_chest", bookshelf_x = "bookshelf", bookshelf_y = "bookshelf", child_bed = "under_bed",
-	basket = "basket", mailboxes_y = "mailboxes", suitcase = "suitcase", tv_stand = "tv_stand", ham_desk = "ham_desk",
+	pantry_shelf = "pantry", wood_box = "wood_box", big_chest = "big_chest", weapon_rack = "weapon_rack", bookshelf_x = "bookshelf", bookshelf_y = "bookshelf", child_bed = "under_bed",
+	basket = "basket", mailboxes_y = "mailboxes", suitcase = "suitcase", book_pile = "book_pile", tv_stand = "tv_stand", ham_desk = "ham_desk",
 	dumpster = "dumpster", trash_bin = "trash", trash_heap = "trash",
 }
 ## Things one can make a fire in: [type, flame, where its foot is (x, y and height in metres)].
@@ -45,17 +45,26 @@ const BREAKABLES := {
 	ger_shelf_x = [50.0, 1, 0, 0], ger_shelf_y = [50.0, 1, 0, 0], bench = [70.0, 2, 0, 0], doghouse = [70.0, 2, 0, 0],
 	chair_x = [30.0, 1, 0, 0], chair_y = [30.0, 1, 0, 0],
 }
+## Iron that is left of wooden furniture as well, see Breakable.
+const FITTINGS := {wardrobe_x = "lock", wardrobe_y = "lock"}
+## Machines and shelves of steel: [toughness, what they are made of]. See Breakable.
+const METAL := {
+	fridge = [150.0, {sheet_metal = 2, wire = 2, copper_pipe = 1}], washer = [150.0, {sheet_metal = 1, wire = 2, copper_pipe = 1}],
+	shelf_x = [110.0, {sheet_metal = 1, steel_pipe = 1}], shelf_y = [110.0, {sheet_metal = 1, steel_pipe = 1}],
+}
 ## What one gets out of cars and barrels, one line for every piece of work. See Salvage.
-const CAR := ["wire 1, battery 0.6", "rag 2, felt 0.5", "sheet_metal 1, nails 2"]
-const VAN := ["wire 2, battery 0.6", "rag 2, felt 1", "sheet_metal 1, nails 3", "sheet_metal 1, steel_pipe 0.5"]
+const CAR := ["wire 1, car_battery 0.5, battery 0.4", "rag 2, felt 0.5", "sheet_metal 1, nails 2"]
+const VAN := ["wire 2, car_battery 0.7, battery 0.4", "rag 2, felt 1", "sheet_metal 1, nails 3", "sheet_metal 1, steel_pipe 0.5"]
 const SALVAGE := {
 	car_blue_x = CAR, car_blue_y = CAR, car_white_x = CAR, car_white_y = CAR, car_red_y = CAR, car_wreck_x = ["wire 1", "sheet_metal 1, nails 2"],
-	van_x = VAN, van_y = VAN, barrel = ["sheet_metal 1"],
+	van_x = VAN, van_y = VAN, barrel = ["sheet_metal 1"], solar_stand = ["solar_panel 1, wire 1"], brick_pile = ["bricks 3", "bricks 2"],
 }
+## How far one sees from up there, in metres. See LookoutPost.
+const LOOKOUTS := {lookout = 32.0, lookout_fort = 46.0}
 ## Trees one can fell: [toughness, firewood].
 const TREES := {tree_a = [260.0, 5], tree_b = [260.0, 5], pine_a = [340.0, 7], pine_b = [340.0, 7]}
 ## What waits for uninvited guests: [kind, damage, impact, how many it is good for]. See Trap.
-const TRAPS := {spike_row = ["spikes", 38.0, 100.0, 5], nail_board = ["nails", 24.0, 90.0, 6], tin_line_x = ["tins", 0.0, 0.0, 0], tin_line_y = ["tins", 0.0, 0.0, 0]}
+const TRAPS := {spike_row = ["spikes", 38.0, 100.0, 5], spike_row_iron = ["stakes", 55.0, 120.0, 12], live_wire_x = ["current", 14.0, 110.0, 0], live_wire_y = ["current", 14.0, 110.0, 0], nail_board = ["nails", 24.0, 90.0, 6], tin_line_x = ["tins", 0.0, 0.0, 0], tin_line_y = ["tins", 0.0, 0.0, 0]}
 ## Things that have a story, see Memento: [id, name].
 const MEMENTOS := {
 	family_photos_w = ["photos", "MEMENTO_PHOTOS"], telephone = ["telephone", "MEMENTO_TELEPHONE"], coat_rack = ["coats", "MEMENTO_COATS"],
@@ -75,7 +84,7 @@ const RIPENING := {
 	drying_rack = ["raw_hare", "hare_pelt", "borts", 3, 20.0, "ACTION_HANG_UP"], onion_jars = ["water_bottle", "empty_bottle", "onion", 3, 36.0, "ACTION_WATER_ONIONS"],
 }
 ## Parts of buildings, see BuildingBaker.bake_ger().
-const PARTS := ["house_roof", "ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
+const PARTS := ["house_roof", "house_roof_mended", "house_roof_fine", "roof_panels", "roof_panels_more", "ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
 
 
 var _debris_origin := Vector2.ZERO
@@ -87,7 +96,7 @@ func run() -> bool:
 	_debris_origin = BakeUtil.vec(props.debris_wood.origin)
 	for prop_name: String in props:
 		var info: Dictionary = props[prop_name]
-		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood", "supply_crate", "branches"] or prop_name in PARTS or prop_name.ends_with("_full") or prop_name.ends_with("_stripped") or props.has(prop_name.trim_suffix("_open")) and prop_name.ends_with("_open"):
+		if prop_name.begins_with("door_") or prop_name in ["item_pile", "debris_wood", "debris_metal", "supply_crate", "branches"] or prop_name in PARTS or prop_name.ends_with("_full") or prop_name.ends_with("_stripped") or props.has(prop_name.trim_suffix("_open")) and prop_name.ends_with("_open"):
 			continue
 		var root := _mounted(prop_name, info) if info.has("wall") else _solid(prop_name, info, BakeUtil.vec(props.stairs_up.origin))
 		ok = BakeUtil.save_scene(root, DIR + prop_name + ".tscn") and ok
@@ -107,6 +116,16 @@ func run() -> bool:
 		braces.name = "Braces"
 		ok = BakeUtil.save_scene(braces, DIR + "door_braces_%s.tscn" % axis) and ok
 		braces.free()
+		var plates := _sliced(BakeUtil.prop_texture("door_%s_plates" % axis), BakeUtil.vec(props["door_%s_plates" % axis].origin),
+				0.5 if axis == "n" else -0.5, Vector2(0, 32) if axis == "n" else Vector2(-32, 0), 1.0)
+		plates.name = "Plates"
+		ok = BakeUtil.save_scene(plates, DIR + "door_plates_%s.tscn" % axis) and ok
+		plates.free()
+		var steel := _sliced(BakeUtil.prop_texture("door_%s_steel" % axis), BakeUtil.vec(props["door_%s_steel" % axis].origin),
+				0.5 if axis == "n" else -0.5, Vector2(0, 32) if axis == "n" else Vector2(-32, 0), 1.0)
+		steel.name = "Steel"
+		ok = BakeUtil.save_scene(steel, DIR + "door_steel_cover_%s.tscn" % axis) and ok
+		steel.free()
 	for pile: String in ["item_pile", "supply_crate", "branches"]:
 		ok = BakeUtil.save(BakeUtil.prop_texture(pile), DIR + pile + ".tres") and ok
 	var letter := _letter_in_van()
@@ -149,7 +168,7 @@ func _solid(prop_name: String, info: Dictionary, props_origin := Vector2.ZERO) -
 		BakeUtil.add(root, shape, "Shape")
 	var size := Vector2.ONE * float(info.circle) * 2.0 if info.has("circle") else BakeUtil.vec(info.size)
 	if CONTAINERS.has(prop_name):
-		_container(root, CONTAINERS[prop_name], prop_name.ends_with("_y"), size)
+		_container(root, CONTAINERS[prop_name], prop_name.ends_with("_y") or prop_name == "weapon_rack", size)
 	if prop_name in ALARMS:
 		BakeUtil.add(root, CarAlarm.new(), "Alarm")
 	if prop_name in ["note", "letter"]:
@@ -160,6 +179,14 @@ func _solid(prop_name: String, info: Dictionary, props_origin := Vector2.ZERO) -
 		_rest_spot(root, REST_SPOTS[prop_name])
 	if BREAKABLES.has(prop_name):
 		_breakable(root, BREAKABLES[prop_name], _debris_origin)
+		if FITTINGS.has(prop_name):
+			(root.get_node(^"Breakable") as Breakable).yields[StringName(FITTINGS[prop_name])] = 1
+	if METAL.has(prop_name):
+		_breakable(root, [METAL[prop_name][0], 0, 0, 0], BakeUtil.vec(BakeUtil.get_props().debris_metal.origin), "debris_metal")
+		var breakable := root.get_node(^"Breakable") as Breakable
+		breakable.is_metal = true
+		for id: String in METAL[prop_name][1]:
+			breakable.yields[StringName(id)] = METAL[prop_name][1][id]
 	if SALVAGE.has(prop_name):
 		_salvage(root, prop_name, size)
 	if TREES.has(prop_name):
@@ -183,6 +210,17 @@ func _solid(prop_name: String, info: Dictionary, props_origin := Vector2.ZERO) -
 		_touchable(root, Snare.new(), "Snare", 0.45)
 	if RIPENING.has(prop_name):
 		_ripener(root, prop_name, size)
+	if prop_name == "battery_bank":
+		_touchable(root, PowerBox.new(), "PowerBox", 0.6)
+	if LOOKOUTS.has(prop_name):
+		var post := LookoutPost.new()
+		post.reach_m = LOOKOUTS[prop_name]
+		post.position = Iso.tile_to_screen(Vector2(-0.25, size.y * 0.5 + 0.2) / Iso.TILE_SIDE_M)      # the foot of the ladder
+		_touchable(root, post, "Post", 0.6)
+	if prop_name == "floor_lamp":
+		_lamp(root, 1.36, 6.6, Color("ffe2b0"), false, true)
+	if prop_name.begins_with("bulbs_"):
+		_lamp(root, 2.1, 3.8, Color("ffe2b0"), true, true)
 	if prop_name == "oil_lamp":
 		_lamp(root)
 	if prop_name == "street_lamp":
@@ -305,19 +343,19 @@ func _salvage(root: Node2D, prop_name: String, size: Vector2) -> void:
 	salvage.steps.assign(SALVAGE[prop_name])
 	salvage.stripped_picture = BakeUtil.prop_texture(prop_name + "_stripped")
 	salvage.stripped_origin = BakeUtil.vec(BakeUtil.get_props()[prop_name + "_stripped"].origin)
-	if prop_name != "barrel":
+	if prop_name.begins_with("car") or prop_name.begins_with("van"):
 		salvage.position = Iso.tile_to_screen((Vector2(0, size.y * 0.5 + 0.12) if prop_name.ends_with("_y") else Vector2(size.x * 0.5 + 0.12, 0)) / Iso.TILE_SIDE_M)
 	_touchable(root, salvage, "Salvage", 0.6)
 
 
-func _breakable(root: Node2D, info: Array, origin: Vector2) -> void:
+func _breakable(root: Node2D, info: Array, origin: Vector2, rubble := "debris_wood") -> void:
 	var breakable := Breakable.new()
 	breakable.toughness = info[0]
 	for i in 3:
 		if info[i + 1] > 0:
 			breakable.yields[[&"firewood", &"wooden_plank", &"rag"][i]] = info[i + 1]
 	BakeUtil.add(root, breakable, "Breakable")
-	var debris := _sprite(BakeUtil.prop_texture("debris_wood"), origin)
+	var debris := _sprite(BakeUtil.prop_texture(rubble), origin)
 	debris.visible = false
 	debris.z_index = RUBBLE_Z
 	BakeUtil.add(root, debris, "Debris")
@@ -362,19 +400,21 @@ func _fire(root: Node2D, fire: Array, depth: float) -> void:
 
 
 ## The lamp of the home. Its flame is two bright pixels.
-func _lamp(root: Node2D) -> void:
-	const FLAME_M := 0.92
+## `height` of the flame in metres.
+func _lamp(root: Node2D, height := 0.92, radius := 5.6, color := Color("ffd59a"), is_for_two := false, is_electric := false) -> void:
 	var lamp := HomeLamp.new()
 	lamp.texture = load(BakeUtil.ART + "fx/light_pool.png") as Texture2D
-	lamp.color = Color("ffd59a")
-	lamp.radius_m = 5.6
+	lamp.color = color
+	lamp.radius_m = radius
 	lamp.strength = 0.72
 	lamp.flicker = 0.05
 	lamp.is_lit = false
+	lamp.is_for_two = is_for_two
+	lamp.is_electric = is_electric
 	BakeUtil.add(root, lamp, "Lamp")
 	var flame := Polygon2D.new()
 	flame.polygon = PackedVector2Array([Vector2(-1, -2), Vector2(1, -2), Vector2(1, 2), Vector2(-1, 2)])
-	flame.position = Vector2(0, -roundf(FLAME_M * Iso.PX_PER_M_UP))
+	flame.position = Vector2(0, -roundf(height * Iso.PX_PER_M_UP))
 	flame.color = Color("ffe9b0")
 	var material := CanvasItemMaterial.new()
 	material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -448,6 +488,8 @@ func _door(style: String, axis: String, props: Dictionary) -> Node2D:
 	root.axis = axis
 	root.boards = load(DIR + "door_boards_%s.tscn" % axis) as PackedScene
 	root.braces = load(DIR + "door_braces_%s.tscn" % axis) as PackedScene
+	root.plates = load(DIR + "door_plates_%s.tscn" % axis) as PackedScene
+	root.steel = load(DIR + "door_steel_cover_%s.tscn" % axis) as PackedScene
 	root.y_sort_enabled = true
 	var north := axis == "n"
 	var closed_name := "door_%s_%s_closed" % [style, axis]

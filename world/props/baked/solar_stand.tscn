@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_jm556"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_0tpst"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_dusb0"]
+[ext_resource type="Script" path="res://world/props/salvage.gd" id="4_i4la3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6c81j"]
+atlas = ExtResource("2_0tpst")
+region = Rect2(152, 1749, 64, 27)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fquhk"]
+atlas = ExtResource("2_0tpst")
+region = Rect2(694, 1446, 44, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_naby6"]
+atlas = ExtResource("2_0tpst")
+region = Rect2(772, 1500, 41, 48)
+
+[node name="SolarStand" type="StaticBody2D" unique_id=981243008]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_jm556")
+cover_rect = Rect2(-23, -40, 44, 50)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=466463572]
+z_index = -10
+texture = SubResource("AtlasTexture_6c81j")
+centered = false
+offset = Vector2(-20, -17)
+
+[node name="Visual" type="Node2D" parent="." unique_id=1733768329]
+y_sort_enabled = true
+script = ExtResource("3_dusb0")
+texture = SubResource("AtlasTexture_fquhk")
+origin = Vector2(23, 40)
+span = Vector2(-12.44507, 12.44507)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1564758383]
+polygon = PackedVector2Array(-4.072935, -10.408612, 20.817225, 2.0364676, 4.072935, 10.408612, -20.817225, -2.0364676)
+
+[node name="Salvage" type="Area2D" parent="." unique_id=5185673]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_i4la3")
+steps = Array[String](["solar_panel 1, wire 1"])
+stripped_picture = SubResource("AtlasTexture_naby6")
+stripped_origin = Vector2(20, 38)
+gesture = &"pry"
+arm_m = 0.9
+reluctance = 0.35
+
+[node name="Shape" type="CollisionPolygon2D" parent="Salvage" unique_id=1471811086]
+polygon = PackedVector2Array(19.2, 0, 16.627687, 4.8, 9.599999, 8.313845, -8.392587e-07, 9.6, -9.600001, 8.313844, -16.627687, 4.8000007, -19.2, -8.392587e-07, -16.627687, -4.7999997, -9.599998, -8.313845, 2.2895772e-07, -9.6, 9.599998, -8.313845, 16.627687, -4.800002)
