@@ -511,3 +511,168 @@ SKILL_QUIET_ABOUT,"How far he is heard, and how fast he gets on while crouched."
 SKILL_SEARCH_ABOUT,"How fast he goes through a place, and how often he finds something more.","Хэр хурдан нэгжих, хэр олон удаа нэмж юм олох нь."
 SKILL_CRAFT_ABOUT,"How fast he works, and how good the things are that he makes.","Хэр хурдан ажиллах, хийсэн зүйл нь хэр чанартай байх нь."
 SKILL_CARE_ABOUT,"How well wounds heal, how far a pot goes, and how glad Nomin is.","Шарх хэр сайн эдгэх, хоол хэр их гарах, Номин хэр их баярлах нь."
+UPGRADE_DOOR_2,Plated door,Төмөр хуягтай хаалга
+UPGRADE_DOOR_TEXT_2,"Sheet iron over the whole door, a beam across it, and sandbags before the way to it. It takes a crowd a long time.","Хаалгыг бүтэн төмрөөр хуяглаж, хөндлөн дам, урд нь элсэн шуудай тавина. Олуулаа ч удаан зууралдана."
+UPGRADE_WINDOWS_2,Ironbound shutters,Төмөр бүслүүртэй хаалт
+UPGRADE_WINDOWS_TEXT_2,Thick leaves with iron bands instead of loose boards. They hold twice as long.,Сул банзны оронд төмөр бүслүүртэй зузаан хаалт. Хоёр дахин удаан тэсэнэ.
+UPGRADE_INSULATION_2,Felt rugs,Ширдэг
+UPGRADE_INSULATION_TEXT_2,"Quilted felt, white with brown horns, as grandmother made it. No more cold from the floor.",Эмээгийнх шиг хээтэй цагаан ширдэг. Шалнаас хүйт даахаа болино.
+UPGRADE_STOVE_2,Brick wall behind the stove,Зуухны тоосгон хана
+UPGRADE_STOVE_TEXT_2,"Bricks from the fallen wall next door, clay and rags between them. They drink the heat by day and give it back at night. And a bar for the pans, so everything is at hand.","Хажуугийн нурсан хананы тоосго, завсраар нь шавар, өөдөс. Өдөр дулаан шингээж, шөнө буцааж өгнө. Бас хайруулын таваг өлгөх дүүжин, бүгд гар дор."
+UPGRADE_BEDS_2,Nomin’s corner,Номины булан
+UPGRADE_BEDS_TEXT_2,"A curtain with yellow stars around her bed. Behind it it is warm, and nothing can look in.","Номины орыг тойрсон шар одтой хөшиг. Цаана нь дулаан, хэн ч шагайж чадахгүй."
+UPGRADE_SHELL,Mended roof,Зассан дээвэр
+UPGRADE_SHELL_TEXT,"New sheets where it leaked, and a hood on the chimney. The warmth stays below.","Гоождог газарт шинэ төмөр, яндангийн дээр таг. Дулаан доороо үлдэнэ."
+UPGRADE_SHELL_2,Clad walls,Банздаж шохойдсон хана
+UPGRADE_SHELL_TEXT_2,"Planks stuffed with felt around the foot of the house, fresh whitewash above, snow heaped against it.","Байшингийн суурийг эсгийтэй банзаар хашиж, дээгүүр нь шохойдож, цасаар шахна."
+UPGRADE_FENCE,Higher fence,Өндөрлөсөн хашаа
+UPGRADE_FENCE_TEXT,"New planks on top of the old ones, and wire on top of that. Fewer look in, fewer come in.","Хуучин хашааны дээр шинэ банз, дээр нь утас. Дотогш харах ч, орох ч цөөрнө."
+UPGRADE_COSY,Curtains and a cloth,"Хөшиг, бүтээлэг"
+UPGRADE_COSY_TEXT,"Green curtains, a clean cloth on the table. Less light gets out, and it looks like home again.","Ногоон хөшиг, цэвэр бүтээлэг. Гэрэл гадагш бага гарч, дахиад л гэр шиг болно."
+UPGRADE_COSY_2,Paper flags,Цаасан далбаанууд
+UPGRADE_COSY_TEXT_2,Nomin has cut them out of old magazines. And a shelf for mother’s good bowls.,Номин хуучин сэтгүүлээс хайчилж хийсэн. Бас ээжийн сайн аягануудын тавиур.
+HOUSE_WARMTH,Keeps its warmth,Дулаанаа барих
+HOUSE_DOOR,Strength of the door,Хаалганы бат бөх
+HOUSE_BOARDS,Strength of the shutters,Хаалтын бат бөх
+HOUSE_HIDDEN,Easily found,Олдох магадлал
+HOUSE_CALM,Nomin’s peace,Номины тайван байдал
+HOUSE_JOY,Nomin’s joy,Номины баяр
+HOUSE_BEDDING,Warmth in bed,Орны дулаан
+HOUSE_QUALITY,What he makes lasts,Хийсэн зүйлийн чанар
+HOUSE_HEAT,Heat of the stove,Зуухны илч
+HOUSE_WOOD,Wood lasts,Түлээ хүрэлцэх
+HOUSE_BUILT,Built,Барьсан
+HOUSE_HOURS,%.1f h,%.1f ц
+UPGRADE_DOOR_3,Steel door,Ган хаалга
+UPGRADE_DOOR_TEXT_3,"Ribs, two bolts as thick as an arm, a slot to look through. Whoever wants in needs more than fists.","Хавирга төмөр, гарын бүдүүн хоёр түгжээ, харах нүх. Орох гэсэн нь нударгаар барахгүй."
+UPGRADE_INSULATION_3,Carved panelling and parquet,"Сийлмэл хана, паркет"
+UPGRADE_INSULATION_TEXT_3,"Ram’s horns cut into pine, a floor that shines, and felt behind all of it.","Нарсан банзан дээр эвэр угалз сийлж, шалыг гялалзтал өнгөлнө. Бүгдийнх нь ард эсгий."
+UPGRADE_STOVE_3,Tiled stove,Хавтантай пийшин
+UPGRADE_STOVE_TEXT_3,"Blue and white enamel from old kitchen stoves, cut into tiles. Warm until morning, with a wider top for grandmother’s samovar and two pots at once.","Хуучин плитануудын хөх цагаан паалантай төмрийг хавтан болгож зүснэ. Өглөө болтол дулаан, эмээгийн самовар, хоёр тогоо зэрэг багтана."
+UPGRADE_STOVE_4,Copper boiler and radiators,"Зэс бойлер, радиатор"
+UPGRADE_STOVE_TEXT_4,"Father’s copper boiler, mended, and pipes to ribs under every window. Hot water is always at hand, and no corner stays cold.","Аавын зэс бойлерыг засаж, цонх бүрийн доорх радиатор руу хоолой татна. Халуун ус бэлэн, хүйтэн булан үлдэхгүй."
+UPGRADE_BEDS_3,Carved beds,Сийлмэл ор
+UPGRADE_BEDS_TEXT_3,"Painted ends with horns on them as in grandfather’s ger, and furs over the blankets.","Өвөөгийн гэрт байсан шиг угалзтай, будагтай толгой, хөнжлийн дээр үслэг нөмрөг."
+UPGRADE_BENCH_2,Master’s bench,Дархны ширээ
+UPGRADE_BENCH_TEXT_2,"A vise that holds, a grindstone with a crank, a lamp over the work, and a rack where every weapon has its peg. What he makes lasts.","Бат хавчаар, гар эргүүлэгтэй билүү, дээрээс нь гэрэл, зэвсэг бүр өлгөөтэй тавиур. Хийсэн зүйл нь удаан эдэлгээтэй."
+UPGRADE_SHELL_3,Blue roof and painted walls,"Хөх дээвэр, хээтэй хана"
+UPGRADE_SHELL_TEXT_3,"Roof and walls in the blue that was left in the shed, a meander along the foot, horns under the eaves, and a second skin of boards behind.","Дээвэр, ханыг амбаарт үлдсэн хөх будгаар будна. Хормойгоор алхан хээ, саравч доогуур эвэр угалз, ард нь хоёр дахь давхар банз."
+UPGRADE_FENCE_2,Iron fence,Төмөр хашаа
+UPGRADE_FENCE_TEXT_2,"Sheets taller than a man between posts, with points along the top. Nobody looks over it.","Хүнээс өндөр төмөр хавтан, оройгоор нь үзүүртэй. Хэн ч дээгүүр нь харахгүй."
+UPGRADE_COSY_3,"Carpet, cloth flowers and the horse-head fiddle","Хивс, даавуун цэцэг, морин хуур"
+UPGRADE_COSY_TEXT_3,"A felt carpet with the endless knot, flowers sewn from rags that no frost can hurt, and a stand for grandfather’s fiddle with its blue khadag.","Өлзий хээтэй эсгий хивс, хүйтэнд хөлддөггүй даавуун цэцэг, хөх хадагтай өвөөгийн морин хуурын тавиур."
+UPGRADE_POWER,Electric light,Цахилгаан гэрэл
+UPGRADE_POWER_TEXT,"Radio batteries in a row, some wire, and a small bulb under the yellow shade. The evenings are bright again.","Эгнүүлж холбосон батарей, утас, шар бүрхүүлийн доор жижиг чийдэн. Орой дахиад л гэрэлтэй."
+UPGRADE_POWER_2,Solar panels,Нарны толь
+UPGRADE_POWER_TEXT_2,"Two panels on the roof, where nothing shades them, fill the batteries by day. Small bulbs along the walls, a fan that carries the warm air around, and the radio plays without new batteries.","Дээвэр дээр юу ч халхлахгүй хоёр толь батарейг өдөр цэнэглэнэ. Хана дагуу жижиг чийдэн, дулаан агаар тараах сэнс, радио ч шинэ батарейгүй ажиллана."
+HOUSE_BOOKS,Books read,Уншсан ном
+NEEDS_BOOK,First read %s,Эхлээд унших: %s
+LIST_UNKNOWN,Needs a book,Ном хэрэгтэй
+NOTICE_BOOK_OPENS,He knows how now: %s,Одоо барьж чадна: %s
+CONTAINER_BOOK_PILE,Books,Номнууд
+HOUSE_KITCHEN,Cooking goes faster,Хоол түргэн болох
+HOUSE_CURRENT,Radio without batteries,Радио батарейгүй
+HOUSE_YES,yes,тийм
+HOUSE_NO,no,үгүй
+UPGRADE_WATCH,Lookout,Харуулын цамхаг
+UPGRADE_WATCH_TEXT,"A platform above the fence, and a bell on it. Its wires run along the street: whoever comes close to the yard rings it, even while he sleeps.","Хашаанаас дээгүүр тавцан, дээр нь хонх. Утас нь гудамж дагуу сунана. Хашаанд ойртсон хэн ч хонхыг дуугаргана, унтаж байхад нь ч сэрээнэ."
+UPGRADE_WATCH_2,Armoured lookout,Хуягт цамхаг
+UPGRADE_WATCH_TEXT_2,"Iron plates with a slot, sandbags, a roof against the snow, and longer wires. The bell rings twice as early.","Нүхтэй төмөр хуяг, элсэн шуудай, цаснаас хамгаалах дээвэр, илүү урт утас. Хонх хоёр дахин эрт дуугарна."
+UPGRADE_WINDOWS_3,Steel shutters,Ган хаалт
+UPGRADE_WINDOWS_TEXT_3,Riveted plate with a slot to look through. Fists do nothing to it.,"Тавласан ган хуудас, харах нарийн нүхтэй. Нударга үүнд юу ч биш."
+UPGRADE_FENCE_3,Fortified yard,Бэхэлсэн хашаа
+UPGRADE_FENCE_TEXT_3,"Razor wire in coils, struts and sandbags, and steel hedgehogs on both sides of the gate.","Ороомог өргөст тор, тулгуур, элсэн шуудай, хаалганы хоёр талд ган саад."
+UPGRADE_SPIKES_3,Iron stakes,Төмөр шорон
+UPGRADE_SPIKES_TEXT_3,Sharpened pipes in a welded frame before both gates. They bite deeper and take twelve of them before they need mending.,"Хоёр хаалганы өмнө гагнасан хүрээтэй үзүүрлэсэн хоолой. Илүү гүн шархлуулж, арван хоёр зомбид хүрэлцэнэ."
+UPGRADE_STAKES,Iron stakes,Төмөр шорон
+UPGRADE_POWER_3,Live wire,Гүйдэлтэй утас
+UPGRADE_POWER_TEXT_3,"Two more panels, and bare wire behind both gates. Whoever gets in is knocked down. He and Nomin know the switch.","Дээвэрт дахин хоёр толь, хоёр хаалганы цаана гүйдэлтэй нүцгэн утас. Орж ирсэн нь цохиулаад унана. Унтраалгыг нь Номин хоёр мэднэ."
+HOUSE_WATCH,Bell rings at,Хонх мэдрэх зай
+HOUSE_METRES,%d m,%d м
+NOTICE_BELL,The bell: somebody is coming %s,Хонх дуугарлаа: %s нэг нь ирж байна
+WOKE_BELL,The bell on the lookout woke you.,Цамхгийн хонх сэрээлээ.
+BELL_NORTH,from the north,хойд талаас
+BELL_EAST,from the east,зүүн талаас
+BELL_SOUTH,from the south,урд талаас
+BELL_WEST,from the west,баруун талаас
+UPGRADE_SPIKES_2,Stakes at the back gate,Арын хаалганы шорон
+UPGRADE_SPIKES_TEXT_2,"The same before the gate to the lane. Five of them learn, then they need new wood.",Арын хаалганы өмнө ч бас. Тав дахь дараа нь шинэ мод хэрэгтэй.
+ACTION_CLIMB_LOOKOUT,Climb up and look around,Дээр гарч харуулдах
+ACTION_ADD_BATTERY,Put in a battery,Батарей нэмэх
+NOTICE_TOO_CLOSE_TO_CLIMB,One of them is too close to the ladder,Зомби шатанд хэт ойрхон байна
+NOTICE_POWER_OUT,"The batteries are empty: no light, and the wire is dead","Батарей дууслаа: гэрэл унтарч, утас гүйдэлгүй болов"
+NOTICE_POWER_BACK,There is electricity again,Цахилгаан дахин ирлээ
+POWER_SHARE,Batteries: %d %%,Батарей: %d %%
+POWER_CHARGING,The sun is filling the batteries.,Нар батарейг цэнэглэж байна.
+POWER_FULL,The batteries are full.,Батарей дүүрэн.
+POWER_LASTS,That is light for %d hours.,Гэрэл %d цаг асна.
+POWER_EMPTY,"No electricity until the sun is out again, or with a new battery.",Нар гартал эсвэл шинэ батарей хийтэл цахилгаангүй.
+POWER_EMPTY_NO_SUN,No electricity. It needs a new battery.,Цахилгаангүй. Шинэ батарей хэрэгтэй.
+HOUSE_POWER,Electricity,Цахилгаан
+HOUSE_WATER,Snow melts in the boiler,Цас бойлерт хайлах
+TOWER_NOBODY,From up here nobody can be seen.,Дээрээс харахад хэн ч алга.
+TOWER_SEES,%s. The nearest is %d m away.,%s. Хамгийн ойр нь %d метрийн цаана байна.
+TOWER_NORTH,north,хойд талд
+TOWER_EAST,east,зүүн талд
+TOWER_SOUTH,south,урд талд
+TOWER_WEST,west,баруун талд
+TOWER_HORDE,"A crowd is gathering. It will come %s, in about %d h.","Бөөн зомби цугларч байна. Тэд %s, %d цаг орчмын дараа ирнэ."
+WORKS_WITH,Works together with:,Хамт ажилладаг:
+CONTAINER_WEAPON_RACK,Weapon rack,Зэвсгийн тавиур
+USE_DOOR,Zombies beat on it for much longer before it breaks. Fewer try it at all.,Зомби эвдэх гэж хамаагүй удна. Орохыг оролдох нь ч цөөрнө.
+USE_DOOR_2,Holds even when several of them beat on it at once.,Хэд хэдээрээ зэрэг нүдсэн ч тэснэ.
+USE_DOOR_3,The strongest door there is. For the nights when a horde comes.,Хамгийн бат хаалга. Бөөнөөрөө ирэх шөнөд зориулсан.
+USE_WINDOWS,Nobody climbs in before the boards are broken. No light shows outside.,Банзыг эвдэхээс нааш хэн ч цонхоор орохгүй. Гэрэл гадагш харагдахгүй.
+USE_WINDOWS_2,The shutters take twice as many blows.,Хаалт хоёр дахин их цохилт даана.
+USE_WINDOWS_3,Steel takes three and a half times as many blows as boards.,Ган хаалт банзнаас гурав хагас дахин их цохилт даана.
+USE_INSULATION,The rooms stay warm for longer once the fire is out. Less wood is needed.,"Гал унтарсны дараа өрөө удаан дулаан байж, түлээ хэмнэнэ."
+USE_INSULATION_2,No cold from the floor: the warmth stays for longer still.,Шалнаас хүйт татахгүй тул дулаан бүр удаан тогтоно.
+USE_INSULATION_3,The warmest walls. And Nomin likes to look at them.,Хамгийн дулаан хана. Номин ч харж баярлана.
+USE_STOVE,"More warmth from the same wood, and room for more of it.","Ижил түлээнээс илүү дулаан, нэг удаад илүү түлээ багтана."
+USE_STOVE_2,The bricks give back warmth at night. Cooking goes faster.,Тоосго шөнөжин дулаан ялгаруулна. Хоол хурдан болно.
+USE_STOVE_3,Burns for longer on the same wood. Two pots at once: cooking goes faster still.,Ижил түлээгээр удаан шатна. Хоёр тогоо зэрэг тул хоол бүр хурдан болно.
+USE_STOVE_4,"Warms every corner. Snow becomes water almost at once, without wood of its own.","Өнцөг булан бүрийг халаана. Цас бараг тэр дороо, нэмэлт түлээгүйгээр ус болно."
+USE_BEDS,Both of them lose less warmth in their sleep.,Унтахдаа хоёулаа бага даарна.
+USE_BEDS_2,Nomin is less afraid at night and sleeps through.,"Номин шөнө бага айж, тайван унтана."
+USE_BEDS_3,"The warmest beds, for nights when the fire goes out.",Хамгийн дулаан ор. Шөнө гал унтарсан үед ч хамаагүй бага даарна.
+USE_SHELL,No draught through the roof: the house keeps its warmth for longer.,Дээврээр дулаан алдахгүй тул байшин удаан дулаан байна.
+USE_SHELL_2,The walls let much less of the warmth out.,Ханаар гарах дулаан эрс багасна.
+USE_SHELL_3,The warmest shell there is. Nomin is proud of her house.,Хамгийн дулаан гадна тал. Номин гэрээрээ бахархана.
+USE_FENCE,"Nobody sees into the yard, so fewer of them notice the house.",Хашаа руу харагдахгүй тул байшинг анзаарах нь цөөрнө.
+USE_FENCE_2,Fewer still find the house. Nomin feels safer.,Байшинг олох нь бүр цөөрнө. Номин илүү тайван байна.
+USE_FENCE_3,Hides the house best of all. Nomin feels safest behind it.,Байшинг хамгийн сайн далдална. Номин цаана нь хамгийн тайван байна.
+USE_WATCH,"Climb up: you see over the fences who is around, on which side, and where a horde will come from. The bell rings at 10 m and wakes you.","Дээр нь гарвал хашаан цаана хэн, аль талд байгааг, бөөн зомби хаанаас ирэхийг харна. 10 м дөхөхөд хонх дуугарч, унтаж байсан ч сэрээнэ."
+USE_WATCH_2,"You see half as far again. The bell rings at 20 m already, so there is time to get ready.",Тал дахин хол харна. Хонх 20 м-т дуугарах тул бэлдэх цаг гарна.
+USE_COSY,Nomin’s mood is better every day. The curtains let less light out.,Номины сэтгэл өдөр бүр илүү сайхан байна. Хөшиг гэрлийг бага гаргана.
+USE_COSY_2,Nomin is happier and less afraid.,"Номин илүү баяртай, бага айна."
+USE_COSY_3,Nomin feels as much at home as before all this.,Номинд бүх зүйл урьдын адил гэртээ байгаа мэт санагдана.
+USE_POWER,Bright evenings for several days. Then put a new battery into the rack beside the workbench.,Хэдэн өдөр орой гэрэлтэй байна. Дуусахаар нь ажлын ширээний хажуугийн тавиурт шинэ батарей хийнэ.
+USE_POWER_2,"The sun fills the batteries by day. By night the lamps, the radio and the fan live on them. In a long storm they run out.","Өдөр нар батарейг цэнэглэнэ. Шөнө гэрэл, радио, сэнс түүнээс ажиллана. Удаан шуурвал дуусна."
+USE_POWER_3,"Twice as much sun, and a wire that strikes down whoever comes through the gates. It costs electricity, and does nothing without it.","Нарны хүч хоёр дахин их. Хаалгаар орсныг утас цохиж унагана. Утас цахилгаан иднэ, цахилгаангүй бол ажиллахгүй."
+USE_CHEST,A lot of room. What lies in it is at hand for building and cooking.,"Маш их зай. Доторх материал барих, хоол хийхэд шууд хэрэглэгдэнэ."
+USE_NAILS,"Whoever comes through the gate steps into the nails, is hurt and falls behind. To be mended now and then.","Хаалгаар орсон нь хадаас гишгэж, шархдан хоцорно. Үе үе засах хэрэгтэй."
+USE_TINS,The bottles clink as soon as somebody is in the yard. That wakes you too.,Хашаанд хэн нэгэн ормогц шил жингэнэнэ. Унтаж байсан ч сэрээнэ.
+USE_SNARES,Now and then there is a hare in it: meat and a pelt. Look every morning.,"Үе үе туулай орно: мах, арьс. Өглөө бүр шалга."
+USE_BENCH,What you make lasts longer. Things of iron and leather can be made here.,"Хийсэн зүйл удаан эдэлгээтэй. Төмөр, савхин эдлэл энд хийж болно."
+USE_BENCH_2,What you make lasts longer still. Weapons hang at hand on the rack.,Хийсэн зүйл бүр удаан эдэлгээтэй. Зэвсгээ тавиурт хадгална.
+USE_RACK,"Hang up a hare. By the next day it is borts, which keeps and fills.","Туулайн мах өлгөвөл маргааш нь хадгалагддаг, цаддаг борц болно."
+USE_JARS,A bottle of water becomes three onions in a day and a half.,Нэг лонх ус хоног хагаст гурван сонгино болно.
+USE_SPIKES,"Hurts whoever runs at the gate. Good for five of them, then it needs new wood.","Хаалга руу дайрсныг шархлуулна. Таван зомби хүртэл, дараа нь шинэ мод хэрэгтэй."
+USE_SPIKES_2,"The same at the back gate, so that no side is open.",Арын хаалганд мөн адил. Ингэснээр аль ч тал нээлттэй үлдэхгүй.
+USE_SPIKES_3,"Bites deeper, and is good for twelve of them at each gate.",Илүү гүн шархлуулна. Хаалга бүрд арван хоёр зомбид хүрнэ.
+WHERE_SOLAR_PANEL,they stand beside the gers,гэрүүдийн гадаа зогсож байдаг
+WHERE_CAR_BATTERY,take cars apart,машин задлах
+WHERE_LIGHT_BULB,"shops, sideboards, boxes in flats","дэлгүүр, айлын шүүгээ, хайрцаг"
+WHERE_COPPER_PIPE,break up fridges and washing machines,"хөргөгч, угаалгын машин задлах"
+WHERE_CAMEL_BELL,"chests in gers, sheds","гэрийн авдар, амбаар"
+WHERE_LOCK,"wardrobes one breaks up; workbenches, the warehouse","хувцасны шүүгээ задлах; ажлын ширээ, агуулах"
+WHERE_BRICKS,"piles in the yards and behind the garages; sheds, the warehouse","хашаан доторх болон гаражийн ард овоолго; амбаар, агуулах"
+WHERE_SHEET_METAL,"the warehouse; cars, fridges, steel shelves","агуулах; машин, хөргөгч, төмөр тавиур"
+WHERE_WIRE,"garages; cars, fridges, washing machines","гараж; машин, хөргөгч, угаалгын машин"
+WHERE_STEEL_PIPE,"garages, workbenches; steel shelves","гараж, ажлын ширээ; төмөр тавиур"
+WHERE_FELT,"gers, sheds, the warehouse","гэр, амбаар, агуулах"
+WHERE_NAILS,"workbenches, garages, the warehouse","ажлын ширээ, гараж, агуулах"
+WHERE_WOODEN_PLANK,break up furniture; the warehouse,тавилга задлах; агуулах
+WHERE_DUCT_TAPE,"workbenches, garages, shops","ажлын ширээ, гараж, дэлгүүр"
+WHERE_BATTERY,"desks, shops, cars","бичгийн ширээ, дэлгүүр, машин"
+COST_WHERE,Where: %s,Хаанаас: %s

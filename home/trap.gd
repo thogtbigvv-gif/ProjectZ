@@ -7,8 +7,9 @@ signal sprung(trap: Trap, zombie: Zombie)
 
 ## The same one does not set it off twice within this time. In the world's time: it stands still with it.
 const AGAIN_SECONDS := 3.0
+const SPARK := Color("bfe6ff")
 
-## "nails" or "tins"
+## "nails", "tins", "spikes", "stakes" or "current"
 @export var kind: StringName = &"nails"
 @export var damage := 22.0
 @export var impact := 70.0
@@ -61,11 +62,17 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	if _seconds - _last.get(zombie.get_instance_id(), -INF) < AGAIN_SECONDS:
 		return
+	if kind == &"current":
+		var home := Home.find(self)
+		if home != null and not home.power.take(HomePower.STRIKE):
+			return                               # the batteries are empty: it is only a wire
 	_last[zombie.get_instance_id()] = _seconds
 	if uses > 0:
 		uses_left -= 1
 		_apply()
-	Sounds.play(&"trap_tins" if kind == &"tins" else &"trap_nails", global_position, zombie)
+	Sounds.play(&"trap_tins" if kind == &"tins" else &"trap_wire" if kind == &"current" else &"trap_nails", global_position, zombie)
+	if kind == &"current":
+		zombie.flash(SPARK, 0.25)
 	if damage > 0.0:
 		zombie.receive_hit(damage, Vector2.ZERO, 0.8, null, impact)
 	sprung.emit(self, zombie)

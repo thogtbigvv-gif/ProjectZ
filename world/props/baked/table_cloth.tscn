@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_1821k"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_6nkhy"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pr67w"]
+atlas = ExtResource("2_6nkhy")
+region = Rect2(551, 1717, 44, 29)
+
+[node name="TableCloth" type="StaticBody2D" unique_id=94834259]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_1821k")
+cover_rect = Rect2(-22, -32, 44, 29)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=1719154460]
+texture = SubResource("AtlasTexture_pr67w")
+centered = false
+offset = Vector2(-22, -32)

@@ -36,6 +36,7 @@ script = ExtResource("1")
 id = &"wooden_plank"
 name_key = "ITEM_WOODEN_PLANK"
 description_key = "ITEM_WOODEN_PLANK_DESC"
+where_key = "WHERE_WOODEN_PLANK"
 category = 3
 icon = ExtResource("4")
 weight_kg = 1.5

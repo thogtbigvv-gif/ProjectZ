@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_7yj8p"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_xsw7v"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k2lnm"]
+atlas = ExtResource("2_xsw7v")
+region = Rect2(97, 1826, 32, 20)
+
+[node name="BulbsN" type="Node2D" unique_id=1892779264]
+y_sort_enabled = true
+script = ExtResource("1_7yj8p")
+base_offset = Vector2(-1, -72)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=814946986]
+position = Vector2(0, 9)
+texture = SubResource("AtlasTexture_k2lnm")
+centered = false
+offset = Vector2(-1, -72)

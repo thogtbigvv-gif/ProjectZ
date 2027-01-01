@@ -15,6 +15,7 @@ script = ExtResource("1")
 id = &"duct_tape"
 name_key = "ITEM_DUCT_TAPE"
 description_key = "ITEM_DUCT_TAPE_DESC"
+where_key = "WHERE_DUCT_TAPE"
 category = 4
 rarity = 1
 icon = ExtResource("4")

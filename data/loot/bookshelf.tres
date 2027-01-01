@@ -10,6 +10,10 @@
 [ext_resource type="Resource" path="res://data/items/book_hunter.tres" id="book_hunter"]
 [ext_resource type="Resource" path="res://data/items/book_wrestler.tres" id="book_wrestler"]
 [ext_resource type="Resource" path="res://data/items/book_mountains.tres" id="book_mountains"]
+[ext_resource type="Resource" path="res://data/items/book_stoves.tres" id="book_stoves"]
+[ext_resource type="Resource" path="res://data/items/book_smith.tres" id="book_smith"]
+[ext_resource type="Resource" path="res://data/items/book_electric.tres" id="book_electric"]
+[ext_resource type="Resource" path="res://data/items/book_patterns.tres" id="book_patterns"]
 
 [sub_resource type="Resource" id="entry_story_book"]
 script = ExtResource("entry")
@@ -51,9 +55,29 @@ script = ExtResource("entry")
 item = ExtResource("book_mountains")
 weight = 0.5
 
+[sub_resource type="Resource" id="entry_book_stoves"]
+script = ExtResource("entry")
+item = ExtResource("book_stoves")
+weight = 0.5
+
+[sub_resource type="Resource" id="entry_book_smith"]
+script = ExtResource("entry")
+item = ExtResource("book_smith")
+weight = 0.5
+
+[sub_resource type="Resource" id="entry_book_electric"]
+script = ExtResource("entry")
+item = ExtResource("book_electric")
+weight = 0.5
+
+[sub_resource type="Resource" id="entry_book_patterns"]
+script = ExtResource("entry")
+item = ExtResource("book_patterns")
+weight = 0.5
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.35
 rolls_min = 1
 rolls_max = 1
-entries = Array[ExtResource("entry")]([SubResource("entry_story_book"), SubResource("entry_battery"), SubResource("entry_lighter"), SubResource("entry_book_carpentry"), SubResource("entry_book_first_aid"), SubResource("entry_book_hunter"), SubResource("entry_book_wrestler"), SubResource("entry_book_mountains")])
+entries = Array[ExtResource("entry")]([SubResource("entry_story_book"), SubResource("entry_battery"), SubResource("entry_lighter"), SubResource("entry_book_carpentry"), SubResource("entry_book_first_aid"), SubResource("entry_book_hunter"), SubResource("entry_book_wrestler"), SubResource("entry_book_mountains"), SubResource("entry_book_stoves"), SubResource("entry_book_smith"), SubResource("entry_book_electric"), SubResource("entry_book_patterns")])

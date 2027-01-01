@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://data/items/story_book.tres" id="story_book"]
 [ext_resource type="Resource" path="res://data/items/shagai.tres" id="shagai"]
 [ext_resource type="Resource" path="res://data/items/battery.tres" id="battery"]
+[ext_resource type="Resource" path="res://data/items/light_bulb.tres" id="light_bulb"]
 
 [sub_resource type="Resource" id="entry_chocolate"]
 script = ExtResource("entry")
@@ -83,9 +84,15 @@ script = ExtResource("entry")
 item = ExtResource("battery")
 weight = 1.5
 
+[sub_resource type="Resource" id="entry_light_bulb"]
+script = ExtResource("entry")
+item = ExtResource("light_bulb")
+weight = 5.0
+count_max = 2
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.25
 rolls_min = 1
 rolls_max = 2
-entries = Array[ExtResource("entry")]([SubResource("entry_chocolate"), SubResource("entry_painkillers"), SubResource("entry_lighter"), SubResource("entry_flashlight"), SubResource("entry_rag"), SubResource("entry_jam_jar"), SubResource("entry_aaruul"), SubResource("entry_duct_tape"), SubResource("entry_bandage"), SubResource("entry_soda_can"), SubResource("entry_story_book"), SubResource("entry_shagai"), SubResource("entry_battery")])
+entries = Array[ExtResource("entry")]([SubResource("entry_chocolate"), SubResource("entry_painkillers"), SubResource("entry_lighter"), SubResource("entry_flashlight"), SubResource("entry_rag"), SubResource("entry_jam_jar"), SubResource("entry_aaruul"), SubResource("entry_duct_tape"), SubResource("entry_bandage"), SubResource("entry_soda_can"), SubResource("entry_story_book"), SubResource("entry_shagai"), SubResource("entry_battery"), SubResource("entry_light_bulb")])

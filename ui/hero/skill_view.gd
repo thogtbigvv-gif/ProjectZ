@@ -215,7 +215,7 @@ func _show_effects(skill: Skill, skills: SkillsComponent, level: int, width: flo
 		row.title.modulate = UiStyle.DIM
 		row.now.text = SkillsComponent.write(effect, value) if value != 0.0 else "–"
 		row.now.modulate = UiStyle.TEXT
-		row.next.text = "→ " + SkillsComponent.write(effect, skill.effects[effect] * (level + 1)) if not is_best else ""
+		row.next.text = "› " + SkillsComponent.write(effect, skill.effects[effect] * (level + 1)) if not is_best else ""
 		row.next.modulate = UiStyle.GROWTH
 	for from: int in skill.milestones:
 		var has_it := from <= level

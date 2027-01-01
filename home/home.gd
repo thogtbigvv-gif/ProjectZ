@@ -8,12 +8,9 @@ signal changed
 signal built(upgrade: HomeUpgrade)
 
 const UPGRADES := "res://data/home/upgrades/"
-const BETTER_STOVE := "res://data/heat/home_stove_better.tres"
+const USUAL_STOVE: HeatSourceType = preload("res://data/heat/home_stove.tres")
 ## The room with the stove is the first in the blueprint.
 const LIVING_ROOM := 0
-const INSULATED := 1.4
-const REINFORCED := 2.5
-const WARMER_BEDS := 5.0
 ## In the story's first hours the stove still remembers the parents.
 const WARMTH_AT_START := 15.0
 const FUEL_AT_START := 70.0
@@ -26,8 +23,8 @@ const PICTURE_MEND_TRAP := preload("res://assets/prototype/ui/works/mend_trap.pn
 const REPAIR_WITH: Array[StringName] = [&"wooden_plank", &"nails"]
 ## Pictures on her wall, see the props "drawings_n_<stage>".
 const DRAWINGS_PER_STAGE := 2
-## What lets her sleep better, see get_worry().
-const SAFER: Dictionary[StringName, float] = {&"door": 4.0, &"windows": 3.0, &"tins": 2.0}
+## No house can take more of a child's fear than this.
+const MOST_CALM := 20.0
 
 ## Everything that is protected by the fence, in tiles from the building's position.
 @export var yard := Rect2i(-1, -1, 12, 12)
@@ -39,6 +36,10 @@ var drawings := 0
 
 static var _upgrades: Array[HomeUpgrade] = []
 
+## Shows what is being built, before, while and after.
+var site: HomeSite
+var power: HomePower
+
 @onready var building: Building = get_parent()
 
 
@@ -46,6 +47,10 @@ func _ready() -> void:
 	for container: LootContainer in building.find_children("*", "LootContainer", true, false):
 		container.is_familiar = true            # from the first moment, not only when somebody counts the food
 	add_to_group(&"home")
+	site = HomeSite.new()
+	add_child(site)
+	power = HomePower.new()
+	add_child(power)
 	_show_drawings()
 
 
@@ -119,13 +124,14 @@ func get_temperature() -> float:
 	return building.get_climate().temperatures[LIVING_ROOM]
 
 
-## How bright it is behind the windows: 1 with the lamp lit, less with only a fire.
+## How bright it is behind the windows: 1 with the lamp lit, less with only a fire or with curtains.
 func get_light() -> float:
+	var through := 1.0 - get_value(&"dim")
 	for lamp: HomeLamp in get_tree().get_nodes_in_group(&"home_lamps"):
 		if lamp.is_lit and building.is_ancestor_of(lamp):
-			return 1.0
+			return through
 	var stove := get_stove()
-	return WindowGlow.EMBERS if stove != null and stove.is_burning else 0.0
+	return WindowGlow.EMBERS * through if stove != null and stove.is_burning else 0.0
 
 
 ## All doors of the house and the gates of the yard.
@@ -174,7 +180,7 @@ func get_intruders() -> Array[Zombie]:
 
 
 ## How easily the house is noticed and got into, compared to any other: light behind bare
-## windows gives it away, boards, a closed yard and a strong door help.
+## windows gives it away, boards, a closed yard, a high fence and a strong door help.
 func get_exposure() -> float:
 	var factor := 1.0
 	var windows := get_windows()
@@ -182,8 +188,8 @@ func get_exposure() -> float:
 	factor *= lerpf(0.7, 1.0 + 0.4 * get_light(), bare)
 	if is_yard_closed():
 		factor *= 0.6
-	if has(&"door"):
-		factor *= 0.85
+	for upgrade in get_upgrades():
+		factor *= 1.0 - upgrade.get_effect(&"hidden", get_level(upgrade.id))
 	return factor
 
 
@@ -199,9 +205,7 @@ func get_worry() -> float:
 	for window in get_windows():
 		if window.is_broken:
 			worry += 8.0
-	for upgrade: StringName in SAFER:
-		worry -= SAFER[upgrade] * float(has(upgrade))
-	return clampf(worry, -9.0, 32.0)
+	return clampf(worry - get_value(&"calm"), -MOST_CALM, 32.0)
 
 
 func is_yard_closed() -> bool:
@@ -236,30 +240,75 @@ func build(upgrade: HomeUpgrade) -> void:
 	if upgrade.id == &"windows":
 		for window in get_windows():
 			window.board_up()
+	site.reveal(upgrade, get_level(upgrade.id))
 	built.emit(upgrade)
+	changed.emit()
+
+
+## What everything that has been built adds up to. The effects, each explained where it counts:
+##   door, boards     how much longer the outer doors and what is before the windows hold, 1 = twice
+##   warmth           how much longer the rooms stay warm
+##   bedding          degrees under the blankets
+##   hidden           share of those who would find the house and do not, see get_exposure()
+##   calm, joy        what it takes from Nomin's fear and gives to her mood
+##   dim              share of the light that does not get out
+##   watch            metres from the fence at which the bell of the lookout tells who is coming, see HomeWatch
+##   kitchen          share of the time that cooking no longer takes
+##   current          more than 0: the radio runs on the batteries of the house, see HomePower
+##   water            more than 0: the boiler melts snow at once, without wood of its own
+##   quality          condition of what he makes, see Crafting
+func get_value(effect: StringName) -> float:
+	var sum := 0.0
+	for upgrade in get_upgrades():
+		sum += get_effect(upgrade, effect)
+	return sum
+
+
+## What one upgrade gives now. What runs on electricity gives nothing while there is none.
+func get_effect(upgrade: HomeUpgrade, effect: StringName) -> float:
+	return 0.0 if upgrade.id == HomePower.ID and not power.is_on else upgrade.get_effect(effect, get_level(upgrade.id))
+
+
+## The electricity has gone, or is back.
+func refresh_power() -> void:
+	building.get_climate().insulation = 1.0 + get_value(&"warmth")
 	changed.emit()
 
 
 ## Makes the house what `levels` says. Also after loading, before its things get their state.
 func apply(id: StringName) -> void:
 	var level := get_level(id)
-	for part: UpgradePart in get_tree().get_nodes_in_group(&"upgrade_parts"):
-		if part.upgrade == id:
+	var parts: Array[UpgradePart] = []
+	parts.assign(get_tree().get_nodes_in_group(&"upgrade_parts").filter(func(part: UpgradePart) -> bool: return part.upgrade == id))
+	parts.sort_custom(func(a: UpgradePart, b: UpgradePart) -> bool: return a.from_level < b.from_level)
+	for part in parts:                            # each remembers what was there before it, so the last goes first
+		if part.from_level <= level:
+			part.show_level(level)
+	if id == HomePower.ID:
+		power.set_level(level)
+	parts.reverse()
+	for part in parts:
+		if part.from_level > level:
 			part.show_level(level)
 	if level <= 0:
 		return
+	var step := find_upgrade(id).get_step(level)
+	building.get_climate().insulation = 1.0 + get_value(&"warmth")
+	if step.stove != null:
+		get_stove().type = step.stove
+	for window in get_windows():
+		if window.clad_upgrade == id:
+			window.clad(id, level)
 	match id:
-		&"insulation":
-			var climate := building.get_climate()
-			climate.insulation = INSULATED
 		&"door":
 			for door in get_outer_doors():
-				door.reinforce(REINFORCED)
-		&"stove":
-			get_stove().type = load(BETTER_STOVE) as HeatSourceType
+				door.reinforce(1.0 + get_value(&"door"), level)
+		&"windows":
+			for window in get_windows():
+				window.reinforce(1.0 + get_value(&"boards"))
 		&"beds":
 			for spot: RestSpot in building.find_children("*", "RestSpot", true, false):
-				spot.extra_bedding = WARMER_BEDS
+				spot.extra_bedding = get_value(&"bedding")
 
 
 ## Everything that can be done at the toolbox now: repairs first, then what is new.
@@ -282,14 +331,21 @@ func get_work() -> Array[Work]:
 		var work := Work.new()
 		var level := get_level(upgrade.id)
 		work.id = "build_" + upgrade.id
-		work.short_title = tr(upgrade.name_key)
-		work.title = tr(upgrade.name_key) + ("  %d/%d" % [level, upgrade.levels] if upgrade.levels > 1 else "")
-		work.text = tr(upgrade.text_key)
-		work.icon = upgrade.icon
-		work.costs = upgrade.costs
-		work.seconds = upgrade.seconds
+		var wanted := mini(level + 1, upgrade.levels)
+		var step := upgrade.get_step(wanted)
+		work.upgrade = upgrade
+		work.title = tr(upgrade.get_name_key(wanted))
+		work.aside = "%d/%d" % [level, upgrade.levels] if upgrade.levels > 1 else ""
+		work.text = tr(upgrade.get_text_key(wanted))
+		work.icon = step.icon
+		work.costs = step.costs
+		work.seconds = step.seconds
 		work.sound = upgrade.sound
 		work.is_done = level >= upgrade.levels
+		if not work.is_done and not has_read(step.book):
+			work.is_unknown = true
+			work.problem = tr("NEEDS_BOOK") % tr(ItemDatabase.get_item(step.book).name_key)
+			work.hint = tr((ItemDatabase.get_item(step.book).find(LessonProperties) as LessonProperties).where_key)
 		work.finish = build.bind(upgrade)
 		if upgrade.id == &"rack" or upgrade.id == &"jars":
 			work.deed = &"make"
@@ -297,12 +353,40 @@ func get_work() -> Array[Work]:
 	return result + finished
 
 
-## Names of what is still to be built with this item, and of the dishes it goes into.
-func get_uses(id: StringName) -> PackedStringArray:
+## Whether he knows what stands in `book`. Of no book everybody does.
+func has_read(book: StringName) -> bool:
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	return book.is_empty() or player != null and book in player.deeds.lessons
+
+
+## Every book that something of the house needs, in the order of the list.
+static func get_books() -> Array[StringName]:
+	var result: Array[StringName] = []
+	for upgrade in get_upgrades():
+		for step in upgrade.steps:
+			if not step.book.is_empty() and step.book not in result:
+				result.append(step.book)
+	return result
+
+
+## Names of what one can build after reading it and has not built yet.
+func get_opened_by(book: StringName) -> PackedStringArray:
 	var result := PackedStringArray()
 	for upgrade in get_upgrades():
-		if upgrade.costs.has(id) and get_level(upgrade.id) < upgrade.levels:
-			result.append(tr(upgrade.name_key))
+		for level in range(get_level(upgrade.id) + 1, upgrade.levels + 1):
+			if upgrade.get_step(level).book == book:
+				result.append(tr(upgrade.get_name_key(level)))
+	return result
+
+
+## Names of what is still to be built with this item, and of the dishes it goes into.
+func get_uses(id: StringName) -> PackedStringArray:
+	var result := get_opened_by(id)
+	for upgrade in get_upgrades():
+		for level in range(get_level(upgrade.id) + 1, upgrade.levels + 1):
+			if upgrade.get_step(level).costs.has(id):
+				result.append(tr(upgrade.get_name_key(level)))
+				break                                 # the next one that needs it is enough to know
 	for recipe in HomeStove.get_recipes():
 		if recipe.costs.has(id):
 			result.append(tr(recipe.get_name_key()))
@@ -359,6 +443,8 @@ func _mend_trap(trap: Trap) -> Work:
 	work.deed = &"repair"
 	if trap.kind == &"nails":
 		work.costs = {&"nails": 1}
+	elif trap.kind == &"stakes":
+		work.costs = {&"steel_pipe": 1}
 	else:
 		work.costs = {&"firewood": 2}
 	work.seconds = 4.0
@@ -384,7 +470,10 @@ func _show_drawings() -> void:
 
 
 func save_state() -> Dictionary:
-	return {levels = levels.duplicate(), drawings = drawings}
+	var state := {levels = levels.duplicate(), drawings = drawings}
+	if has(HomePower.ID):
+		state.power = power.save_state()
+	return state
 
 
 func load_state(state: Dictionary) -> void:
@@ -394,5 +483,6 @@ func load_state(state: Dictionary) -> void:
 		if int(saved.get(String(upgrade.id), 0)) > 0:
 			levels[upgrade.id] = clampi(int(saved[String(upgrade.id)]), 0, upgrade.levels)
 		apply(upgrade.id)
+	power.load_state(state.get("power", {}))
 	drawings = maxi(int(state.get("drawings", 0)), 0)
 	_show_drawings()

@@ -31,6 +31,7 @@ script = ExtResource("1")
 id = &"steel_pipe"
 name_key = "ITEM_STEEL_PIPE"
 description_key = "ITEM_STEEL_PIPE_DESC"
+where_key = "WHERE_STEEL_PIPE"
 category = 3
 rarity = 1
 icon = ExtResource("4")

@@ -16,6 +16,9 @@
 [ext_resource type="Resource" path="res://data/items/sheet_metal.tres" id="sheet_metal"]
 [ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
 [ext_resource type="Resource" path="res://data/items/wire.tres" id="wire"]
+[ext_resource type="Resource" path="res://data/items/solar_panel.tres" id="solar_panel"]
+[ext_resource type="Resource" path="res://data/items/camel_bell.tres" id="camel_bell"]
+[ext_resource type="Resource" path="res://data/items/bricks.tres" id="bricks"]
 
 [sub_resource type="Resource" id="entry_firewood"]
 script = ExtResource("entry")
@@ -86,7 +89,7 @@ count_max = 2
 [sub_resource type="Resource" id="entry_felt"]
 script = ExtResource("entry")
 item = ExtResource("felt")
-weight = 3.0
+weight = 4.0
 count_max = 2
 
 [sub_resource type="Resource" id="entry_wire"]
@@ -94,9 +97,26 @@ script = ExtResource("entry")
 item = ExtResource("wire")
 weight = 2.0
 
+[sub_resource type="Resource" id="entry_solar_panel"]
+script = ExtResource("entry")
+item = ExtResource("solar_panel")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_camel_bell"]
+script = ExtResource("entry")
+item = ExtResource("camel_bell")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_bricks"]
+script = ExtResource("entry")
+item = ExtResource("bricks")
+weight = 2.5
+count_min = 2
+count_max = 4
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.1
 rolls_min = 2
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_firewood"), SubResource("entry_coal"), SubResource("entry_axe"), SubResource("entry_hammer"), SubResource("entry_frozen_buuz"), SubResource("entry_borts"), SubResource("entry_crowbar"), SubResource("entry_winter_deel"), SubResource("entry_wooden_plank"), SubResource("entry_duct_tape"), SubResource("entry_nails"), SubResource("entry_sheet_metal"), SubResource("entry_felt"), SubResource("entry_wire")])
+entries = Array[ExtResource("entry")]([SubResource("entry_firewood"), SubResource("entry_coal"), SubResource("entry_axe"), SubResource("entry_hammer"), SubResource("entry_frozen_buuz"), SubResource("entry_borts"), SubResource("entry_crowbar"), SubResource("entry_winter_deel"), SubResource("entry_wooden_plank"), SubResource("entry_duct_tape"), SubResource("entry_nails"), SubResource("entry_sheet_metal"), SubResource("entry_felt"), SubResource("entry_wire"), SubResource("entry_solar_panel"), SubResource("entry_camel_bell"), SubResource("entry_bricks")])

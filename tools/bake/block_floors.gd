@@ -108,7 +108,7 @@ static func second() -> Dictionary:
 		furniture = [
 			["child_bed", 0.75, 0.42, "under_bed"], ["child_bed", 2.25, 0.42, "under_bed"], ["wardrobe_y", 0.3, 2.3], ["toys_floor", 1.6, 1.6],
 			["kitchen_cabinet_x", 3.75, 0.3], ["fridge", 5.62, 0.36], ["table", 4.55, 1.35], ["chair_x", 4.55, 1.85], ["chair_y", 5.2, 1.3], ["suitcase", 3.5, 2.45], ["note", 3.4, 1.0, "NOTE_TWINS"],
-			["bookshelf_x", 8.42, 0.2], ["desk_x", 9.55, 0.27], ["chair_x", 9.5, 0.78], ["bookshelf_x", 10.5, 0.2], ["armchair_x", 10.55, 2.5], ["note", 9.95, 1.6, "NOTE_TEACHER"],
+			["bookshelf_x", 8.42, 0.2], ["desk_x", 9.55, 0.27], ["chair_x", 9.5, 0.78], ["bookshelf_x", 10.5, 0.2], ["armchair_x", 10.55, 2.5], ["note", 9.95, 1.6, "NOTE_TEACHER"], ["book_pile", 8.32, 1.55, "books_patterns"],
 			["wardrobe_x", 11.55, 0.3], ["nightstand", 12.75, 0.24], ["bed_y", 13.55, 1.05],
 			["washer", 0.36, 4.32], ["washstand", 0.98, 4.26], ["toilet_y", 0.33, 5.45],
 			["tv_stand", 6.4, 4.28], ["bed_x", 5.75, 5.58], ["cabinet_x", 3.05, 4.26, "sideboard", 0.6], ["tins_floor", 3.4, 5.3],
@@ -219,7 +219,7 @@ static func fifth() -> Dictionary:
 		hangings = [["roof_ladder_n", 7, 0], ["photo_wall_n", 2, 0], ["calendar_n", 5, 0], ["photo_wall_n", 10, 0]],
 		stains = [["litter", 9, 3], ["rubble", 5, 5], ["blood", 11, 2], ["litter", 2, 5]],
 		furniture = [
-			["ham_desk", 1.4, 0.42, "radio_desk"], ["chair_x", 1.4, 1.0], ["bed_y", 0.42, 2.1], ["bookshelf_x", 2.62, 0.2], ["note", 1.95, 1.65, "NOTE_LOG"],
+			["ham_desk", 1.4, 0.42, "radio_desk"], ["chair_x", 1.4, 1.0], ["bed_y", 0.42, 2.1], ["bookshelf_x", 2.62, 0.2], ["note", 1.95, 1.65, "NOTE_LOG"], ["book_pile", 0.34, 0.9, "books_electric"],
 			["stove", 3.5, 0.4], ["kitchen_cabinet_x", 4.45, 0.32], ["cabinet_x", 5.45, 0.27, "radio_cabinet"], ["armchair_x", 3.45, 2.4], ["table", 4.95, 1.5],
 			["bed_y", 8.42, 1.05], ["wardrobe_x", 10.4, 0.3], ["mattress", 12.2, 2.4], ["cabinet_x", 12.4, 0.27, "sideboard"], ["tins_floor", 11.6, 1.2], ["tv_stand", 13.45, 0.26],
 			["cabinet_x", 0.7, 4.27, "sideboard", 0.5], ["armchair_y", 0.45, 5.4], ["bed_x", 1.9, 5.58], ["washer", 4.42, 4.32], ["snow_drift", 4.8, 5.6], ["toilet_x", 6.55, 4.33],

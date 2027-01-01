@@ -39,7 +39,7 @@ func show_line(line: Condition.Line, width: float, most_rows := 0) -> int:
 	_mark.row_height = _label.get_line_height()
 	_aside.visible = not line.aside.is_empty()
 	_aside.text = line.aside
-	_aside.modulate = color
+	_aside.modulate = UiStyle.GROWTH if line.is_gain else color
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if width != ONE_ROW else TextServer.AUTOWRAP_OFF
 	_label.text = line.text
 	_label.modulate = color

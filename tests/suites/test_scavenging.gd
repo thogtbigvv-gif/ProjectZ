@@ -137,8 +137,8 @@ func test_others_took_the_best() -> void:
 		SandboxSettings.active.world_seed = 1700 + world
 		for container in _get_containers():
 			var place := LootPlace.of(container)
-			if place == null or place.kind.id not in [&"house", &"workshop"]:
-				continue
+			if place == null or place.kind.id not in [&"house", &"workshop"] or not container.get_loot().certain.is_empty():
+				continue                          # what certainly lies there says nothing about who was there before
 			var state := place.get_state(container)
 			for stack in _look_into(container):
 				all[state] = all.get(state, 0) + 1

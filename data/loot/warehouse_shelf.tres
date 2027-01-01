@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/items/battery.tres" id="battery"]
 [ext_resource type="Resource" path="res://data/items/steel_pipe.tres" id="steel_pipe"]
 [ext_resource type="Resource" path="res://data/items/rag.tres" id="rag"]
+[ext_resource type="Resource" path="res://data/items/lock.tres" id="lock"]
 
 [sub_resource type="Resource" id="entry_nails"]
 script = ExtResource("entry")
@@ -67,9 +68,14 @@ item = ExtResource("rag")
 weight = 1.0
 count_max = 3
 
+[sub_resource type="Resource" id="entry_lock"]
+script = ExtResource("entry")
+item = ExtResource("lock")
+weight = 3.0
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.1
 rolls_min = 2
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_nails"), SubResource("entry_wire"), SubResource("entry_duct_tape"), SubResource("entry_hammer"), SubResource("entry_crowbar"), SubResource("entry_hard_hat"), SubResource("entry_flashlight"), SubResource("entry_battery"), SubResource("entry_steel_pipe"), SubResource("entry_rag")])
+entries = Array[ExtResource("entry")]([SubResource("entry_nails"), SubResource("entry_wire"), SubResource("entry_duct_tape"), SubResource("entry_hammer"), SubResource("entry_crowbar"), SubResource("entry_hard_hat"), SubResource("entry_flashlight"), SubResource("entry_battery"), SubResource("entry_steel_pipe"), SubResource("entry_rag"), SubResource("entry_lock")])

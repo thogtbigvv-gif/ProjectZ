@@ -5,29 +5,29 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xndyq"]
 atlas = ExtResource("2_p3nsv")
-region = Rect2(571, 1145, 124, 46)
+region = Rect2(123, 1550, 124, 46)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dheva"]
 atlas = ExtResource("2_p3nsv")
-region = Rect2(0, 243, 90, 116)
+region = Rect2(253, 486, 90, 116)
 
-[node name="PineB" type="StaticBody2D" unique_id=1279060890]
+[node name="PineB" type="StaticBody2D" unique_id=1747999298]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_neki6")
 fades = true
 cover_rect = Rect2(-46, -101, 90, 116)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=617721425]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1120233746]
 z_index = -10
 texture = SubResource("AtlasTexture_xndyq")
 centered = false
 offset = Vector2(-40, -25)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=958298449]
+[node name="Visual" type="Sprite2D" parent="." unique_id=901494379]
 texture = SubResource("AtlasTexture_dheva")
 centered = false
 offset = Vector2(-46, -101)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1712801735]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=624939693]
 polygon = PackedVector2Array(8.32, 0, 7.205331, 2.08, 4.1599994, 3.6026657, -3.6367874e-07, 4.16, -4.1600003, 3.6026654, -7.205331, 2.0800002, -8.32, -3.6367874e-07, -7.205331, -2.0799997, -4.159999, -3.6026657, 9.9215e-08, -4.16, 4.159999, -3.6026657, 7.2053304, -2.0800006)

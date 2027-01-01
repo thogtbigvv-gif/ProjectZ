@@ -14,7 +14,7 @@ from PIL import Image
 
 import noise
 import palette as pal
-from render import TILE, Part, box, cut, moved, render, tile_part, union
+from render import TILE, Part, box, cut, ellipsoid, limb, moved, render, tile_part, union
 from sheet import PICTURES, PROPS_WIDTH
 
 TW, TH, PERIOD = 64, 32, 4
@@ -113,6 +113,19 @@ def rug(u, v):
     return r, 3.0 + (c - 0.5) * 1.2 - (r == I["sash"]) * 0.8
 
 
+def shirdeg(u, v):
+    """Quilted felt on the floor, as in a ger: white, with brown horns stitched on and a dark border."""
+    fu, fv = u % 1 - 0.5, v % 1 - 0.5
+    d = 0.5 - np.maximum(np.abs(fu), np.abs(fv))
+    r, lvl = _full(u, "felt"), 4.3 + (noise.cells(u, v, 16, PERIOD, 88) - 0.5) * 1.0
+    horn = np.minimum(np.abs(np.hypot(np.abs(fu) - 0.15, fv - 0.10) - 0.10), np.abs(np.hypot(np.abs(fu) - 0.15, fv + 0.10) - 0.10)) < 0.028
+    middle = np.abs(fu) + np.abs(fv) < 0.07
+    stitched = (horn | middle) & (d > 0.12)
+    border = (d > 0.035) & (d < 0.085)
+    r = np.where(stitched, I["pack"], np.where(border, I["blood"], r))
+    return r, np.where(stitched, 2.6, np.where(border, 3.0, lvl)) - (d < 0.035) * 1.0
+
+
 def roof(u, v):
     n = noise.fbm(u, v, 2, PERIOD, 95, 3)
     cover = n + (noise.cells(u, v, 14, PERIOD, 96) - 0.5) * 0.08 > 0.42
@@ -120,7 +133,33 @@ def roof(u, v):
     return np.where(cover, r, I["asphalt"]), np.where(cover, lvl - 0.35, 1.9 + n * 1.5)
 
 
-GROUND = {"snow": snow, "trampled": trampled, "asphalt": asphalt, "pavers": pavers, "screed": screed, "boards": boards, "lino": lino, "rug": rug, "roof": roof, "drift": drift}
+def parquet(u, v):
+    """Herringbone, waxed until it shines."""
+    k = 5.0
+    a, b = (u + v) * k / 2, (u - v) * k / 2
+    left = np.floor(a) % 2 == 0
+    stave = np.where(left, np.floor((u - v) * k), np.floor((u + v) * k))
+    edge = np.where(left, ((u - v) * k) % 1, ((u + v) * k) % 1)
+    tone = noise.cells((stave % 20) / 20 + 0.01, (np.floor(a) % 20) / 20 + 0.01, 20, 20, 91)
+    shine = noise.value(u, v, 2, PERIOD, 93) > 0.62
+    return _full(u, "pack"), 2.9 + (tone - 0.5) * 1.5 - (edge < 0.14) * 1.1 - ((a % 1) < 0.05) * 0.9 + shine * 0.5
+
+
+def ulzii(u, v):
+    """A knotted carpet, deep blue, with the endless knot in gold."""
+    fu, fv = np.abs(u % 1 - 0.5), np.abs(v % 1 - 0.5)
+    d, c = np.maximum(fu, fv), fu + fv
+    r, b = _full(u, "jeans"), 2.9 + (noise.value(u, v, 40, PERIOD * 40, 95) - 0.5) * 1.0
+    border = (d > 0.40) & (d < 0.46)
+    r[border], b[border] = I["sash"], 3.6
+    field = d >= 0.46
+    r[field], b[field] = I["blood"], 3.2
+    knot = (np.abs(c - 0.30) < 0.030) | (np.abs(c - 0.17) < 0.028) | (np.abs(np.abs(fu - fv) - 0.10) < 0.022) & (c < 0.30)
+    r[knot & (d < 0.38)], b[knot & (d < 0.38)] = I["sash"], 4.0
+    return r, b
+
+
+GROUND = {"snow": snow, "trampled": trampled, "asphalt": asphalt, "pavers": pavers, "screed": screed, "boards": boards, "lino": lino, "rug": rug, "roof": roof, "drift": drift, "shirdeg": shirdeg, "parquet": parquet, "ulzii": ulzii}
 
 
 def ground_atlas() -> Image.Image:
@@ -380,6 +419,31 @@ def skin_lime(seed):
     return f
 
 
+def skin_clad(seed):
+    """The same after he has seen to it: fresh whitewash above, a skirt of planks stuffed with felt below,
+    and the snow heaped against it."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        r = np.full(len(q), I["white"])
+        b = (noise.fbm(k, z / 2.6, 3, 1, seed, 3) - 0.5) * 1.1 + 0.25
+        trim = (z > WALL_H - 0.16) & (z < WALL_H - 0.06)
+        r[trim], b[trim] = I["blue"], 0.9
+        skirt = z < 0.92
+        row = np.floor(z / 0.155)
+        joint = ((k + (row % 3) * 0.33) % 1) < 0.018
+        tone = noise.cells(np.floor(k + (row % 3) * 0.33) / 8 + 0.01, row / 8 + 0.01, 8, 1, seed + 2)
+        r[skirt], b[skirt] = I["wood"], (0.9 + (tone - 0.5) * 1.2 - ((z / 0.155) % 1 < 0.17) * 1.3 - joint * 1.2)[skirt]
+        rail = (z > 0.90) & (z < 0.99)
+        r[rail], b[rail] = I["blue"], 0.3
+        heap = z < 0.20 + 0.12 * noise.value(k, k * 0, 4, 1, seed + 3)
+        r[heap], b[heap] = I["snow"], 0.1
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["concrete"], -1.8
+        return r, b
+    return f
+
+
 def skin_cosy(seed):
     """Inside of it: boards below, wallpaper with small flowers above."""
     def f(q, n):
@@ -398,6 +462,69 @@ def skin_cosy(seed):
         b[z < 0.12] -= 0.8
         top = n[:, 2] > 0.5
         r[top], b[top] = I["concrete"], -2.2
+        return r, b
+    return f
+
+
+def _horns(x, z, size):
+    """The ram's horn of Mongolian ornament, as a test."""
+    u, v = np.abs(x) / size, z / size
+    curl = np.abs(np.hypot(u - 0.42, v - 0.10) - 0.30) < 0.13
+    return (curl & ~((u > 0.42) & (v < 0.0) & (v > -0.26))) | ((u < 0.12) & (v > -0.62) & (v < 0.45)) | ((np.abs(v + 0.55) < 0.11) & (u < 0.5))
+
+
+def skin_fine(seed):
+    """Inside, as in the houses of old masters: carved panels below, a frieze of horns, cream above."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        r, b = np.full(len(q), I["sash"]), (noise.fbm(k, z / 2.6, 3, 1, seed, 2) - 0.5) * 0.5 + 1.0
+        stripe = np.abs((k * 6) % 1 - 0.5) < 0.05
+        b[stripe] -= 0.5
+        low = z < 1.10
+        u, v = (k * 3) % 1 - 0.5, (z - 0.55) / 0.42
+        r[low], b[low] = I["orange"], ((noise.value(k * 2, z * 3, 9, 64, seed + 1) - 0.5) * 0.8 + 0.1)[low]
+        edge = low & (np.maximum(np.abs(u) / 0.42, np.abs(v)) > 0.84) & (np.maximum(np.abs(u) / 0.42, np.abs(v)) < 1.0)
+        b[edge] += 1.3
+        gap = low & (np.maximum(np.abs(u) / 0.42, np.abs(v)) >= 1.0)
+        b[gap] -= 0.5
+        carved = low & _horns(u * TILE / 3, z - 0.55, 0.20)
+        r[carved], b[carved] = I["sash"], 1.3
+        frieze = (z > 1.10) & (z < 1.30)
+        r[frieze], b[frieze] = I["blue"], 1.0
+        wave = frieze & (np.abs(z - 1.20 - 0.045 * np.sin(k * 2 * np.pi * 6)) < 0.022)
+        r[wave], b[wave] = I["white"], 1.3
+        rail = (np.abs(z - 1.10) < 0.025) | (np.abs(z - 1.30) < 0.025) | (np.abs(z - WALL_H + 0.10) < 0.05)
+        r[rail], b[rail] = I["pack"], 1.0
+        foot = z < 0.10
+        r[foot], b[foot] = I["pack"], -0.4
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["concrete"], -2.2
+        return r, b
+    return f
+
+
+def skin_ornate(seed):
+    """The facade painted white and blue, with a meander along the foot and horns under the eaves."""
+    def f(q, n):
+        s, z = _face(q)
+        k = s / TILE
+        r, b = np.full(len(q), I["white"]), (noise.fbm(k, z / 2.6, 3, 1, seed, 3) - 0.5) * 0.5 + 0.9
+        band = z > WALL_H - 0.44
+        r[band], b[band] = I["blue"], 0.8
+        horn = band & _horns((k * 4) % 1 * TILE / 4 - TILE / 8, z - WALL_H + 0.20, 0.17)
+        r[horn], b[horn] = I["white"], 1.3
+        low = z < 0.86
+        r[low], b[low] = I["blue"], ((noise.value(k, z, 6, 64, seed + 2) - 0.5) * 0.4 + 0.5)[low]
+        a, c = (k * 8) % 1, (z - 0.56) / 0.20
+        meander = (c > 0) & (c < 1) & (((c > 0.80) & (a < 0.84)) | (a < 0.16) | ((a > 0.68) & (a < 0.84) & (c > 0.30)) | ((c > 0.30) & (c < 0.50) & (a > 0.34) & (a < 0.84)) | ((c < 0.18) & (a > 0.84)))
+        r[meander], b[meander] = I["white"], 1.1
+        rail = (np.abs(z - 0.86) < 0.035) | (np.abs(z - WALL_H + 0.44) < 0.03)
+        r[rail], b[rail] = I["sash"], 1.2
+        heap = z < 0.14 + 0.10 * noise.value(k, k * 0, 4, 1, seed + 3)
+        r[heap], b[heap] = I["snow"], 0.1
+        top = n[:, 2] > 0.5
+        r[top], b[top] = I["concrete"], -1.8
         return r, b
     return f
 
@@ -471,6 +598,53 @@ def fence_low():
     return [(union(*pickets), "greywood"), (union(*rails), "wood")]
 
 
+def fence_iron():
+    """Sheets of iron taller than a man, painted, between posts, with points along the top."""
+    top = 2.10
+
+    def sheets(q, n):
+        s, z = _face(q)
+        r, b = np.full(len(q), I["jacket"]), np.sin(s * 2 * np.pi * 5.0 / TILE * 1.6) * 0.5 + (noise.value(s, z, 5, 64, 7) - 0.5) * 0.5 + 1.0
+        horn = _horns(s - TILE / 2, z - 1.15, 0.34)
+        r[horn], b[horn] = I["sash"], 0.9
+        low = z < 0.16
+        r[low], b[low] = I["snow"], 0.1
+        return r, b
+    slab = moved(box((TILE, 0.06, top)), (TILE / 2, -THICK / 2, top / 2))
+    rails = union(*[moved(box((TILE, 0.11, 0.07)), (TILE / 2, -THICK / 2, z)) for z in (0.42, 1.80)])
+    post = moved(box((0.10, 0.13, top + 0.06)), (0.05, -THICK / 2, top / 2))
+    points = union(*[limb((a, -THICK / 2, top - 0.03), (a, -THICK / 2, top + 0.20), 0.020) for a in np.linspace(0.16, TILE - 0.10, 7)])
+    return [(slab, sheets), (rails, "metal"), (post, "dark"), (points, "metal")]
+
+
+def fence_fort():
+    """The iron fence with struts behind it, a row of sandbags at its foot and coils of razor wire on top."""
+    top = 2.10
+    turns = np.linspace(0, 2 * np.pi * 5, 46)
+    s = np.linspace(0.0, TILE, 46)
+    coil = union(*[limb((s[i], -THICK / 2 + 0.13 * np.cos(turns[i]), top + 0.17 + 0.15 * np.sin(turns[i])), (s[i + 1], -THICK / 2 + 0.13 * np.cos(turns[i + 1]), top + 0.17 + 0.15 * np.sin(turns[i + 1])), 0.011) for i in range(45)])
+    bags = union(*[moved(ellipsoid((0.19, 0.12, 0.085)), (x, 0.08, z)) for z, off in ((0.07, 0.0), (0.20, 0.177)) for x in np.arange(0.177 + off, TILE, 0.354)])
+    brace = union(limb((0.10, 0.03, 0.30), (TILE - 0.06, 0.03, 1.78), 0.030), limb((TILE - 0.06, 0.03, 0.30), (0.10, 0.03, 1.78), 0.030))
+    return [part for part in fence_iron()[:3]] + [(brace, "metal"), (coil, "glass"), (bags, "straw")]
+
+
+def fence_high(skin):
+    """He has nailed new planks on top of the old ones, and wire along the top of that."""
+    top, low = 2.02, FENCE_H - 0.12
+    planks = [moved(box((0.155, 0.035, top - low + 0.05 * ((i * 5) % 3 - 1))), (0.09 + i * 0.177, -THICK / 2 + 0.06, (top + low) / 2)) for i in range(8)]
+    rail = moved(box((TILE, 0.05, 0.08)), (TILE / 2, 0.03, low + 0.14))
+    posts = [limb((s, 0.0, low), (s, 0.0, top + 0.26), 0.018) for s in (0.30, 1.10)]
+    wire = [limb((a, 0, z - 0.03 * (i % 2)), (a + TILE / 6, 0, z - 0.03 * ((i + 1) % 2)), 0.008) for z in (top + 0.14, top + 0.25) for i, a in enumerate(np.linspace(0, TILE * 5 / 6, 6))]
+
+    def fresh(q, n):
+        i = np.floor((q[:, 0] - 0.01) / 0.177)
+        r, b = np.full(len(q), I["wood"]), 0.9 + (noise.cells(i / 8 + 0.01, i * 0 + 0.5, 8, 1, 7) - 0.5) * 1.4 + (noise.value(q[:, 0] * 2, q[:, 2] * 0.3, 16, 64, 8) - 0.5) * 0.7
+        cap = n[:, 2] > 0.5
+        r[cap], b[cap] = I["snow"], 0.0
+        return r, b
+    return [(_slab(FENCE_H), skin), (union(*planks), fresh), (rail, "greywood"), (union(*posts), "metal"), (union(*wire), "metal")]
+
+
 def fence_gap(skin):
     """Boards torn out in the middle: wide enough to slip through."""
     hole = union(moved(box((1.02, 1.0, 4)), (TILE / 2, 0, 0)), moved(box((0.16, 1.0, 2)), (0.19, 0, 1.75)))
@@ -501,7 +675,7 @@ def _slab(height, z0=0.0, s0=0.0, s1=TILE):
     return moved(box((s1 - s0, THICK, height)), ((s0 + s1) / 2, -THICK / 2, z0 + height / 2))
 
 
-def _window(s0, s1, z0, z1, frame="white", lit=False, boarded=False, barred=False, broken=False):
+def _window(s0, s1, z0, z1, frame="white", lit=False, boarded=False, barred=False, broken=False, shuttered=False, armoured=False):
     """Recessed glazing with a frame; returns (hole sdf, parts factory)."""
     hole = moved(box((s1 - s0, 1.0, z1 - z0)), ((s0 + s1) / 2, 0, (z0 + z1) / 2))
 
@@ -524,11 +698,34 @@ def _window(s0, s1, z0, z1, frame="white", lit=False, boarded=False, barred=Fals
             r[hole], b[hole] = I["dark"], -1.4
             rim = ~fr & ~hole & (edge > tooth - 0.05)
             r[rim], b[rim] = I["glass"], 1.6
+        if shuttered:                    # two leaves of thick boards, iron bands and a bar across
+            leaf = (s - s0) / (s1 - s0)
+            r, b = np.full(len(s), I["wood"]), 0.5 - (((s - s0) * 7.2) % 1 < 0.16) * 1.3 + (noise.value(s * 3, z, 9, 64, 31) - 0.5) * 0.7
+            b[np.abs(leaf - 0.5) < 0.018] = -1.8
+            band = (np.abs(z - z0 - 0.20) < 0.045) | (np.abs(z1 - z - 0.20) < 0.045)
+            r[band], b[band] = I["metal"], 0.6 + ((s * 9) % 1 < 0.3)[band] * 0.9
+            bar = np.abs(z - (z0 + z1) / 2) < 0.055
+            r[bar], b[bar] = I["rust"], 1.1
+            rim = (s - s0 < 0.04) | (s1 - s < 0.04) | (z - z0 < 0.04) | (z1 - z < 0.04)
+            r[rim], b[rim] = I[frame], 0.2
+        if armoured:                     # two leaves of steel, riveted, a slot to look and to strike through
+            leaf = (s - s0) / (s1 - s0)
+            r, b = np.full(len(s), I["metal"]), 0.2 + (noise.value(s * 2, z, 7, 64, 41) - 0.5) * 0.6
+            x = (np.abs(leaf - 0.5) * 2) % 1
+            brace = np.abs((z - z0) / (z1 - z0) - 0.12 - x * 0.36) < 0.045
+            b[brace] = 1.6
+            b[np.abs(leaf - 0.5) < 0.018] = -2.0
+            rim = (s - s0 < 0.07) | (s1 - s < 0.07) | (z - z0 < 0.07) | (z1 - z < 0.07)
+            r[rim], b[rim] = I["dark"], 1.3 + (((s + z) * 11) % 1 < 0.35)[rim] * 1.6
+            slot = (np.abs(z - z1 + 0.34) < 0.05) & (np.abs(x - 0.5) < 0.30)
+            r[slot], b[slot] = I["dark"], -1.5
+            bar = np.abs(z - (z0 + z1) / 2) < 0.06
+            r[bar], b[bar] = I["rust"], 1.0
         if boarded:
             plank = ((z - z0 + (s - s0) * 0.10) % 0.34) < 0.24
             r[plank], b[plank] = I["wood"], 0.0 - ((z * 9) % 1 < 0.3)[plank] * 0.6
         return r, b
-    pane = (moved(box((s1 - s0, 0.02, z1 - z0)), ((s0 + s1) / 2, -0.055 if not boarded else -0.01, (z0 + z1) / 2)), glass)
+    pane = (moved(box((s1 - s0, 0.02, z1 - z0)), ((s0 + s1) / 2, -0.055 if not (boarded or shuttered or armoured) else -0.01, (z0 + z1) / 2)), glass)
 
     def sill_mat(q, n):
         return np.where(n[:, 2] > 0.5, I["snow"], I["metal"]), np.where(n[:, 2] > 0.5, 0.3, 0.0)
@@ -656,6 +853,31 @@ def wall_set() -> dict:
         add(f"{name}_window_boarded", wall_parts(skin, "window", boarded=True))
     for name, skin in (("stair", stair), ("flat", flat)):
         add(f"{name}_window_boarded", wall_parts(skin, "window", boarded=True))
+    # What the family's house gets in the course of time
+    clad = skin_clad(127)
+    add("clad_solid", wall_parts(clad))
+    add("clad_door", wall_parts(clad, "door"), door=True, sight=False)
+    add("clad_window", wall_parts(clad, "window", frame="ornament"), sight=False)
+    add("clad_window_broken", wall_parts(clad, "window", frame="ornament", broken=True), sight=False)
+    add("clad_window_boarded", wall_parts(clad, "window", boarded=True))
+    for name, skin in (("clad", clad), ("home", lime), ("cosy", cosy)):
+        add(f"{name}_window_shuttered", wall_parts(skin, "window", frame="ornament", shuttered=True))
+    add("fence_high", fence_high(fence))
+    # And what he has read about, see props_fine.py
+    fine, ornate = skin_fine(131), skin_ornate(137)
+    for name, skin in (("fine", fine), ("ornate", ornate)):
+        add(f"{name}_solid", wall_parts(skin))
+        add(f"{name}_door", wall_parts(skin, "door"), door=True, sight=False)
+        add(f"{name}_window", wall_parts(skin, "window", frame="pack" if name == "fine" else "blue"), sight=False)
+        add(f"{name}_window_broken", wall_parts(skin, "window", frame="pack" if name == "fine" else "blue", broken=True), sight=False)
+        add(f"{name}_window_boarded", wall_parts(skin, "window", boarded=True))
+        add(f"{name}_window_shuttered", wall_parts(skin, "window", frame="ornament", shuttered=True))
+    add("fine_stub", wall_parts(fine, height=STUB_H))
+    add("fine_stub_door", wall_parts(fine, "door", height=STUB_H), door=True, sight=False)
+    add("fence_iron", fence_iron())
+    add("fence_fort", fence_fort())
+    for name, skin in (("home", lime), ("cosy", cosy), ("clad", clad), ("fine", fine), ("ornate", ornate)):
+        add(f"{name}_window_armoured", wall_parts(skin, "window", frame="ornament", armoured=True))
     return sets
 
 

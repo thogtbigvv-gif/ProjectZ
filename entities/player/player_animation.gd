@@ -87,6 +87,7 @@ var _into := 0.0
 var _posture_time := 0.0
 ## Where on the furniture the body is drawn, from where it stands.
 var _seat := Vector2.ZERO
+var _perch := Vector2.ZERO
 ## What is shown while being hit or dodging, set when it begins.
 var _reaction: StringName = &"hurt"
 
@@ -153,6 +154,13 @@ func settle(offset: Vector2, lift_px: float) -> void:
 	_seat = offset - Vector2(0, lift_px)
 
 
+## High above the place where the feet are for the world, at once. 0 = back on the ground.
+func perch(lift_px: float) -> void:
+	_perch = Vector2(0, -lift_px)
+	animator.position = _perch
+	(_player.get_node(^"Shadow") as CanvasItem).visible = lift_px <= 0.0
+
+
 ## Thrown back, or forward by somebody from behind. `angle` is that of the attacker, seen
 ## from where the survivor looks.
 func react(angle: float) -> void:
@@ -198,7 +206,7 @@ func _advance_posture(is_walking: bool, delta: float) -> void:
 			_into = 0.0
 			_posture = &""
 	var is_resting := _player.state == Player.State.REST
-	animator.position = animator.position.move_toward(_seat if is_resting else Vector2.ZERO, delta * SETTLE_SPEED * Iso.PX_PER_M)
+	animator.position = animator.position.move_toward(_seat if is_resting else _perch, delta * SETTLE_SPEED * Iso.PX_PER_M)
 	animator.z_index = 1 if is_resting and _posture == &"lie" else 0         # on the blanket, whichever side it was from
 
 

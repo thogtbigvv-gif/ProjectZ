@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LootContainerType" format=3]
+
+[ext_resource type="Script" path="res://loot/loot_container_type.gd" id="1"]
+[ext_resource type="Resource" path="res://data/loot/bookshelf.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"book_pile"
+name_key = "CONTAINER_BOOK_PILE"
+open_sound = &"paper"
+columns = 4
+rows = 3
+capacity_kg = 18.0
+loot = ExtResource("2")
+is_low = true
+has_front = false

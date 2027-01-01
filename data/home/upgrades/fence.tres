@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="HomeUpgrade" format=3]
+
+[ext_resource type="Script" path="res://home/home_upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://home/home_step.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/fence.png" id="icon1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/fence_2.png" id="icon2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/fence_3.png" id="icon3"]
+
+[sub_resource type="Resource" id="step1"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"wooden_plank": 4, &"wire": 2, &"nails": 1})
+seconds = 10.0
+icon = ExtResource("icon1")
+effects = Dictionary[StringName, float]({&"hidden": 0.2, &"calm": 3.0})
+
+[sub_resource type="Resource" id="step2"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"sheet_metal": 5, &"steel_pipe": 2, &"nails": 2})
+seconds = 14.0
+icon = ExtResource("icon2")
+effects = Dictionary[StringName, float]({&"hidden": 0.35, &"calm": 5.0})
+book = &"book_smith"
+
+[sub_resource type="Resource" id="step3"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"wire": 5, &"sheet_metal": 2, &"steel_pipe": 3, &"rag": 4})
+seconds = 16.0
+icon = ExtResource("icon3")
+effects = Dictionary[StringName, float]({&"hidden": 0.45, &"calm": 7.0})
+book = &"book_smith"
+
+[resource]
+script = ExtResource("1")
+id = &"fence"
+name_key = "UPGRADE_FENCE"
+text_key = "UPGRADE_FENCE_TEXT"
+works_with = Array[StringName]([&"spikes", &"watch"])
+order = 7
+levels = 3
+steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2"), SubResource("step3")])

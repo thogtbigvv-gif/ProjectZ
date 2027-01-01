@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_uxi2j"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_mgsbl"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_8x5u2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lac3n"]
+atlas = ExtResource("2_mgsbl")
+region = Rect2(0, 1847, 46, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_smnsv"]
+atlas = ExtResource("2_mgsbl")
+region = Rect2(814, 1500, 24, 48)
+
+[node name="KhuurStand" type="StaticBody2D" unique_id=1712832219]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_uxi2j")
+cover_rect = Rect2(-12, -43, 24, 48)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1549542647]
+z_index = -10
+texture = SubResource("AtlasTexture_lac3n")
+centered = false
+offset = Vector2(-10, -11)
+
+[node name="Visual" type="Node2D" parent="." unique_id=2033384846]
+y_sort_enabled = true
+script = ExtResource("3_8x5u2")
+texture = SubResource("AtlasTexture_smnsv")
+origin = Vector2(12, 43)
+span = Vector2(-7.467042, 7.467042)

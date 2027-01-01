@@ -18,6 +18,8 @@
 [ext_resource type="Resource" path="res://data/items/sheet_metal.tres" id="sheet_metal"]
 [ext_resource type="Resource" path="res://data/items/hammer.tres" id="hammer"]
 [ext_resource type="Resource" path="res://data/items/crowbar.tres" id="crowbar"]
+[ext_resource type="Resource" path="res://data/items/solar_panel.tres" id="solar_panel"]
+[ext_resource type="Resource" path="res://data/items/lock.tres" id="lock"]
 
 [sub_resource type="Resource" id="entry_jam_jar"]
 script = ExtResource("entry")
@@ -108,10 +110,20 @@ script = ExtResource("entry")
 item = ExtResource("crowbar")
 weight = 2.2
 
+[sub_resource type="Resource" id="entry_solar_panel"]
+script = ExtResource("entry")
+item = ExtResource("solar_panel")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_lock"]
+script = ExtResource("entry")
+item = ExtResource("lock")
+weight = 2.0
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.15
 rolls_min = 1
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_jam_jar"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_coal"), SubResource("entry_duct_tape"), SubResource("entry_hard_hat"), SubResource("entry_rag"), SubResource("entry_steel_pipe"), SubResource("entry_water_bottle"), SubResource("entry_empty_bottle"), SubResource("entry_rucksack"), SubResource("entry_nails"), SubResource("entry_wire"), SubResource("entry_sheet_metal"), SubResource("entry_hammer"), SubResource("entry_crowbar")])
+entries = Array[ExtResource("entry")]([SubResource("entry_jam_jar"), SubResource("entry_canned_peas"), SubResource("entry_canned_beef"), SubResource("entry_coal"), SubResource("entry_duct_tape"), SubResource("entry_hard_hat"), SubResource("entry_rag"), SubResource("entry_steel_pipe"), SubResource("entry_water_bottle"), SubResource("entry_empty_bottle"), SubResource("entry_rucksack"), SubResource("entry_nails"), SubResource("entry_wire"), SubResource("entry_sheet_metal"), SubResource("entry_hammer"), SubResource("entry_crowbar"), SubResource("entry_solar_panel"), SubResource("entry_lock")])
 certain = Array[ExtResource("entry")]([SubResource("certain_sheet_metal")])

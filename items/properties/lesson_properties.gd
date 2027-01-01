@@ -6,6 +6,8 @@ extends UsableProperties
 @export var skill: StringName
 ## As much as so many deeds would have taught him.
 @export var points := 40.0
+## Where one might find it: what he remembers of whoever owned it. May be empty.
+@export var where_key := ""
 
 
 func _init() -> void:

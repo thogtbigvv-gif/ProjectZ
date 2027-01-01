@@ -66,3 +66,14 @@ nailed_club
 onion
 plated_jacket
 spear
+book_electric
+book_patterns
+book_smith
+book_stoves
+solar_panel
+car_battery
+light_bulb
+copper_pipe
+camel_bell
+lock
+bricks

@@ -52,7 +52,9 @@ func follow(sister: Sister, home: Home) -> void:
 	sister.died.connect(func() -> void:
 		var pages: Array[String] = ["ENDING_1", "ENDING_2"]
 		_main.end_story(pages))
-	home.built.connect(func(_upgrade: HomeUpgrade) -> void:
+	home.power.switched.connect(_on_power)
+	home.built.connect(func(upgrade: HomeUpgrade) -> void:
+		_main.notices.show_toast.call_deferred(_main.tr(upgrade.get_use_key(home.get_level(upgrade.id))))
 		sister.needs.cheer(6.0)
 		sister.needs.trust(2.0)
 		_remark(&"built"))
@@ -82,6 +84,7 @@ func follow(sister: Sister, home: Home) -> void:
 	_connect(_main.story.objective_done, func(objective: StoryBook.Objective) -> void:
 		_main.notices.show_toast(_main.tr("NOTICE_OFF_HIS_MIND") % _main.tr(objective.text)))
 	_connect(_main.home_watch.visited, _on_visited)
+	_connect(_main.home_watch.approached, _on_approached)
 	_connect(_main.player.worked, func(_work: Work) -> void:
 		if sister.company.is_helping():
 			sister.needs.cheer(3.0)
@@ -253,6 +256,20 @@ func _on_finished(activity: SisterActivity) -> void:
 func _on_visited(_zombie: Zombie) -> void:
 	if _sister.senses.is_with_brother and not _sister.needs.is_asleep:
 		_remark(&"visitor")
+
+
+## He hears the bell in the house and in the yard, also in his sleep.
+func _on_power(has_come_back: bool) -> void:
+	_main.notices.show_toast(_main.tr("NOTICE_POWER_BACK" if has_come_back else "NOTICE_POWER_OUT"), Condition.Level.FINE if has_come_back else Condition.Level.WARN)
+
+
+func _on_approached(_zombie: Zombie, side: StringName) -> void:
+	var at := _main.player.global_position
+	if not _home.is_inside(at) and not _home.is_in_yard(at):
+		return
+	_main.player.sleep.wake("WOKE_BELL")
+	Sounds.play(&"lookout_bell", _home.get_centre(), null, 0.0)
+	_main.notices.show_toast(_main.tr("NOTICE_BELL") % _main.tr("BELL_" + side.to_upper()), Condition.Level.WARN)
 
 
 func _on_node_added(node: Node) -> void:

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/copper_pipe.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"copper_pipe"
+name_key = "ITEM_COPPER_PIPE"
+description_key = "ITEM_COPPER_PIPE_DESC"
+where_key = "WHERE_COPPER_PIPE"
+category = 7
+rarity = 1
+icon = ExtResource("4")
+weight_kg = 0.7
+grid_size = Vector2i(1, 2)
+max_stack = 2

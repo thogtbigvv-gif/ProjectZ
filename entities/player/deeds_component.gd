@@ -31,7 +31,7 @@ func watch(player: Player) -> void:
 			add(&"hit", targets))
 	player.melee.killed.connect(func(_zombie: Zombie) -> void: add(&"kill"))
 	player.melee.ambushed.connect(add.bind(&"ambush"))
-	player.melee.felled.connect(func(thing: Breakable) -> void: add(&"chop", thing.yields.get(&"firewood", 1)))
+	player.melee.felled.connect(func(thing: Breakable) -> void: add(&"salvage" if thing.is_metal else &"chop", thing.yields.get(&"firewood", 1)))
 	player.item_use.used.connect(func(item: ItemDefinition) -> void:
 		var help := item.find(ConsumableProperties) as ConsumableProperties
 		if help != null and help.health > 0.0 and item.category == ItemDefinition.Category.MEDICAL:

@@ -8,12 +8,18 @@ const PROPS := "res://world/props/baked/"
 const STAIN_Z := -16
 const FAR_WALL_Z := -15
 const VEIL_Z := -14
+## What becomes of walls, by the beginning of their name: [upgrade, from which level on, its looks one after the other].
+const CLAD_LATER := {
+	home_ = [&"shell", 2, ["clad", "ornate"]],
+	cosy_ = [&"insulation", 3, ["fine"]],
+}
 
 var _walls: TileSet
 var _walls_visual: TileSet
 var _ground: TileSet
 var _rows: Dictionary
 var _ground_rows: Array
+var _is_home := false
 
 
 func _init() -> void:
@@ -30,6 +36,7 @@ func bake(plan: Dictionary, path: String) -> bool:
 	var root := Building.new()
 	root.name = path.get_file().get_basename().to_pascal_case()
 	root.footprint = size
+	_is_home = plan.get("is_home", false)
 	root.storeys = plan.storeys
 	root.y_sort_enabled = true
 	_floor(root, plan)
@@ -88,6 +95,13 @@ func bake(plan: Dictionary, path: String) -> bool:
 			_lock(door, item[4], item[5] if item.size() > 5 else 0)
 	if plan.has("roof"):
 		_pitched_roof(root, plan)
+		if plan.has("better_roof"):
+			for item: Array in plan.better_roof:
+				_add_better_roof(root, UpgradeRoof.new(), item)
+		for item: Array in plan.get("on_roof", []):
+			var part := UpgradeOnRoof.new()
+			part.origin = BakeUtil.vec(BakeUtil.get_props()[item[2]].origin)
+			_add_better_roof(root, part, item)
 	elif not plan.get("is_storey", false):
 		_upper(root, plan)
 	_climate(root, plan)
@@ -233,6 +247,17 @@ func _glaze(windows: Node, layer: TileMapLayer, axis: String, cell: Vector2i, ti
 	pane.broken_row = int(_rows[tile + "_broken"].row)
 	if _rows.has(tile + "_boarded"):
 		pane.boarded_row = int(_rows[tile + "_boarded"].row)
+	if _rows.has(tile + "_shuttered"):
+		pane.shuttered_row = int(_rows[tile + "_shuttered"].row)
+	if _rows.has(tile + "_armoured"):
+		pane.armoured_row = int(_rows[tile + "_armoured"].row)
+	for start: String in CLAD_LATER:
+		if tile.begins_with(start) and _is_home:
+			pane.clad_upgrade = CLAD_LATER[start][0]
+			pane.clad_from = CLAD_LATER[start][1]
+			for look: String in CLAD_LATER[start][2]:
+				for state: String in ["", "_broken", "_boarded", "_shuttered", "_armoured"]:
+					pane.clad_rows.append(int(_rows[look + "_window" + state].row))
 	BakeUtil.add(windows, pane, "Window")
 	# A little thicker than the wall, so that blows from either side meet the glass first.
 	var from := Vector2.ZERO if axis == "n" else Vector2(-32, 16)
@@ -383,17 +408,102 @@ func _glow(root: Node, plan: Dictionary) -> void:
 
 
 func _add_upgrades(root: Node, plan: Dictionary) -> void:
+	for item: Array in plan.get("better_walls", []):
+		_add_better_walls(root, plan, item)
+	for item: Array in plan.get("better_rooms", []):
+		_add_better_rooms(root, plan, item)
+	for item: Array in plan.get("better_floors", []):
+		var felt := UpgradeTiles.new()
+		for y in range((item[3] as Rect2i).position.y, (item[3] as Rect2i).end.y):
+			for x in range((item[3] as Rect2i).position.x, (item[3] as Rect2i).end.x):
+				felt.ground.append(Vector2i(x, y))
+		felt.ground_row = _ground_rows.find(item[2])
+		_add_change(root, felt, item[0], item[1], ^"../Floor")
 	for item: Array in plan.get("upgrades", []):
 		var is_on_wall: bool = (load(PROPS + item[2] + ".tscn") as PackedScene).get_state().get_node_type(0) == &"Node2D"
 		add_upgrade_part(root.get_node(^"Hangings" if is_on_wall else ^"Furniture"), item)
 
 
-## `item` is [upgrade, from which level on, prop, x, y].
+func _add_change(parent: Node, part: UpgradeTiles, upgrade: String, from_level: int, layer: NodePath) -> void:
+	part.upgrade = StringName(upgrade)
+	part.from_level = from_level
+	part.layer = layer
+	BakeUtil.add(parent, part, "Upgrade")
+
+
+## `item` is [upgrade, from which level on, prop]: see _pitched_roof().
+func _add_better_roof(root: Node, part: UpgradeRoof, item: Array) -> void:
+	part.upgrade = StringName(item[0])
+	part.from_level = item[1]
+	part.picture = BakeUtil.prop_texture(item[2])
+	for half in root.get_node(^"Upper").get_children():
+		if half is DepthSlicedSprite2D:
+			part.halves.append(NodePath("../Upper/" + half.name))
+	BakeUtil.add(root, part, "Upgrade")
+
+
+## `item` is [upgrade, from which level on, skin]: of the facade. The windows see to themselves.
+func _add_better_walls(root: Node, plan: Dictionary, item: Array) -> void:
+	var size: Vector2i = plan.size
+	for feature: String in ["solid", "door"]:
+		var part := UpgradeTiles.new()
+		part.wall_row = int(_rows["%s_%s" % [item[2], feature]].row)
+		for x in size.x:
+			if plan.front_n[x] == feature:
+				part.north.append(Vector2i(x, size.y))
+		for y in size.y:
+			if plan.front_w[y] == feature:
+				part.west.append(Vector2i(size.x, y))
+		_add_change(root, part, item[0], item[1], ^"../FrontWalls")
+
+
+## `item` is [upgrade, from which level on, old skin, new skin]: of the walls one sees from inside, and of
+## what is drawn of those between the rooms.
+func _add_better_rooms(root: Node, plan: Dictionary, item: Array) -> void:
+	var size: Vector2i = plan.size
+	var parts: Dictionary[String, UpgradeTiles] = {}
+	for y in size.y:
+		for x in size.x:
+			var cell := Vector2i(x, y)
+			var room := _room_at(plan, cell)
+			for axis: String in ["n", "w"]:
+				var neighbour := _room_at(plan, cell + (Vector2i(0, -1) if axis == "n" else Vector2i(-1, 0)))
+				var feature: String = (plan.openings as Dictionary).get("%s %d %d" % [axis, x, y], "solid")
+				if neighbour == room or plan.rooms[room].skin != item[2] or neighbour < 0 and feature == "window":
+					continue
+				var tile: String = feature if neighbour < 0 else "stub_door" if feature == "door" else "stub"
+				if not parts.has(tile):
+					parts[tile] = UpgradeTiles.new()
+					parts[tile].wall_row = int(_rows["%s_%s" % [item[3], tile]].row)
+				(parts[tile].north if axis == "n" else parts[tile].west).append(cell)
+	for tile: String in parts:
+		_add_change(root, parts[tile], item[0], item[1], ^"../PartitionStubs" if tile.begins_with("stub") else ^"../BackWalls")
+
+
+## `runs` are those of the blueprint, [axis, x, y, length].
+func add_better_fence(parent: Node, item: Array, runs: Array, layer: NodePath) -> void:
+	var part := UpgradeTiles.new()
+	part.wall_row = int(_rows[item[2]].row)
+	for run: Array in runs:
+		for i in int(run[3]):
+			if run[0] == "n":
+				part.north.append(Vector2i(run[1] + i, run[2]))
+			else:
+				part.west.append(Vector2i(run[1], run[2] + i))
+	_add_change(parent, part, item[0], item[1], layer)
+
+
+## `item` is [upgrade, from which level on, prop, x, y, from which level on it is gone again].
 static func add_upgrade_part(parent: Node, item: Array) -> void:
 	var part := UpgradePart.new()
 	part.upgrade = StringName(item[0])
 	part.from_level = item[1]
+	part.until_level = item[5] if item.size() > 5 else 0
 	part.scene = load(PROPS + item[2] + ".tscn") as PackedScene
+	var thing := part.scene.instantiate()
+	if thing is Prop:
+		part.height_px = maxi(-int((thing as Prop).cover_rect.position.y), 0)
+	thing.free()
 	part.entity_id = EntityId.at(item[2], Vector2(item[3], item[4]))
 	part.position = Iso.tile_to_screen(Vector2(item[3], item[4])).round()
 	BakeUtil.add(parent, part, "Upgrade")

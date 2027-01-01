@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_of3ye"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_ad2ij"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_hecon"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_04nea"]
+atlas = ExtResource("2_ad2ij")
+region = Rect2(586, 1643, 80, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tfh4k"]
+atlas = ExtResource("2_ad2ij")
+region = Rect2(341, 1388, 60, 56)
+
+[node name="StoveWall" type="StaticBody2D" unique_id=1581225680]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_of3ye")
+cover_rect = Rect2(-30, -42, 60, 56)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1467345523]
+z_index = -10
+texture = SubResource("AtlasTexture_04nea")
+centered = false
+offset = Vector2(-28, -21)
+
+[node name="Visual" type="Node2D" parent="." unique_id=1905539951]
+y_sort_enabled = true
+script = ExtResource("3_hecon")
+texture = SubResource("AtlasTexture_tfh4k")
+origin = Vector2(30, 42)
+span = Vector2(-26.02151, 26.02151)

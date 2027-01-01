@@ -1,5 +1,45 @@
 # Development log
 
+## 2027-01-01 · A better house
+
+Version 0.8.1. The task: a better house, inside and outside, more upgrades that look mightier with every step, and logic in all of it: what is built has to do what one expects. Audit, design and rules: [HOUSE_0_8_1.md](HOUSE_0_8_1.md).
+
+### Decisions
+
+- **Steps are data.** 17 upgrades with 46 steps (13 with 19 before). What a step needs, does and looks like stands in one file; no upgrade has code of its own.
+- **Function before number.** Every step says in one sentence what it is good for. Whoever could not say it was given a function or a part: the rack for weapons stores weapons, the boiler melts snow.
+- **Electricity is a store, not a switch.** So the sun, the weather, the lamps, the wire and the radio have to do with each other, and a storm of three days means something.
+- **The lookout gives knowledge, not safety.** He sees who is where and where a horde will come from, and comes down by himself before it gets dangerous. Nothing about the zombies has changed.
+- **The best parts can be seen.** Solar panels stand beside the gers, bricks lie in piles, batteries are in cars. Loot tables only add to that, because luck alone left one world in three without a single panel.
+- **Books open the best steps,** and the panel says who owned them. Each lies in the same place in every world.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Beds, rugs and shelves stayed dark beside a lamp | Strips of long things are children that do not show in the tree, and were not on the layer that light falls on | The baker sets it on them too |
+| The roof panels were cut into strips | Their strips and those of the roof are not on the same grid | They all sort in front of the roof |
+| Nodes left over after the tests | Nodes made where a variable is declared are never freed if the scene is only loaded | They are made in `_ready()` |
+| What he sees from the lookout came too late or never | Nomin was still speaking | `Player.called_out`: that cannot wait |
+| `test_hears_running_but_not_distant_walking` failed once in twelve runs | By chance the zombie turned its head and saw him, and whoever it sees it does not listen to. Older than this version | The zombie of that test is blind |
+| A little memory was lost each time the stove was opened; only 4.7.2 said so | What is done when a work is finished held the work itself | It holds the number it needs |
+| One test found things in a world that was gone | The first world ran on beside the second | It is freed first |
+
+### Tested
+
+All 46 suites pass on Godot 4.8 (130,034 checks) and 4.7.2 (130,105), without a warning. Saves of the versions before load as they did. **Not tested:** a real phone, a real Windows PC, and nobody has played it by hand. The Mongolian has not been read by a native speaker.
+
+### Files
+
+| Part | Files |
+| --- | --- |
+| Steps | `home/home_step.gd` (new), `home_upgrade.gd`, `home.gd`, `data/home/upgrades/` |
+| How it looks | `home/home_site.gd`, `upgrade_tiles.gd`, `upgrade_roof.gd`, `upgrade_on_roof.gd` (new), `upgrade_part.gd`, `tools/art/props_fine.py` (new) |
+| What it does | `home/home_power.gd`, `power_box.gd`, `lookout_post.gd`, `lookout_marks.gd` (new), `home_lamp.gd`, `home_watch.gd`, `home_stove.gd`, `trap.gd`, `world/horde.gd` (chooses its side in the morning) |
+| Panel | `ui/home/house_view.gd`, `house_bars.gd` (new), `work_panel.gd`, `ui/list_panel.gd` |
+| Parts and books | `data/items/`, `data/loot/`, `world/props/breakable.gd`, `tools/bake/prop_baker.gd`, `blueprints.gd` |
+| Tests | `test_house.gd`, `test_functions.gd` (new), `test_economy.gd`, `test_home.gd`, `test_loot.gd`, `test_scavenging.gd` |
+
 ## 2027-01-01 · A new interface
 
 Version 0.8.0. The task: an interface like that of a modern survival RPG over a world that stays pixel art, and a page on which one sees what he learns and from what. Nothing in the game itself changes. Audit, design and check: [UI_0_8_0.md](UI_0_8_0.md).

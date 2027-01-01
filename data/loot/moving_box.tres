@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://data/items/toy_horse.tres" id="toy_horse"]
 [ext_resource type="Resource" path="res://data/items/story_book.tres" id="story_book"]
 [ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
+[ext_resource type="Resource" path="res://data/items/light_bulb.tres" id="light_bulb"]
 
 [sub_resource type="Resource" id="entry_rag"]
 script = ExtResource("entry")
@@ -95,9 +96,15 @@ script = ExtResource("entry")
 item = ExtResource("felt")
 weight = 1.0
 
+[sub_resource type="Resource" id="entry_light_bulb"]
+script = ExtResource("entry")
+item = ExtResource("light_bulb")
+weight = 5.0
+count_max = 2
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.15
 rolls_min = 1
 rolls_max = 3
-entries = Array[ExtResource("entry")]([SubResource("entry_rag"), SubResource("entry_jam_jar"), SubResource("entry_frying_pan"), SubResource("entry_kitchen_knife"), SubResource("entry_lighter"), SubResource("entry_flashlight"), SubResource("entry_duct_tape"), SubResource("entry_instant_noodles"), SubResource("entry_rucksack"), SubResource("entry_empty_bottle"), SubResource("entry_painkillers"), SubResource("entry_rag_doll"), SubResource("entry_toy_horse"), SubResource("entry_story_book"), SubResource("entry_felt")])
+entries = Array[ExtResource("entry")]([SubResource("entry_rag"), SubResource("entry_jam_jar"), SubResource("entry_frying_pan"), SubResource("entry_kitchen_knife"), SubResource("entry_lighter"), SubResource("entry_flashlight"), SubResource("entry_duct_tape"), SubResource("entry_instant_noodles"), SubResource("entry_rucksack"), SubResource("entry_empty_bottle"), SubResource("entry_painkillers"), SubResource("entry_rag_doll"), SubResource("entry_toy_horse"), SubResource("entry_story_book"), SubResource("entry_felt"), SubResource("entry_light_bulb")])

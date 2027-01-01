@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://data/items/flashlight.tres" id="flashlight"]
 [ext_resource type="Resource" path="res://data/items/felt.tres" id="felt"]
 [ext_resource type="Resource" path="res://data/items/shagai.tres" id="shagai"]
+[ext_resource type="Resource" path="res://data/items/solar_panel.tres" id="solar_panel"]
+[ext_resource type="Resource" path="res://data/items/camel_bell.tres" id="camel_bell"]
 
 [sub_resource type="Resource" id="entry_aaruul"]
 script = ExtResource("entry")
@@ -71,7 +73,7 @@ weight = 1.5
 [sub_resource type="Resource" id="entry_felt"]
 script = ExtResource("entry")
 item = ExtResource("felt")
-weight = 3.0
+weight = 4.0
 count_max = 2
 
 [sub_resource type="Resource" id="entry_shagai"]
@@ -79,9 +81,19 @@ script = ExtResource("entry")
 item = ExtResource("shagai")
 weight = 1.5
 
+[sub_resource type="Resource" id="entry_solar_panel"]
+script = ExtResource("entry")
+item = ExtResource("solar_panel")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_camel_bell"]
+script = ExtResource("entry")
+item = ExtResource("camel_bell")
+weight = 2.5
+
 [resource]
 script = ExtResource("table")
 empty_chance = 0.2
 rolls_min = 1
 rolls_max = 2
-entries = Array[ExtResource("entry")]([SubResource("entry_aaruul"), SubResource("entry_borts"), SubResource("entry_milk_tea"), SubResource("entry_fur_hat"), SubResource("entry_winter_deel"), SubResource("entry_kitchen_knife"), SubResource("entry_bandage"), SubResource("entry_chocolate"), SubResource("entry_lighter"), SubResource("entry_flashlight"), SubResource("entry_felt"), SubResource("entry_shagai")])
+entries = Array[ExtResource("entry")]([SubResource("entry_aaruul"), SubResource("entry_borts"), SubResource("entry_milk_tea"), SubResource("entry_fur_hat"), SubResource("entry_winter_deel"), SubResource("entry_kitchen_knife"), SubResource("entry_bandage"), SubResource("entry_chocolate"), SubResource("entry_lighter"), SubResource("entry_flashlight"), SubResource("entry_felt"), SubResource("entry_shagai"), SubResource("entry_solar_panel"), SubResource("entry_camel_bell")])

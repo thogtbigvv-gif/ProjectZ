@@ -251,9 +251,22 @@ def debris_wood():
     return solid([tile_part(union(*boards[::2]), mat("wood", 0.9, 3, bias=0.6)), tile_part(union(*boards[1::2]), mat("wood", 0.9, 5, bias=-0.8))], (1.0, 0.7), 0.1)
 
 
+def debris_metal():
+    """What is left of a fridge or a shelf of steel: bent plates, rods and a coil."""
+    rng = np.random.default_rng(23)
+
+    def piece(x, y, z, turn, shape):
+        c, d = np.cos(turn), np.sin(turn)
+        flat = box(shape)
+        return lambda q: flat(np.stack([(q[:, 0] - x) * c + (q[:, 1] - y) * d, (q[:, 1] - y) * c - (q[:, 0] - x) * d, q[:, 2] - z], -1))
+    plates = [piece(rng.uniform(-0.28, 0.28), rng.uniform(-0.18, 0.18), 0.02 + 0.02 * i, rng.uniform(0, np.pi), (rng.uniform(0.26, 0.42), rng.uniform(0.18, 0.28), 0.02)) for i in range(4)]
+    rods = [piece(rng.uniform(-0.30, 0.30), rng.uniform(-0.22, 0.22), 0.07 + 0.01 * i, rng.uniform(0, np.pi), (rng.uniform(0.35, 0.6), 0.035, 0.035)) for i in range(4)]
+    return solid([tile_part(union(*plates[::2]), mat("white", 0.7, 3, bias=-1.0)), tile_part(union(*plates[1::2]), mat("metal", 0.8, 5)), tile_part(union(*rods), mat("rust", 0.8, 7, bias=0.4))], (1.0, 0.7), 0.12)
+
+
 CATALOGUE = {
     **with_open("desk_x", lambda o: desk("x", o)), **with_open("desk_y", lambda o: desk("y", o)), **with_open("nightstand", nightstand), **with_open("washstand", washstand),
     **with_open("toilet_x", lambda o: toilet("x", o)), **with_open("toilet_y", lambda o: toilet("y", o)), **with_open("washer", washer),
     "stair_block": stair_block, "workbench": workbench, "mattress": mattress, "armchair_x": lambda: armchair("x"), "armchair_y": lambda: armchair("y"),
-    "ger_shelf_x": lambda: ger_shelf("x"), "ger_shelf_y": lambda: ger_shelf("y"), "note": note, "debris_wood": debris_wood,
+    "ger_shelf_x": lambda: ger_shelf("x"), "ger_shelf_y": lambda: ger_shelf("y"), "note": note, "debris_wood": debris_wood, "debris_metal": debris_metal,
 }

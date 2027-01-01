@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://items/properties/item_properties.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/items/lock.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"lock"
+name_key = "ITEM_LOCK"
+description_key = "ITEM_LOCK_DESC"
+where_key = "WHERE_LOCK"
+category = 7
+rarity = 1
+icon = ExtResource("4")
+weight_kg = 0.5
+max_stack = 2

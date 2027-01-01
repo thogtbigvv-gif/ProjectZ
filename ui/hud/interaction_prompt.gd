@@ -51,7 +51,7 @@ func refresh() -> void:
 		return
 	var can_stop := _interaction != null and is_instance_valid(_interaction) and _interaction.can_stop()
 	var is_possible := can_stop or target.is_possible()
-	_action.text = tr("ACTION_STOP") if can_stop else target.get_action()
+	_action.text = tr(target.stop_key) if can_stop else target.get_action()
 	_subject.text = target.get_subject()
 	_action.visible = not _action.text.is_empty()
 	_subject.visible = not _subject.text.is_empty()

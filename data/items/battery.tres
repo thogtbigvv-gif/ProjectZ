@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"battery"
 name_key = "ITEM_BATTERY"
 description_key = "ITEM_BATTERY_DESC"
+where_key = "WHERE_BATTERY"
 category = 7
 rarity = 1
 icon = ExtResource("4")

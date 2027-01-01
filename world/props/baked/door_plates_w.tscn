@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="1_0gcfr"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_uqtwe"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mn8kx"]
+atlas = ExtResource("2_uqtwe")
+region = Rect2(811, 1258, 29, 63)
+
+[node name="Plates" type="Node2D" unique_id=532652423]
+y_sort_enabled = true
+script = ExtResource("1_0gcfr")
+texture = SubResource("AtlasTexture_mn8kx")
+origin = Vector2(29, 51)
+slope = -0.5
+span = Vector2(-32, 0)
+base_y = 1.0

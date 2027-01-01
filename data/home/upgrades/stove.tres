@@ -1,15 +1,55 @@
 [gd_resource type="Resource" script_class="HomeUpgrade" format=3]
 
 [ext_resource type="Script" path="res://home/home_upgrade.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/stove.png" id="2"]
+[ext_resource type="Script" path="res://home/home_step.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/stove.png" id="icon1"]
+[ext_resource type="Resource" path="res://data/heat/home_stove_better.tres" id="stove1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/stove_2.png" id="icon2"]
+[ext_resource type="Resource" path="res://data/heat/home_stove_brick.tres" id="stove2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/stove_3.png" id="icon3"]
+[ext_resource type="Resource" path="res://data/heat/home_stove_tiles.tres" id="stove3"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/stove_4.png" id="icon4"]
+[ext_resource type="Resource" path="res://data/heat/home_stove_boiler.tres" id="stove4"]
+
+[sub_resource type="Resource" id="step1"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"sheet_metal": 2, &"duct_tape": 1})
+seconds = 6.0
+icon = ExtResource("icon1")
+stove = ExtResource("stove1")
+
+[sub_resource type="Resource" id="step2"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"bricks": 6, &"sheet_metal": 1, &"rag": 1})
+seconds = 10.0
+icon = ExtResource("icon2")
+effects = Dictionary[StringName, float]({&"warmth": 0.1, &"kitchen": 0.15})
+stove = ExtResource("stove2")
+
+[sub_resource type="Resource" id="step3"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"sheet_metal": 3, &"bricks": 2, &"wire": 2, &"duct_tape": 1})
+seconds = 14.0
+icon = ExtResource("icon3")
+effects = Dictionary[StringName, float]({&"warmth": 0.2, &"kitchen": 0.3})
+stove = ExtResource("stove3")
+book = &"book_stoves"
+
+[sub_resource type="Resource" id="step4"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"copper_pipe": 3, &"sheet_metal": 4, &"wire": 1, &"duct_tape": 2})
+seconds = 18.0
+icon = ExtResource("icon4")
+effects = Dictionary[StringName, float]({&"warmth": 0.3, &"calm": 2.0, &"kitchen": 0.45, &"water": 1.0})
+stove = ExtResource("stove4")
+book = &"book_stoves"
 
 [resource]
 script = ExtResource("1")
 id = &"stove"
 name_key = "UPGRADE_STOVE"
 text_key = "UPGRADE_STOVE_TEXT"
-icon = ExtResource("2")
+works_with = Array[StringName]([&"insulation", &"shell"])
 order = 4
-levels = 1
-costs = Dictionary[StringName, int]({&"sheet_metal": 2, &"duct_tape": 1})
-seconds = 6.0
+levels = 4
+steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2"), SubResource("step3"), SubResource("step4")])

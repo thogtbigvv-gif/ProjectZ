@@ -276,6 +276,15 @@ The world stays pixel art; text, plates, bars and icons are smooth and sharp on 
 - **One language** for the bag, the stove, the bench, talks, notes, notices, menu and settings, and for the buttons of the phone.
 - **Temuulen's portrait** is untouched, and a test keeps it so.
 
+## 0.8.1, the house: done
+
+Every upgrade grows in steps one can see, does what one expects of it, and says so. See [HOUSE_0_8_1.md](HOUSE_0_8_1.md).
+
+- **46 steps** instead of 19, the best of them out of **five books** that have to be found.
+- **Electricity** that is made by the sun and used up, a **lookout** one can climb and that shows who comes from where, a boiler, a rack for weapons.
+- **Seven parts** that fit what they are for: solar panels off the gers, batteries out of cars, copper pipe out of fridges, locks, bulbs, bricks, a camel bell.
+- **The page of the house:** the house itself, how good it is, what a step does and brings, where to look for what is missing.
+
 ## Known gaps
 
 - The logo comes from a small picture with a ground of its own. A larger one would make the icons sharper.
@@ -294,7 +303,8 @@ The world stays pixel art; text, plates, bars and icons are smooth and sharp on 
 - Furniture has two pictures, open and closed, with nothing in between. What is in it cannot be seen in the picture.
 - Whatever he eats, drinks or ties on looks the same: a bite, a bottle, a bandage. Reading or picking something up, his hand is empty. More needs a picture of every item in 8 directions.
 - Zombies climb in, never out: once inside, they need a door again. They do not climb through the windows of closed buildings or of the upper floors.
-- The upgrades that need most metal still depend on luck: in about one world out of eight not everything can be built.
+- What the whole house needs is there on average, but not everything in every world at once. The rest turns up in the days after.
+- He climbs the lookout without a movement of his own: he is up there, and down again. Nobody can attack him there; he comes down by himself.
 - Tucking her in, he kneels beside the bed. He never carries her, and they do not walk hand in hand.
 - Playing with the ankle bones they sit side by side. The bones lie in the panel, not on the floor of the room.
 - A door seen from the edge shows its half open leaf as a thin strip. Drawn doors have one picture on the way, no more.
@@ -326,8 +336,9 @@ The world stays pixel art; text, plates, bars and icons are smooth and sharp on 
 - Nobody is seen refilling the cupboards, and the aeroplane is only heard.
 - Whoever comes from the edge of the map appears there. It is out of sight, but nobody walks in from beyond it.
 - Zombies cannot open doors, only break them.
+- A zombie that stops to listen and by chance sees him at the same time may turn away again before it is sure of him. Found by a test, left as it is.
 - There is one save slot. After death the last save can be loaded, so death is not final.
-- No firearms, electricity or graphics settings except full screen.
+- No firearms and no graphics settings except full screen.
 - Vehicles can be searched, not driven.
 - Only the walker exists. There is one player look.
 - The whole map is loaded at once. That is fine for 40x40 tiles, not for a city.

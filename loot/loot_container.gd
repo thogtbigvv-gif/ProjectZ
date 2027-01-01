@@ -212,7 +212,7 @@ func _find_more(player: Player) -> void:
 	player.deeds.add(&"crate" if type.id == &"supply_crate" else &"search")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SandboxSettings.active.seed_for("%s/%d/more" % [EntityId.of(self), refills])
-	if get_loot() == null or rng.randf() >= player.skills.get_bonus(&"extra_find"):
+	if get_loot() == null or get_loot().entries.is_empty() or rng.randf() >= player.skills.get_bonus(&"extra_find"):
 		return
 	var more := get_loot().roll(rng, 1.0)
 	if not more.is_empty() and more[0].item.rarity < ItemDefinition.Rarity.EXCEPTIONAL and get_grid().add(more[0]):

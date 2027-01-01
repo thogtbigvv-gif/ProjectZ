@@ -65,6 +65,7 @@ func test_making_things_costs_what_it_says() -> void:
 	var main := await _calm_story()
 	var home := main.sister.home
 	var stove := home.get_stove()
+	read_all_books(main)
 	var toolbox := home.building.find_children("*", "Toolbox", true, false)[0] as Toolbox
 	for place: Node2D in [stove, toolbox]:
 		_stand_at(main, place)

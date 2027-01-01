@@ -9,7 +9,10 @@
     "lino",
     "rug",
     "roof",
-    "drift"
+    "drift",
+    "shirdeg",
+    "parquet",
+    "ulzii"
   ],
   "period": 4,
   "decals": [
@@ -572,6 +575,186 @@
       },
       "flat_window_boarded": {
         "row": 87,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "clad_solid": {
+        "row": 88,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "clad_door": {
+        "row": 89,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "clad_window": {
+        "row": 90,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "clad_window_broken": {
+        "row": 91,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "clad_window_boarded": {
+        "row": 92,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "clad_window_shuttered": {
+        "row": 93,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "home_window_shuttered": {
+        "row": 94,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "cosy_window_shuttered": {
+        "row": 95,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "fence_high": {
+        "row": 96,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "fine_solid": {
+        "row": 97,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "fine_door": {
+        "row": 98,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "fine_window": {
+        "row": 99,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "fine_window_broken": {
+        "row": 100,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "fine_window_boarded": {
+        "row": 101,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "fine_window_shuttered": {
+        "row": 102,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "ornate_solid": {
+        "row": 103,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "ornate_door": {
+        "row": 104,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "ornate_window": {
+        "row": 105,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "ornate_window_broken": {
+        "row": 106,
+        "solid": true,
+        "sight": false,
+        "door": false
+      },
+      "ornate_window_boarded": {
+        "row": 107,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "ornate_window_shuttered": {
+        "row": 108,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "fine_stub": {
+        "row": 109,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "fine_stub_door": {
+        "row": 110,
+        "solid": true,
+        "sight": false,
+        "door": true
+      },
+      "fence_iron": {
+        "row": 111,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "fence_fort": {
+        "row": 112,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "home_window_armoured": {
+        "row": 113,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "cosy_window_armoured": {
+        "row": 114,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "clad_window_armoured": {
+        "row": 115,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "fine_window_armoured": {
+        "row": 116,
+        "solid": true,
+        "sight": true,
+        "door": false
+      },
+      "ornate_window_armoured": {
+        "row": 117,
         "solid": true,
         "sight": true,
         "door": false

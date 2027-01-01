@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"wire"
 name_key = "ITEM_WIRE"
 description_key = "ITEM_WIRE_DESC"
+where_key = "WHERE_WIRE"
 category = 7
 rarity = 1
 icon = ExtResource("4")

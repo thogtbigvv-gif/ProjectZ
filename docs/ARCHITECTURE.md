@@ -319,6 +319,12 @@ SisterCare: what he can do for her     SisterReport: how she is, in words
   the `TaskComponent` of bandaging and searching. `Player.worked` tells when one is finished, and the panel comes back for the next.
 - The house speaks through signals of its things (`HeatSource.burned_low`, `went_out`, `Door.failing`, `broken`); `StoryTeller` decides whether somebody is there to notice.
 - `HomeUpgrade` files say what an upgrade costs, and which picture it has. `UpgradePart` nodes in the house show it, `Home.apply()` does what it does.
+- **Steps:** a `HomeUpgrade` has one `HomeStep` per level: costs, time, picture, effects, the book it needs. `Home.get_value(effect)` is the sum over all upgrades.
+  `HomeSite` shows the chosen step as a ghost and lets it rise; it changes nothing by itself. `UpgradeTiles`, `UpgradeRoof` and `UpgradeOnRoof` are for what is no single thing.
+- **Electricity:** `HomePower` (child of `Home`) counts what the batteries hold, filled by the sun, emptied by lamps (`HomeLamp.is_electric`), wire (`Trap`) and radio (`Story`).
+  While there is none, `Home.get_effect()` leaves out everything the upgrade `power` gives. Its state is an optional part of that of the home.
+- **The lookout:** `LookoutPost` holds the player like `WindowView` does; for the world he stands beside the tower, `PlayerAnimation.perch()` only lifts his picture. Zombies know nothing about it.
+- **Parts:** `ItemDefinition.where_key` says where to look for a thing. `ListPanel` shows it when it is missing. `Salvage` (cars, panels, bricks) and `Breakable` (furniture, machines) are the certain sources, loot tables the others.
 - **The stove stands in a wall:** `HeatSourceType.wall_share` is what the rooms behind it get. Only the family's stove has it.
 - `HomeWatch` sends visitors: as in `SleepComponent`, one of the zombies that really are nearby comes and searches. How likely that is depends on smoke,
   light, the hour, the weather and `Home.get_exposure()`. Nothing is spawned. If the player could see it turn up, it walks all the way from where it is.

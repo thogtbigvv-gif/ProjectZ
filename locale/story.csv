@@ -284,9 +284,9 @@ ITEM_NAILS_DESC,"Two sizes, both a little rusty.","Хоёр хэмжээтэй, 
 ITEM_FELT,Piece of felt,Эсгий
 ITEM_FELT_DESC,"Sheep's wool, pressed and rolled. Every ger is made of it.",Хонины ноосыг нухаж өнхрүүлсэн. Гэр бүхэн эсгийтэй.
 ITEM_SHEET_METAL,Sheet of metal,Төмөр хавтан
-ITEM_SHEET_METAL_DESC,"Off somebody's roof. Loud to carry, good to have.","Хэн нэгний дээврийнх. Зөөхөд чимээтэй, байхад хэрэгтэй."
+ITEM_SHEET_METAL_DESC,"Off a roof, a car or an old fridge. Loud to carry, good to have.","Дээвэр, машин, хуучин хөргөгчнөөс гардаг. Зөөхөд чимээтэй, байхад хэрэгтэй."
 ITEM_WIRE,Coil of wire,Ороомог утас
-ITEM_WIRE_DESC,Thin and tough. Grandfather could make anything from it.,"Нарийн, бат. Өвөө үүгээр юу ч хийж чаддаг байсан."
+ITEM_WIRE_DESC,"Cars, fridges and washing machines are full of it. Grandfather could make anything from it.","Машин, хөргөгч, угаалгын машинд их бий. Өвөө үүгээр юу ч хийж чаддаг байсан."
 ITEM_BATTERY,Batteries,Батарей
 ITEM_BATTERY_DESC,Not quite new. Enough for a radio.,Яг шинэ биш. Радионд хангалттай.
 ITEM_FLOUR,Bag of flour,Гурил

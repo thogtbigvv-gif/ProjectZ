@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_gt5x2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_lu78y"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_y7rbg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v0i7k"]
+atlas = ExtResource("2_lu78y")
+region = Rect2(675, 1847, 34, 13)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1x0vm"]
+atlas = ExtResource("2_lu78y")
+region = Rect2(73, 1826, 23, 20)
+
+[node name="WaterCans" type="StaticBody2D" unique_id=1456324510]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_gt5x2")
+cover_rect = Rect2(-11, -16, 23, 20)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=101636137]
+z_index = -10
+texture = SubResource("AtlasTexture_v0i7k")
+centered = false
+offset = Vector2(-10, -8)
+
+[node name="Visual" type="Node2D" parent="." unique_id=2063523404]
+y_sort_enabled = true
+script = ExtResource("3_y7rbg")
+texture = SubResource("AtlasTexture_1x0vm")
+origin = Vector2(11, 16)
+span = Vector2(-9.05096, 9.05096)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=353402429]
+polygon = PackedVector2Array(-4.5254836, -6.788225, 13.57645, 2.2627418, 4.5254836, 6.788225, -13.57645, -2.2627418)

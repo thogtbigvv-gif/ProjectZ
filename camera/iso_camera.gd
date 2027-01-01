@@ -17,6 +17,11 @@ signal zoom_changed(value: float)
 @export var bounds_tiles := Rect2(0, 0, 0, 0)
 
 var logical_zoom := 1.0
+## Seen from high up: one step further away than usual, as far as the pixels of the screen allow.
+var is_far := false:
+	set(value):
+		is_far = value
+		_apply_zoom()
 ## Where somebody looks who stands still, in metres on the ground from where they are.
 var glance := Vector2.ZERO
 
@@ -98,7 +103,7 @@ func get_pixel_scale() -> int:
 
 func _apply_zoom() -> void:
 	var stretch := _stretch()
-	zoom = Vector2.ONE * maxf(roundf(logical_zoom * stretch), 1.0) / stretch
+	zoom = Vector2.ONE * maxf(roundf(logical_zoom * stretch) - float(is_far), 1.0) / stretch
 
 
 func _stretch() -> float:

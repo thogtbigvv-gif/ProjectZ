@@ -6,8 +6,6 @@ extends RefCounted
 
 ## What a thing is like that a beginner has made or mended.
 const FIRST_CONDITION := 0.7
-## A proper bench helps.
-const AT_PROPER_BENCH := 0.12
 const MEND_BY := 0.35
 ## Nobody mends what is as good as new.
 const MEND_BELOW := 0.92
@@ -91,7 +89,7 @@ static func get_taking_apart(player: Player) -> Array[Work]:
 ## Condition of what he makes now, 0 to 1.
 static func get_quality(player: Player) -> float:
 	var home := Home.find(player)
-	return minf(FIRST_CONDITION + player.skills.get_bonus(&"quality") + (AT_PROPER_BENCH if home != null and home.has(&"bench") else 0.0), 1.0)
+	return minf(FIRST_CONDITION + player.skills.get_bonus(&"quality") + (home.get_value(&"quality") if home != null else 0.0), 1.0)
 
 
 ## What this item goes into besides the house and the pot. Translated names.

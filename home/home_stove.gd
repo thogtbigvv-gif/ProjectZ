@@ -12,6 +12,8 @@ const SOOTY_AFTER := 5.0 * 24.0 * 60.0
 const MATTERS_FROM := 0.5
 ## The part of the warmth that a full flue costs.
 const LOST_BY_SOOT := 0.4
+## Share of the time that snow still takes in the boiler.
+const BOILER := 0.3
 
 ## 0 to 1.
 var soot := 0.0
@@ -122,6 +124,8 @@ func get_fuel_hours(stores: Stores) -> float:
 ## What can be cooked now, as a list of things to do.
 func get_cooking(player: Player) -> Array[Work]:
 	var result: Array[Work] = []
+	var home := Home.find(self)
+	var pace := 1.0 - home.get_value(&"kitchen") if home != null else 1.0
 	for recipe in get_recipes():
 		var work := Work.new()
 		var dish := ItemDatabase.get_item(recipe.makes)
@@ -133,7 +137,7 @@ func get_cooking(player: Player) -> Array[Work]:
 		work.action_key = "ACTION_COOK"
 		work.deed = &"cook"
 		work.costs = recipe.costs
-		work.seconds = recipe.seconds
+		work.seconds = recipe.seconds * pace
 		work.sound = &"cook"
 		work.posture = &"search"
 		work.done_key = "NOTICE_COOKED"
@@ -162,23 +166,31 @@ func get_heating(player: Player) -> Array[Work]:
 		work.id = "heat_" + stack.item.id
 		work.title = tr(made.name_key)
 		work.text = change.describe()[0]
-		work.fuel_minutes = change.fuel_minutes
+		var boils := home_has_boiler()
+		var fuel := 0.0 if boils else change.fuel_minutes      # the lambda below must not hold the work it belongs to
+		work.fuel_minutes = fuel
 		work.icon = made.get_small_icon()
 		work.action_key = change.action_key
 		work.deed = &""
 		work.costs = {stack.item.id: 1}
-		work.seconds = change.use_seconds
+		work.seconds = change.use_seconds * (BOILER if boils else 1.0)
 		work.sound = change.use_sound
 		work.posture = change.posture
 		work.done_key = "NOTICE_COOKED"
 		work.problem = "" if is_burning else tr("STOVE_NEEDS_FIRE")
 		work.finish = func() -> void:
-			draw_heat(change.fuel_minutes)
+			draw_heat(fuel)
 			var warm := ItemDatabase.make(change.becomes)
 			if not Stores.around(player).put(warm):
 				player.item_use.left_over.emit(warm)
 		result.append(work)
 	return result
+
+
+## It is hot as long as the fire burns: what is put into it takes no wood of its own.
+func home_has_boiler() -> bool:
+	var home := Home.find(self)
+	return home != null and home.get_value(&"water") > 0.0
 
 
 static func _get_change(item: ItemDefinition) -> TransformProperties:

@@ -27,6 +27,8 @@ class Line:
 	## A Mark in front of it, and a few characters at the right. Both may be empty.
 	var icon: StringName
 	var aside := ""
+	## It tells what one gains, not how things are.
+	var is_gain := false
 
 	func _init(new_text: String, new_level := Level.FINE, new_icon := &"", new_aside := "") -> void:
 		text = new_text

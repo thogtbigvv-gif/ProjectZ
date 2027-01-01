@@ -9,6 +9,7 @@
 [sub_resource type="Resource" id="lesson_"]
 script = ExtResource("lesson")
 skill = &"craft"
+where_key = "ITEM_BOOK_CARPENTRY_WHERE"
 
 [sub_resource type="Resource" id="fuel_"]
 script = ExtResource("fuel")

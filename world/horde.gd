@@ -127,6 +127,10 @@ func announce() -> void:
 	phase = Phase.COMING
 	day = _clock.day
 	number = maxi(get_size(day), 1)
+	side = &""
+	var gate := _choose_gate()                   # from the lookout one can see where they gather
+	if gate != null:
+		side = StringName(name_side(gate.global_position))
 	announced.emit()
 
 
@@ -233,7 +237,7 @@ func _choose_gate() -> SpawnPoint:
 			gates.append(point)
 	if gates.is_empty():
 		return null
-	if phase != Phase.HERE or side.is_empty():
+	if phase == Phase.QUIET or side.is_empty():
 		return gates[rng.randi() % gates.size()]
 	var same := gates.filter(func(point: SpawnPoint) -> bool: return name_side(point.global_position) == String(side))
 	if same.is_empty():

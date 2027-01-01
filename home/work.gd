@@ -9,6 +9,10 @@ var title: String
 ## The same without numbers, for while it goes on and when it is finished. Empty = the title.
 var short_title := ""
 var text: String
+## A few characters beside the title, as how much of it is done.
+var aside := ""
+## The part of the house it is about, or null.
+var upgrade: HomeUpgrade
 ## Translation key of what is on the button.
 var action_key := "ACTION_BUILD"
 ## Item ID -> number.
@@ -28,6 +32,10 @@ var icon: Texture2D
 var is_done := false
 ## Says what is in the way besides the costs, or is empty.
 var problem := ""
+## What might help against `problem`.
+var hint := ""
+## Nobody gathers material for what he does not know how to do: `problem` is told before anything that is missing.
+var is_unknown := false
 ## A kind of tool it takes and uses up a little, see Tools.KINDS. Whoever sets it says so in
 ## `problem` if there is none.
 var tool: StringName = &""

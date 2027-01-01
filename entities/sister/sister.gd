@@ -291,7 +291,8 @@ func _animate() -> void:
 
 func _feel_the_air() -> void:
 	needs.air = home.building.get_climate().get_temperature_at(global_position)
-	needs.extra_bedding = Home.WARMER_BEDS if home.has(&"beds") else 0.0
+	needs.extra_bedding = home.get_value(&"bedding")
+	needs.homely = home.get_value(&"joy")
 	var fire := home.get_stove()
 	if fire != null:
 		needs.air += fire.get_radiance_at(global_position) * 0.5

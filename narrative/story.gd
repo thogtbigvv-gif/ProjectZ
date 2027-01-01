@@ -118,17 +118,22 @@ func look_at(memento: Memento, _by: Player) -> void:
 		tell(StringName("look_" + memento.id), memento.name_key)
 
 
-## Four batteries' worth of silence, music and voices.
+## Silence, music and voices. A battery lasts for a few of them, unless it runs on those of the house.
 func _listen(radio: Memento) -> void:
 	const PROGRAMMES_PER_BATTERY := 4
-	if get_count(&"radio_power") <= 0:
+	var home := Home.find(self)
+	var has_current := home != null and home.get_value(&"current") > 0.0
+	if get_count(&"radio_power") <= 0 and not has_current:
 		var stores := Stores.around(get_tree().get_first_node_in_group(&"player") as Player)
 		if not stores.take(&"battery"):
 			tell(&"radio_dead", radio.name_key)
 			return
 		add(&"radio_power", PROGRAMMES_PER_BATTERY)
 		noticed.emit("NOTICE_NEW_BATTERY", Condition.Level.FINE)
-	add(&"radio_power", -1)
+	if has_current:
+		home.power.take(HomePower.RADIO)
+	else:
+		add(&"radio_power", -1)
 	add(&"radio_heard")
 	Sounds.play(&"radio_noise", radio.global_position, null, 0.0)
 	tell(&"radio", radio.name_key)

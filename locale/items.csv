@@ -40,7 +40,7 @@ ITEM_HAMMER_DESC,A tool that was always a weapon as well.,Үргэлж зэвс�
 ITEM_FRYING_PAN,Frying pan,Хайруулын таваг
 ITEM_FRYING_PAN_DESC,"Rings like a bell, and everybody hears it.","Хонх шиг дуугарна, бүгд сонсоно."
 ITEM_STEEL_PIPE,Steel pipe,Ган хоолой
-ITEM_STEEL_PIPE_DESC,A piece of the old heating system.,Хуучин халаалтын шугамын хэсэг.
+ITEM_STEEL_PIPE_DESC,"From the old heating, a washing machine or a steel shelf.","Хуучин халаалт, угаалгын машин, төмөр тавиураас гардаг."
 ITEM_CROWBAR,Crowbar,Лоом
 ITEM_CROWBAR_DESC,Hardly breaks and opens almost any door.,"Бараг хугардаггүй, хаалга болгоныг онгойлгоно."
 ITEM_WOODEN_PLANK,Wooden plank,Банз
@@ -139,3 +139,30 @@ ITEM_BOOK_WRESTLER,“The Wrestler’s School”,“Бөхийн сургуул�
 ITEM_BOOK_WRESTLER_DESC,"Stand low, wait, use his weight. Applies to more than wrestling.","Доогуур зогс, хүлээ, жинг нь ашигла. Зөвхөн барилдаанд ч биш."
 ITEM_BOOK_MOUNTAINS,“Four Peaks”,“Дөрвөн оргил”
 ITEM_BOOK_MOUNTAINS_DESC,"A climber on breathing, pacing and dry socks.","Уулчин хүн амьсгал, алхаа, хуурай оймсны тухай бичжээ."
+ITEM_BOOK_CARPENTRY_WHERE,The man with the workshop in the garages swore by it.,Гаражид урлангаа байрлуулсан хүн түүнийг гараас салгадаггүй байсан.
+ITEM_BOOK_STOVES,“Stoves and Flues”,“Пийшин ба яндан”
+ITEM_BOOK_STOVES_DESC,"A stove fitter’s handbook, black at the edges. The boiler is on page 90.","Пийшинчний гарын авлага, захаараа тортогтой. Бойлер 90-р хуудсанд."
+ITEM_BOOK_STOVES_WHERE,The stove fitter lived in one of the gers.,Пийшинчин аль нэг гэрт амьдардаг байсан.
+ITEM_BOOK_SMITH,“Iron and Fire”,“Төмөр ба гал”
+ITEM_BOOK_SMITH_DESC,"Hinges, bolts, rivets. Every drawing has been used.","Нугас, түгжээ, тав. Зураг бүрийг нь ашиглаж байжээ."
+ITEM_BOOK_SMITH_WHERE,The smith used to work at the warehouse.,Төмрийн дархан агуулахад ажилладаг байсан.
+ITEM_BOOK_ELECTRIC,“Current at Home”,“Гэрийн цахилгаан”
+ITEM_BOOK_ELECTRIC_DESC,"Batteries, wires, panels. Red to red, it says on every second page.","Аккумулятор, утас, нарны зай. Улааныг улаанд гэж хуудас алгасаад л бичжээ."
+ITEM_BOOK_ELECTRIC_WHERE,Somebody on the top floor of the block had a radio. The key may be in the mailboxes.,Байрны дээд давхарт радиотой хүн байсан. Түлхүүр нь шуудангийн хайрцагт байж магадгүй.
+ITEM_BOOK_PATTERNS,“A Hundred Ornaments”,“Зуун хээ угалз”
+ITEM_BOOK_PATTERNS_DESC,"Horns, meanders, endless knots, and what each of them wishes a house.","Эвэр угалз, алхан хээ, өлзий. Тус бүр нь айлд юу ерөөдгийг бичжээ."
+ITEM_BOOK_PATTERNS_WHERE,"Teacher Oyun taught drawing. Her flat is in the block, one floor up.",Оюун багш зургийн хичээл заадаг байсан. Байрны хоёр давхарт суудаг.
+ITEM_SOLAR_PANEL,Solar panel,Нарны толь
+ITEM_SOLAR_PANEL_DESC,Herders carried one on every ger. It makes electricity as long as there is sun.,Айл бүрийн гэрийн гадаа байдаг байв. Нартай л бол цахилгаан гаргана.
+ITEM_CAR_BATTERY,Car battery,Машины аккумулятор
+ITEM_CAR_BATTERY_DESC,Heavy and full of power. Lights the house for many evenings.,Хүнд ч цахилгаанаар дүүрэн. Гэрийг олон орой гэрэлтүүлнэ.
+ITEM_LIGHT_BULB,Light bulb,Чийдэн
+ITEM_LIGHT_BULB_DESC,Whole. It only needs electricity again.,Бүтэн. Цахилгаан л байвал асна.
+ITEM_COPPER_PIPE,Copper pipe,Зэс хоолой
+ITEM_COPPER_PIPE_DESC,Out of the back of a fridge. Carries hot water and does not rust.,"Хөргөгчний араас гардаг. Халуун ус дамжуулна, зэвэрдэггүй."
+ITEM_CAMEL_BELL,Camel bell,Тэмээний хонх
+ITEM_CAMEL_BELL_DESC,Brass. In the steppe one heard it long before one saw the caravan.,Гууль. Талд жин тэмээ харагдахаас хамаагүй түрүүнд дуу нь сонсогддог байв.
+ITEM_LOCK,Lock and hinges,"Цоож, нугас"
+ITEM_LOCK_DESC,A good lock is worth more than a thick door.,Сайн цоож зузаан хаалганаас илүү.
+ITEM_BRICKS,Bricks,Тоосго
+ITEM_BRICKS_DESC,Burnt clay. They take up the heat and give it back all night.,"Шатаасан шавар. Дулааныг шингээж, шөнөжин буцаана."
