@@ -104,6 +104,9 @@ static func _restore_things(level: int, place: Dictionary, main: Main) -> void:
 		corpse.load_state(corpses[id])
 	# Containers include those of piles and corpses, so these must exist by now.
 	_load_known(main, level, &"containers", place.get("containers", {}))
+	for corpse: Corpse in _find(main, level, &"corpses"):       # a day may have passed since he left this floor
+		if corpse.is_over(main.clock.minutes):
+			corpse.queue_free()
 	LootPlace.decide_all(main.get_tree())
 	var furniture: Dictionary = place.get("furniture", {})
 	for piece: Breakable in _find(main, level, &"furniture"):

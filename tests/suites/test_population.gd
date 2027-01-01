@@ -416,6 +416,91 @@ func test_the_snow_covers_them() -> void:
 	check(left == main.population.config.most_corpses, "after a battle the oldest go sooner: %d" % left)
 
 
+func test_an_emptied_one_is_gone_the_next_day() -> void:
+	var main := await _begin(Vector2(48.0, 6.0))
+	await remove_zombies(main)
+	for tile: Vector2 in [Vector2(14.5, 20.6), Vector2(16.0, 20.6), Vector2(18.0, 20.6), Vector2(20.0, 20.6), Vector2(49.0, 6.4), Vector2(53.0, 6.4)]:
+		_kill(main.spawn_zombie(Iso.tile_to_screen(tile), load(WALKER)))
+	await get_tree().process_frame
+	var bodies: Array[Corpse] = []
+	bodies.assign(get_tree().get_nodes_in_group(&"corpses"))
+	var emptied := bodies[0]
+	var used := bodies[1]
+	var untouched := bodies[2]
+	var late := bodies[3]
+	var at_his_feet := bodies[4]
+	var seen := bodies[5]
+	for body: Corpse in [emptied, used, at_his_feet, seen]:
+		body.container.get_grid().restore([])
+	used.container.get_grid().add(ItemDatabase.make(&"rag"))
+	main.clock.minutes = 20.0 * 60.0
+	_pass(main, 8.5)                                # half past four
+	late.container.get_grid().restore([])
+	check(not emptied.is_queued_for_deletion(), "it lies there for the rest of the day")
+	_pass(main, 1.0)
+	check(emptied.is_queued_for_deletion(), "gone the next day")
+	check(not used.is_queued_for_deletion(), "not as long as there is something in it")
+	check(not untouched.is_queued_for_deletion(), "nor one nobody has searched")
+	check(not late.is_queued_for_deletion(), "nor one he emptied just now")
+	check(at_his_feet.is_in_group(&"corpses") and at_his_feet.container.enabled, "nor the one he is standing over")
+	check(not seen.is_queued_for_deletion() and not seen.is_in_group(&"corpses") and not seen.container.enabled, "before his eyes it fades away")
+	used.container.get_grid().restore([])
+	_pass(main, 0.5)
+	check(used.emptied > emptied.emptied, "it counts from when the last thing was taken")
+	await seconds(Corpse.FADE_SECONDS + 0.5)
+	check(not is_instance_valid(seen), "and then it is gone")
+	main.player.rest.is_asleep = true
+	_pass(main, 0.5)
+	check(not at_his_feet.is_in_group(&"corpses"), "nobody wakes up beside it")
+	main.player.rest.is_asleep = false
+	main.clock.minutes = 52.0 * 60.0
+	_pass(main, 1.5)
+	check(late.is_queued_for_deletion() and used.is_queued_for_deletion(), "the others a day later")
+
+
+func test_the_day_after() -> void:
+	for pair: Array in [[10.0, 29.0], [23.5, 29.0], [25.0, 29.0], [28.5, 53.0], [29.5, 53.0], [36.0, 53.0]]:
+		check(is_equal_approx(Corpse.get_dawn_after((pair[0] + Corpse.REST_HOURS) * 60.0), pair[1] * 60.0), "emptied at %.1f, gone at %.1f" % pair)
+
+
+func test_emptied_ones_are_saved() -> void:
+	var main := await _begin(Vector2(48.0, 6.0))
+	await remove_zombies(main)
+	for tile: Vector2 in [Vector2(14.5, 20.6), Vector2(18.0, 20.6)]:
+		_kill(main.spawn_zombie(Iso.tile_to_screen(tile), load(WALKER)))
+	await get_tree().process_frame
+	var body := get_tree().get_first_node_in_group(&"corpses") as Corpse
+	var id := String(body.entity_id)
+	body.container.get_grid().restore([])
+	var place := SessionState.capture_place(0, main)
+	check(place.corpses[id].emptied == snappedf(main.clock.minutes, 0.01), "when it was emptied is written down")
+	check(place.corpses.values().filter(func(state: Dictionary) -> bool: return state.has("emptied")).size() == 1, "only of that one")
+	for node in get_tree().get_nodes_in_group(&"corpses"):
+		node.free()
+	SessionState._restore_things(0, place, main)
+	check(_find_corpse(id) != null and is_equal_approx(_find_corpse(id).emptied, place.corpses[id].emptied), "the same day it is still there")
+	for node in get_tree().get_nodes_in_group(&"corpses"):
+		node.free()
+	main.clock.minutes += 24.0 * 60.0
+	SessionState._restore_things(0, place, main)
+	check(_find_corpse(id) == null, "whoever comes back a day later does not find it")
+	check(get_tree().get_nodes_in_group(&"corpses").filter(func(one: Node) -> bool: return not one.is_queued_for_deletion()).size() == 1, "but the other one")
+	place.corpses[id].erase("emptied")               # from before 0.8.1.1
+	for node in get_tree().get_nodes_in_group(&"corpses"):
+		node.free()
+	SessionState._restore_things(0, place, main)
+	check(_find_corpse(id) != null, "an older game does not know since when")
+	_pass(main, 24.0)
+	check(_find_corpse(id) == null, "and a day later it is gone there, too")
+
+
+func _find_corpse(id: String) -> Corpse:
+	for body: Corpse in get_tree().get_nodes_in_group(&"corpses"):
+		if String(body.entity_id) == id and not body.is_queued_for_deletion():
+			return body
+	return null
+
+
 # --- saved games -------------------------------------------------------------------------------------
 
 func test_the_population_is_saved() -> void:

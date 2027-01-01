@@ -1,5 +1,19 @@
 # Development log
 
+## 2027-01-01 · Emptied bodies are gone the next day
+
+Version 0.8.1.1. The task: once everything has been taken from a dead zombie, it should not lie there the next day. Until now every body lay there for 60 hours, emptied or not.
+
+- **When:** at the first dawn (five in the morning) at least three hours after the last thing was taken. A body that was searched and held nothing counts as emptied.
+- **What stays:** whatever still has something in it, or has not been searched yet. For those the old rules hold: the snow covers them after 60 hours, unless he left something in them. Whoever puts something back begins anew.
+- **How:** out of sight it is simply gone. Before his eyes it fades within four seconds and cannot be searched meanwhile. While he is awake and stands less than 3 m away it waits, so nothing is pulled from under his hands.
+- **Upper floors** too: whoever comes back a day later does not find it. Saves keep when a body was emptied; in older ones the day begins when they are loaded.
+- **Nothing else changes:** how many zombies come back, and where, depends on who fell, not on the bodies.
+
+**Tested:** all 46 suites pass on Godot 4.8 and 4.7.2 (130,132 checks each), without a warning. Not on a real phone or a real Windows PC.
+
+Files: `entities/corpse/corpse.gd`, `world/population.gd`, `population_config.gd`, `save/session_state.gd`, `test_population.gd`.
+
 ## 2027-01-01 · A better house
 
 Version 0.8.1. The task: a better house, inside and outside, more upgrades that look mightier with every step, and logic in all of it: what is built has to do what one expects. Audit, design and rules: [HOUSE_0_8_1.md](HOUSE_0_8_1.md).

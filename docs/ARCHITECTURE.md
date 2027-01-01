@@ -160,7 +160,7 @@ one thing into another (`TransformProperties`, such as snow into water at a fire
 - Those who come at the edge of the map get a `home` inside the settlement, so the usual roaming brings them in.
 - It decides, `Main.spawn_zombie()` creates. `Zombie.pass_time()` and `Shelter.lead_to()` ask it where nobody may turn up.
 - **Saved** in `world.population`: where somebody fell and when, and the spawn points of that version. A point the save does not know is new in the settlement, and its zombie stands there after loading,
-  unless that would be close to the player. A `Corpse` saves when it fell; the snow covers it after `lie_hours`, unless somebody left something in it.
+  unless that would be close to the player. A `Corpse` saves when it fell; the snow covers it after `lie_hours`, unless somebody left something in it. One that has been emptied is gone from the next dawn (`Corpse.is_over()`), on every floor.
 
 ## Floors
 
