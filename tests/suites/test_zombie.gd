@@ -506,3 +506,21 @@ func test_one_sees_that_it_is_wondering() -> void:
 		return zombie.state_id == &"chase"
 	await wait_for(is_sure, 4.0)
 	check(zombie.state_id == &"chase" and not zombie.is_curious(), "then it is sure")
+
+
+## Whoever it has before its eyes when the time is up is not forgotten in that moment.
+func test_it_does_not_forget_whom_it_sees() -> void:
+	var player := add_player(Iso.to_screen(Vector2(8, 0)))
+	for id: StringName in [&"listen", &"search"]:
+		for i in 12:
+			var zombie := add_zombie(Vector2.ZERO, Vector2.RIGHT)
+			zombie.rng.seed = i
+			zombie.perception.set_lead(Iso.to_screen(Vector2(0.1, 0)))
+			zombie.change_state(id)
+			zombie.halt()
+			zombie.state.time = 100.0
+			zombie.perception.think(0.05, player, Vector2.RIGHT)
+			check(zombie.perception.sees_target and zombie.perception.awareness < 1.0, "%s: it is just making him out" % id)
+			zombie.state.think(0.05)
+			check(zombie.perception.has_lead and zombie.state_id == id, "%s: it goes on looking: %s" % [id, zombie.state_id])
+			zombie.free()

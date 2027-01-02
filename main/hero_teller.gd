@@ -4,9 +4,9 @@ extends RefCounted
 ## what goes through his head when nobody is with him. One for every session, as StoryTeller is
 ## for his sister and WorldTeller for the settlement.
 
-## So many minutes of the game after his last word he thinks aloud again.
 ## So many of the works that a book opens are named when he has read it.
 const TOLD_OF_A_BOOK := 3
+## So many minutes of the game after his last word he thinks aloud again.
 const THINKS_EVERY := 75.0
 ## A fight is over when it has been quiet for so many real seconds, and counts from so many on.
 const AFTER_FIGHT_SECONDS := 6.0
@@ -16,9 +16,11 @@ const HURT_FROM := 8.0
 const SORE_FROM := 3
 
 var _main: Main
-var _last_words := 0.0
+## -1 until the session stands: a saved game sets the clock after this has begun.
+var _last_words := -1.0
 var _felled := 0
-var _searched := 0.0
+## He has just searched something, and not only opened what he knows.
+var _has_searched := false
 var _fight := Timer.new()
 var _day := 0
 var _encounters := 0
@@ -35,8 +37,7 @@ func follow(player: Player) -> void:
 	_connect(_main.day_plan.planned, _on_planned)
 	_connect(_main.day_plan.finished, func(entry: DayPlan.Entry) -> void:
 		_main.notices.show_toast(_main.tr("NOTICE_PLAN_DONE") % entry.text))
-	_last_words = _main.clock.minutes
-	_searched = player.deeds.get_total(&"search")
+	_begin_silence.call_deferred()
 	_fight.one_shot = true
 	_fight.wait_time = AFTER_FIGHT_SECONDS
 	_fight.timeout.connect(_on_fight_over)
@@ -55,14 +56,15 @@ func follow(player: Player) -> void:
 		if stage == RestComponent.Stage.WORN_OUT:
 			_think(&"worn_out"))
 	player.container_opened.connect(func(container: LootContainer) -> void:
-		var searched := player.deeds.get_total(&"search")
-		if searched > _searched and container.get_grid().stacks.is_empty():        # not what he has emptied himself
+		if _has_searched and container.get_grid().stacks.is_empty():        # not what he has emptied himself
 			_think(&"empty")
-		elif searched > _searched and container.refills > 0:
+		elif _has_searched and container.refills > 0:
 			_think(&"been_here")
-		_searched = searched)
+		_has_searched = false)
 	player.deeds.done.connect(func(deed: StringName, _amount: float) -> void:
-		if deed == &"make":
+		if deed == &"search":
+			_has_searched = true
+		elif deed == &"make":
 			_think(&"made")
 		elif deed == &"mend":
 			_think(&"mended")
@@ -71,6 +73,12 @@ func follow(player: Player) -> void:
 		_encounters += int(deed == &"kill" or deed == &"faced"))
 	_day = DeedsComponent.get_day(player)
 	_connect(_main.clock.ticked, _on_ticked)
+
+
+## Whoever has just come into the world does not think aloud at once.
+func _begin_silence() -> void:
+	if _last_words < 0.0:
+		_last_words = _main.clock.minutes
 
 
 func _think(topic: StringName) -> void:
@@ -86,6 +94,7 @@ func _on_ticked() -> void:
 		if _encounters >= SORE_FROM:
 			_think(&"practised")
 		_encounters = 0
+	_begin_silence()
 	if _main.clock.minutes - _last_words < THINKS_EVERY or not player.is_alive() or player.sleep.is_active() or player.is_crouching or _main.is_reading():
 		return
 	if District.building_at(player) == null and Condition.get_threat(player) == Shelter.Threat.NONE:

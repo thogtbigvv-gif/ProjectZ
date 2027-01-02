@@ -351,7 +351,7 @@ Facts (what is true now, by name) ─> Conditions ("her_food < 40", "part == eve
 
 - `DayPlan` (a child of `Main`) chooses three of `"plans"` in `story.json` every morning: conditions like everywhere in the story, a goal (`["today.chop", 8]`: a fact and how much of it), what it brings (`does`). Of one `kind`
   there is only one a day, and what he had yesterday is unlikely. Progress is read from `Facts`, so no part of the game knows about plans.
-- What cannot wait is not stored but asked for each time: a horde, a crate, the neighbour's errand (`Neighbour.get_errand()`).
+- What cannot wait is not stored but asked for each time: a horde, a crate that he has not opened yet, the neighbour's errand (`Neighbour.get_errand()`).
 
 ## The hero
 

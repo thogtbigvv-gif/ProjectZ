@@ -111,6 +111,8 @@ func _find_cleared() -> Dictionary[String, Variant]:
 		for at in floors:
 			var containers: Dictionary = floors[at].get("containers", {})
 			for id: String in containers:            # what belongs to the building: no corpse, nothing he dropped
+				if floors[at].get("furniture", {}).get(id, {}).get("broken", false):
+					continue                         # in pieces
 				if id.begins_with(storeys.get_plan(at).entity_id + "/") and LootContainer.is_bare(containers[id]) and int(containers[id].get("refills", 0)) < most_times:
 					found[id] = containers[id]
 	return found

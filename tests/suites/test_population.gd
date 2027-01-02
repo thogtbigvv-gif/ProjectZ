@@ -359,11 +359,11 @@ func test_visitors_do_not_appear_before_his_eyes() -> void:
 	var start := Iso.distance(from, home.get_centre())
 	await seconds(12.0)
 	check(Iso.distance(far.global_position, home.get_centre()) < start - 5.0, "and gets closer: %.1f of %.1f m" % [Iso.distance(far.global_position, home.get_centre()), start])
-	put(main.player, Vector2(8.0, 13.0))
+	put(main.player, Vector2(4.0, 20.0))
 	main.camera.snap_to_target()
 	main.camera.force_update_scroll()
 	far.global_position = from
-	check(main.home_watch.send() == far and Iso.distance(far.global_position, home.get_centre()) < Shelter.VISIT_TO_M + 1.0, "with nobody there it is quicker")
+	check(main.home_watch.send() == far and Iso.distance(far.global_position, home.get_centre()) < Shelter.VISIT_TO_M + 1.0, "with nobody to see it, it is quicker")
 
 
 func test_nobody_wanders_into_the_yard_overnight() -> void:
@@ -610,3 +610,22 @@ func test_it_costs_next_to_nothing() -> void:
 	var choosing := (Time.get_ticks_usec() - began) / 1000.0 / TIMES
 	print("        with %d zombies: a look around %.2f ms, choosing a place %.2f ms, once in %.0f s" % [main.population.count(), idle, choosing, Population.LOOK_MINUTES / main.clock.get_speed()])
 	check(idle < 4.0 and choosing < 16.0, "%.2f ms, %.2f ms" % [idle, choosing])
+
+
+## Somebody who is after him, or right before his eyes, has not suddenly set out for the house.
+func test_a_visitor_is_somebody_with_nothing_better_to_do() -> void:
+	var main := await start_story()
+	var home := main.sister.home
+	main.clock.minutes = 36.0 * 60.0
+	put(main.player, Vector2(33.0, 21.0))
+	main.camera.snap_to_target()
+	main.camera.force_update_scroll()
+	var near := main.spawn_zombie(PathFollower.nearest_walkable(main.player, main.player.global_position + Iso.to_screen(Vector2(4.0, 0.0))), load(WALKER))
+	await seconds(0.1)
+	var from := near.global_position
+	for i in 10:
+		main.home_watch.send()
+		check(Iso.distance(near.global_position, from) < 0.5, "it does not vanish before his eyes")
+	near.perception.alert(main.player.global_position)
+	near.change_state(&"chase")
+	check(main.home_watch.send() == null and near.state_id == &"chase", "a hunter goes on hunting: %s" % near.state_id)

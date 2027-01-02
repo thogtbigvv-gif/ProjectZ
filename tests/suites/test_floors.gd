@@ -730,3 +730,45 @@ func test_the_street_from_above() -> void:
 	check(storeys.is_on_screen(Iso.tile_to_screen(tile), 0.0), "it is on the screen")
 	check(main.population.is_in_view(Iso.tile_to_screen(tile), 0.0), "so nobody appears there")
 	check(not main.population.is_in_view(Iso.tile_to_screen(Vector2(36, 36)), 0.0), "the far end of the settlement is not")
+
+
+## Struck down on the flight it falls to where the stairs end, and not into the stairwell.
+func test_who_falls_on_the_stairs_can_be_searched() -> void:
+	await _start()
+	await _climb_to(1)
+	var landing := storeys.get_landing(1, 2)
+	var zombie := main.spawn_zombie(landing, ZombieConfig.find(&"walker"))
+	var state := zombie._states[&"stairs"] as ZombieStairsState
+	state.stairs = _stairs(1)
+	state.landing = landing
+	zombie.change_state(&"stairs")
+	await seconds(0.3)
+	check(zombie.state_id == &"stairs" and Iso.distance(zombie.global_position, landing) > 0.5, "on its way down")
+	var fallen: Array[Corpse] = []
+	zombie.died.connect(func(corpse: Corpse) -> void: fallen.append(corpse))
+	zombie.receive_hit(10000.0, Vector2.ZERO, 0.5, player)
+	check(fallen.size() == 1 and Iso.distance(fallen[0].global_position, landing) < 0.01, "before the stairs: %.2f m" % Iso.distance(fallen[0].global_position, landing))
+
+
+## Who has gone into the block after him is not among those who fell.
+func test_the_horde_on_the_stairs() -> void:
+	await _start()
+	main.horde.phase = Horde.Phase.HERE
+	main.horde.number = 2
+	main.horde._ends_at = main.clock.minutes + 60.0
+	_stairs(1).clear()
+	_stand(storeys.get_landing(0, 1))
+	var hunter := main.spawn_zombie(Iso.tile_to_screen(Vector2(9.4, 9.5)), ZombieConfig.find(&"walker"))
+	hunter.perception.set_lead(player.global_position)
+	hunter.change_state(&"chase")
+	main.horde._members.assign([hunter.entity_id, &"somebody who fell"])
+	var over: Array[int] = []
+	main.horde.passed.connect(func(fallen: int, _number: int) -> void: over.append(fallen))
+	await seconds(0.1)
+	await _climb_to(1)
+	check(await wait_for(func() -> bool: return storeys.traffic.count() == 1, 20.0) >= 0.0, "one is between the floors")
+	main.horde._keep_at_it()
+	check(over.is_empty(), "it is not over: %s" % [over])
+	main.clock.minutes = main.horde._ends_at
+	main.horde._keep_at_it()
+	check(over == [1], "one has fallen, not two: %s" % [over])

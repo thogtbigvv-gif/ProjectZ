@@ -79,6 +79,11 @@ func _physics_process(delta: float) -> void:
 		_watch_walkers(CHECK_SECONDS)
 
 
+## Somebody on the stairs who is on no floor at the moment.
+func has_climber(id: StringName) -> bool:
+	return _climbers.any(func(climber: Climber) -> bool: return climber.id == id)
+
+
 ## He leaves floor `from` for floor `to`. To be called while everybody is still there.
 func follow(player: Player, from: int, to: int) -> void:
 	var direction := signi(to - from)

@@ -12,7 +12,7 @@ extends RefCounted
 ##   her_happy (1 or 0), her_meals (what there is that she can take herself), zombies_around (near the house, not only right outside)
 ##   his_food, his_water, his_health, his_rest
 ##   he_stays (seconds in the same place at home), he_rests, he_does (work, stove, eat, search, treat, rest or nothing)
-##   crate, errand (one lies out there; the neighbour waits for something)
+##   crate, errand (one lies out there that he has not opened yet; the neighbour waits for something)
 ##   food_days, firewood, drawings, broken_windows
 ##   repairs, unbuilt, worn (what there is to mend, to build, and tools and weapons that need mending)
 ##   flag.<id>, count.<id>       what the story remembers, see Story
@@ -77,7 +77,7 @@ func get_value(name: String) -> Variant:
 		"horde_hours":
 			var horde := Horde.find(_node)
 			return horde.get_hours_left() if horde != null else 0.0
-		"crate": return _node.get_tree().get_nodes_in_group(&"ground_piles").any(func(pile: GroundPile) -> bool: return pile.kind == &"crate")
+		"crate": return _node.get_tree().get_nodes_in_group(&"ground_piles").any(func(pile: GroundPile) -> bool: return pile.kind == &"crate" and pile.is_unopened() and not pile.is_falling)
 		"errand": return story != null and not Neighbour.get_errand(story).is_empty()
 		"outside":
 			var weather := Weather.find(_node)

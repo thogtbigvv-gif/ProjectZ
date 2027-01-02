@@ -148,11 +148,17 @@ func change_state(new_id: StringName) -> void:
 	state_changed.emit(new_id)
 
 
-func save_state() -> Dictionary:
+## Where it stands, or falls back to while it is in a window or on the stairs: never in the middle of a wall.
+func get_ground_point() -> Vector2:
 	var climb := state as ZombieClimbState
+	if climb != null and climb.is_in_window():
+		return climb.outside
 	var on_stairs := state as ZombieStairsState
-	var at := climb.outside if climb != null and climb.is_in_window() else on_stairs.landing if on_stairs != null else global_position      # not in the middle of a wall
-	return {type = String(config.id), position = SaveFile.pack_point(at), home = SaveFile.pack_point(home),
+	return on_stairs.landing if on_stairs != null else global_position
+
+
+func save_state() -> Dictionary:
+	return {type = String(config.id), position = SaveFile.pack_point(get_ground_point()), home = SaveFile.pack_point(home),
 		look = snappedf(look.angle(), 0.001), health = snappedf(health.current, 0.01), state = String(state_id), senses = perception.save_state()}
 
 

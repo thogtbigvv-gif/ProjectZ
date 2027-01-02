@@ -176,6 +176,11 @@ func get_left_floors() -> Dictionary[int, Dictionary]:
 	return _states
 
 
+## Somebody who is in the block, but not on the floor that is there: on the stairs, or on one he has left.
+func hides(zombie_id: StringName) -> bool:
+	return traffic.has_climber(zombie_id) or _states.values().any(func(state: Dictionary) -> bool: return state.get("zombies", {}).has(String(zombie_id)))
+
+
 func _put_away(at: int) -> void:
 	var state: Dictionary = capture.call(at)
 	state.seen = _get_veil().seen.duplicate()

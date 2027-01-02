@@ -351,6 +351,7 @@ func load_state(state: Dictionary) -> void:
 	reset_physics_interpolation()
 	facing = posmod(int(state.get("facing", facing)), Facing.COUNT)
 	needs.load_state(state.get("needs", {}))
+	senses.recall()
 	gifts.clear()
 	for id: String in state.get("gifts", []):
 		if ItemDatabase.get_item(StringName(id)) != null:

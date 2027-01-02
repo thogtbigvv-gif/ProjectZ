@@ -159,9 +159,15 @@ func get_members() -> Array[Zombie]:
 	return result
 
 
-## One more of them comes in. With the settlement full, one of those who are there comes along.
+## Those who have gone into the block after him and are on its stairs or on another floor.
+func _count_in_block() -> int:
+	var storeys := Storeys.find(self)
+	return _members.filter(func(id: StringName) -> bool: return storeys.hides(id)).size() if storeys != null else 0
+
+
+## One more of them comes in. With the settlement full, one of those who are there comes along. If
+## there is no way in just now, they wait for the next moment.
 func _send_in() -> void:
-	_to_come -= 1
 	var population := Population.find(self)
 	var gate := _choose_gate()
 	if gate == null or population == null or not population.spawn.is_valid():
@@ -174,6 +180,7 @@ func _send_in() -> void:
 		zombie = _find_idler()
 	if zombie == null:
 		return
+	_to_come -= 1
 	_members.append(zombie.entity_id)
 	_lead(zombie, true)
 
@@ -204,7 +211,7 @@ func _lead(zombie: Zombie, is_new := false) -> void:
 ## Whoever has lost interest looks around once more, until it is over.
 func _keep_at_it() -> void:
 	var members := get_members()
-	if _clock.minutes >= _ends_at or (_to_come <= 0 and members.is_empty()):
+	if _clock.minutes >= _ends_at or (_to_come <= 0 and members.is_empty() and _count_in_block() == 0):
 		_end(members)
 		return
 	for zombie in members:
@@ -217,7 +224,7 @@ func _end(members: Array[Zombie]) -> void:
 	for zombie in members:
 		if zombie.state_id not in Zombie.HUNTING and population != null:
 			population.send_away(zombie)
-	var fallen := number - _to_come - members.size()
+	var fallen := number - _to_come - members.size() - _count_in_block()
 	_members.clear()
 	_to_come = 0
 	plan(_clock.day + roundi(rng.randi_range(days_min, days_max) / clampf(SandboxSettings.active.hordes, 0.5, 2.0)))

@@ -442,3 +442,36 @@ func test_the_morning_after() -> void:
 	main.clock.minutes = 57.0 * 60.0
 	teller._on_ticked()
 	check(not said.any(func(key: String) -> bool: return key.begins_with("HIM_PRACTISED_")), "not after a quiet day: %s" % [said])
+
+
+## A cupboard that he has emptied himself is no surprise, also not after loading.
+func test_he_remembers_what_he_has_searched() -> void:
+	var main := await start_story()
+	var said: Array[String] = []
+	main.story.remarked.connect(func(_who: StringName, text: String) -> void: said.append(text))
+	var place: LootContainer = null
+	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
+		if Renewal.can_refill(container):
+			place = container
+			break
+	main.player.deeds.add(&"search", 5.0)
+	place.get_grid().load_array([])
+	check(main.save_game() and main.load_game(), "saved and loaded")
+	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
+		if Renewal.can_refill(container):
+			place = container
+			break
+	check(place.is_spent(), "the same one")
+	main.player.container_opened.emit(place)
+	check(said.is_empty(), "he knew that it was empty: %s" % [said])
+	main.player.deeds.add(&"search")
+	main.player.container_opened.emit(place)
+	check(said.size() == 1 and said[0].begins_with("HIM_EMPTY"), "one that he has just searched is a disappointment: %s" % [said])
+	var teller := main.player.get_meta(&"hero_teller") as HeroTeller
+	said.clear()
+	put(main.player, Vector2(26.0, 24.0))
+	main.clock.minutes = 5.0 * 24.0 * 60.0 + 12.0 * 60.0
+	check(main.save_game() and main.load_game(), "once more, days later")
+	teller = main.player.get_meta(&"hero_teller") as HeroTeller
+	teller._on_ticked()
+	check(said.filter(func(text: String) -> bool: return text.begins_with("HIM_ALONE")).is_empty(), "no thoughts in the very first moment: %s" % [said])

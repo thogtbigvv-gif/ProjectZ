@@ -84,7 +84,7 @@ func get_risk() -> float:
 	return minf(risk, MOST_LIKELY)
 
 
-## Lets the nearest zombie outdoors find the way here: it turns up not far away and knows
+## Lets the nearest zombie outdoors that is not after somebody already find the way here: it turns up not far away and knows
 ## that somebody is there. Nobody is created. Null if there is none.
 func send_visitor(rng: RandomNumberGenerator) -> Zombie:
 	var storeys := Storeys.find(_who)
@@ -93,14 +93,14 @@ func send_visitor(rng: RandomNumberGenerator) -> Zombie:
 	return lead_to(_who, _who.global_position, rng)
 
 
-## The same for any place, such as the home. Whoever is awake does not see anybody appear: then
+## The same for any place, such as the home. Whoever is awake does not see anybody appear or vanish: then
 ## it walks all the way.
 static func lead_to(who: Node2D, place: Vector2, rng: RandomNumberGenerator) -> Zombie:
 	var best: Zombie = null
 	var nearest := AROUND_M
 	for zombie: Zombie in who.get_tree().get_nodes_in_group(&"zombies"):
 		var distance := Iso.distance(zombie.global_position, place)
-		if distance < nearest and District.building_at(zombie) == null:
+		if distance < nearest and zombie.state_id not in Zombie.HUNTING and District.building_at(zombie) == null:
 			nearest = distance
 			best = zombie
 	if best == null:
@@ -111,7 +111,8 @@ static func lead_to(who: Node2D, place: Vector2, rng: RandomNumberGenerator) -> 
 		var player := who.get_tree().get_first_node_in_group(&"player") as Player
 		if start == Vector2.INF:
 			return null
-		if population == null or player == null or player.sleep.is_active() or not population.is_in_view(start, population.config.keep_away_m):
+		if population == null or player == null or player.sleep.is_active() \
+				or not population.is_in_view(start, population.config.keep_away_m) and not population.is_in_view(best.global_position, population.config.keep_away_m):
 			best.global_position = start
 			best.reset_physics_interpolation()
 	best.perception.set_lead(place)
