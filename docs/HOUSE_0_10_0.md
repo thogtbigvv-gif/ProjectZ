@@ -131,7 +131,7 @@ only one of them. Beside it: what it does, what it needs (knowledge, skill, mate
 
 ## 4. What was built
 
-**57 steps of 22 upgrades** in six groups, 13 of which can be continued with the door snowed in.
+**57 steps of 22 upgrades** in six groups, 14 of which lie entirely indoors and can go on with the door snowed in.
 
 | New | Costs | Needs | Brings |
 |---|---|---|---|
