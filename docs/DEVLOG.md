@@ -31,9 +31,10 @@ Version 0.10.0. The task: turn the family's house into a base for the long run, 
 | Fences and roofs were built through a snowed-in door | No step knew where it lies | `HomeStep.is_outdoors` |
 | One could hardly see what was about to be built | The ghost breathed down to a third of its strength | It never goes below 62 % |
 | The kitchen promised 30 % more food | It is the chance of one more portion | The panel says so |
+| Two controls leaked in the full run only | A panel made its row of pictures before `_ready`, and a scene that is only loaded never adds it | It is made in `_ready` |
 | A book nobody could pick up | It lay behind a mattress | It lies behind the counter |
 
-**Tested:** all 50 suites on Godot 4.8 and 4.7.2, about 145,000 checks each. In the last full run one test stopped, because its list of cupboards that begin empty lacked the three new ones. The list and one number in the panel ("0 %" instead of "+0 %") were corrected, and the suites for loot, house, functions and knowledge passed on both versions. New: `test_knowledge.gd`. The winters of four players and the weeks of looting hold with the new costs, older saves load, and the new screens were looked at on a PC and a phone size. Not on a real phone or a real Windows PC, and nobody has played it through by hand.
+**Tested:** all 50 suites pass on Godot 4.8 and 4.7.2, 145,616 checks each. New: `test_knowledge.gd`. The winters of four players and the weeks of looting hold with the new costs, older saves load, and the new screens were looked at on a PC and a phone size. Not on a real phone or a real Windows PC, and nobody has played it through by hand.
 
 ## 2027-01-02 · Prepare before the world freezes
 

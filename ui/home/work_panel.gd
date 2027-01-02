@@ -30,13 +30,14 @@ var _view: HouseView
 var _bars: HouseBars
 var _pips: LevelPips
 ## One button for each group. With one of them pressed the list only has that.
-var _chips := HBoxContainer.new()
+var _chips: HBoxContainer
 var _group: StringName = &""
 ## The step of each part that one has seen here last, so that a new one lights up.
 var _seen: Dictionary[StringName, int] = {}
 
 
 func _ready() -> void:
+	_chips = HBoxContainer.new()
 	super()
 	_view = HouseView.new()
 	_bars = HouseBars.new()
