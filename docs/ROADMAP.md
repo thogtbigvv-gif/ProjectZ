@@ -289,6 +289,10 @@ Every upgrade grows in steps one can see, does what one expects of it, and says 
 
 - A dead zombie from which everything has been taken is gone the next day. One with something left in it stays.
 
+## 0.8.1.2, errors of logic: done
+
+Every script was read; eleven errors were shown by tests and fixed, from bodies in the wall to a crate that nobody could find twice. The list is in [DEVLOG.md](DEVLOG.md).
+
 ## Known gaps
 
 - The logo comes from a small picture with a ground of its own. A larger one would make the icons sharper.
@@ -340,7 +344,6 @@ Every upgrade grows in steps one can see, does what one expects of it, and says 
 - Nobody is seen refilling the cupboards, and the aeroplane is only heard.
 - Whoever comes from the edge of the map appears there. It is out of sight, but nobody walks in from beyond it.
 - Zombies cannot open doors, only break them.
-- A zombie that stops to listen and by chance sees him at the same time may turn away again before it is sure of him. Found by a test, left as it is.
 - There is one save slot. After death the last save can be loaded, so death is not final.
 - No firearms and no graphics settings except full screen.
 - Vehicles can be searched, not driven.

@@ -76,6 +76,12 @@ func physics(delta: float) -> void:
 			zombie.change_state(&"chase" if zombie.perception.is_sure else &"search")
 
 
+## With its body across the sill it cannot turn round.
+func on_noise() -> void:
+	if _step != Step.OVER:
+		super()
+
+
 func is_in_window() -> bool:
 	return _step == Step.OVER and _over < 1.0
 

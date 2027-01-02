@@ -43,6 +43,7 @@ var _broken_off := &""
 var _comes_out_of_hiding := false
 var _broken_minutes := 0.0
 var _broken_spot: ActivitySpot
+var _broken_meal: ItemDefinition
 
 @onready var _sister: Sister = get_parent()
 
@@ -143,8 +144,9 @@ func _begin_at(id: StringName, minutes: float, wanted: ActivitySpot) -> void:
 	minutes_left = minutes if minutes > 0.0 else rng.randf_range(activity.minutes.x, activity.minutes.y)
 	spot = wanted if wanted != null else _find_spot()
 	_last_spot = spot
-	if id == &"eat":
-		meal = _find_meal()
+	meal = _find_meal() if id == &"eat" else null
+	if id == &"watch" and wanted == null:
+		_minutes_here = 0.0
 	phase = Phase.GO
 	_sister.go_to(spot, activity.is_hurried)
 	if id == &"sleep":
@@ -172,6 +174,7 @@ func hold() -> void:
 	_broken_off = doing.id
 	_broken_minutes = minutes
 	_broken_spot = at
+	_broken_meal = meal
 	if doing.is_seated():
 		_sister.look_up()
 	else:
@@ -186,6 +189,7 @@ func release() -> void:
 	_think_left = rng.randf_range(0.8, 2.0) if get_urgent() != &"hide" else 0.0
 	if not _broken_off.is_empty() and _broken_minutes > 2.0 and get_urgent() in [&"", _broken_off]:
 		_begin_at(_broken_off, _broken_minutes, _broken_spot)
+		meal = _broken_meal             # null if he gave it to her: she has had it already
 	_broken_off = &""
 
 
@@ -198,7 +202,7 @@ func interrupt() -> void:
 
 func save_state() -> Dictionary:
 	return {activity = String(activity.id) if activity != null else "", minutes = snappedf(minutes_left, 0.1), is_there = phase == Phase.DO,
-		interest = _interest.duplicate(), spot = SaveFile.pack_point(spot.global_position) if spot != null else []}
+		meal = String(meal.id) if meal != null else "", interest = _interest.duplicate(), spot = SaveFile.pack_point(spot.global_position) if spot != null else []}
 
 
 func load_state(state: Dictionary) -> void:
@@ -208,6 +212,8 @@ func load_state(state: Dictionary) -> void:
 	if SisterActivity.find(id) == null:
 		return
 	begin(id, maxf(state.get("minutes", 0.0), 1.0))
+	if state.has("meal"):                     # new in 0.8.1.2
+		meal = ItemDatabase.get_item(StringName(state.meal))
 	var at := SaveFile.unpack_point(state.get("spot"), spot.global_position if spot != null else Vector2.ZERO)
 	for candidate in _get_spots(activity):
 		if candidate.global_position.distance_to(at) < 1.0:

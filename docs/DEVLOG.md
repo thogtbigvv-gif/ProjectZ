@@ -1,5 +1,29 @@
 # Development log
 
+## 2027-01-02 · Errors of logic
+
+Version 0.8.1.2. The task: find all errors of logic and fix them. Every script of the game was read, system by system. What looked wrong was first shown to be wrong by a test that failed, then fixed. Nothing new, nothing redrawn, no number of the balance changed.
+
+| What went wrong | Cause | Now |
+| --- | --- | --- |
+| A zombie that was just making him out turned away | The end of listening, or of searching, did not ask whether it saw somebody at that moment | It goes on looking as long as it sees him |
+| One that was climbing in through a window was suddenly outside again | A noise far away called it off in the middle of the sill | Nobody turns round with the body across the sill |
+| A body lay in the wall or in the stairwell | It was put where the zombie was drawn, not where it stood | It lies before the window or the stairs, where a saved game would put it too (`Zombie.get_ground_point()`) |
+| Somebody who was hunting him, or stood before his eyes, was suddenly on the way to the house | A visitor of the house was simply the nearest one, and only the place where it would turn up was checked | Hunters go on hunting, and nobody vanishes while he looks |
+| After a horde more were counted as fallen than had fallen | Those who never came, and those on the stairs of the block, were missing and so counted as dead. With one on the stairs the night could end at once | Who finds no way in waits for the next moment; who is in the block counts as being there |
+| A crate was on the plan and on the ground nine seconds before it hit the ground | It was put down when the aeroplane was heard | It is there when it lands |
+| "Find the crate" never went away, and no other crate ever came | That asked for any crate, also one that he had opened and not emptied | Only one that he has not opened counts |
+| Nomin ate a second meal after the one he gave her | Whoever spoke to her while she ate, or loaded the game, made her look into the cupboard again | She goes on with what is on her plate. Saves keep it (`mind.meal`, optional) |
+| After loading a game away from home she said goodbye once more | She believed that he had been there a moment ago | She knows that he is out |
+| After loading he was surprised by a cupboard that he had emptied himself, and had a thought at once | What he had searched, and when he had last spoken, was noted before the save was read | He is surprised only by what he has just searched |
+| Cupboards on the upper floors that were in pieces were filled again | Nobody looked whether they were still standing. So whole ones got less | Broken ones are left out |
+
+Also: on watch, she stays as long at the first window as at the others.
+
+**Suspected, and fine:** a game saved up on the lookout (now with a test), radios in the block, two pages of the story at once, walkers on the way to the stairs.
+
+**Tested:** all 46 suites pass on Godot 4.8 and 4.7.2 (130,225 and 130,227 checks), without a warning. 13 tests are new; 12 of them failed before. One older test had him stand where he could see the zombie, and another asked for a crate that was already open; both were corrected. Not on a real phone or a real Windows PC.
+
 ## 2027-01-01 · Emptied bodies are gone the next day
 
 Version 0.8.1.1. The task: once everything has been taken from a dead zombie, it should not lie there the next day. Until now every body lay there for 60 hours, emptied or not.

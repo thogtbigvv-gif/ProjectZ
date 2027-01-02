@@ -226,3 +226,32 @@ func test_boards_of_an_old_game() -> void:
 		window.receive_hit(8.0, null)
 		blows += 1
 	check(blows > 22 and blows < 40, "%d blows of a zombie" % blows)
+
+
+## A noise in the street does not put it back before the window in the middle of the room.
+func test_a_noise_does_not_call_it_back() -> void:
+	var main := await _start()
+	var home := Home.find(main)
+	put(main.player, Iso.screen_to_tile(_tile(home, INSIDE)))
+	_window(home.building, "n", Vector2i(4, 6))._break()
+	var zombie := await _come(main, home, OUTSIDE)
+	await wait_for(func() -> bool: return zombie.state_id == &"climb" and (zombie.state as ZombieClimbState)._over > 0.6, 10.0)
+	var at := zombie.global_position
+	zombie.perception.sees_target = false
+	zombie._on_noise_made(at + Iso.to_screen(Vector2(0, 9)), 60.0, null)
+	check(zombie.state_id == &"climb" and zombie.global_position == at, "it goes on climbing: %s" % zombie.state_id)
+
+
+## Who is struck down across the sill falls back out, and can be searched there.
+func test_who_falls_in_the_window_lies_before_it() -> void:
+	var main := await _start()
+	var home := Home.find(main)
+	put(main.player, Iso.screen_to_tile(_tile(home, INSIDE)))
+	_window(home.building, "n", Vector2i(4, 6))._break()
+	var zombie := await _come(main, home, OUTSIDE)
+	await wait_for(func() -> bool: return zombie.state_id == &"climb" and (zombie.state as ZombieClimbState)._over > 0.45, 10.0)
+	var outside := (zombie.state as ZombieClimbState).outside
+	var fallen: Array[Corpse] = []
+	zombie.died.connect(func(corpse: Corpse) -> void: fallen.append(corpse))
+	zombie.receive_hit(10000.0, Vector2(0, 2), 0.5, main.player)
+	check(fallen.size() == 1 and Iso.distance(fallen[0].global_position, outside) < 0.01, "before the window, not in the wall: %.2f m" % Iso.distance(fallen[0].global_position, outside))

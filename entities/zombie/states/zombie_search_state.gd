@@ -40,7 +40,7 @@ func think(elapsed: float) -> void:
 		if _step == Step.LEAD:
 			time = 0.0                  # the clock starts on arrival
 		return
-	if time >= zombie.config.search_time:
+	if time >= zombie.config.search_time and not zombie.perception.sees_target:       # it is just making somebody out
 		zombie.perception.forget()
 		zombie.settle(SETTLE_SHARE)
 		zombie.change_state(&"roam")

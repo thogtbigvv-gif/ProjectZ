@@ -686,3 +686,45 @@ func _face(main: Main, sister: Sister) -> void:
 
 func _check_text(key: String) -> void:
 	check(tr(key) != key and not tr(key).is_empty(), "%s has no text in %s" % [key, TranslationServer.get_locale()])
+
+
+## What he gave her is in her stomach already, whatever happens while she still sits there.
+func test_she_does_not_eat_twice() -> void:
+	for is_loaded: bool in [false, true]:
+		var main := await start_story()
+		var sister := main.sister
+		var stores := sister.home.get_stores()
+		stores.grids[0].add(ItemDatabase.make(&"canned_beef", 2))
+		main.player.inventory.grid.add(ItemDatabase.make(&"hot_soup"))
+		sister.needs.satiety = 40.0
+		SisterCare.new(sister, main.player).give(ItemDatabase.get_item(&"hot_soup"))
+		await _until_doing(sister, &"eat")
+		if is_loaded:
+			check(main.save_game() and main.load_game(), "saved and loaded")
+			sister = main.sister
+			stores = sister.home.get_stores()
+		else:
+			sister.mind.hold()
+			sister.mind.release()
+		var ate: Array[StringName] = []
+		sister.ate.connect(func(item: ItemDefinition, _is_from_him: bool) -> void: ate.append(item.id))
+		await _until_doing(sister, &"eat")
+		check(sister.mind.activity.id == &"eat", "she goes on with it")
+		await _pass(main, 12.0)
+		check(ate.is_empty(), "%s: nothing out of the cupboard: %s" % ["loaded" if is_loaded else "spoken to", ate])
+		main.queue_free()
+		await get_tree().process_frame
+
+
+## Loading a game in which he is out is not the same as leaving her.
+func test_loading_away_from_home_is_no_goodbye() -> void:
+	var main := await start_story()
+	put(main.player, Vector2(10.0, 12.6))
+	await seconds(6.0)
+	main.sister.mind.begin(&"sit", 50.0)
+	check(main.save_game() and main.load_game(), "saved and loaded")
+	var left: Array[bool] = []
+	main.sister.senses.brother_left.connect(func() -> void: left.append(true))
+	check(not main.sister.senses.is_with_brother, "she knows that he is out")
+	await seconds(1.5)
+	check(left.is_empty() and (main.sister.mind.activity == null or main.sister.mind.activity.id != &"goodbye"), "nobody says goodbye again")

@@ -118,16 +118,18 @@ func _crate() -> bool:
 	const FALLS_SECONDS := 9.0
 	const HEARD_M := 34.0
 	var drops := ItemDrops.find(_events)
-	if drops == null or _events.get_tree().get_nodes_in_group(&"ground_piles").any(func(pile: GroundPile) -> bool: return pile.kind == &"crate"):
+	if drops == null or _events.get_tree().get_nodes_in_group(&"ground_piles").any(func(pile: GroundPile) -> bool: return pile.kind == &"crate" and pile.is_unopened()):
 		return false
 	var here := _get_ground_point()
 	var at := _find_open_place(here, LEAST_M, MOST_M)
 	if at == Vector2.INF:
 		return false
 	var pile := drops.create_pile(at, &"", &"crate")
+	pile.is_falling = true
 	_play_far(&"far_plane", at)
 	var tween := _begin()
 	tween.tween_callback(func() -> void:
+		pile.is_falling = false
 		Sounds.play_around(&"body_fall", Iso.to_ground(at - here).angle(), 14.0)
 		NoiseBus.emit_noise(at, HEARD_M, _events)
 		_events.crate_fell.emit(pile)).set_delay(FALLS_SECONDS)

@@ -349,3 +349,27 @@ func test_tools_can_be_anywhere_on_him() -> void:
 	check(player.inventory.grid.count_of(&"hammer") == 0, "in the bag as well")
 	for kind in Tools.KINDS:
 		check(not Tools.get_names(kind).is_empty(), "%s has a name" % kind)
+
+
+## Nobody puts anything into a cupboard that is in pieces.
+func test_broken_furniture_upstairs_is_gone() -> void:
+	var main := await _begin()
+	var storeys := main.district.storeys
+	storeys.go_to(main.player, 2)
+	var left: LootContainer = null
+	for container: LootContainer in get_tree().get_nodes_in_group(&"containers"):
+		var piece := container.get_parent().get_node_or_null(^"Breakable") as Breakable
+		if Storeys.level_of(container, container.global_position) == 2 and Renewal.can_refill(container) and piece != null:
+			_empty(container)
+			left = container
+			break
+	check(left != null, "a cupboard upstairs")
+	var id := EntityId.of(left)
+	storeys.go_to(main.player, 3)
+	check(main.renewal._find_cleared().has(id), "an empty one counts")
+	storeys.go_to(main.player, 2)
+	for piece: Breakable in get_tree().get_nodes_in_group(&"furniture"):
+		if EntityId.of(piece) == id:
+			piece.receive_hit(100000.0, main.player)
+	storeys.go_to(main.player, 3)
+	check(not main.renewal._find_cleared().has(id), "a broken one does not")

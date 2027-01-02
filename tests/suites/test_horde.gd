@@ -189,3 +189,25 @@ func test_it_can_be_switched_off_and_old_games_are_not_surprised() -> void:
 	main.horde.load_state({})                    # a save from before 0.7.5, on its ninth day
 	main.horde._on_ticked()
 	check(main.horde.phase == Horde.Phase.QUIET and main.horde.day == 10, "not on the day on which one comes back: day %d" % main.horde.day)
+
+
+## Somebody who never came has not fallen either.
+func test_nobody_falls_who_was_not_there() -> void:
+	var main := await _begin(4, 20.0)
+	var over: Array = []
+	main.horde.passed.connect(func(fallen: int, number: int) -> void: over.append_array([fallen, number]))
+	main.horde.plan(4)
+	main.horde.announce()
+	main.horde.number = 5
+	main.horde.begin()
+	var spawn := main.population.spawn
+	main.population.spawn = Callable()             # no way in for a while
+	for _i in 3:
+		main.horde._send_in()
+	check(main.horde.get_members().is_empty(), "nobody comes")
+	main.population.spawn = spawn
+	main.horde._send_in()
+	check(main.horde.get_members().size() == 1, "then the first")
+	main.clock.minutes += main.horde.stay_hours * 60.0
+	main.horde._keep_at_it()
+	check(over == [0, 5], "none of them has fallen: %s" % [over])

@@ -331,3 +331,18 @@ func _open_panel(main: Main) -> void:
 	main.player.global_position = PathFollower.nearest_walkable(main.player, toolbox.global_position)
 	main.player.reset_physics_interpolation()
 	toolbox.interact(main.player)
+
+
+## A game saved up there finds him at the foot of the ladder, not inside the posts.
+func test_saved_on_the_lookout() -> void:
+	var main := await _begin()
+	_build(main, &"watch")
+	var post := _find(main, "LookoutPost") as LookoutPost
+	main.player.global_position = PathFollower.nearest_walkable(main.player, post.get_stand(post.global_position + Vector2(-20, 20)))
+	main.player.reset_physics_interpolation()
+	await seconds(0.3)
+	await use(main.player)
+	await seconds(0.2)
+	check(post.holds(main.player), "up")
+	var at := SaveFile.unpack_point(main.player.save_state().position)
+	check(Iso.distance(at, PathFollower.nearest_walkable(main.player, at)) < 0.2, "where one can stand: %.2f m off" % Iso.distance(at, PathFollower.nearest_walkable(main.player, at)))

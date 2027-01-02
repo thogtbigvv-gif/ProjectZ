@@ -165,7 +165,7 @@ func test_what_cannot_wait_comes_first() -> void:
 	await _begin()
 	var news: Array[StringName] = []
 	_plans().planned.connect(func(entries: Array[DayPlan.Entry]) -> void: news.append_array(entries.map(func(entry: DayPlan.Entry) -> StringName: return entry.id)))
-	_main.item_drops.create_pile(_main.player.global_position + Vector2(300, 0), &"", &"crate").container.get_grid().add(ItemDatabase.make(&"canned_beef"))
+	_main.item_drops.create_pile(_main.player.global_position + Vector2(300, 0), &"", &"crate")
 	_plans().look()
 	check(news == [DayPlan.CRATE] and _plans().get_entries()[0].id == DayPlan.CRATE and _plans().get_next().is_urgent, "the crate: %s" % [news])
 	_plans().look()
@@ -215,3 +215,20 @@ func test_plans_are_saved() -> void:
 	state.plans["something_old"] = false
 	_plans().load_state(state)
 	check(_plans().plans.size() == 1, "what is no longer in the game is left out")
+
+
+## A crate is something to look for from the moment it is down until he has found it.
+func test_a_crate_is_found_once() -> void:
+	await _begin()
+	put(_main.player, Vector2(26.0, 24.0))
+	await seconds(0.2)
+	var fell: Array[GroundPile] = []
+	_main.events.crate_fell.connect(func(pile: GroundPile) -> void: fell.append(pile))
+	check(_main.events.work.run("crate"), "one is on its way")
+	check(not Facts.of(_main.story).get_value("crate"), "nobody knows of it while it is still in the air")
+	await wait_for(func() -> bool: return not fell.is_empty(), 12.0)
+	check(Facts.of(_main.story).get_value("crate") and fell[0].visible and fell[0].container.enabled, "it is down")
+	fell[0].container.interact(_main.player)
+	check(fell[0].container.get_grid().stacks.size() > 1, "he opens it and leaves the rest")
+	check(not Facts.of(_main.story).get_value("crate"), "nothing to look for any more")
+	check(_main.events.work.run("crate"), "and another one may fall")

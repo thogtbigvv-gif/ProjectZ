@@ -25,8 +25,8 @@ var emptied := -1.0
 ## Takes the place of `zombie`, falling over where it stood.
 static func replace(zombie: Zombie) -> Corpse:
 	var corpse := create(zombie.config, zombie.facing, id_for(zombie.entity_id))
-	corpse.position = zombie.position
 	zombie.add_sibling(corpse)
+	corpse.global_position = zombie.get_ground_point()
 	if zombie.is_down():
 		corpse.lie_still()
 	else:

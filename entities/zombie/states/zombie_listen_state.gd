@@ -27,7 +27,7 @@ func think(_elapsed: float) -> void:
 		return
 	if time >= _turns_at:
 		zombie.face(Iso.to_ground(zombie.perception.lead - zombie.global_position))
-	if time < _duration:
+	if time < _duration or zombie.perception.sees_target:        # it is just making somebody out
 		return
 	if zombie.rng.randf() < CURIOSITY:
 		zombie.change_state(&"search")

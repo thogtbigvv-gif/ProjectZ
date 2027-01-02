@@ -45,6 +45,13 @@ func _physics_process(delta: float) -> void:
 		look_around(LOOK_SECONDS)
 
 
+## After loading: whoever was out when the game was saved does not leave once more.
+func recall() -> void:
+	var brother := _sister.get_brother()
+	if _sister.home != null and brother != null:
+		is_with_brother = _sister.home.is_inside(brother.global_position)
+
+
 func look_around(seconds: float) -> void:
 	var home := _sister.home
 	var brother := _sister.get_brother()
