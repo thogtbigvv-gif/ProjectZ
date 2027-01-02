@@ -72,6 +72,10 @@ func advance(seconds: float) -> void:
 	var minutes := seconds / 60.0
 	var target := maxf(NORMAL - maxf(deficit, 0.0) * loss_per_degree, LOWEST)
 	var time := minutes_to_cool if target < value else minutes_to_warm
+	if target < value and District.building_at(_body) == null:
+		var season := Season.find(self)
+		if season != null:
+			time /= season.bite
 	value = lerpf(value, target, 1.0 - exp(-minutes / time))
 	if stage == Stage.DYING:
 		_pending_damage += damage_per_minute * minutes * remap(value, STAGE_BELOW[Stage.DYING], LOWEST, 1.0, 3.0)

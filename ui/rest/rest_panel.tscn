@@ -69,6 +69,12 @@ focus_mode = 0
 theme_type_variation = &"ListButton"
 alignment = 0
 
+[node name="WaitLong" type="Button" parent="Safe/Panel/Box"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ListButton"
+alignment = 0
+
 [node name="WaitMorning" type="Button" parent="Safe/Panel/Box"]
 layout_mode = 2
 focus_mode = 0

@@ -158,7 +158,7 @@ static func get_supplies_line(player: Player) -> Line:
 	var is_home := home != null and home.is_inside(player.global_position)
 	var hours := get_supply_hours(player, Stores.around(player) if is_home else null)
 	if is_home:
-		hours.x = Facts.get_food_days(Stores.around(player)) * 24.0
+		hours.x = Readiness.get_food_left(player, Stores.around(player)) * 24.0
 	var level := Level.WARN if minf(hours.x, hours.y) < (24.0 if is_home else 12.0) else Level.FINE
 	return Line.new(_tr("REPORT_SUPPLIES_HOME" if is_home else "REPORT_SUPPLIES") % [get_duration_text(hours.x), get_duration_text(hours.y)], level, &"food")
 
@@ -173,7 +173,7 @@ static func get_supply_hours(player: Player, stores: Stores = null) -> Vector2:
 			if food != null:
 				sum += Vector2(food.satiety, food.hydration) * stack.count
 	var needs := player.needs
-	var minutes := sum.max(Vector2.ZERO) / NeedsComponent.MAXIMUM * Vector2(needs.satiety_minutes / needs.hunger_factor, needs.hydration_minutes) / needs.rate
+	var minutes := sum.max(Vector2.ZERO) / NeedsComponent.MAXIMUM * Vector2(needs.satiety_minutes / (needs.hunger_factor * needs.appetite), needs.hydration_minutes) / needs.rate
 	return minutes * GameClock.find(player).get_speed()        # real minutes x game minutes per second = game hours
 
 
@@ -181,7 +181,7 @@ static func get_supply_hours(player: Player, stores: Stores = null) -> Vector2:
 static func get_morning_line(player: Player, home: Home) -> Line:
 	var stores := home.get_stores()
 	stores.grids.append(player.inventory.grid)
-	var food := Facts.get_food_days(stores) * 24.0
+	var food := Readiness.get_food_left(player, stores) * 24.0
 	var wood := home.get_stove().get_fuel_hours(stores)
 	var text := _tr("NOTICE_MORNING") % [GameClock.find(player).day, roundi(Weather.find(player).outdoor_temperature), get_duration_text(food), get_duration_text(wood)]
 	return Line.new(text, Level.WARN if minf(food, wood) < 24.0 else Level.FINE)

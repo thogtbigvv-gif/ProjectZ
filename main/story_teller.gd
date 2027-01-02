@@ -112,7 +112,11 @@ func _on_ticked() -> void:
 
 ## Whoever is awake in the house notices. She says it before it is too late.
 func _on_fire(is_only_low: bool) -> void:
-	if not _home.is_inside(_main.player.global_position) or _main.player.sleep.is_active():
+	if not _home.is_inside(_main.player.global_position):
+		return
+	if _main.player.sleep.mode == SleepComponent.Mode.WAIT and _main.season.is_great_cold():      # nobody watches the last log burn in this
+		_main.player.sleep.wake("WOKE_FIRE")
+	if _main.player.sleep.is_active():
 		return
 	if is_only_low:
 		if not _sister.needs.is_asleep:
@@ -305,9 +309,10 @@ func _on_effect(effect: String, value: String) -> void:
 		"storm":
 			_main.weather.set_type(WeatherType.find(&"snowstorm"), float(value), false)
 		"give":
-			var stack := ItemDatabase.make(StringName(value))
-			if not Stores.around(_main.player).put(stack):
-				_main.player.item_use.left_over.emit(stack)
+			for _i in maxi(int(value.get_slice(" ", 1)) if value.contains(" ") else 1, 1):
+				var stack := ItemDatabase.make(StringName(value.get_slice(" ", 0)))
+				if not Stores.around(_main.player).put(stack):
+					_main.player.item_use.left_over.emit(stack)
 		"learn":
 			var words := value.split(" ")
 			_main.player.deeds.add(StringName("taught_" + words[0]), float(words[1]))

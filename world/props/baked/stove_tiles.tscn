@@ -6,15 +6,15 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hppbh"]
 atlas = ExtResource("3_ka7y8")
-region = Rect2(534, 1012, 43, 85)
+region = Rect2(915, 1091, 43, 85)
 
-[node name="StoveTiles" type="StaticBody2D" unique_id=262895419]
+[node name="StoveTiles" type="StaticBody2D" unique_id=2009963797]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_n836v")
 cover_rect = Rect2(-22, -75, 43, 85)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1437291553]
+[node name="Visual" type="Node2D" parent="." unique_id=927389548]
 y_sort_enabled = true
 script = ExtResource("2_s4v2i")
 texture = SubResource("AtlasTexture_hppbh")

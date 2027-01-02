@@ -33,6 +33,7 @@ const LONG_HOURS := 5.0
 @export var bedding := 11.0
 @export var starving_damage := 3.0
 @export var freezing_damage := 3.0
+@export var illness_damage := 1.5
 @export var heal_per_minute := 1.6
 @export var hours_awake := 17.0
 @export var hours_asleep := 9.5
@@ -41,6 +42,8 @@ const LONG_HOURS := 5.0
 var extra_bedding := 0.0
 ## How much there is about the house that a child likes to look at, see Home.get_value().
 var homely := 0.0
+## What full shelves and a warm room do for her mood, or empty ones. Set by SisterSenses.
+var plenty := 0.0
 
 var satiety := 78.0
 var warmth := 90.0
@@ -105,7 +108,7 @@ func _feel_the_cold(real_minutes: float) -> void:
 ## A child does not stay happy or sad for no reason: it slowly comes back to the middle, and
 ## everything that is wrong pulls it down.
 func _brood(hours: float) -> void:
-	var middle := 45.0 + bond * 0.12 + homely
+	var middle := 45.0 + bond * 0.12 + homely + plenty
 	for value in [satiety, warmth, health]:
 		middle -= maxf(40.0 - value, 0.0) * 0.5
 	middle -= fear * 0.2 + minf(hours_alone, 10.0) * 2.0 + illness * 0.15
@@ -113,7 +116,7 @@ func _brood(hours: float) -> void:
 
 
 func _heal(real_minutes: float) -> void:
-	var loss := starving_damage * float(satiety <= 0.0) + freezing_damage * float(warmth <= 0.0) + 1.5 * float(illness > 70.0)
+	var loss := starving_damage * float(satiety <= 0.0) + freezing_damage * float(warmth <= 0.0) + illness_damage * float(illness > 70.0)
 	if loss > 0.0:
 		hurt(loss * real_minutes)
 	elif satiety > 35.0 and warmth > 35.0 and illness < 40.0:

@@ -11,11 +11,15 @@ extends Resource
 ## Only while the wind (0 to 1) is within these limits.
 @export_range(0, 1) var min_wind := 0.0
 @export_range(0, 1) var max_wind := 1.0
+## Only from so hard a winter on, see Season.get_severity().
+@export_range(0, 1) var min_severity := 0.0
 @export var outdoors := true
 @export var indoors := true
 
 
-func fits(hour: float, wind: float, is_indoors: bool) -> bool:
+func fits(hour: float, wind: float, is_indoors: bool, severity := 0.0) -> bool:
+	if severity < min_severity:
+		return false
 	if not (indoors if is_indoors else outdoors) or wind < min_wind or wind > max_wind:
 		return false
 	if from_hour == to_hour:

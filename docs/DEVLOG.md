@@ -1,5 +1,61 @@
 # Development log
 
+## 2027-01-02 · Prepare before the world freezes
+
+Version 0.9.0. The task: make a whole game of chapter 1, with the systems that are there. Seven days to prepare the family's house, then a winter in which nobody can be outside, then chapter 2 inside the house, which depends on how well they have prepared. What was read, found and planned: [CHAPTER_1_0_9_0.md](CHAPTER_1_0_9_0.md).
+
+### What was missing
+
+Nearly all systems were there and worked: the house with its steps, stove and rooms, loot, Nomin, weather, story, plans of the day. But nothing held them together. The winter was the same for ever, so no stove, no plank and no tin was ever *needed for* something. There was no date, no answer to "is this enough?", and no end.
+
+### What is new
+
+| | |
+| --- | --- |
+| **The season** | Ordinary winter for seven days. From day 8 on colder, windier and whiter, until the temperature outside is close to fifty below on day 10. Rooms, body, fire, sight, noise and zombies feel it |
+| **The goal of each day** | Seven themes. What is done already is skipped |
+| **Ready for the winter** | Food, firewood, house, warmth, supplies, Nomin: how much, and what is missing. Under the clock in one line, on his page in full |
+| **The last day** | At home he is asked whether he shuts the door. If he does not, the snow does it around noon, never in the middle of something and never at midnight. A card tells what the week has brought |
+| **Chapter 2** | Six days. Portions, stove and flue, snow at the door for water, repairs, stuffed cracks, one room instead of five, and questions that depend on what he has built and brought |
+| **The thaw** | The door opens, what has happened is told, and the settlement is there again |
+| **The house in winter** | Snow on the ground and on the roof, icicles, drifts, a buried door; ferns of ice on the windows that follow how warm it is inside; white walls in the store room |
+| **Sound** | The wind in the chimney, rafters under the snow, wood that cracks in the frost |
+| **One step more** | A wood rack beside the warm wall. Until now there was no room for the wood of a week |
+| **Nomin** | She feels what is in the cupboards and how bad it is outside. Full shelves calm her, empty ones frighten her, and she has something to say about all of it |
+
+### Decisions
+
+- **The week is not harder than before.** Loot and its renewal are as they were measured in 0.7.6: on day 7 there is still something in the cupboards of the settlement, and nothing is endless.
+- **One place counts.** Everything that says how ready they are reads `Readiness`.
+- **Every question has an answer that costs no material,** and nobody dies at once: hunger, cold and illness work more slowly behind the closed door.
+- **Visitors, hordes and events pause** while the door is shut. The winter is the enemy then.
+- **Old saves get their winter:** up to day 5 on day 8, later ones three days after loading.
+
+### How it was balanced
+
+Four players were simulated through the ten days and live on as tests (`test_shut_in.gd`):
+
+| Prepared | Ends |
+| --- | --- |
+| Well | Both well, never below 12 degrees, wood left over |
+| Modestly | Through, with almost nothing left |
+| Carelessly, but he fights for it | Through, badly: furniture and fence are burned |
+| With a fifth of it | Not through, though not in the first hours and not without having been asked |
+
+Can a week be enough? Whoever searches 25 to 30 places a day goes into the great cold with food for more than the six days and with wood for all of it. With 12 to 16 places a day it is a third to a half, and that is a hard winter (`test_economy.gd`).
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| The house went cold beside a burning fire | The flue was full of soot after six days, and sweeping it took a rag nobody had | No rag is needed while the door is shut, and both speak of it |
+| She was worn down before the door was even shut | Mercy only began with the closed door, the cold two days before | It begins with the cold |
+| In the morning he counted food for 2.5 days, on his page for 3.6 | Two ways of counting: out and about, or quietly at home | One number, for the way they live now |
+| The chimney vanished under the snow | The snow behind it was drawn over it | Its shape is left out of the picture |
+| Drifts hid the rooms | They lean against walls that disappear when one is inside | They go with the walls |
+
+**Tested:** all 49 suites pass on Godot 4.8 and 4.7.2 (135,221 and 135,224 checks), without a warning. After that one test was added and one extended, and their two suites were run again on both. New: `test_season.gd`, `test_long_night.gd`, `test_shut_in.gd`. Saving and loading is tested in every phase, and every screen was looked at on a PC and a phone size. Not on a real phone or a real Windows PC, and nobody has played the ten days by hand.
+
 ## 2027-01-02 · Errors of logic
 
 Version 0.8.1.2. The task: find all errors of logic and fix them. Every script of the game was read, system by system. What looked wrong was first shown to be wrong by a test that failed, then fixed. Nothing new, nothing redrawn, no number of the balance changed.

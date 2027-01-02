@@ -148,7 +148,7 @@ func _listen(radio: Memento) -> void:
 ##   note <key>                               one more page among his notes
 ##   card <id>                                a page of the story, see StoryBook
 ##   notice <key>                             a line on the screen
-##   anything else                            the world, see `effect_wanted`
+##   anything else                            the world, see `effect_wanted`, LongNight.WORDS, EventWork.WORDS
 func run(does: Array[String]) -> void:
 	for entry in does:
 		var words := entry.split(" ", false)
@@ -209,9 +209,12 @@ func start_chapter(number: int) -> void:
 	_until_look = 0.0
 
 
-## What is on his mind, the newest last.
+## What is on his mind, the newest last. Without what is out of reach behind a door that stays shut.
 func get_open_objectives() -> Array[StoryBook.Objective]:
-	return StoryBook.get_objectives().filter(func(objective: StoryBook.Objective) -> bool: return objectives.has(objective.id) and not objectives[objective.id])
+	var season := Season.find(self)
+	var is_in := season != null and season.is_shut_in()
+	return StoryBook.get_objectives().filter(func(objective: StoryBook.Objective) -> bool:
+		return objectives.has(objective.id) and not objectives[objective.id] and not (is_in and objective.is_outside))
 
 
 func count_done(in_chapter: int) -> int:
@@ -236,8 +239,8 @@ func look(minutes: float) -> void:
 			continue
 		var was_on_his_mind := objectives.has(objective.id)
 		var is_open := was_on_his_mind
-		# What belongs to an earlier chapter and never came up does not come up any more. 0 = any.
-		if not is_open and objective.chapter in [0, chapter] and Conditions.are_met(objective.when, facts):
+		# What belongs to an earlier chapter and never came up does not come up any more, unless it lasts. 0 = any.
+		if not is_open and (objective.chapter in [0, chapter] or objective.is_lasting) and Conditions.are_met(objective.when, facts):
 			objectives[objective.id] = false
 			is_open = true
 			if not Conditions.are_met(objective.done, facts):
@@ -252,9 +255,12 @@ func look(minutes: float) -> void:
 		if _is_due(event, minutes, facts):
 			happened[event.id] = get_minutes()
 			run(event.does)
-	var next := StoryBook.find_chapter(chapter + 1)
-	if next != null and Conditions.are_met(next.when, facts):
-		start_chapter(next.number)
+	var chapters := StoryBook.get_chapters().duplicate()
+	chapters.reverse()                           # the winter does not wait until he has read the others
+	for next: StoryBook.Chapter in chapters:
+		if next.number > chapter and (next.number == chapter + 1 or next.is_from_any) and Conditions.are_met(next.when, facts):
+			start_chapter(next.number)
+			return
 
 
 func _is_due(event: StoryBook.Event, minutes: float, facts: Facts) -> bool:

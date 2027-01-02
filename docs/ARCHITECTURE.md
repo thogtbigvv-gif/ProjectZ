@@ -254,6 +254,10 @@ Door, WindowPane ─┘                 wind, fire close by, exertion, clothes �
 - `HeatSource` is an `Interactable` with fuel. Its numbers are in `data/heat/`. `FuelProperties` and `IgniterProperties` make an item burn or light.
 - The body runs in **real time** like hunger: what counts is how long the player stays out, not how short the days are.
 - Several systems slow down stamina. Each sets its own factor with `StaminaComponent.set_regen_factor()`.
+- **`Season`** is how hard the winter is at all. It counts the days to the great cold, glides between its stages (`data/season/*.tres`: degrees, wind, snow, sight, how fast a body cools, how deep the snow lies) and knows four phases:
+  PREPARE, FREEZE, SHUT_IN, THAW. It never goes back by itself. `Weather` takes wind, snow and sight from it as limits, so everything that follows the weather follows it too. Others ask `get_severity()` (0 to 1) or `is_shut_in()`:
+  zombies get stiff, nobody wanders in, visitors, hordes and world events pause.
+- **`SnowCover`** shows it and decides nothing: a ground layer that a shader uncovers bit by bit (`Decals/DeepSnow`), and `UpgradePart`s named `winter`, `frost` and `hoar`. Frost follows how warm the house really is. Nothing of it is saved.
 - A `Ger` is a `Building` with pictures instead of tiles and a ring of walls. Views, doors, rooms and saving are the same.
 
 ## The body
@@ -351,7 +355,21 @@ Facts (what is true now, by name) ─> Conditions ("her_food < 40", "part == eve
 
 - `DayPlan` (a child of `Main`) chooses three of `"plans"` in `story.json` every morning: conditions like everywhere in the story, a goal (`["today.chop", 8]`: a fact and how much of it), what it brings (`does`). Of one `kind`
   there is only one a day, and what he had yesterday is unlikely. Progress is read from `Facts`, so no part of the game knows about plans.
+- **The goal of the day** (`"goals"` in `story.json`) is chosen first: the one for this day, and if that is done already the next that is not, and last whatever is weakest. Its fact is mostly one of `ready.<part>`.
 - What cannot wait is not stored but asked for each time: a horde, a crate that he has not opened yet, the neighbour's errand (`Neighbour.get_errand()`).
+
+### How ready they are
+
+`Readiness` counts six parts from 0 to 1, each with a number and with what is missing: food, firewood, house, warmth, supplies, Nomin. It is the only place that does: his page, the plate under the clock, the goals, what Nomin feels, the verdict,
+the events of Chapter 2 and the line in the morning (`get_food_left()`) read the same numbers.
+
+### The long night
+
+- `LongNight` leads from Chapter 1 to 2 and through it. Outside is over on day 10: at home and awake he is asked, around noon the snow does it. `shut()` blocks the front door, takes the verdict and turns the card page; `thaw()` ends it.
+- What happens meanwhile is data: events with `trial_*` in `story.json`, whose conditions are facts such as `held >= 2.2`, `ready.food < 80`, `built.shell < 2`. So whoever has prepared for something is not asked about it.
+- A choice may have `costs` (items, taken from the cupboards) and `when`. Every question has at least one without, the tests see to it. A question that is closed without an answer comes again.
+- It changes how the two live, not their rules: portions, a quiet life, makeshift works of the house (`Home.MAKESHIFT`), and hunger, cold and illness that wear them down slower, so that there is time to answer.
+- Saved: phase, questions still to be asked, portions, verdict (`long_night`), the draught and the makeshift works (`home`), the season (`world.season`), the goal (`day_plan`).
 
 ## The hero
 

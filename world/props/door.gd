@@ -12,6 +12,8 @@ signal broken
 signal failing(by: Node2D)
 ## Somebody knocked on a door that stays shut.
 signal knocked(by: Node2D)
+## Somebody has opened it a hand's breadth and reaches into the snow behind it.
+signal snow_wanted(by: Node2D)
 
 ## Below this share of its health a closed door looks battered.
 const DAMAGED_BELOW := 0.6
@@ -49,6 +51,15 @@ const SWING_SECONDS := 0.12
 @export var is_sealed := false
 ## It lies on the ground from the beginning, until somebody repairs it.
 @export var starts_broken := false
+
+## The snow lies against it as high as it is. Nobody gets out, and nobody in: not even blows do. See LongNight.
+var is_snowed := false:
+	set(value):
+		is_snowed = value
+		if value and is_open:
+			is_open = false
+		if is_node_ready():
+			_apply()
 
 var _was_tried := false
 ## On its way from open to closed or back.
@@ -110,7 +121,7 @@ func get_iron(step: int) -> PackedScene:
 
 
 func set_open(open: bool) -> bool:
-	if is_broken or (open and (is_locked or is_sealed)):
+	if is_broken or (open and (is_locked or is_sealed or is_snowed)):
 		return false
 	if open == is_open:
 		return true
@@ -145,7 +156,7 @@ func get_centre() -> Vector2:
 
 ## A blow from a weapon or a fist. Only a closed door is in the way of one.
 func receive_hit(amount: float, source: Node2D) -> void:
-	if is_open or is_broken:
+	if is_open or is_broken or is_snowed:
 		return
 	var limit := health.maximum * FAILING_BELOW
 	var has_held := health.current >= limit
@@ -223,6 +234,9 @@ func _on_interacted(by: Node2D) -> void:
 	if is_sealed:
 		Sounds.play(&"door_knock", get_centre(), by)
 		knocked.emit(by)
+		return
+	if is_snowed:
+		snow_wanted.emit(by)
 		return
 	if is_locked:
 		_try_lock(by)

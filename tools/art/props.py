@@ -19,6 +19,7 @@ import props_family
 import props_fine
 import props_homes
 import props_street
+import props_winter
 from prop_kit import I, _axis_part, _front, drawer, drawn, hollow, inside, leaf, mat, n3, rusty, text_mask, wall_prop, with_open
 from render import TILE, Part, box, cone, cut, cylinder, despeckle, ellipsoid, limb, moved, render, tile_part, union, yaw_basis
 from sheet import PICTURES
@@ -984,6 +985,7 @@ CATALOGUE.update(props_street.CATALOGUE)
 CATALOGUE.update(props_family.CATALOGUE)
 CATALOGUE.update(props_fine.CATALOGUE)
 CATALOGUE.update(props_block.CATALOGUE)
+CATALOGUE.update(props_winter.CATALOGUE)
 
 
 def make(args):
@@ -992,6 +994,8 @@ def make(args):
     w, h, ox, oy, reach, steps = spec.get("canvas", (340, 340, 170, 230, 12.0, 110))
     res = render(spec["parts"], w, h, ox, oy, reach=reach, steps=steps, shadows=not spec.get("no_shadow"), outline=0.8,
                  clip_ground=not spec.get("wall"), ambient=0.42, diffuse=0.50)
+    if spec.get("gaps"):                         # the last parts only stand in the way, something else draws them
+        res.rgba[res.part >= len(spec["parts"]) - spec["gaps"]] = 0
     img = despeckle(res.image())
     meta = {k: spec[k] for k in ("size", "circle", "slice", "height", "sight", "fade", "wall", "slice_wall", "tiles", "solids") if k in spec}
     for suffix, im in (("", img), ("_shadow", res.shadow_image())):

@@ -19,6 +19,17 @@ const AXE_AT_START := 28.0
 const PICTURE_MEND_DOOR := preload("res://assets/prototype/ui/works/mend_door.png")
 const PICTURE_MEND_WINDOW := preload("res://assets/prototype/ui/works/mend_window.png")
 const PICTURE_MEND_TRAP := preload("res://assets/prototype/ui/works/mend_trap.png")
+## What one does against the great cold with what there is, each once: [ID, costs, seconds, upgrade whose
+## picture it has]. For a house that is not ready it is the difference between freezing and not.
+const MAKESHIFT: Array[Array] = [
+	[&"stuffed", {&"rag": 3}, 7.0, &"insulation"],
+	[&"one_room", {}, 8.0, &"cosy"],
+]
+const MAKESHIFT_WARMTH: Dictionary[StringName, float] = {&"stuffed": 0.25, &"one_room": 0.45}
+## Degrees that it is warmer between the blankets for a child.
+const ONE_ROOM_DEGREES := 6.0
+## Less than this of what the walls are worth is never left.
+const LEAST_INSULATION := 0.4
 ## What doors, windows and nail boards are mended with.
 const REPAIR_WITH: Array[StringName] = [&"wooden_plank", &"nails"]
 ## Pictures on her wall, see the props "drawings_n_<stage>".
@@ -33,6 +44,10 @@ const MOST_CALM := 20.0
 var levels: Dictionary[StringName, int] = {}
 ## How many pictures she has drawn so far.
 var drawings := 0
+## IDs of MAKESHIFT that are done. They last for one winter.
+var makeshift: Array[StringName] = []
+## Share of the warmth that gets out through a hole in the roof or a gap in the door.
+var draught := 0.0
 
 static var _upgrades: Array[HomeUpgrade] = []
 
@@ -122,6 +137,11 @@ func get_stove() -> HomeStove:
 ## In the room with the stove.
 func get_temperature() -> float:
 	return building.get_climate().temperatures[LIVING_ROOM]
+
+
+## In the room that is furthest from the stove.
+func get_coldest() -> float:
+	return Array(building.get_climate().temperatures).min()
 
 
 ## How bright it is behind the windows: 1 with the lamp lit, less with only a fire or with curtains.
@@ -271,7 +291,25 @@ func get_effect(upgrade: HomeUpgrade, effect: StringName) -> float:
 
 ## The electricity has gone, or is back.
 func refresh_power() -> void:
-	building.get_climate().insulation = 1.0 + get_value(&"warmth")
+	update_climate()
+	changed.emit()
+
+
+## Everything that keeps the warmth in, and what lets it out.
+func update_climate() -> void:
+	building.get_climate().insulation = maxf((1.0 + get_value(&"warmth") + makeshift.reduce(func(sum: float, id: StringName) -> float: return sum + MAKESHIFT_WARMTH.get(id, 0.0), 0.0)) * (1.0 - draught), LEAST_INSULATION)
+
+
+func set_draught(share: float) -> void:
+	draught = clampf(share, 0.0, 0.6)
+	update_climate()
+	changed.emit()
+
+
+## Spring has come, or at least the worst is over: nobody lives in one room any longer.
+func end_makeshift() -> void:
+	makeshift.clear()
+	update_climate()
 	changed.emit()
 
 
@@ -290,10 +328,10 @@ func apply(id: StringName) -> void:
 	for part in parts:
 		if part.from_level > level:
 			part.show_level(level)
+	update_climate()
 	if level <= 0:
 		return
 	var step := find_upgrade(id).get_step(level)
-	building.get_climate().insulation = 1.0 + get_value(&"warmth")
 	if step.stove != null:
 		get_stove().type = step.stove
 	for window in get_windows():
@@ -326,6 +364,13 @@ func get_work() -> Array[Work]:
 		result.append(_mend_trap(worn[0]))
 	if get_stove().needs_sweeping():
 		result.append(get_stove().get_sweeping())
+	if draught > 0.0:
+		result.append(_close_gap())
+	var season := Season.find(self)
+	if season != null and season.is_great_cold():
+		for entry in MAKESHIFT:
+			if entry[0] not in makeshift:
+				result.append(_make_do(entry))
 	var finished: Array[Work] = []
 	for upgrade in get_upgrades():
 		var work := Work.new()
@@ -455,6 +500,39 @@ func _mend_trap(trap: Trap) -> Work:
 	return work
 
 
+func _close_gap() -> Work:
+	var work := Work.new()
+	work.id = "gap"
+	work.title = tr("WORK_CLOSE_GAP")
+	work.icon = find_upgrade(&"shell").get_step(1).icon
+	work.text = tr("WORK_CLOSE_GAP_TEXT")
+	work.action_key = "ACTION_REPAIR"
+	work.deed = &"repair"
+	work.costs = {&"wooden_plank": 1}
+	work.seconds = 6.0
+	work.sound = &"build"
+	work.finish = set_draught.bind(0.0)
+	return work
+
+
+func _make_do(entry: Array) -> Work:
+	var work := Work.new()
+	var key := "WORK_" + String(entry[0]).to_upper()
+	work.id = entry[0]
+	work.title = tr(key)
+	work.icon = find_upgrade(entry[3]).get_step(1).icon
+	work.text = tr(key + "_TEXT")
+	work.action_key = "ACTION_BUILD"
+	work.costs.assign(entry[1])
+	work.seconds = entry[2]
+	work.sound = &"rustle"
+	work.finish = func() -> void:
+		makeshift.append(entry[0])
+		update_climate()
+		changed.emit()
+	return work
+
+
 ## She has finished a picture and hangs it up.
 func add_drawing() -> void:
 	drawings += 1
@@ -473,12 +551,20 @@ func save_state() -> Dictionary:
 	var state := {levels = levels.duplicate(), drawings = drawings}
 	if has(HomePower.ID):
 		state.power = power.save_state()
+	if draught > 0.0:
+		state.draught = snappedf(draught, 0.001)
+	if not makeshift.is_empty():
+		state.makeshift = makeshift.duplicate()
 	return state
 
 
 func load_state(state: Dictionary) -> void:
 	var saved: Dictionary = state.get("levels", {})
 	levels.clear()
+	draught = clampf(float(state.get("draught", 0.0)), 0.0, 0.6)
+	makeshift.clear()
+	for id: String in state.get("makeshift", []):
+		makeshift.append(StringName(id))
 	for upgrade in get_upgrades():
 		if int(saved.get(String(upgrade.id), 0)) > 0:
 			levels[upgrade.id] = clampi(int(saved[String(upgrade.id)]), 0, upgrade.levels)

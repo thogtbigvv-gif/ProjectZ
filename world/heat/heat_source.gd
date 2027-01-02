@@ -47,7 +47,11 @@ static func find_burning(who: Node2D, reach_m: float) -> HeatSource:
 
 ## Degrees per game minute for a room of nine tiles.
 func get_warmth() -> float:
-	return type.room_warmth if is_burning else 0.0
+	return get_warmth_when_lit() if is_burning else 0.0
+
+
+func get_warmth_when_lit() -> float:
+	return type.room_warmth
 
 
 ## Degrees somebody at `point` feels directly from the flames.

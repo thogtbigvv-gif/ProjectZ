@@ -9,6 +9,8 @@ const FADE_PER_SECOND := 0.7
 const INDOOR_CUTOFF_HZ := 420.0
 const OUTDOOR_CUTOFF_HZ := 9000.0
 const INDOOR_LEVEL := 0.5
+## The great cold is never quiet: share of the usual time between two sounds.
+const GAP_IN_THE_COLD := 0.45
 
 @export var gap_min := 16.0
 @export var gap_max := 45.0
@@ -22,6 +24,8 @@ var hour := 12.0
 ## Strength of the wind from 0 to 1.
 var wind := 0.25
 var is_indoors := false
+## How hard the winter is, see Season.
+var severity := 0.0
 
 var _rng := RandomNumberGenerator.new()
 var _events: Array[AmbientEvent] = []
@@ -53,6 +57,7 @@ func _process(delta: float) -> void:
 		hour = clock.hour
 	if weather != null:
 		wind = weather.wind
+		severity = weather.season.get_severity() if weather.season != null else 0.0
 	var ears := Sounds.listener
 	is_indoors = is_instance_valid(ears) and District.building_at(ears) != null
 	for id in _loops:
@@ -64,7 +69,7 @@ func _process(delta: float) -> void:
 		return
 	_next_event -= delta
 	if _next_event <= 0.0:
-		_next_event = _rng.randf_range(gap_min, gap_max)
+		_next_event = _rng.randf_range(gap_min, gap_max) * lerpf(1.0, GAP_IN_THE_COLD, severity)
 		var event := pick_event()
 		if event != null:
 			Sounds.play_around(event.sound, _rng.randf() * TAU, SoundBank.get_event(event.sound).range_m * _rng.randf_range(0.25, 0.6))
@@ -88,7 +93,7 @@ func get_target_level(id: StringName) -> float:
 
 ## One of the events that fit time, weather and place, or null.
 func pick_event() -> AmbientEvent:
-	var fitting := _events.filter(func(event: AmbientEvent) -> bool: return event.fits(hour, wind, is_indoors))
+	var fitting := _events.filter(func(event: AmbientEvent) -> bool: return event.fits(hour, wind, is_indoors, severity))
 	if fitting.is_empty():
 		return null
 	return fitting[_rng.rand_weighted(PackedFloat32Array(fitting.map(func(event: AmbientEvent) -> float: return event.weight)))]

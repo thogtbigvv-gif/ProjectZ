@@ -29,6 +29,8 @@ var hydration := MAXIMUM
 var rate := 1.0
 ## Set by the body's temperature: keeping warm uses up food, and a cold body does not heal.
 var hunger_factor := 1.0
+## Share of what he would like to eat that he allows himself, see LongNight.
+var appetite := 1.0
 var can_heal := true
 
 var _tick_left := TICK_SECONDS
@@ -46,7 +48,7 @@ func advance(seconds: float) -> void:
 	if health.is_dead:
 		return
 	var minutes := seconds / 60.0
-	satiety = maxf(satiety - MAXIMUM / satiety_minutes * minutes * rate * hunger_factor, 0.0)
+	satiety = maxf(satiety - MAXIMUM / satiety_minutes * minutes * rate * hunger_factor * appetite, 0.0)
 	hydration = maxf(hydration - MAXIMUM / hydration_minutes * minutes * rate, 0.0)
 	if can_heal and satiety >= heal_above and hydration >= heal_above:
 		health.heal(heal_per_minute * minutes)

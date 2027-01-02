@@ -4,8 +4,7 @@ extends UpgradeRoof
 ## with the roof when somebody is at home. Its picture has an origin of its own, the far corner of the house.
 
 ## Its strips begin elsewhere than those of the roof, so they have to lie in front of the next one too.
-const IN_FRONT := 10.0
-
+@export var in_front := 20.0
 @export var origin := Vector2.ZERO
 
 
@@ -27,7 +26,7 @@ func is_there() -> bool:
 func make_ghost() -> Node2D:
 	var whole := _copy(picture, origin)
 	for half: DepthSlicedSprite2D in whole.get_children():
-		half.base_y += IN_FRONT
+		half.base_y += in_front
 	return whole
 
 

@@ -8,25 +8,25 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xx5sc"]
 atlas = ExtResource("2_bsxrk")
-region = Rect2(646, 1749, 63, 25)
+region = Rect2(710, 1902, 63, 25)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f86y4"]
 atlas = ExtResource("2_bsxrk")
-region = Rect2(138, 1388, 33, 57)
+region = Rect2(188, 1541, 33, 57)
 
-[node name="WeaponRack" type="StaticBody2D" unique_id=1127880750]
+[node name="WeaponRack" type="StaticBody2D" unique_id=1284866070]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_v6wkk")
 cover_rect = Rect2(-16, -50, 33, 57)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=33906993]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1945687576]
 z_index = -10
 texture = SubResource("AtlasTexture_xx5sc")
 centered = false
 offset = Vector2(-16, -17)
 
-[node name="Visual" type="Node2D" parent="." unique_id=116569947]
+[node name="Visual" type="Node2D" parent="." unique_id=125278402]
 y_sort_enabled = true
 script = ExtResource("3_uoqu0")
 texture = SubResource("AtlasTexture_f86y4")
@@ -34,7 +34,7 @@ origin = Vector2(16, 50)
 slope = -0.5
 span = Vector2(-14.255261, 14.255261)
 
-[node name="Container" type="Area2D" parent="." unique_id=1490873392]
+[node name="Container" type="Area2D" parent="." unique_id=1408365799]
 position = Vector2(5.43058, 2.71529)
 collision_layer = 8
 collision_mask = 0
@@ -42,5 +42,5 @@ monitoring = false
 script = ExtResource("4_ogtlt")
 type = ExtResource("5_rotds")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=244466010]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=97572540]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

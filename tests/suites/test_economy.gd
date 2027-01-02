@@ -203,6 +203,13 @@ func test_who_searches_steadily() -> void:
 	check(days.slice(1).all(func(day: Dictionary) -> bool: return day.stock > 0.5), "they get by: %s" % [days.map(func(day: Dictionary) -> String: return "%.1f" % day.stock)])
 	check(days[2].full > days[4].full and days[4].full > days[6].full, "and it does get less: %s" % [days.map(func(day: Dictionary) -> int: return day.full)])
 
+	# And the week is long enough for the great cold, see Readiness.
+	SandboxSettings.active.needs_rate = 1.0
+	var food: float = days[6].stock * FOOD_A_DAY / Readiness.get_food_a_day()
+	check(food >= _main.season.hold_days, "what is left feeds them until the thaw: %.1f days" % food)
+	var fire: float = days[6].fire * FIRE_MINUTES_A_DAY / 60.0 / (load("res://data/heat/home_stove_better.tres") as HeatSourceType).burn_rate
+	check(fire >= _main.season.hold_days * Readiness.FIRE_HOURS, "and keeps the better stove burning: %.0f hours" % fire)
+
 
 func test_who_is_careful() -> void:
 	var days := await _live("careful", 14, [16, 14, 12, 12, 12, 12, 12])

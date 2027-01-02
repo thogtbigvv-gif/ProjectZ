@@ -14,6 +14,9 @@ const SNOW_MASK := preload("res://assets/prototype/tiles/snow_mask.png")
 ## The camera centre stays this many tiles inside the playable area.
 @export var camera_inset := 2.0
 
+## Share of the ground under the deep snow of the great cold, see SnowCover.
+var snow_cover := 0.0
+
 var _seen_from: Building
 var _shade: Tween
 
@@ -43,9 +46,13 @@ func _on_view_changed(view: Building.View, building: Building) -> void:
 	for layer: CanvasItem in [$Ground, $Snow, $Decals]:
 		_shade_to(layer, _seen_from != null)
 	for node in sorted.get_children():
-		if node is Prop or node is TileMapLayer or node is Building:
+		if node is Prop or node is TileMapLayer or node is Building or node is UpgradePart:
 			var is_outdoors := _seen_from != null and node != _seen_from and not (node is Prop and _seen_from.contains((node as Prop).global_position))
-			_shade_to(node as CanvasItem, is_outdoors)
+			var is_drift := node is UpgradePart and (node as UpgradePart).upgrade == SnowCover.WINTER
+			if is_drift and is_outdoors:             # goes with the walls it leans against, or it would hide the rooms
+				_shade.tween_property(node, "modulate", Color(SEEN_FROM_INSIDE, 0.0), SHADE_SECONDS)
+			else:
+				_shade_to(node as CanvasItem, is_outdoors)
 
 
 ## Without waiting, for whoever comes back from an upper floor.
@@ -89,8 +96,20 @@ static func read_floor(layer: TileMapLayer, cell: Vector2i) -> FloorType:
 	return FloorType.find(id) if not id.is_empty() else null
 
 
+func cover_with_snow(share: float) -> void:
+	if snow_cover == share:
+		return
+	snow_cover = share
+	var layer := get_node_or_null(^"Decals/DeepSnow") as TileMapLayer
+	if layer != null:
+		layer.visible = share > 0.0
+		(layer.material as ShaderMaterial).set_shader_parameter(&"cover", share)
+
+
 ## Ground at `point` outside of buildings. Patches of snow lie on top of the rest.
 func get_ground(point: Vector2) -> FloorType:
+	if snow_cover >= 0.5:
+		return FloorType.find(&"snow")
 	var tile := Iso.screen_to_tile(point - global_position)
 	var cell := Vector2i(tile.floor())
 	# The column of a snow tile says which corners are covered: 1 top, 2 right, 4 bottom, 8 left.
@@ -104,6 +123,8 @@ func get_ground(point: Vector2) -> FloorType:
 ## True if the pixel at `point` shows snow. The floor type is the same for a quarter of a
 ## tile; the ragged edges of the snow, and the bare spots in a trampled yard, are not.
 func is_snow_at(point: Vector2) -> bool:
+	if snow_cover >= 0.5:
+		return true
 	var middle := (point - global_position).floor() + Vector2(0.5, 0.5)       # or it might belong to the tile next to it
 	var cell := Vector2i(Iso.screen_to_tile(middle).floor())
 	var pixel := Vector2i((middle - Iso.tile_to_screen(cell) + Vector2(Iso.HALF_TILE.x, 0.0)).floor())

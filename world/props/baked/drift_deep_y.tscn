@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_657gc"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="2_yqy32"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="3_uveut"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gfivq"]
+atlas = ExtResource("3_uveut")
+region = Rect2(0, 1265, 97, 79)
+
+[node name="DriftDeepY" type="StaticBody2D" unique_id=421513754]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_657gc")
+cover_rect = Rect2(-49, -55, 97, 79)
+
+[node name="Visual" type="Node2D" parent="." unique_id=924742121]
+y_sort_enabled = true
+script = ExtResource("2_yqy32")
+texture = SubResource("AtlasTexture_gfivq")
+origin = Vector2(49, 55)
+slope = -0.5
+span = Vector2(-35.072468, 35.072468)

@@ -556,6 +556,33 @@ def house_pipes(rng):
     return band(echo(rng, mix(3.6, *pings), 0.9, 0.4, 200, 2600), 200, 3200)
 
 
+def house_groan(rng):
+    """Rafters under more snow than they were made for: a long low complaint, and a crack at the end."""
+    seconds = rng.uniform(2.2, 3.0)
+    t = times(seconds)
+    bend = 62 + 20 * np.sin(np.linspace(0, np.pi, len(t))) + 6 * np.sin(2 * np.pi * 1.7 * t)
+    stick = np.sign(np.sin(2 * np.pi * np.cumsum(bend) / RATE)) * swell(seconds, 0.6, 1.4)
+    wood = band(stick + 0.5 * noise(rng, seconds, 90, 420) * swell(seconds, 0.6, 1.4), 70, 620)
+    crack = noise(rng, 0.10, 260, 2600) * hit(0.10, 0.001, 0.03)
+    return mix(seconds + 0.4, (0, 0.8, wood), (seconds * 0.62, 0.9, crack))
+
+
+def frost_crack(rng):
+    """Timber and frozen ground split in the great cold: like a shot, with nobody there."""
+    snap = noise(rng, 0.16, 180, 3600) * hit(0.16, 0.0006, 0.035)
+    low = noise(rng, 0.5, 60, 240) * hit(0.5, 0.002, 0.14)
+    return band(echo(rng, mix(1.4, (0, 1.0, snap), (0.004, 0.8, low), (rng.uniform(0.10, 0.22), 0.35, snap)), 0.8, 0.35, 120, 1800), 60, 3600)
+
+
+def wind_howl(rng):
+    """The storm in the chimney and under the door."""
+    seconds = 5.0
+    tone = sweep(curve([(0, 210), (0.25, 330), (0.5, 270), (0.72, 395), (1, 200)], seconds))
+    high = sweep(curve([(0, 420), (0.3, 640), (0.55, 560), (0.75, 800), (1, 400)], seconds))
+    breath = noise(rng, seconds, 0, 14)
+    return (0.6 * tone * (1 + 0.5 * breath) + 0.22 * high * noise(rng, seconds, 0, 30) + 0.5 * noise(rng, seconds, 180, 900, slope=2)) * swell(seconds, 0.5, 1.5)
+
+
 def wind_gust(rng):
     seconds = 4.0
     x = noise(rng, seconds, 130, 700, slope=2) * swell(seconds, 0.45, 1.6)
@@ -647,7 +674,7 @@ SOUNDS = {
     "eat": (eat, 2), "drink": (drink, 1), "bandage": (bandage, 1), "repair": (repair, 1), "switch": (switch, 1), "ui_click": (ui_click, 1), "ui_refuse": (ui_refuse, 1),
     "fire_light": (fire_light, 1), "fire_feed": (fire_feed, 2), "fire_out": (fire_out, 1),
     "far_dog": (far_dog, 3), "far_howl": (far_howl, 2), "far_raven": (far_raven, 2), "far_metal": (far_metal, 2), "far_shot": (far_shot, 3), "far_blast": (far_blast, 1), "far_plane": (far_plane, 1), "far_groan": (far_groan, 2),
-    "house_creak": (house_creak, 2), "house_pipes": (house_pipes, 2), "wind_gust": (wind_gust, 2),
+    "house_creak": (house_creak, 2), "house_groan": (house_groan, 2), "frost_crack": (frost_crack, 2), "wind_howl": (wind_howl, 2), "house_pipes": (house_pipes, 2), "wind_gust": (wind_gust, 2),
     "wind_loop": (wind_loop, 1), "storm_loop": (storm_loop, 1), "room_loop": (room_loop, 1), "fire_loop": (fire_loop, 1), "hum_loop": (hum_loop, 1),
 }
 
@@ -660,7 +687,7 @@ def make(job):
     loop = name.endswith("_loop")
     x = finish(x, fade=0) if loop else finish(trim(x))
     rate = LOOP_RATE if loop else RATE
-    if name.startswith(("far_", "house_", "wind_gust")):      # nothing above 4 kHz in there
+    if name.startswith(("far_", "house_", "frost_", "wind_gust", "wind_howl")):      # nothing above 4 kHz in there
         x, rate = band(x, 0, 6500, slope=8)[::2], RATE // 2
     save(OUT / f"{name}_{number}.wav", x, rate, loop)
     return name, number, len(x) / rate, float(np.sqrt(np.mean(x ** 2)))

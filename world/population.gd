@@ -87,6 +87,9 @@ func look_around(hours: float) -> Zombie:
 	_forget()
 	_clear_emptied()
 	_bury()
+	var season := Season.find(self)
+	if season != null and season.is_shut_in():   # nobody walks in this
+		return null
 	_move_on(hours)
 	var missing := get_wanted() - count()
 	if is_paused or missing <= 0 or _clock.minutes < _next_from:

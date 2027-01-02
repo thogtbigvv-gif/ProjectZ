@@ -200,17 +200,20 @@ static func family_house() -> Dictionary:
 			["chest", 1, "big_chest", 6.75, 2.6], ["stove", 1, "stove_box", 3.68, 3.22],
 			["beds", 1, "bed_cover_x", 1.06, 5.59], ["beds", 1, "bed_cover_y", 0.43, 2.23], ["beds", 1, "child_bed_cover", 0.75, 0.39],
 			["stove", 2, "stove_wall", 3.05, 3.07], ["beds", 2, "bed_canopy", 0.74, 0.36],
+			# What the great cold does to it, see SnowCover.
+			["frost", 1, "frost_n", 1, 0, 2], ["frost", 1, "frost_n", 4, 0, 2], ["frost", 1, "frost_w", 0, 4, 2], ["frost", 2, "frost_thick_n", 1, 0], ["frost", 2, "frost_thick_n", 4, 0], ["frost", 2, "frost_thick_w", 0, 4],
+			["hoar", 1, "hoar_n", 6, 0], ["hoar", 1, "hoar_n", 7, 0],
 			["cosy", 1, "curtain_n", 1, 0], ["cosy", 1, "curtain_n", 4, 0], ["cosy", 1, "curtain_w", 0, 4], ["cosy", 1, "table_cloth", 3.3, 5.11],
 			["cosy", 2, "garland_w", 0, 0], ["cosy", 2, "garland_w", 0, 1], ["cosy", 2, "garland_n", 0, 0], ["cosy", 2, "bowl_shelf_n", 3, 0],
 			["stove", 1, "fire_tools", 2.5, 3.5], ["stove", 2, "pan_rack", 3.02, 3.12], ["stove", 3, "stove_tiles", 3.06, 3.33],
 			["stove", 4, "boiler", 3.72, 3.26], ["stove", 4, "radiator_n", 1, 0], ["stove", 4, "radiator_n", 4, 0], ["stove", 4, "radiator_w", 0, 4],
-			["bench", 2, "master_bench", 7.39, 0.32], ["bench", 2, "weapon_rack", 6.17, 5.36], ["power", 1, "battery_bank", 7.72, 1.3], ["beds", 3, "bed_fine_x", 1.06, 5.60], ["beds", 3, "bed_fine_y", 0.43, 2.24], ["beds", 3, "child_bed_fine", 0.75, 0.40],
+			["bench", 2, "master_bench", 7.39, 0.32], ["bench", 2, "weapon_rack", 6.17, 5.36], ["chest", 2, "wood_rack_y", 3.3, 1.45], ["power", 1, "battery_bank", 7.72, 1.3], ["beds", 3, "bed_fine_x", 1.06, 5.60], ["beds", 3, "bed_fine_y", 0.43, 2.24], ["beds", 3, "child_bed_fine", 0.75, 0.40],
 			["cosy", 3, "khuur_stand", 2.3, 5.72], ["cosy", 3, "flower_stand", 3.9, 5.74],
 			["power", 1, "floor_lamp", 5.72, 5.14], ["power", 2, "bulbs_w", 0, 3], ["power", 2, "bulbs_w", 0, 5], ["power", 2, "bulbs_n", 2, 0], ["power", 2, "bulbs_n", 5, 0],
 		],
 		better_roof = [["shell", 1, "house_roof_mended"], ["shell", 3, "house_roof_fine"]],
 		## The same, for what lies on top of it.
-		on_roof = [["power", 2, "roof_panels"], ["power", 3, "roof_panels_more"]],
+		on_roof = [["power", 2, "roof_panels"], ["power", 3, "roof_panels_more"], ["winter", 2, "roof_snow", 5.0]],
 		better_walls = [["shell", 2, "clad"], ["shell", 3, "ornate"]],
 		## [upgrade, from which level on, skin of the rooms now, and then]
 		better_rooms = [["insulation", 3, "cosy", "fine"]],
@@ -311,6 +314,11 @@ static func test_district() -> Dictionary:
 			["spikes", 1, "spike_row", 52.5, 24.75, 3], ["spikes", 2, "spike_row", 40.7, 35.5, 3], ["spikes", 3, "spike_row_iron", 52.5, 24.75], ["spikes", 3, "spike_row_iron", 40.7, 35.5],
 			["door", 2, "sandbags_x", 52.15, 30.2], ["fence", 3, "hedgehog", 51.3, 24.95], ["fence", 3, "hedgehog", 53.75, 24.95], ["watch", 1, "lookout", 53.3, 29.0, 2], ["watch", 2, "lookout_fort", 53.3, 29.0],
 			["power", 3, "live_wire_x", 52.5, 26.7], ["power", 3, "live_wire_y", 42.75, 35.5],
+			# The great cold, see SnowCover: against the walls of the house, in front of its door, and along the fence.
+			["winter", 1, "drift_x", 44.3, 33.36, 2], ["winter", 1, "drift_x", 48.9, 33.36, 2], ["winter", 1, "drift_y", 51.36, 28.4, 2],
+			["winter", 2, "drift_deep_x", 44.0, 33.45], ["winter", 2, "drift_x", 45.9, 33.36], ["winter", 2, "drift_deep_x", 47.6, 33.45], ["winter", 2, "drift_x", 49.9, 33.36],
+			["winter", 2, "drift_deep_y", 51.45, 28.1], ["winter", 2, "drift_y", 51.36, 29.8], ["winter", 3, "drift_door", 51.62, 31.5],
+			["winter", 2, "drift_y", 42.38, 28.8], ["winter", 2, "drift_y", 42.38, 32.0], ["winter", 2, "drift_x", 45.0, 38.38], ["winter", 2, "drift_x", 51.0, 38.38],
 			["signal", 1, "letter_in_van", 30.5, 23.05],        # a flag of the story, not an upgrade
 		],
 		props = [

@@ -392,6 +392,8 @@ func _think(elapsed: float) -> void:
 	if _since_blow > config.balance_delay:
 		balance = minf(balance + config.balance_per_second * elapsed, config.balance)
 	update_footing()
+	if building == null:
+		footing *= Season.get_pace(self)
 	visible = building == null or not building.hides(global_position)
 	_update_separation()
 	state.think(elapsed)

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_mq5u5"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_y4thk"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3nwvw"]
+atlas = ExtResource("2_y4thk")
+region = Rect2(915, 1181, 33, 81)
+
+[node name="HoarN" type="Node2D" unique_id=1811603312]
+y_sort_enabled = true
+script = ExtResource("1_mq5u5")
+base_offset = Vector2(-1, -75)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=1338313085]
+position = Vector2(0, 9)
+texture = SubResource("AtlasTexture_3nwvw")
+centered = false
+offset = Vector2(-1, -75)

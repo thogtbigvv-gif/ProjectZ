@@ -68,7 +68,8 @@ static func find(node: Node) -> WorldEvents:
 
 func _on_ticked() -> void:
 	work.look_around()
-	if is_paused:
+	var season := Season.find(self)
+	if is_paused or season != null and season.is_shut_in():     # what happens then happens in the house
 		return
 	_go_on_with()
 	_until_draw -= GameClock.TICK_MINUTES

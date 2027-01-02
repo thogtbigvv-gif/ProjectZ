@@ -16,7 +16,7 @@ const CONTAINERS := {
 	washer = "washing_machine", workbench = "workbench", ger_shelf_x = "dish_shelf", ger_shelf_y = "dish_shelf", counter_x = "counter", counter_y = "counter",
 	car_blue_x = "car", car_blue_y = "car", car_white_x = "car", car_white_y = "car", car_red_y = "car", car_wreck_x = "car", van_x = "van", van_y = "van",
 	kiosk = "kiosk", shed = "shed", outhouse = "outhouse", doghouse = "doghouse", water_cart = "water_cart", coal_bin = "coal_bin",
-	pantry_shelf = "pantry", wood_box = "wood_box", big_chest = "big_chest", weapon_rack = "weapon_rack", bookshelf_x = "bookshelf", bookshelf_y = "bookshelf", child_bed = "under_bed",
+	pantry_shelf = "pantry", wood_box = "wood_box", big_chest = "big_chest", weapon_rack = "weapon_rack", wood_rack_y = "wood_rack", bookshelf_x = "bookshelf", bookshelf_y = "bookshelf", child_bed = "under_bed",
 	basket = "basket", mailboxes_y = "mailboxes", suitcase = "suitcase", book_pile = "book_pile", tv_stand = "tv_stand", ham_desk = "ham_desk",
 	dumpster = "dumpster", trash_bin = "trash", trash_heap = "trash",
 }
@@ -84,7 +84,7 @@ const RIPENING := {
 	drying_rack = ["raw_hare", "hare_pelt", "borts", 3, 20.0, "ACTION_HANG_UP"], onion_jars = ["water_bottle", "empty_bottle", "onion", 3, 36.0, "ACTION_WATER_ONIONS"],
 }
 ## Parts of buildings, see BuildingBaker.bake_ger().
-const PARTS := ["house_roof", "house_roof_mended", "house_roof_fine", "roof_panels", "roof_panels_more", "ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
+const PARTS := ["house_roof", "house_roof_mended", "house_roof_fine", "roof_panels", "roof_panels_more", "roof_snow", "ger_a", "ger_b", "ger_back", "ger_front_a", "ger_front_b", "ger_floor"]
 
 
 var _debris_origin := Vector2.ZERO

@@ -15,6 +15,9 @@ extends RefCounted
 ##   crate, errand (one lies out there that he has not opened yet; the neighbour waits for something)
 ##   food_days, firewood, drawings, broken_windows
 ##   repairs, unbuilt, worn (what there is to mend, to build, and tools and weapons that need mending)
+##   winter_in (whole days until the great cold, today included), winter (days since it began, negative before), season (prepare, freeze, shut_in, thaw)
+##   shut_in (nobody can go out), held (days since the door was shut), thaw_in (days until it eases off)
+##   awake (he is not asleep), bare_windows, draught, soot, portions (the smaller of the two), ready.<part>, ready.all  see Readiness, 0 to 100
 ##   flag.<id>, count.<id>       what the story remembers, see Story
 ##   has.<item>                  how many are in the bag and the cupboards
 ##   built.<upgrade>, door.<name key>  levels; share of its strength a door has left
@@ -57,7 +60,18 @@ func get_value(name: String) -> Variant:
 	var sister := Sister.find(_node)
 	var player := _node.get_tree().get_first_node_in_group(&"player") as Player
 	var story := Story.find(_node)
+	var season := Season.find(_node)
 	match name:
+		"winter_in": return season.get_days_left() if season != null else 99
+		"winter": return season.get_days() if season != null else -99.0
+		"season": return (Season.Phase.find_key(season.phase) as String).to_lower() if season != null else "prepare"
+		"shut_in": return season != null and season.is_shut_in()
+		"held": return season.get_days_held() if season != null else 0.0
+		"thaw_in": return season.get_days_until_thaw() if season != null else 0.0
+		"awake": return player != null and not player.sleep.is_active()
+		"portions":
+			var night := LongNight.find(_node)
+			return minf(night.his_portion, night.her_portion) if night != null else 1.0
 		"hour": return hour
 		"day": return clock.day if clock != null else 1
 		"part": return get_part(hour)
@@ -98,6 +112,9 @@ func get_value(name: String) -> Variant:
 			"drawings": return home.drawings
 			"broken_windows": return home.get_windows().filter(func(window: WindowPane) -> bool: return window.is_broken).size()
 			"firewood": return _count(&"firewood")
+			"bare_windows": return home.get_windows().filter(func(window: WindowPane) -> bool: return not window.is_boarded).size()
+			"draught": return home.draught
+			"soot": return home.get_stove().soot if home.get_stove() != null else 0.0
 			"repairs": return home.get_work().filter(func(work: Work) -> bool: return work.deed == &"repair").size()
 			"her_meals": return _count_meals(home)
 			"zombies_around": return Population.count_near(_node, home.get_centre(), AROUND_M)
@@ -129,8 +146,9 @@ func get_value(name: String) -> Variant:
 static func is_known(name: String) -> bool:
 	const NAMES: Array[String] = ["hour", "day", "part", "chapter", "storm", "outside", "weather", "dark", "outdoors", "storey", "horde", "horde_hours", "crate", "errand", "home", "away", "alone_hours", "house", "fire", "fire_hours", "zombies_near",
 		"her_food", "her_warmth", "her_health", "her_joy", "her_fear", "her_energy", "her_illness", "bond", "doing", "asleep",
-		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings", "broken_windows", "repairs", "unbuilt", "worn", "her_happy", "her_meals", "zombies_around", "he_stays", "he_rests", "he_does"]
-	const LISTS: Array[String] = ["flag", "count", "has", "built", "door", "gift", "moment", "since", "note", "days", "deed", "today", "skill"]
+		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings", "broken_windows", "repairs", "unbuilt", "worn", "her_happy", "her_meals", "zombies_around", "he_stays", "he_rests", "he_does",
+		"winter_in", "winter", "season", "shut_in", "held", "thaw_in", "awake", "portions", "bare_windows", "draught", "soot"]
+	const LISTS: Array[String] = ["flag", "count", "has", "built", "door", "gift", "moment", "since", "note", "days", "deed", "today", "skill", "ready"]
 	return name in NAMES or name.get_slice(".", 0) in LISTS and name.contains(".")
 
 
@@ -152,6 +170,8 @@ func _get_from_list(list: String, id: StringName) -> Variant:
 			return story.get_count(id) if story != null else 0
 		"has":
 			return _count(id)
+		"ready":
+			return 100.0 * (Readiness.get_total(Readiness.get_parts(_node)) if id == &"all" else Readiness.get_part(_node, id).share)
 		"note":
 			var player := _node.get_tree().get_first_node_in_group(&"player") as Player
 			return player != null and String(id) in player.notes_read
@@ -204,7 +224,7 @@ func _get_food_days(home: Home, player: Player) -> float:
 	var stores := home.get_stores()
 	if player != null:
 		stores.grids.append(player.inventory.grid)
-	return get_food_days(stores)
+	return Readiness.get_food_left(home, stores)
 
 
 static func get_food_days(stores: Stores) -> float:

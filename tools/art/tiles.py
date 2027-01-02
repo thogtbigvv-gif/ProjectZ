@@ -193,6 +193,15 @@ def snow_overlay_atlas() -> Image.Image:
     return Image.fromarray(img, "RGBA")
 
 
+def snow_rise(size: int = 256) -> Image.Image:
+    """In which order deep snow covers the ground, see deep_snow.gdshader: every grey is as common as any other."""
+    v, u = (np.mgrid[0:size, 0:size] + 0.5) / size
+    high = noise.fbm(u, v, 6, 1, 33, 4)
+    rank = np.empty(size * size)
+    rank[np.argsort(high, axis=None)] = np.linspace(1, 255, size * size)
+    return Image.fromarray(rank.reshape(size, size).astype(np.uint8), "L")
+
+
 def snow_mask(overlay: Image.Image) -> Image.Image:
     """White where snow is to be seen: the ground atlas, and below it the snow overlay."""
     ground = np.zeros((TH * len(GROUND), TW * PERIOD**2), bool)

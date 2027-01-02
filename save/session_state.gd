@@ -20,7 +20,7 @@ static func capture(main: Main) -> Dictionary:
 		settings = SandboxSettings.active.to_dict(),
 		next_id = EntityId.next_number,
 		player = main.player.save_state(),
-		world = {clock = main.clock.save_state(), weather = main.weather.save_state(), population = main.population.save_state(), events = main.events.save_state(), horde = main.horde.save_state(), renewal = main.renewal.save_state(), day_plan = main.day_plan.save_state()},
+		world = {clock = main.clock.save_state(), season = main.season.save_state(), weather = main.weather.save_state(), population = main.population.save_state(), events = main.events.save_state(), horde = main.horde.save_state(), renewal = main.renewal.save_state(), day_plan = main.day_plan.save_state(), long_night = main.long_night.save_state()},
 		story = main.story.save_state(),
 	})
 	var home := Home.find(main)
@@ -49,6 +49,10 @@ static func capture_place(level: int, main: Main) -> Dictionary:
 static func restore(main: Main, data: Dictionary) -> void:
 	EntityId.next_number = int(data.get("next_id", 1))
 	main.clock.load_state(data.world.get("clock", {}))
+	if data.world.has("season"):
+		main.season.load_state(data.world.season)
+	else:
+		main.season.begin_late()
 	main.weather.load_state(data.world.get("weather", {}))
 	main.population.load_state(data.world.get("population", {}))
 	main.events.load_state(data.world.get("events", {}))
@@ -72,6 +76,7 @@ static func restore(main: Main, data: Dictionary) -> void:
 		main.sister.load_state(data.get("sister", {}))
 	if home != null and not data.has("home"):    # from before there was a home: they have just arrived
 		home.begin()
+	main.long_night.load_state(data.world.get("long_night", {}))
 	_restore_zombies(data, main)
 	# A spawn point that is neither known nor alive nor dead in the save is new in this version.
 	# Nobody shall wake up beside one: those that would be too close come later, like all others.

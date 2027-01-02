@@ -39,6 +39,7 @@ if __name__ == "__main__":
     if "tiles" in parts:
         tiles.build_all(OUT / "tiles")
         footprints.sheet().save(OUT / "fx/footprints.png", optimize=True)
+        tiles.snow_rise().save(OUT / "fx/snow_rise.png", optimize=True)
     if "ui" in parts:
         works.build_all(OUT / "ui/works")
         together.build_all(OUT / "ui/together")

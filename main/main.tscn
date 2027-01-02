@@ -39,6 +39,9 @@
 [ext_resource type="PackedScene" path="res://ui/story/talk_panel.tscn" id="29"]
 [ext_resource type="PackedScene" path="res://ui/sister/race_panel.tscn" id="race"]
 [ext_resource type="PackedScene" path="res://ui/story/speech.tscn" id="30"]
+[ext_resource type="Script" path="res://world/climate/season.gd" id="season"]
+[ext_resource type="Script" path="res://world/climate/snow_cover.gd" id="snow_cover"]
+[ext_resource type="Script" path="res://narrative/long_night.gd" id="long_night"]
 [ext_resource type="PackedScene" path="res://ui/story/story_card.tscn" id="31"]
 
 [node name="Main" type="Node"]
@@ -57,11 +60,22 @@ script = ExtResource("11")
 process_mode = 1
 script = ExtResource("14")
 
-[node name="Weather" type="Node" parent="." node_paths=PackedStringArray("clock")]
+[node name="Season" type="Node" parent="." node_paths=PackedStringArray("clock")]
+process_mode = 1
+script = ExtResource("season")
+clock = NodePath("../Clock")
+
+[node name="Weather" type="Node" parent="." node_paths=PackedStringArray("clock", "season")]
 process_mode = 1
 script = ExtResource("17")
 clock = NodePath("../Clock")
+season = NodePath("../Season")
 first_type = ExtResource("18")
+
+[node name="SnowCover" type="Node" parent="." node_paths=PackedStringArray("season", "clock")]
+script = ExtResource("snow_cover")
+season = NodePath("../Season")
+clock = NodePath("../Clock")
 
 [node name="Daylight" type="CanvasModulate" parent="." node_paths=PackedStringArray("clock", "weather")]
 script = ExtResource("15")
@@ -99,6 +113,10 @@ script = ExtResource("renewal")
 [node name="DayPlan" type="Node" parent="."]
 process_mode = 1
 script = ExtResource("day_plan")
+
+[node name="LongNight" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("long_night")
 
 [node name="Events" type="Node" parent="."]
 process_mode = 1

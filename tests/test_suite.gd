@@ -144,6 +144,7 @@ func start_story() -> Main:
 	main.events.is_paused = true                   # test_events is about those
 	main.horde.is_paused = true                    # and test_horde about them
 	main.renewal.is_paused = true                  # test_renewal
+	main.season.is_paused = true                   # test_season
 	await remove_zombies(main)
 	return main
 

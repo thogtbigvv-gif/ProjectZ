@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AmbientEvent" format=3]
+
+[ext_resource type="Script" path="res://audio/ambient_event.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sound = &"wind_howl"
+weight = 5.0
+min_wind = 0.5
+min_severity = 0.15

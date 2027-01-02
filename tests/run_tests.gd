@@ -5,7 +5,7 @@ extends Node
 ##
 ## Exit code 0 only if every check passed. tests/run.sh also fails on engine errors.
 
-const SUITES := ["project", "iso", "items", "inventory", "player", "moves", "skills", "practice", "footprints", "camera", "zombie", "windows", "combat", "rest", "furniture", "touch", "inventory_screen", "loot", "scavenging", "population", "horde", "renewal", "economy", "interaction", "district", "floors", "events", "condition", "sound", "day_night", "winter", "save", "session", "sister", "together", "home", "house", "functions", "crafting", "day_plan", "story", "consistency", "design", "subtitles", "appearance", "performance"]
+const SUITES := ["project", "iso", "items", "inventory", "player", "moves", "skills", "practice", "footprints", "camera", "zombie", "windows", "combat", "rest", "furniture", "touch", "inventory_screen", "loot", "scavenging", "population", "horde", "renewal", "economy", "interaction", "district", "floors", "events", "condition", "sound", "day_night", "winter", "season", "long_night", "shut_in", "save", "session", "sister", "together", "home", "house", "functions", "crafting", "day_plan", "story", "consistency", "design", "subtitles", "appearance", "performance"]
 
 
 func _ready() -> void:
@@ -16,7 +16,9 @@ func _run() -> void:
 	SaveFile.directory = "user://test_saves/%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(SaveFile.directory)
 	DeviceSettings.path = SaveFile.directory.path_join("settings.cfg")
-	var wanted := OS.get_cmdline_user_args()
+	var wanted := Array(OS.get_cmdline_user_args())
+	var only := wanted.filter(func(word: String) -> bool: return word.begins_with("test_"))      # single tests of them
+	wanted = wanted.filter(func(word: String) -> bool: return word not in only)
 	var failed := 0
 	var total := 0
 	for suite_name: String in SUITES:
@@ -32,7 +34,7 @@ func _run() -> void:
 		add_child(suite)
 		for method in suite.get_method_list():
 			var method_name: String = method.name
-			if not method_name.begins_with("test_"):
+			if not method_name.begins_with("test_") or not only.is_empty() and method_name not in only:
 				continue
 			var before := suite.failures.size()
 			suite.current = method_name

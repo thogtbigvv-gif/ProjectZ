@@ -30,6 +30,7 @@ var _is_over := false
 
 @onready var item_drops: ItemDrops = $ItemDrops
 @onready var clock: GameClock = $Clock
+@onready var season: Season = $Season
 @onready var weather: Weather = $Weather
 @onready var camera: IsoCamera = $Camera
 @onready var hud: Hud = $Hud
@@ -52,6 +53,7 @@ var _is_over := false
 @onready var horde: Horde = $Horde
 @onready var renewal: Renewal = $Renewal
 @onready var day_plan: DayPlan = $DayPlan
+@onready var long_night: LongNight = $LongNight
 @onready var events: WorldEvents = $Events
 @onready var debug: DebugOverlay = $Debug
 @onready var menu: GameMenu = $GameMenu
@@ -102,10 +104,10 @@ func _ready() -> void:
 	notices.subtitles = speech.get_area
 	notices.hint = speech.hint
 	weather.changed.connect(func(type: WeatherType) -> void:
-		if not type.notice_key.is_empty():
+		if not type.notice_key.is_empty() and not _is_all_one_storm():
 			notices.show_toast(tr(type.notice_key)))
 	weather.passed.connect(func(type: WeatherType) -> void:
-		if not type.over_key.is_empty():
+		if not type.over_key.is_empty() and not _is_all_one_storm():
 			notices.show_toast(tr(type.over_key)))
 	_touch_mode = _wants_touch()
 	if load_game():
@@ -180,6 +182,8 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 		district.free()
 	SandboxSettings.active = settings
 	clock.load_state({})                 # the rooms of the district begin as cold as it is outside
+	season.load_state({})
+	season.is_paused = not has_story
 	weather.load_state({})
 	population.load_state({})
 	events.load_state({})
@@ -190,6 +194,7 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 	renewal.is_paused = not has_story
 	day_plan.load_state({})
 	day_plan.is_paused = not has_story
+	long_night.load_state({})
 	EntityId.next_number = 1
 	district = district_scene.instantiate() as District
 	district.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -203,6 +208,7 @@ func start_session(settings: SandboxSettings, saved := {}) -> void:
 		district.storeys.changed.connect(_on_floor_changed)
 	_spawn_player()
 	_spawn_sister()
+	long_night.bind(self)
 	if saved.is_empty():
 		story.load_state({})
 		if Home.find(self) != null:
@@ -435,6 +441,7 @@ func _let_her_go() -> void:
 
 
 func _connect_story() -> void:
+	long_night.listen(story, clock, talk_panel)
 	sister_panel.race_wanted.connect(race_panel.open)
 	talk_panel.bind_story(story)
 	story.card_wanted.connect(_show_card)
@@ -442,7 +449,7 @@ func _connect_story() -> void:
 		var pages: Array[String] = []
 		if chapter.number == 1:
 			pages.append_array(StoryBook.find_chapter(0).pages)
-		_show_card(chapter.title if chapter.number > 1 else "CHAPTER_0", pages + chapter.pages))
+		_show_card(chapter.title if chapter.number > 1 else "CHAPTER_0", pages + chapter.pages + long_night.get_pages(chapter.number)))
 	story.noticed.connect(func(key: String, level: Condition.Level) -> void: notices.show_toast(tr(key), level))
 	card.closed.connect(func() -> void:
 		if _is_over:
@@ -450,6 +457,11 @@ func _connect_story() -> void:
 		elif not menu.visible:
 			get_tree().paused = false
 		_make_room())
+
+
+## In the great cold it makes no difference any more which spell follows which.
+func _is_all_one_storm() -> bool:
+	return season.get_severity() > 0.3
 
 
 ## The prologue, once, in a new game or in one from before there was a story.

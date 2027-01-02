@@ -7,33 +7,33 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1dyn0"]
 atlas = ExtResource("2_nxh3p")
-region = Rect2(129, 1717, 79, 30)
+region = Rect2(129, 1870, 79, 30)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0o7tf"]
 atlas = ExtResource("2_nxh3p")
-region = Rect2(46, 1550, 50, 47)
+region = Rect2(46, 1703, 50, 47)
 
-[node name="CoalBin" type="StaticBody2D" unique_id=718923226]
+[node name="CoalBin" type="StaticBody2D" unique_id=905874711]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_4vlwt")
 cover_rect = Rect2(-25, -35, 50, 47)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=839691939]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1015767999]
 z_index = -10
 texture = SubResource("AtlasTexture_1dyn0")
 centered = false
 offset = Vector2(-25, -17)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=931412489]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1005323366]
 texture = SubResource("AtlasTexture_0o7tf")
 centered = false
 offset = Vector2(-25, -35)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=980816220]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=652662462]
 polygon = PackedVector2Array(-4.525483, -12.44508, 24.89016, 2.2627416, 4.525483, 12.44508, -24.89016, -2.2627416)
 
-[node name="Container" type="Area2D" parent="." unique_id=687413802]
+[node name="Container" type="Area2D" parent="." unique_id=1193371126]
 position = Vector2(-12.897628, 6.448814)
 collision_layer = 8
 collision_mask = 0
@@ -41,5 +41,5 @@ monitoring = false
 script = ExtResource("3_5p80s")
 type = ExtResource("4_wp2fu")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1846416998]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=48092203]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

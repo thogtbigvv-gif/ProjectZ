@@ -113,6 +113,16 @@ def chest():
             part(_slab(0.09, 0.05, 0.14), "metal", np.array(_at(0, 0.27, 0.0)) @ turn, turn)]
 
 
+def chest_2():
+    logs = []
+    for row, count in enumerate((5, 4, 5, 4)):
+        for i in range(count):
+            x = -0.27 + 0.135 * i + 0.068 * (row % 2)
+            logs.append(part(limb(_at(x, -0.14, -0.28 + 0.14 * row), _at(x, 0.18, -0.28 + 0.14 * row), 0.052), paint("pack", 0.5, 1.1 + 0.7 * ((i + row) % 2), i + 7 * row)))
+    frame = union(*[limb(_at(x, 0.12, -0.40), _at(x, 0.12, 0.34), 0.034) for x in (-0.37, 0.37)])
+    return logs + [part(frame, paint("wood", 0.5, 0.9, 3), (0, 0, 0)), part(_slab(0.82, 0.36, 0.07, 0.01), paint("wood", 0.5, 1.2, 4), _at(0, 0, -0.38)), part(_slab(0.82, 0.36, 0.07, 0.01), paint("wood", 0.5, 1.2, 5), _at(0, 0, 0.32))]
+
+
 def nails():
     turn = yaw_basis(26)
     parts = [part(_slab(0.96, 0.44, 0.10, 0.01), paint("wood", 0.5, 1.0, 3), _at(0, 0, -0.20), turn)]
@@ -417,7 +427,7 @@ def power_2():
     return [part(_slab(0.90, 0.07, 0.66), cells, _at(0, 0, 0.14), FRONT), part(union(*[limb(_at(x, -0.1, 0.0), _at(x, -0.1, -0.48), 0.030) for x in (-0.28, 0.28)]), paint("metal", 0.3, 1.2), (0, 0, 0), FRONT), part(_slab(0.96, 0.05, 0.06), paint("metal", 0.2, 2.0), np.array(_at(0, 0.03, 0.48)) @ FRONT, FRONT)]
 
 
-WORKS = {"bench": bench, "rack": rack, "jars": jars, "spikes": spikes, "flue": flue, "door": door, "windows": windows, "insulation": insulation, "stove": stove, "beds": beds, "chest": chest, "nails": nails, "tins": tins, "snares": snares,
+WORKS = {"bench": bench, "rack": rack, "jars": jars, "spikes": spikes, "flue": flue, "door": door, "windows": windows, "insulation": insulation, "stove": stove, "beds": beds, "chest": chest, "chest_2": chest_2, "nails": nails, "tins": tins, "snares": snares,
          "mend_door": mend_door, "mend_window": mend_window, "mend_trap": mend_trap,
          "door_2": door_2, "windows_2": windows_2, "insulation_2": insulation_2, "stove_2": stove_2, "beds_2": beds_2, "shell": shell, "shell_2": shell_2, "fence": fence, "cosy": cosy, "cosy_2": cosy_2,
          "door_3": door_3, "fence_2": fence_2, "insulation_3": insulation_3, "stove_3": stove_3, "stove_4": stove_4, "windows_3": windows_3, "fence_3": fence_3, "spikes_3": spikes_3, "watch": watch, "watch_2": watch_2, "power_3": power_3, "bench_2": bench_2, "beds_3": beds_3, "shell_3": shell_3, "cosy_3": cosy_3, "power": power, "power_2": power_2}

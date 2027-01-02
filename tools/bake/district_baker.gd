@@ -96,6 +96,7 @@ func _district(tree: SceneTree, plan: Dictionary) -> bool:
 	await tree.physics_frame
 	nav.navigation_polygon = _bake_navigation(root, size)
 	tree.root.remove_child(root)
+	_deep_snow(root)
 	var of_zombies := Footprints.new()
 	of_zombies.are_of_zombies = true
 	of_zombies.most = 1024
@@ -165,6 +166,24 @@ func _paint_ground(root: Node, plan: Dictionary, area: Rect2i) -> void:
 	_road_markings(decals, area)
 	for item: Array in plan.decals:
 		decals.set_cell(Vector2i(item[1], item[2]), 2, _decal(item[0]))
+
+
+## What the great cold lays over everything, hidden until then. Below the footprints, which come after it.
+func _deep_snow(root: Node) -> void:
+	var layer := TileMapLayer.new()
+	layer.tile_set = load(ArtBaker.GROUND_TILESET) as TileSet
+	layer.collision_enabled = false
+	layer.navigation_enabled = false
+	for cell in (root.get_node(^"Ground") as TileMapLayer).get_used_cells():
+		layer.set_cell(cell, 1, Vector2i(15, posmod(cell.x, 4) + 4 * posmod(cell.y, 4)))
+	var drawn := ShaderMaterial.new()
+	drawn.shader = load("res://world/climate/deep_snow.gdshader") as Shader
+	drawn.set_shader_parameter(&"rise", load(BakeUtil.ART + "fx/snow_rise.png"))
+	drawn.set_shader_parameter(&"cover", 0.0)
+	drawn.resource_local_to_scene = true
+	layer.material = drawn
+	layer.visible = false
+	BakeUtil.add(root.get_node(^"Decals"), layer, "DeepSnow")
 
 
 func _road_markings(decals: TileMapLayer, area: Rect2i) -> void:

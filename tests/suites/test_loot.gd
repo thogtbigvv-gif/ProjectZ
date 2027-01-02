@@ -43,7 +43,7 @@ func test_every_table_is_sound() -> void:
 		var type := load("res://data/containers/" + file) as LootContainerType
 		check(String(type.id) == file.get_basename(), "%s has the ID %s" % [file, type.id])
 		check(tr(type.name_key) != type.name_key, "%s has no name" % file)
-		if type.id in [&"ground", &"branches", &"big_chest", &"weapon_rack", &"basket"]:       # empty until somebody puts something in
+		if type.id in [&"ground", &"branches", &"big_chest", &"wood_rack", &"weapon_rack", &"basket"]:       # empty until somebody puts something in
 			check(type.loot == null or type.loot.rolls_max == 0, "%s has loot" % file)
 			continue
 		check(type.loot.rolls_min >= 1 and type.loot.rolls_max >= type.loot.rolls_min, "%s: rolls" % file)

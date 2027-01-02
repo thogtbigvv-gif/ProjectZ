@@ -5,25 +5,25 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jvsus"]
 atlas = ExtResource("2_x8ucb")
-region = Rect2(538, 1826, 41, 18)
+region = Rect2(587, 1979, 41, 18)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_px40v"]
 atlas = ExtResource("2_x8ucb")
-region = Rect2(754, 1500, 17, 48)
+region = Rect2(754, 1653, 17, 48)
 
-[node name="StoveBox" type="StaticBody2D" unique_id=1103382355]
+[node name="StoveBox" type="StaticBody2D" unique_id=675564702]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_57u22")
 cover_rect = Rect2(-9, -44, 17, 48)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=991516015]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=669855696]
 z_index = -10
 texture = SubResource("AtlasTexture_jvsus")
 centered = false
 offset = Vector2(-7, -14)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=601932698]
+[node name="Visual" type="Sprite2D" parent="." unique_id=233136259]
 texture = SubResource("AtlasTexture_px40v")
 centered = false
 offset = Vector2(-9, -44)

@@ -7,39 +7,39 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_41goi"]
 atlas = ExtResource("2_tfa5y")
-region = Rect2(164, 1777, 62, 24)
+region = Rect2(221, 1930, 62, 24)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fqhhm"]
 atlas = ExtResource("2_tfa5y")
-region = Rect2(481, 1446, 38, 51)
+region = Rect2(481, 1599, 38, 51)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ptxrw"]
 atlas = ExtResource("2_tfa5y")
-region = Rect2(520, 1446, 38, 51)
+region = Rect2(520, 1599, 38, 51)
 
-[node name="DryingRack" type="StaticBody2D" unique_id=441206124]
+[node name="DryingRack" type="StaticBody2D" unique_id=710866202]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_l23vx")
 cover_rect = Rect2(-19, -42, 38, 51)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=2106364310]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=243508218]
 z_index = -10
 texture = SubResource("AtlasTexture_41goi")
 centered = false
 offset = Vector2(-19, -15)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1381733596]
+[node name="Visual" type="Node2D" parent="." unique_id=893782735]
 y_sort_enabled = true
 script = ExtResource("3_468ly")
 texture = SubResource("AtlasTexture_fqhhm")
 origin = Vector2(19, 42)
 span = Vector2(-13.57644, 13.57644)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1108036969]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=549314410]
 polygon = PackedVector2Array(-7.919597, -9.6166525, 19.233305, 3.9597986, 7.919597, 9.6166525, -19.233305, -3.9597986)
 
-[node name="Full" type="Node2D" parent="." unique_id=1030330443]
+[node name="Full" type="Node2D" parent="." unique_id=2025952281]
 visible = false
 y_sort_enabled = true
 script = ExtResource("3_468ly")
@@ -47,7 +47,7 @@ texture = SubResource("AtlasTexture_ptxrw")
 origin = Vector2(19, 42)
 span = Vector2(13.57644, 13.57644)
 
-[node name="Ripener" type="Area2D" parent="." unique_id=791543660]
+[node name="Ripener" type="Area2D" parent="." unique_id=709518713]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
@@ -59,5 +59,5 @@ hours = 20.0
 action_key = "ACTION_HANG_UP"
 gesture = &"take"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Ripener" unique_id=1113970995]
+[node name="Shape" type="CollisionPolygon2D" parent="Ripener" unique_id=289442480]
 polygon = PackedVector2Array(16, 0, 13.856406, 4, 7.9999995, 6.9282036, -6.993822e-07, 8, -8.000001, 6.928203, -13.856406, 4.0000005, -16, -6.993822e-07, -13.856406, -3.9999998, -7.9999986, -6.9282036, 1.9079809e-07, -8, 7.9999986, -6.9282036, 13.856405, -4.0000014)

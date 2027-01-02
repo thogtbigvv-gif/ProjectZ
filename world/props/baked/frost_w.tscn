@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/mounted_prop.gd" id="1_x1j40"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_3t4wb"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o4v0t"]
+atlas = ExtResource("2_3t4wb")
+region = Rect2(413, 1751, 24, 42)
+
+[node name="FrostW" type="Node2D" unique_id=1580489409]
+y_sort_enabled = true
+script = ExtResource("1_x1j40")
+base_offset = Vector2(-27, -64)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=730753424]
+position = Vector2(0, 9)
+texture = SubResource("AtlasTexture_o4v0t")
+centered = false
+offset = Vector2(-27, -64)

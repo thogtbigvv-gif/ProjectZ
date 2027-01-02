@@ -6,30 +6,30 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_t7hrm"]
 atlas = ExtResource("2_jqrbv")
-region = Rect2(0, 1864, 16, 8)
+region = Rect2(39, 2017, 16, 8)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fwlky"]
 atlas = ExtResource("2_jqrbv")
-region = Rect2(994, 1847, 16, 8)
+region = Rect2(22, 2017, 16, 8)
 
-[node name="Note" type="StaticBody2D" unique_id=1816482905]
+[node name="Note" type="StaticBody2D" unique_id=486648161]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_y6ot4")
 cover_rect = Rect2(-8, -4, 16, 8)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=964230386]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1576864857]
 z_index = -10
 texture = SubResource("AtlasTexture_t7hrm")
 centered = false
 offset = Vector2(-8, -4)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1176986880]
+[node name="Visual" type="Sprite2D" parent="." unique_id=2110940296]
 texture = SubResource("AtlasTexture_fwlky")
 centered = false
 offset = Vector2(-8, -4)
 
-[node name="Note" type="Area2D" parent="." unique_id=168708428]
+[node name="Note" type="Area2D" parent="." unique_id=1290853219]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
@@ -37,5 +37,5 @@ script = ExtResource("3_4l207")
 prompt_key = "ACTION_READ"
 gesture = &"look"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Note" unique_id=372291708]
+[node name="Shape" type="CollisionPolygon2D" parent="Note" unique_id=1174109428]
 polygon = PackedVector2Array(12.8, 0, 11.085125, 3.2, 6.3999996, 5.542563, -5.595058e-07, 6.4, -6.400001, 5.5425625, -11.085125, 3.2000005, -12.8, -5.595058e-07, -11.085125, -3.1999998, -6.399999, -5.542563, 1.5263848e-07, -6.4, 6.399999, -5.542563, 11.085124, -3.2000012)

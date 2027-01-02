@@ -2,7 +2,7 @@ extends TestSuite
 ## The steps of the house (0.8.1): what they do, how they look, what the panel says about them, and
 ## that showing something changes nothing.
 
-const FULL := 46
+const FULL := 47
 
 
 func test_every_step_is_complete() -> void:

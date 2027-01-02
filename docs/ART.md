@@ -142,6 +142,12 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 
 - `ui/together/*.png`: 24x24, a picture for every entry of her panel, named like the entry; `bone_*.png` (28x20) the four sides of an ankle bone, `racer_*.png` the two dyed ones on the course. From `tools/art/together.py`.
 
+### The great cold
+
+- `tools/art/props_winter.py`: snow for the roof (same origin as the roof; the chimney is left out with `gaps`), drifts against walls that run along x or y, the heap before the door, ferns of ice on the windows in two steps, white walls of the store room, and the wood rack.
+- `fx/snow_rise.png` tells in which order the ground disappears: dark first. Every grey has to be equally common, or the snow does not rise evenly. The snow itself is the full tile of the snow overlay.
+- Where they stand: `blueprints.gd`, `upgrades` named `winter` (1 to 3 by depth of the snow), `frost` and `hoar`.
+
 ## Logo and icons of the app
 
 Not temporary. `tools/art/brand/sheet.jpg` is the logo as it was given, 1344x756 px, with four versions on one dark ground.

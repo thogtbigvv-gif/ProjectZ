@@ -6,6 +6,8 @@ extends Node2D
 
 ## Nobody heats, but walls keep the wind off and hold on to the warmth of the day.
 const SHELTER_DEGREES := 8.0
+## And what the snow is worth that lies against them in the great cold.
+const SNOW_DEGREES := 8.0
 ## Nobody heats beyond this: the last TAPER degrees come slower and slower.
 const TOO_HOT := 34.0
 const TAPER := 12.0
@@ -122,7 +124,30 @@ func _get_outside() -> float:
 
 
 func _get_unheated() -> float:
-	return _get_outside() + (SHELTER_DEGREES if _weather != null else 0.0)
+	return _get_outside() + get_shelter()
+
+
+## Degrees that it is warmer behind the walls than outside, without any fire.
+func get_shelter() -> float:
+	if _weather == null:
+		return 0.0
+	return SHELTER_DEGREES + (SNOW_DEGREES * _weather.season.depth if _weather.season != null else 0.0)
+
+
+## The temperature a room settles at with a fire of this warmth day and night, with the doors shut and
+## the snow as deep as it gets.
+func expect(room: int, outside: float, fire_warmth: float) -> float:
+	var unheated := outside + SHELTER_DEGREES + SNOW_DEGREES
+	var gain := fire_warmth * _get_reaction(room) * holds_warmth_for * insulation
+	var low := unheated
+	var high := maxf(TOO_HOT, unheated)
+	for _i in 24:                                # it gains less the warmer it is, so there is one such point
+		var middle := (low + high) * 0.5
+		if unheated + gain * clampf((TOO_HOT - middle) / TAPER, 0.0, 1.0) > middle:
+			low = middle
+		else:
+			high = middle
+	return low
 
 
 ## Nobody was there for so long. The fires burn down meanwhile, and the rooms get as cold, or as

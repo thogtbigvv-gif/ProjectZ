@@ -4,7 +4,9 @@ extends ListPanel
 ## he has done so far.
 
 const TODAY := &"today"
+const WINTER := &"winter"
 const SKILLS := &"skills"
+const READY_ICONS: Dictionary[StringName, StringName] = {&"food": &"food", &"firewood": &"material", &"house": &"shield", &"warmth": &"warmth", &"supplies": &"medical", &"nomin": &"child"}
 const DEEDS := &"deeds"
 
 var day_plan: DayPlan
@@ -72,12 +74,22 @@ func _get_title() -> String:
 
 
 func _get_pages() -> Dictionary[StringName, String]:
-	return {TODAY: tr("PAGE_TODAY"), SKILLS: tr("PAGE_SKILLS"), DEEDS: tr("PAGE_DEEDS")}
+	var pages: Dictionary[StringName, String] = {TODAY: tr("PAGE_TODAY")}
+	if _has_winter():
+		pages[WINTER] = tr("PAGE_WINTER")
+	return pages.merged({SKILLS: tr("PAGE_SKILLS"), DEEDS: tr("PAGE_DEEDS")})
+
+
+## As long as there is something to prepare for, or to get through.
+func _has_winter() -> bool:
+	var season := Season.find(self)
+	return season != null and not season.is_paused and season.phase != Season.Phase.THAW
 
 
 func _get_summary() -> Array[Condition.Line]:
 	match _tab:
 		DEEDS: return [Condition.Line.new(tr("DEEDS_SUMMARY"))]
+		WINTER: return [Condition.Line.new(tr("WINTER_SUMMARY_SHUT" if Season.find(self).is_shut_in() else "WINTER_SUMMARY"))]
 	return Condition.get_summary(_player) if _touch else Condition.get_report(_player)
 
 
@@ -98,6 +110,7 @@ func _get_entries() -> Array[Entry]:
 	match _tab:
 		SKILLS: return _get_skills()
 		DEEDS: return _get_deeds()
+		WINTER: return _get_winter()
 	return _get_plans()
 
 
@@ -106,12 +119,12 @@ func _get_plans() -> Array[Entry]:
 	var entries := day_plan.get_entries() if day_plan != null else [] as Array[DayPlan.Entry]
 	for plan in entries:
 		var entry := Entry.new(plan.id, plan.text)
-		entry.icon = Mark.get_texture(&"check" if plan.is_done else &"eye" if plan.is_urgent else &"tool")
+		entry.icon = Mark.get_texture(&"check" if plan.is_done else &"eye" if plan.is_urgent else &"snow" if plan.is_goal else &"tool")
 		entry.is_dim = plan.is_done
 		if plan.goal > 1.0:
-			entry.aside = "%d/%d" % [mini(floori(plan.number + 0.001), roundi(plan.goal)), roundi(plan.goal)]
+			entry.aside = "%d %%" % floori(plan.get_progress() * 100.0) if plan.is_share else "%d/%d" % [mini(floori(plan.number + 0.001), roundi(plan.goal)), roundi(plan.goal)]
 			entry.progress = plan.get_progress()
-		entry.section = tr("PLANS_URGENT") if plan.is_urgent else "%s  %d/%d" % [tr("PLANS_TODAY"), day_plan.count_done(), day_plan.plans.size()]
+		entry.section = tr("PLANS_URGENT") if plan.is_urgent else tr("PLANS_GOAL") if plan.is_goal else "%s  %d/%d" % [tr("PLANS_TODAY"), day_plan.count_done(), day_plan.plans.size()]
 		entry.lines = [Condition.Line.new(plan.about), Condition.Line.new(tr("PLAN_DONE" if plan.is_done else "PLAN_URGENT" if plan.is_urgent else "PLAN_OPEN"))]
 		result.append(entry)
 	if result.is_empty():
@@ -119,6 +132,31 @@ func _get_plans() -> Array[Entry]:
 		nothing.is_dim = true
 		nothing.lines = [Condition.Line.new(tr("PLANS_NONE_TEXT"))]
 		result.append(nothing)
+	return result
+
+
+## The six parts of Readiness: how far each of them has got, and what is missing.
+func _get_winter() -> Array[Entry]:
+	var result: Array[Entry] = []
+	var parts := Readiness.get_parts(self)
+	var season := Season.find(self)
+	var heading := "%s · %s" % [Readiness.get_countdown(season), tr("WINTER_LASTS" if season.is_shut_in() else "WINTER_READY") % roundi(Readiness.get_total(parts) * 100.0)]
+	for part in parts:
+		var key := "READY_" + part.id.to_upper()
+		var entry := Entry.new(part.id, tr(key))
+		entry.icon = Mark.get_texture(READY_ICONS[part.id])
+		entry.aside = part.number
+		entry.progress = part.share
+		entry.bar_color = UiStyle.GROWTH if part.get_level() == Condition.Level.FINE else UiStyle.color_of(part.get_level())
+		entry.section = heading
+		entry.lines = [Condition.Line.new(tr(key + "_TEXT"))]
+		if part.missing.is_empty():
+			entry.lines.append(Condition.Line.new(tr("WINTER_NOTHING_MISSING")))
+		else:
+			entry.lines.append(Condition.Line.new(tr("WINTER_MISSING"), part.get_level()))
+			for thing in part.missing:
+				entry.lines.append(Condition.Line.new("– " + thing))
+		result.append(entry)
 	return result
 
 

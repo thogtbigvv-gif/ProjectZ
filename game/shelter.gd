@@ -66,6 +66,9 @@ static func get_threat(who: Player, range_m: float) -> Threat:
 ## Chance per hour that somebody finds the way here. Those who clear the neighbourhood,
 ## close the doors and look after the windows sleep well.
 func get_risk() -> float:
+	var season := Season.find(_who)
+	if season != null and season.is_shut_in():
+		return 0.0
 	var risk := 0.0
 	for zombie: Zombie in _who.get_tree().get_nodes_in_group(&"zombies"):
 		risk += CHANCE_PER_ZOMBIE * maxf(1.0 - Iso.distance(zombie.global_position, _who.global_position) / AROUND_M, 0.0)
@@ -81,6 +84,8 @@ func get_risk() -> float:
 	var weather := Weather.find(_who)
 	if weather != null:
 		risk *= 1.0 - 0.5 * weather.wind        # a storm covers every trace
+	if season != null:
+		risk *= 1.0 - 0.6 * season.get_severity()
 	return minf(risk, MOST_LIKELY)
 
 

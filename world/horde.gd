@@ -266,6 +266,9 @@ func name_side(at: Vector2) -> String:
 
 
 func _is_stormy() -> bool:
+	var season := Season.find(self)
+	if season != null and season.is_great_cold():
+		return true
 	var weather := Weather.find(self)
 	var story := Story.find(self)
 	return weather != null and weather.wind > 0.6 or story != null and (story.has_flag(&"front_coming") or story.has_flag(&"storm_warning") and not story.has_flag(&"storm_over"))

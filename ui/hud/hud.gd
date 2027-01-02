@@ -16,6 +16,8 @@ const HIT_SECONDS := 0.7
 ## How much of that hunger and cold show, which hurt from inside.
 const PANG := 0.35
 ## So many troubles are named at most. The last row says how many more there are.
+## So many minutes of the game until the six parts of Readiness are counted again.
+const READY_MINUTES := 5.0
 const MOST_ALERTS := 4
 const ALERT_SECONDS := 0.25
 ## A hunter closer than this means a fight.
@@ -35,6 +37,8 @@ var covers: Array[Callable] = []
 var _player: Player
 var _shows_keys := false
 var _hit := 0.0
+var _ready_share := 0.0
+var _ready_moment := -1
 var _alert_left := 0.0
 
 @onready var _safe: Control = $Safe
@@ -58,6 +62,9 @@ var _alert_left := 0.0
 @onready var _mind_row: Control = %MindRow
 @onready var _plan: Label = %Plan
 @onready var _plan_row: Control = %PlanRow
+@onready var _winter: Label = %Winter
+@onready var _winter_mark: Mark = %WinterMark
+@onready var _winter_row: Control = %WinterRow
 @onready var _day: DayLine = %Day
 @onready var _prompt: InteractionPrompt = %Prompt
 @onready var _hint: Control = %Hint
@@ -140,10 +147,11 @@ func refresh() -> void:
 		_prompt.is_fighting = Shelter.get_threat(_player, FIGHT_M) == Shelter.Threat.HUNTED
 		_show_alerts()
 		_show_mind()
-	for block: Control in [_health, _stamina, _needs, _weapon, _alerts, _now, _day, _light, _mind_row, _plan_row]:        # transparent, so that the rest stays in its place
+		_show_winter()
+	for block: Control in [_health, _stamina, _needs, _weapon, _alerts, _now, _day, _light, _winter_row, _mind_row, _plan_row]:        # transparent, so that the rest stays in its place
 		block.modulate.a = 0.0 if _is_covered(block) else 1.0
 	_cut(_bars, [_health, _stamina, _needs])
-	_cut(_time, [_now, _day, _light, _mind_row, _plan_row])
+	_cut(_time, [_now, _day, _light, _winter_row, _mind_row, _plan_row])
 
 
 ## A plate is only as high as what it still shows, and gone without anything to show.
@@ -173,6 +181,24 @@ func _show_mind() -> void:
 	_plan_row.visible = next != null and not _prompt.is_fighting
 	if _plan_row.visible:
 		_plan.text = next.get_line()
+
+
+## How many days there are, and how far he has got.
+func _show_winter() -> void:
+	var season := Season.find(self)
+	_winter_row.visible = season != null and not season.is_paused and season.phase != Season.Phase.THAW and not _prompt.is_fighting
+	if not _winter_row.visible:
+		return
+	var moment := floori(clock.minutes / READY_MINUTES)
+	if moment != _ready_moment:                  # it takes counting every cupboard
+		_ready_moment = moment
+		_ready_share = Readiness.get_total(Readiness.get_parts(self))
+	var share := roundi(_ready_share * 100.0)
+	_winter.text = "%s · %s" % [Readiness.get_countdown(season), tr("WINTER_LASTS" if season.is_shut_in() else "WINTER_READY") % share] \
+			if season.phase != Season.Phase.FREEZE else Readiness.get_countdown(season)
+	var level := Condition.Level.FINE if _ready_share >= Readiness.GOOD_FROM else Condition.Level.WARN if _ready_share >= Readiness.FAIR_FROM else Condition.Level.DANGER
+	_winter.modulate = UiStyle.COLD if season.phase == Season.Phase.FREEZE else UiStyle.DIM if level == Condition.Level.FINE else UiStyle.color_of(level)
+	_winter_mark.color = UiStyle.COLD
 
 
 func _show_time() -> void:

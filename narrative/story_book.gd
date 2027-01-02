@@ -14,6 +14,10 @@ class Objective:
 	## When it comes to his mind, and when it is off it again. See Conditions.
 	var when := []
 	var done := []
+	## It can still come up after its chapter, because there is no hurry about it.
+	var is_lasting := false
+	## Nothing one could do from the house: nobody thinks of it as long as the door is shut.
+	var is_outside := false
 	## See Story.run().
 	var does: Array[String] = []
 
@@ -25,6 +29,8 @@ class Chapter:
 	var pages: Array[String] = []
 	## When it begins.
 	var when := []
+	## Winter does not wait for him: it begins whatever chapter it was before.
+	var is_from_any := false
 	var does: Array[String] = []
 
 
@@ -51,11 +57,28 @@ class Plan:
 	var goal := 1.0
 	## The larger, the sooner it is chosen.
 	var weight := 1.0
+	## As with objectives.
+	var is_outside := false
+	var does: Array[String] = []
+
+
+## What a day of the week before the great cold is for. See DayPlan.
+class Goal:
+	var id: StringName
+	## Translation key. What it is good for is the same with "_TEXT".
+	var text: String
+	## The day it belongs to, or 0: for a day whose own is done already.
+	var day := 0
+	## The part of Readiness it helps with.
+	var part: StringName
+	var fact: String
+	var goal := 1.0
 	var does: Array[String] = []
 
 
 static var _chapters: Array[Chapter] = []
 static var _plans: Array[Plan] = []
+static var _goals: Array[Goal] = []
 static var _objectives: Array[Objective] = []
 static var _cards: Dictionary = {}
 static var _events: Array[Event] = []
@@ -79,6 +102,18 @@ static func get_events() -> Array[Event]:
 static func get_plans() -> Array[Plan]:
 	_read()
 	return _plans
+
+
+static func get_goals() -> Array[Goal]:
+	_read()
+	return _goals
+
+
+static func find_goal(id: StringName) -> Goal:
+	for goal in get_goals():
+		if goal.id == id:
+			return goal
+	return null
 
 
 static func find_plan(id: StringName) -> Plan:
@@ -123,6 +158,7 @@ static func _read() -> void:
 		chapter.title = entry.title
 		chapter.pages.assign(entry.pages)
 		chapter.when = entry.get("when", [])
+		chapter.is_from_any = entry.get("from_any", false)
 		chapter.does.assign(entry.get("does", []))
 		_chapters.append(chapter)
 	for entry: Dictionary in data.objectives:
@@ -132,6 +168,8 @@ static func _read() -> void:
 		objective.text = "OBJECTIVE_" + (entry.id as String).to_upper()
 		objective.when = entry.get("when", [])
 		objective.done = entry.get("done", [])
+		objective.is_lasting = entry.get("lasting", false)
+		objective.is_outside = entry.get("outside", false)
 		objective.does.assign(entry.get("does", []))
 		_objectives.append(objective)
 	for entry: Dictionary in data.plans:
@@ -143,8 +181,19 @@ static func _read() -> void:
 		plan.fact = entry.goal[0]
 		plan.goal = float(entry.goal[1])
 		plan.weight = entry.get("weight", 1.0)
+		plan.is_outside = entry.get("outside", false)
 		plan.does.assign(entry.get("does", []))
 		_plans.append(plan)
+	for entry: Dictionary in data.goals:
+		var goal := Goal.new()
+		goal.id = StringName(entry.id)
+		goal.text = "GOAL_" + (entry.id as String).to_upper()
+		goal.day = int(entry.get("day", 0))
+		goal.part = StringName(entry.part)
+		goal.fact = entry.goal[0]
+		goal.goal = float(entry.goal[1])
+		goal.does.assign(entry.get("does", []))
+		_goals.append(goal)
 	for entry: Dictionary in data.events:
 		var event := Event.new()
 		event.id = StringName(entry.id)

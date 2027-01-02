@@ -4,6 +4,10 @@ extends Node
 ## "plans" in data/story/story.json. Whatever cannot wait comes on top: a horde that is on its way,
 ## a crate from the air, what the neighbour has asked for. Nothing is lost by leaving a plan
 ## undone; tomorrow is another day. Doing them teaches him something and keeps spirits up.
+##
+## Above them stands what the day is for, as long as the great cold has not come or the door is still open:
+## one of "goals" in the same file. Every day of the week has its own. Whoever has done that already
+## gets whatever his house lacks most, see Readiness.
 
 ## Something new to do: in the morning, or because something has happened.
 signal planned(entries: Array[Entry])
@@ -35,6 +39,10 @@ class Entry:
 	var goal := 1.0
 	var is_done := false
 	var is_urgent := false
+	## What the day is for.
+	var is_goal := false
+	## Counted in hundredths.
+	var is_share := false
 
 
 	func get_progress() -> float:
@@ -43,11 +51,16 @@ class Entry:
 
 	## "Chop wood  3/8", or without numbers if there is only one of it.
 	func get_line() -> String:
+		if is_share:
+			return "%s  %d/%d %%" % [text, mini(floori(number + 0.001), roundi(goal)), roundi(goal)]
 		return text if goal <= 1.0 else "%s  %d/%d" % [text, mini(floori(number + 0.001), roundi(goal)), roundi(goal)]
 
 
 ## Plan ID -> whether it is done, of this day.
 var plans: Dictionary[StringName, bool] = {}
+## StoryBook.Goal.id of this day, or empty.
+var goal: StringName = &""
+var is_goal_done := false
 ## As get_entries() was a moment ago, for the interface.
 var entries: Array[Entry] = []
 var is_paused := false
@@ -55,6 +68,8 @@ var rng := RandomNumberGenerator.new()
 
 var _until_look := 0.0
 var _day := 0
+## The day the goal is from.
+var _goal_day := 0
 ## Plan ID -> the day it was last chosen on.
 var _last: Dictionary[StringName, int] = {}
 ## IDs of the urgent ones that he knows of.
@@ -78,7 +93,7 @@ static func find(node: Node) -> DayPlan:
 	return node.get_tree().get_first_node_in_group(&"day_plan") as DayPlan
 
 
-## What cannot wait first, then the others in the order in which they were chosen.
+## What cannot wait first, then what the day is for, then the others in the order in which they were chosen.
 func get_entries() -> Array[Entry]:
 	var result: Array[Entry] = []
 	var story := Story.find(self)
@@ -92,6 +107,8 @@ func get_entries() -> Array[Entry]:
 	var errand := Neighbour.get_errand(story)
 	if not errand.is_empty():
 		result.append(_make_urgent(ERRAND, tr("PLAN_ERRAND") % ["%d x %s" % [errand[1], tr(ItemDatabase.get_item(errand[0]).name_key)]]))
+	if not goal.is_empty():
+		result.append(_make_goal(facts))
 	for id in plans:
 		var plan := StoryBook.find_plan(id)
 		var entry := Entry.new()
@@ -128,6 +145,11 @@ func look() -> void:
 	if player == null or clock == null or not player.is_alive() or player.sleep.is_active():
 		return
 	var day := DeedsComponent.get_day(self)
+	if clock.day != _goal_day and clock.hour >= FROM_HOUR:
+		_goal_day = clock.day
+		_set_goal(clock.day)
+		if clock.day < FROM_DAY and not goal.is_empty():       # later it is told with the others
+			planned.emit(get_entries())
 	if day != _day and clock.day >= FROM_DAY and clock.hour >= FROM_HOUR:
 		_day = day
 		_choose()
@@ -145,6 +167,12 @@ func look() -> void:
 
 
 func _finish(entry: Entry) -> void:
+	if entry.is_goal:
+		is_goal_done = true
+		entry.is_done = true
+		finished.emit(entry)
+		Story.find(self).run(StoryBook.find_goal(entry.id).does)
+		return
 	plans[entry.id] = true
 	entry.is_done = true
 	finished.emit(entry)
@@ -155,12 +183,49 @@ func _finish(entry: Entry) -> void:
 		day_well_spent.emit()
 
 
+## What this day is for. Nothing once the door is shut, or while there is no winter to prepare for.
+func _set_goal(day: int) -> void:
+	goal = &""
+	is_goal_done = false
+	var season := Season.find(self)
+	if season == null or season.is_paused or season.phase > Season.Phase.FREEZE:
+		return
+	var facts := Facts.of(self)
+	var weakest := INF
+	for one in StoryBook.get_goals():
+		if float(facts.get_value(one.fact)) >= one.goal:
+			continue
+		if one.day == season.first_day - season.get_days_left() and one.day > 0:
+			goal = one.id
+			return
+		if one.day == 0:
+			var share := Readiness.get_part(self, one.part).share
+			if share < weakest:
+				weakest = share
+				goal = one.id
+
+
+func _make_goal(facts: Facts) -> Entry:
+	var one := StoryBook.find_goal(goal)
+	var entry := Entry.new()
+	entry.id = one.id
+	entry.text = tr(one.text)
+	entry.about = tr(one.text + "_TEXT")
+	entry.goal = one.goal
+	entry.is_goal = true
+	entry.is_share = one.fact.begins_with("ready.")
+	entry.is_done = is_goal_done
+	entry.number = one.goal if is_goal_done else float(facts.get_value(one.fact))
+	return entry
+
+
 ## Three that make sense today, of different kinds, those he has not had for long first.
 func _choose() -> void:
 	plans.clear()
 	var facts := Facts.of(self)
+	var is_in := bool(facts.get_value("shut_in"))
 	var open := StoryBook.get_plans().filter(func(plan: StoryBook.Plan) -> bool:
-		return Conditions.are_met(plan.when, facts) and float(facts.get_value(plan.fact)) < plan.goal)
+		return not (is_in and plan.is_outside) and Conditions.are_met(plan.when, facts) and float(facts.get_value(plan.fact)) < plan.goal)
 	var weights: Dictionary[StoryBook.Plan, float] = {}
 	for plan: StoryBook.Plan in open:
 		weights[plan] = plan.weight * clampf(float(_day - _last.get(plan.id, _day - 9)) - 0.6, 0.15, 5.0) * rng.randf_range(0.6, 1.4)
@@ -188,13 +253,18 @@ func _make_urgent(id: StringName, text: String) -> Entry:
 # --- saved games -----------------------------------------------------------------------------------------
 
 func save_state() -> Dictionary:
-	return {day = _day, plans = plans.duplicate(), last = _last.duplicate(), known = _known.duplicate()}
+	return {day = _day, plans = plans.duplicate(), last = _last.duplicate(), known = _known.duplicate(), goal = goal, goal_day = _goal_day, goal_done = is_goal_done}
 
 
 func load_state(state: Dictionary) -> void:
 	entries.clear()
 	_until_look = 0.0
 	_day = int(state.get("day", 0))
+	goal = StringName(state.get("goal", ""))
+	if StoryBook.find_goal(goal) == null:
+		goal = &""
+	_goal_day = int(state.get("goal_day", 0))
+	is_goal_done = bool(state.get("goal_done", false))
 	plans.clear()
 	_last.clear()
 	_known.clear()

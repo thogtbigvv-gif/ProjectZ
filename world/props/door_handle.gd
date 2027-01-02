@@ -27,6 +27,8 @@ func get_action() -> String:
 func _get_action_key() -> String:
 	if _door.is_sealed:
 		return "ACTION_KNOCK"
+	if _door.is_snowed:
+		return "ACTION_TAKE_SNOW"
 	if _door.is_open:
 		return "ACTION_CLOSE_DOOR"
 	if not _door.is_locked:
@@ -51,6 +53,8 @@ func get_refusal() -> String:
 
 
 func get_subject() -> String:
+	if _door.is_snowed:
+		return tr("DOOR_SNOWED")
 	if _door.is_open:
 		return tr("DOOR_BLOCKED") if _is_in_the_way() else ""
 	var share := _door.health.current / _door.health.maximum
@@ -61,6 +65,8 @@ func get_subject() -> String:
 func get_gesture(from: Vector2) -> StringName:
 	if _door.is_sealed:
 		return &"push"
+	if _door.is_snowed:
+		return &"pull"
 	if _door.is_locked:
 		return &"push" if _is_at_bolt() or _has_key() else &"pry" if _door.is_known_to_be_locked() else &"pull"
 	return &"push" if (_get_side(from) > 0.0) != _door.is_open else &"pull"

@@ -15,6 +15,8 @@ const BLEND_MINUTES := 25.0
 const WARMEST_HOUR := 15.0
 
 @export var clock: GameClock
+## How bad this winter is by now. May be missing, as in small tests.
+@export var season: Season
 @export_group("Season (°C)")
 @export var mean_temperature := -21.0
 ## Difference between the mean and the warmest and coldest hour.
@@ -104,11 +106,13 @@ func _next_spell() -> void:
 
 ## Moves everything a share of the way towards the current spell.
 func _blend(share: float) -> void:
-	wind = lerpf(wind, type.wind, share)
-	snowfall = lerpf(snowfall, type.snowfall, share)
-	sight = lerpf(sight, type.sight, share)
-	noise_carry = lerpf(noise_carry, type.noise_carry, share)
-	tint = tint.lerp(type.tint, share)
-	_offset = lerpf(_offset, type.temperature_offset, share)
-	outdoor_temperature = mean_temperature + daily_swing * cos((clock.hour - WARMEST_HOUR) / 24.0 * TAU) + _offset
+	var limits := season != null and season.get_severity() > 0.0
+	wind = lerpf(wind, maxf(type.wind, season.wind) if limits else type.wind, share)
+	snowfall = lerpf(snowfall, maxf(type.snowfall, season.snowfall) if limits else type.snowfall, share)
+	sight = lerpf(sight, minf(type.sight, season.sight) if limits else type.sight, share)
+	noise_carry = lerpf(noise_carry, minf(type.noise_carry, season.noise_carry) if limits else type.noise_carry, share)
+	tint = tint.lerp(type.tint * season.tint if limits else type.tint, share)
+	# In the great cold it makes less and less difference what weather it is.
+	_offset = lerpf(_offset, type.temperature_offset * (1.0 - 0.8 * season.get_severity()) if limits else type.temperature_offset, share)
+	outdoor_temperature = mean_temperature + daily_swing * cos((clock.hour - WARMEST_HOUR) / 24.0 * TAU) + _offset + (season.temperature if season != null else 0.0)
 	NoiseBus.carry = noise_carry

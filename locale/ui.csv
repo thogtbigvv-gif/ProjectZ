@@ -676,3 +676,69 @@ WHERE_WOODEN_PLANK,break up furniture; the warehouse,тавилга задлах
 WHERE_DUCT_TAPE,"workbenches, garages, shops","ажлын ширээ, гараж, дэлгүүр"
 WHERE_BATTERY,"desks, shops, cars","бичгийн ширээ, дэлгүүр, машин"
 COST_WHERE,Where: %s,Хаанаас: %s
+PAGE_WINTER,Winter,Өвөл
+WINTER_IN,Great cold in %d days,Их жавар хүртэл %d хоног
+WINTER_TOMORROW,Great cold tomorrow,Их жавар маргааш
+WINTER_HERE,The great cold is getting worse,Их жавар чангарч байна
+WINTER_SHUT,Until it eases: %d days,Намжих хүртэл %d хоног
+WINTER_SHUT_LAST,It eases soon,Удахгүй намжина
+WINTER_READY,ready %d %%,бэлэн %d %%
+WINTER_LASTS,lasts %d %%,хүрэлцээ %d %%
+WINTER_SUMMARY,Nobody can go out in the great cold. What is not in the house by then is missing.,Их жаварт хэн ч гадагш гарч чадахгүй. Тэр үед гэрт байхгүй юм дутна.
+WINTER_SUMMARY_SHUT,Only what is in the house counts now.,Одоо зөвхөн гэрт байгаа юм л хамаатай.
+WINTER_NOTHING_MISSING,Nothing is missing here.,Энд дутуу юм алга.
+WINTER_MISSING,Missing:,Дутуу:
+READY_FOOD,Food,Хоол
+READY_FOOD_TEXT,"For both, for the days nobody can go out. Flour counts as what can be baked from it.",Гарч чадахгүй өдрүүдэд хоёуланд нь. Гурилыг түүгээр хийх хоолоор тооцно.
+READY_FIREWOOD,Firewood,Түлээ
+READY_FIREWOOD_TEXT,Hours of fire. A better stove makes more of every log.,Гал асах цаг. Сайн зуух түлээ бүрийг илүү ашиглана.
+READY_HOUSE,House,Гэр
+READY_HOUSE_TEXT,"Door, shutters, walls and roof. Weak places give way in the great cold.","Хаалга, хаалт, хана, дээвэр. Сул газар их жаварт даахгүй."
+READY_WARMTH,Heating,Халаалт
+READY_WARMTH_TEXT,"So warm it stays at the worst of it, with a fire day and night.",Хамгийн хүйтэнд өдөр шөнөгүй галтай байхад ийм дулаан.
+READY_SUPPLIES,Supplies,Нөөц
+READY_SUPPLIES_TEXT,"Medicine against fever, bottles for snow, wood and nails for what breaks.","Халууны эм, цасанд сав, эвдэрсэнд мод, хадаас."
+READY_NOMIN,Nomin,Номин
+READY_NOMIN_TEXT,"A child that is healthy, fed and calm gets through more.","Эрүүл, цатгалан, тайван хүүхэд илүү их юмыг давна."
+READY_WORD_GOOD,good,сайн
+READY_WORD_FAIR,it may do,болох байх
+READY_WORD_POOR,not enough,хүрэлцэхгүй
+READY_DAYS,%.1f days,%.1f хоног
+READY_HOURS,%d h,%d ц
+READY_FOOD_MISSING,Food for %.1f more days,Дахин %.1f хоногийн хоол
+READY_WOOD_MISSING,About %d more logs,Дахин %d орчим түлээ
+READY_WINDOWS,%d windows without boards,Банзгүй %d цонх
+READY_MEDICINE,Medicine,Эм
+READY_BANDAGES,Bandages,Боолт
+READY_BOTTLES,Bottles for water,Усны сав
+READY_LIGHTER,A lighter,Асаагуур
+READY_PLANKS,Spare planks,Нөөц банз
+READY_NAILS,Spare nails,Нөөц хадаас
+READY_RAGS,Rags,Даавуу
+READY_HER_HUNGRY,She is hungry,Өлсөж байна
+READY_HER_COLD,She is cold,Даарч байна
+READY_HER_WEAK,She is weak,Сулорсон байна
+READY_HER_ILL,She is ill,Өвчтэй байна
+READY_HER_AFRAID,She is afraid,Айж байна
+READY_HER_TIRED,She is tired,Ядарсан байна
+READY_HER_SAD,She is sad,Гунигтай байна
+READY_HER_TRUST,She is not sure yet that he comes back,Чамайг буцаж ирнэ гэдэгт бүрэн итгээгүй
+PLANS_GOAL,What this day is for,Энэ өдрийн гол зорилго
+WORK_CLOSE_GAP,Close the gap,Завсрыг таглах
+WORK_CLOSE_GAP_TEXT,The wind comes in there and takes the warmth with it.,Салхи тэндээс орж ирээд дулааныг аваад гарна.
+WORK_STUFFED,Stuff the cracks with rags,Ан цавыг даавуугаар чихэх
+WORK_STUFFED_TEXT,"Along the window frames, under the door, around the pipe. It holds for this one winter.","Цонхны хүрээ, хаалганы доор, янданг тойруулж. Энэ өвлийг л даана."
+WORK_ONE_ROOM,Live in one room,Нэг өрөөнд амьдрах
+WORK_ONE_ROOM_TEXT,"Blankets over the doorways, both beds near the stove. Less room, and what there is stays warm.","Хаалганы завсарт хөнжил өлгөж, хоёр орыг зуухны дэргэд. Зай бага ч дулаан нь тогтоно."
+DOOR_SNOWED,snowed in,цасанд дарагдсан
+ACTION_TAKE_SNOW,Take snow,Цас авах
+NOTICE_ATE_SNOW,Without a bottle one can only eat the snow. It takes warmth with it,Сав байхгүй бол цасыг нь л иднэ. Дулааныг авч оддог
+NOTICE_BASKET_ROPE,From the neighbour's basket: %s,Хөршийн сагснаас: %s
+NOTICE_SPOILED,The mice have spoiled %d pieces of food,Хулгана %d ширхэг хоол бохирдуулжээ
+WOKE_HOUSE,Something in the house wakes you,Гэрт нэг юм чамайг сэрээлээ
+WOKE_FIRE,The stove is going out,Зуух унтарч байна
+REST_WAIT_LONG,"Wait until something happens, %s at the latest","Юм болтол хүлээх, хамгийн сүүлд %s"
+UPGRADE_CHEST_2,Wood rack,Түлээний тавиур
+UPGRADE_CHEST_TEXT_2,"A rack to the ceiling on the warm wall of the kitchen. The firewood of a week stands dry, out of the way and next to the stove.","Гал тогооны дулаан хананд тааз хүрэх тавиур. Долоо хоногийн түлээ хуурай, саадгүй, зуухны дэргэд зогсоно."
+USE_CHEST_2,"As much room again, for the wood the great cold will ask for.",Их хүйтэнд хэрэгтэй түлээний дахин тийм их зай.
+CONTAINER_WOOD_RACK,Wood rack,Түлээний тавиур

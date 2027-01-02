@@ -18,7 +18,7 @@ const FIRE_REACH_M := 2.2
 ## True if `who` stands where this can be done.
 func is_possible(who: Node2D) -> bool:
 	if place == Place.SNOW:
-		return District.building_at(who) == null
+		return District.building_at(who) == null or LongNight.is_at_the_snow(who)
 	return HeatSource.find_burning(who, FIRE_REACH_M) != null
 
 

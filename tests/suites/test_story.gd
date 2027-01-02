@@ -6,7 +6,8 @@ const WINDOWS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1024, 768), Vect
 ## What Story.run() and StoryTeller understand, with the number of words that have to follow.
 const EFFECTS := {"flag": 1, "unflag": 1, "count": 1, "mark": 1, "joy": 1, "fear": 1, "bond": 1, "energy": 1, "illness": 1, "moment": 1, "remark": 1,
 	"note": 1, "card": 1, "notice": 1, "learn": 2, "storm": 1, "give": 1, "nightmare": 0,
-	"shots": 2, "blast": 1, "weather": 3, "voice": 2, "trail": 2, "door": 1, "leave": 3, "herd": 1, "steps": 0, "behind_the_wall": 0, "indoors": 0, "pane": 0, "lamp": 2, "crate": 0, "later": 3}
+	"shots": 2, "blast": 1, "weather": 3, "voice": 2, "trail": 2, "door": 1, "leave": 3, "herd": 1, "steps": 0, "behind_the_wall": 0, "indoors": 0, "pane": 0, "lamp": 2, "crate": 0, "later": 3,
+	"shut": 0, "thaw": 0, "tell": 1, "draught": 1, "spoil": 1, "portions": 2, "his": 2, "her": 2, "burst": 0, "basket": 0, "visitor": 0, "chill": 1}
 ## Topics that the code asks for by name; those it puts together are tested below.
 const TOPICS: Array[StringName] = [&"talk", &"tale", &"tale_end", &"do_wrap_up", &"ask_yes", &"ask_no", &"comfort", &"comfort_calm", &"together", &"fed", &"fed_warm", &"fed_full", &"gift",
 	&"medicine", &"left", &"leaving", &"greet", &"greet_late", &"harmed", &"built", &"drawing_done", &"visitor", &"tins", &"fire_low", &"helped_him", &"promise_kept", &"promise_late", &"spotted", &"looked_in", &"scared_window", &"drawn_together",
@@ -49,7 +50,7 @@ func test_every_condition_can_be_answered() -> void:
 		for part: Array in Conditions.parse(condition):
 			check(Facts.is_known(part[0]), "nobody knows '%s' in '%s'" % [part[0], condition])
 			var value: Variant = facts.get_value(part[0])
-			check(value != null and (value is String) == (part[0] in ["part", "doing", "weather", "he_does", "horde"]), "%s is %s" % [part[0], value])
+			check(value != null and (value is String) == (part[0] in ["part", "doing", "weather", "he_does", "horde", "season"]), "%s is %s" % [part[0], value])
 		Conditions.is_met(condition, facts)
 	var words := _all_words("flag.")
 	var is_set := _all_effects().filter(func(effect: String) -> bool: return effect.begins_with("flag ")).map(func(effect: String) -> String: return effect.trim_prefix("flag "))
@@ -66,7 +67,7 @@ func test_every_effect_does_something() -> void:
 		var words := effect.split(" ", false)
 		check(EFFECTS.has(words[0]) and words.size() - 1 >= EFFECTS[words[0]], "nobody understands '%s'" % effect)
 		match words[0]:
-			"remark":
+			"remark", "tell":
 				check(DialogueBook.get_topics().has(StringName(words[1])), "no lines about %s" % words[1])
 			"give":
 				check(ItemDatabase.get_item(StringName(words[1])) != null, "there is no %s" % words[1])
@@ -96,8 +97,8 @@ func test_there_is_something_to_say_about_everything() -> void:
 	for topic in needed:
 		check(topics.has(topic), "nothing is said about %s" % topic)
 	for effect in _all_effects():
-		if effect.begins_with("remark "):
-			needed.append(StringName(effect.trim_prefix("remark ")))
+		if effect.begins_with("remark ") or effect.begins_with("tell "):
+			needed.append(StringName(effect.get_slice(" ", 1)))
 		elif effect.begins_with("voice "):
 			needed.append(StringName(effect.get_slice(" ", 1)))
 		elif effect.get_slice(" ", 0) in ["trail", "door", "leave"]:       # the last word is what is said about it
@@ -466,10 +467,13 @@ func test_every_page_fits_the_screen() -> void:
 		for window in WINDOWS:
 			get_window().size = window
 			await get_tree().process_frame
-			var pages: Array[String] = ["ENDING_1", "ENDING_2"]
+			var pages: Array[String] = ["ENDING_1", "ENDING_2", "VERDICT_GOOD", "VERDICT_FAIR", "VERDICT_POOR", "THAW_GOOD", "THAW_FAIR", "THAW_HARD", "THAW_LAST"]
+			for id in Readiness.PARTS:
+				main.long_night.verdict[id] = 0.5
+			pages.append(main.long_night.get_verdict_text())
 			for chapter in StoryBook.get_chapters():
 				pages.append_array(chapter.pages)
-			pages.append_array(StoryBook.get_card("hope"))
+			pages.append_array(StoryBook.get_card("hope") + StoryBook.get_card("winter"))
 			for page in pages:
 				main.card.open("CHAPTER_0", [page] as Array[String])
 				for _i in 2:
@@ -501,8 +505,10 @@ func _all_texts() -> Array[String]:
 		keys.append_array(chapter.pages)
 	for objective in StoryBook.get_objectives():
 		keys.append(objective.text)
-	keys.append("CARD_HOPE")
-	keys.append_array(StoryBook.get_card("hope"))
+	for goal in StoryBook.get_goals():
+		keys.append_array([goal.text, goal.text + "_TEXT"])
+	keys.append_array(["CARD_HOPE", "CARD_WINTER", "VERDICT_TITLE", "VERDICT_GOOD", "VERDICT_FAIR", "VERDICT_POOR", "THAW_GOOD", "THAW_FAIR", "THAW_HARD", "THAW_LAST"])
+	keys.append_array(StoryBook.get_card("hope") + StoryBook.get_card("winter"))
 	for effect in _all_effects():
 		if effect.begins_with("notice ") or effect.begins_with("note "):
 			keys.append(effect.get_slice(" ", 1))
@@ -513,6 +519,10 @@ func _all_conditions() -> Array[String]:
 	var result: Array[String] = []
 	for line in _all_lines():
 		result.append_array(line.when)
+		for choice in line.choices:
+			result.append_array(choice.when)
+	for goal in StoryBook.get_goals():
+		result.append("%s >= %s" % [goal.fact, goal.goal])
 	for chapter in StoryBook.get_chapters():
 		result.append_array(chapter.when)
 	for objective in StoryBook.get_objectives():
@@ -535,6 +545,8 @@ func _all_effects() -> Array[String]:
 		result.append_array(chapter.does)
 	for objective in StoryBook.get_objectives():
 		result.append_array(objective.does)
+	for goal in StoryBook.get_goals():
+		result.append_array(goal.does)
 	for event in StoryBook.get_events():
 		result.append_array(event.does)
 	for event in WorldEvent.get_all():
@@ -664,3 +676,14 @@ func test_thoughts_do_not_cover_the_bag() -> void:
 				check(not main.notices.get_area().intersects(close_button.get_global_rect().grow(-2.0)), "%s: %s covers the button" % [locale, tr(objective.text)])
 	TranslationServer.set_locale("en")
 	main.set_touch_mode(false)
+
+
+## Whoever has nothing left still has something to answer.
+func test_every_question_can_be_answered() -> void:
+	var asked := 0
+	for topic: StringName in DialogueBook.get_topics():
+		for line: DialogueLine in DialogueBook.get_topics()[topic]:
+			if not line.choices.is_empty():
+				asked += 1
+				check(line.choices.any(func(choice: DialogueLine.Choice) -> bool: return choice.costs.is_empty() and choice.when.is_empty()), "%s: an answer that is always there" % line.id)
+	check(asked > 20, "%d questions" % asked)

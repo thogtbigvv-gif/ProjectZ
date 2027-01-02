@@ -993,3 +993,159 @@ HIM_EVADED_2,The shoulder goes first. Now I see it.,Эхлээд мөр нь х�
 HIM_PRACTISED_1,My arms ache. But they remember yesterday.,Гар янгинаж байна. Гэхдээ өчигдрийг санаж байна.
 HIM_PRACTISED_2,Yesterday I stumbled over my own feet. Today they know where to go.,Өчигдөр өөрийнхөө хөлд бүдэрч байлаа. Өнөөдөр хөл минь хаашаа гишгэхээ мэдэж байна.
 HIM_PRACTISED_3,"I dreamed of it, and in the dream I did not miss. Awake I still do.",Зүүдэндээ нэг ч алдсангүй. Сэрүүн үедээ алддаг л хэвээр.
+CHAPTER_1_2,"Every seventh winter, father said, comes the white cold. First the ravens leave. Then the wind turns, and for days nobody opens a door, and whoever does is not seen again. The ravens left this morning. You have seven days to make this house ready for it.","Долоон жилд нэг удаа цагаан жавар ирдэг гэж аав ярьдаг байв. Эхлээд хэрээнүүд явна. Дараа нь салхи эргэж, олон хоног хэн ч хаалгаа нээдэггүй, нээсэн хүн эргэж ирдэггүй. Өнөө өглөө хэрээнүүд явлаа. Энэ гэрийг бэлтгэх долоон хоног чамд байна."
+CARD_WINTER,The white cold,Цагаан жавар
+CARD_WINTER_1,"The ravens are gone. Father always said: when they leave, the white cold is a week away, and then nobody opens a door for days. Food, firewood, a house that holds. Whatever is missing by then will be missing.","Хэрээнүүд алга болжээ. Тэд явбал цагаан жавар долоо хоногийн дараа ирж, олон хоног хэн ч хаалгаа нээхгүй гэж аав дандаа хэлдэг байсан. Хоол, түлээ, тэсэх гэр. Тэр үед дутсан юм дутсан хэвээрээ үлдэнэ."
+HER_NEAR_1,How many times do we sleep until the white cold comes?,Цагаан жавар иртэл хэдэн удаа унтах вэ?
+HER_NEAR_2,There is not much wood. I counted it. It did not take long.,Түлээ цөөхөн байна. Би тоолсон. Тоолоход удаагүй.
+HER_NEAR_3,I looked in the pantry. One can hear the echo in there.,Би агуулахад харсан. Тэнд цуурай сонсогддог юм байна.
+HER_NEAR_4,I looked in the pantry! We could invite somebody.,Би агуулахад харсан! Бид хүн урьж болох юм байна.
+HER_NEAR_5,The wood goes up to my head now. I stood beside it to measure.,Түлээ одоо миний толгойд хүрч байна. Би хажууд нь зогсоод хэмжсэн.
+HER_NEAR_6,"When the wind blows, the window hums. I hum back, but it does not stop.",Салхилахаар цонх аялдаг. Би хариу аялсан ч болихгүй байна.
+HER_NEAR_7,It is quieter in here since you worked on it. Like inside a hat.,Чамайг засаад байснаас хойш энд чимээгүй болсон. Малгайн дотор байгаа юм шиг.
+HER_NEAR_8,I have put my boots beside the stove already. In case the cold comes early.,Би гутлаа зуухны хажууд тавьчихсан. Хүйтэн эрт ирвэл яана.
+HER_NEAR_9,You are counting again. I can see your lips. Is it not enough?,Чи дахиад тоолж байна. Уруул чинь хөдлөөд байна. Хүрэхгүй юм уу?
+HER_NEAR_10,Father would look at all this and say nothing. That is when he is proud.,Аав энэ бүгдийг хараад юу ч хэлэхгүй. Тэр чинь бахархаж байна гэсэн үг.
+HER_LAST_EVENING_1,The wind has stopped. Listen. It is never this quiet.,Салхи зогсчихлоо. Чагна даа. Хэзээ ч ийм чимээгүй байдаггүй.
+HER_LAST_EVENING_2,Is it coming tonight?,Өнөө шөнө ирэх үү?
+HIM_LAST_EVENING_A,"Tonight or tomorrow. Come, we look at everything together once more.","Өнөө шөнө эсвэл маргааш. Алив, хоёулаа бүгдийг дахин нэг харъя."
+HER_LAST_EVENING_A,Door. Windows. Wood. Food. Me. You. All here.,Хаалга. Цонх. Түлээ. Хоол. Би. Чи. Бүгд байна.
+HIM_LAST_EVENING_B,Yes. And we are going to drink tea and not be afraid of it.,"Тийм. Тэгээд хоёулаа цай ууж, үүнээс айхгүй."
+HER_LAST_EVENING_B,I will be a little afraid. But with tea.,Би жаахан айна. Гэхдээ цайтай.
+CHAPTER_5,The great cold,Их жавар
+CHAPTER_5_1,"It came in the night, out of the north-west, without a storm. The water in the bucket by the door was ice to the bottom. In the settlement the trees are cracking like shots. There is still time to fetch something, an hour at a time, as long as one can feel one's hands. Every day it will be less.","Шөнө баруун хойноос, шуургагүйгээр ирлээ. Хаалганы дэргэдэх хувинтай ус ёроолдоо хүртэл хөлджээ. Суурингийн моднууд буу дуугарах мэт тас няс хагарна. Гараа мэдэрч байгаа цагт цагаар хэмжин ганц нэг юм авчрах боломж бий. Өдөр бүр тэр нь багасна."
+OBJECTIVE_LAST_THINGS,Bring in the last things. The cold gets worse,Сүүлчийн юмсаа оруул. Хүйтэн чангарч байна
+OBJECTIVE_HOLD_OUT,Keep the stove alight and both of us alive,"Зуухаа асаалттай, хоёулаа амьд байх"
+HIM_WHITE_1,"My eyelashes are freezing together. Half an hour, not more.","Сормуус минь хоорондоо хөлдөж байна. Хагас цаг, үүнээс илүүгүй."
+HIM_WHITE_2,The snow does not crunch any more. It squeals. Father said that is minus forty.,Цас шажигнахаа болиод чихэрч байна. Аав энэ чинь хасах дөч гэдэг байсан.
+HIM_WHITE_3,Even they are slow today. Their joints creak in the wind.,Тэд хүртэл өнөөдөр удаан байна. Үе мөч нь салхинд шажигнана.
+HIM_WHITE_4,I cannot see the end of the street. I have to remember where the gate is.,Гудамжны үзүүр харагдахгүй байна. Хашааны хаалга хаана байгааг санаж явах хэрэгтэй.
+HIM_WHITE_5,This is not weather any more. Home. Now.,Энэ чинь цаг агаар байхаа больжээ. Гэртээ. Одоохон.
+NEIGHBOUR_ROPE_1,"Boy! I have tied a rope from my stove pipe to your fence. When nobody can walk any more, something can still be pulled.",Хүү минь! Яндангаасаа танай хашаа хүртэл олс татчихлаа. Хэн ч алхаж чадахгүй болсон цагт юм татаж болно.
+NEIGHBOUR_ROPE_2,I have food enough for an old mouth. Wood I have not.,Хөгшин аманд хүрэх хоол надад бий. Түлээ л алга.
+HIM_ROPE_A,"Take some of ours. Over the rope, now, while it still runs.",Манайхаас ав. Олс гүйж байгаа дээр нь одоохон.
+NEIGHBOUR_ROPE_A,"That I will not forget, and my stove will not either.","Үүнийг би мартахгүй, зуух минь ч мартахгүй."
+HIM_ROPE_B,We have just enough ourselves. I am sorry.,Бидэнд өөрсдөд ч арай ядан хүрнэ. Уучлаарай.
+NEIGHBOUR_ROPE_B,Then look after the little one. I have burned chairs before.,Тэгвэл жаалаа сайн хар. Би урьд нь ч сандал түлж байсан юм.
+NIGHT_LAST_DOOR,"The snow stands as high as the handle. The wind has no gaps any more, and the fence is gone, and the street behind it. Whoever goes out now does not find the way back.","Цас хаалганы бариул хүртэл овоорчээ. Салхи завсаргүй болж, хашаа ч, цаадах гудамж ч алга. Одоо гарсан хүн буцах замаа олохгүй."
+HER_LAST_DOOR,Is this the day? When we shut the door?,Өнөөдөр мөн үү? Хаалгаа хаадаг өдөр?
+HIM_LAST_DOOR_A,Yes. Help me push.,Мөн. Түлхэлцээрэй.
+HIM_LAST_DOOR_B,Not yet. There is one thing I still have to do.,Арай болоогүй. Хийх ганц юм үлдсэн.
+HER_LAST_DOOR_B,Then hold on to the wall. Promise.,Тэгвэл хана барьж яваарай. Амла.
+NIGHT_DOOR_CLOSED,"A sound like a sack falling, a very large one. Then the light under the door is gone. The snow has come down from the roof and shut it for him.","Том шуудай унах шиг дуу гарлаа. Тэгээд хаалганы доорх гэрэл алга болов. Дээврийн цас нурж, хаалгыг түүний өмнөөс хаажээ."
+HER_DOOR_CLOSED,Now it is only us.,Одоо ганц бид хоёр л үлдлээ.
+CHAPTER_6,Chapter 2: With what we have,2-р бүлэг: Байгаагаараа
+CHAPTER_6_1,"The door is shut. Snow lies against it, hard as a wall, and the windows have turned white from the inside. Somewhere above, the wind goes over the roof like a river. Nobody goes out any more, and nobody comes. There are two rooms, one stove, and what was carried in here.","Хаалга хаагдлаа. Цас хана шиг хатуурч налсан, цонхнууд дотроосоо цайрчээ. Дээгүүр салхи гол мэт урсана. Хэн ч гарахгүй, хэн ч ирэхгүй. Хоёр өрөө, нэг зуух, энд зөөж оруулсан юм л байна."
+VERDICT_TITLE,What the seven days have brought:,Долоон хоногт бэлдсэн нь:
+VERDICT_GOOD,It is a house that can get through this. It will not do so by itself: a stove forgets nobody who forgets it. But there is enough here to make mistakes with.,Үүнийг давж чадах гэр боллоо. Гэхдээ өөрөө давахгүй: зуухаа мартсан хүнийг зуух мартдаггүй. Гэвч алдаа гаргахад ч хүрэлцэх юм энд байна.
+VERDICT_FAIR,"Some things are here and some are not. It can be enough, if nothing is wasted and nobody falls ill. Everything that burns is firewood, and everything that closes a gap is a wall.","Зарим нь байна, зарим нь алга. Юу ч үрэгдэхгүй, хэн ч өвдөхгүй бол хүрч магадгүй. Шатах бүхэн түлээ, ан цав таглах бүхэн хана."
+VERDICT_POOR,"It is not enough, and he knows it. So it has to be done with hands: stuff the cracks, live in one room, burn the table, eat half. People have come through with less. Not many.","Хүрэхгүй, тэр үүнийг мэдэж байна. Тиймээс гараараа аргалах болно: ан цавыг чихэх, нэг өрөөнд амьдрах, ширээгээ түлэх, хагасыг идэх. Үүнээс багатай давсан хүмүүс бий. Олон биш."
+LONG_NIGHT,The long night,Урт шөнө
+NIGHT_PORTIONS,"He has laid everything on the table and counted it, and then counted the days. The days are more.","Тэр бүгдийг ширээн дээр дэлгэж тоолоод, дараа нь өдрүүдийг тоолов. Өдөр нь илүү гарлаа."
+HER_PORTIONS,You do not have to say it quietly. I can count too.,Чи шивнэх хэрэггүй. Би ч бас тоолж чадна.
+HIM_PORTIONS_A,You eat as always. I am not very hungry these days.,Чи ердийнхөөрөө ид. Надад ойрд нэг их өлсөх юм алга.
+HER_PORTIONS_A,"You say that, and your stomach says something else.",Чи тэгж хэлдэг ч гэдэс чинь өөр юм хэлээд байна.
+HIM_PORTIONS_B,"Smaller bowls, both of us. Then it lasts longer.",Хоёулаа жижиг аягаар. Тэгвэл удаан хүрнэ.
+HER_PORTIONS_B,Can I have the blue one? It looks fuller.,Би цэнхэрийг нь авч болох уу? Тэр дүүрэн харагддаг.
+HIM_PORTIONS_C,We eat properly as long as there is something. We need the strength.,Байгаа дээр нь сайн идье. Тэнхээ хэрэгтэй.
+HER_PORTIONS_C,And then?,Тэгээд дараа нь?
+HER_PLENTY_1,I have counted the jars and the days. There are more jars!,"Би шил, өдөр хоёрыг тоолсон. Шил нь илүү!"
+NIGHT_CREAK,"The first night. The beams pull together in the cold, and every one of them says so. Something goes along the outside of the wall, all the way round, and it is only the wind.","Эхний шөнө. Дам нуруунууд хүйтэнд агшиж, бүгд л дуугарна. Ханын гадуур нэг юм бүтэн тойрч явна, тэр нь зүгээр л салхи."
+HER_CREAK,It is knocking. It wants to come in.,Тогшоод байна. Орж ирэх гээд байна.
+HIM_CREAK_A,That is the beam over the door. That is the pipe. Now you: what was that?,Тэр бол хаалган дээрх дам нуруу. Тэр нь яндан. Одоо чи: энэ юу байв?
+HER_CREAK_A,The … shelf? It is only the house. It is talking in its sleep.,Тавиур … уу? Зүгээр л гэр маань юм байна. Нойрондоо ярьж байна.
+HIM_CREAK_B,Come under my blanket. Then it has to get past me first.,Миний хөнжилд ороод ир. Тэгвэл эхлээд намайг давах болно.
+HER_CREAK_B,You have cold feet. But stay.,Хөл чинь хүйтэн юм. Гэхдээ байгаарай.
+HIM_CREAK_C,Sleep. I have to look after the stove.,Унт. Би зуухаа харах хэрэгтэй.
+NIGHT_ROOF,"Dust trickles from the ceiling. The snow on the roof has grown to the height of a man, and the old beam in the living room has a crack that was not there yesterday.","Таазнаас шороо асгарна. Дээврийн цас хүний өндөр болж, зочны өрөөний хуучин дам нуруунд өчигдөр байгаагүй ан цав гарчээ."
+HIM_ROOF_A,"A post underneath, and nailed tight.",Доогуур нь тулгуур тавиад чанга хадъя.
+HER_ROOF_A,Now there is a tree in our living room.,Одоо манай өрөөнд модтой боллоо.
+HIM_ROOF_B,Out through the attic hatch and push it down. Ten minutes.,Дээврийн нүхээр гараад цасыг нь түлхье. Арван минут.
+HER_ROOF_B,Your eyebrows are white. You look like grandfather.,Хөмсөг чинь цагаан болчихож. Өвөө шиг байна.
+HIM_ROOF_C,It has held for thirty years.,Гучин жил тэссэн юм.
+NIGHT_ROOF_C,"In the night it gives way, a hand's breadth, no more. Snow comes through, and after the snow the wind.","Шөнө нь алганы чинээ л суулаа, түүнээс илүүгүй. Цас орж ирээд, араас нь салхи орж ирэв."
+HIM_ROOF_HOLDS,"All that snow, and the roof does not even groan. The boards were worth it.",Ийм их цастай байхад дээвэр гасалсан ч үгүй. Банз нь зүгээр ч нэг биш байжээ.
+HER_FEVER_1,I am warm. Finally I am warm.,"Надад халуун байна. Ашгүй дээ, халуун."
+NIGHT_FEVER,"Her forehead burns. It has been too cold, or too little, or too much for somebody of seven.","Духыг нь төөнөж байна. Хэт хүйтэн, хэт бага, эсвэл долоотой хүүхдэд хэт их байж."
+HIM_FEVER_A,"Here. Half a tablet, and then the whole cup.","Май. Хагас эм, тэгээд бүтэн аяга ус."
+HER_FEVER_A,Bitter. Tell me the one with the camel.,Гашуун юм. Тэмээтэй үлгэрээ яриач.
+HIM_FEVER_B,"I stay awake. Cold cloths, all night.",Би унтахгүй. Шөнөжин хүйтэн жин тавина.
+HER_FEVER_B,You are still here. Every time I look.,Чи байсаар л байна. Харах болгонд минь.
+HIM_FEVER_C,Sleep. Tomorrow it will be better.,Унт. Маргааш илүү дээр болно.
+HER_SNIFFLE_1,My nose is running away. It is the only one of us who gets out.,Миний хамар гоожоод байна. Бидний дундаас ганцаараа гадагшаа гарч чадаж байна.
+NIGHT_BREAD,"Under her pillow there are two pieces of boortsog, wrapped in a page of homework.",Дэрэн доор нь гэрийн даалгаврын цаасанд боосон хоёр боорцог байлаа.
+HER_BREAD,They are for you. For when you say again that you are not hungry.,Энэ чинийх. Чи дахиад өлсөөгүй гэж хэлэхэд чинь зориулсан юм.
+HIM_BREAD_A,One for you and one for me. Right now.,"Нэг нь чиний, нэг нь миний. Яг одоо."
+HER_BREAD_A,Slowly. Mother says it counts double then.,Удаан идээрэй. Тэгвэл хоёр дахин тооцогддог гэж ээж хэлдэг.
+HIM_BREAD_B,We put them with the rest. For a worse day.,Бусадтай нь хамт хадгалъя. Илүү хэцүү өдөрт.
+HER_BREAD_B,There are worse days?,Үүнээс хэцүү өдөр байдаг юм уу?
+NIGHT_ROPE_BASKET,"A scraping at the kitchen window, then three knocks. The rope is moving. At its end hangs a basket, frozen as hard as a stone, with what an old neighbour can spare.","Гал тогооны цонхны дэргэд маажих чимээ гарч, дараа нь гурав тогшив. Олс хөдөлж байна. Үзүүрт нь чулуу шиг хөлдсөн сагс, дотор нь хөгшин хөршийн хуваалцаж чадах юм."
+NIGHT_MICE,"Something rustles in the pantry. They are cold too, and they are hungry too, and they have found the flour.","Агуулахад нэг юм шаржигнана. Тэд ч бас даарч, тэд ч бас өлссөн, тэгээд гурилыг олчихжээ."
+HIM_MICE_A,"A loop of wire at the hole, as father did.",Нүхэнд нь аавын адил утсан гогцоо тавья.
+HER_MICE_A,Do not tell me whether it works.,Болсон эсэхийг надад битгий хэлээрэй.
+HIM_MICE_B,I sit in there with a stick tonight.,Өнөө шөнө модтой дотор нь сууна.
+HER_MICE_B,I heard you talking to them.,Чамайг тэдэнтэй ярьж байхыг сонссон.
+HIM_MICE_C,They do not eat much.,Тэд нэг их иддэггүй.
+NIGHT_MICE_C,They do. And what they do not eat they spoil.,Иддэг юм байна. Идээгүйгээ ч бохирдуулдаг юм байна.
+HER_MICE_FAIL,"There was a mouse at the new shelves. It looked up, and up, and went away again.","Шинэ тавиурын дэргэд хулгана байсан. Дээшээ харсаар, харсаар, буцаад явчихсан."
+NIGHT_WINDOW,"A bang, and the room is full of snow. The glass had nothing in front of it, and the wind has found out. Boards, quickly, or the stove heats the whole valley.","Тас гээд өрөө цасаар дүүрлээ. Шилний өмнө юу ч байгаагүйг салхи мэджээ. Хурдан банз, эс бөгөөс зуух бүх хөндийг халаах нь."
+HER_BOARDS_HOLD,"The wind tried all the windows, one after the other. I heard it. None of them let it in.",Салхи бүх цонхыг ээлжлэн оролдсон. Би сонссон. Нэг нь ч оруулаагүй.
+RADIO_FORECAST,"… repeat: the centre of the cold is moving east. In the western valleys it will break in two to three days. Stay where you are. If you can hear this, you have nearly done it …",… давтан хэлье: жаврын төв зүүн тийш нүүж байна. Баруун хөндийд хоёроос гурван хоногт намжина. Байгаа газраа байгаарай. Үүнийг сонсож байгаа бол та нар бараг давлаа гэсэн үг …
+NIGHT_VISITOR,"This time it is not the wind. Somebody is scraping along the wall, slowly, as slowly as ice, towards the window that has no boards. It has smelled the smoke.","Энэ удаа салхи биш. Хэн нэгэн хана дагаж мөс шиг удаан маажсаар, банзгүй цонх руу ирж байна. Утааг үнэрлэжээ."
+NIGHT_FLOOR,"The shelves are empty. He sits on the floor of the store room, and the board under him is loose. It has always been loose. Father always said he would see to it.",Тавиурууд хоосон. Тэр агуулахын шалан дээр суухад доорх банз нь сул байлаа. Үргэлж л сул байсан. Аав засна аа гэж үргэлж хэлдэг байсан.
+NIGHT_FLOOR_2,"Under it: a tin box. Three tins, a bag of borts, and a note in father's hand. “In case I ever forget how winters are.”","Доор нь төмөр хайрцаг. Гурван лааз, нэг уут борц, аавын гараар бичсэн цаас. «Өвөл гэж юу байдгийг мартвал гэж.»"
+HER_FLOOR,He never forgot. He only put it where we had to sit down first.,Аав мартаагүй. Зүгээр л бид эхлээд суух ёстой газар тавьсан байна.
+HIM_BURN_1,The last logs. Then the chairs. Then the table. A house has more wood in it than one thinks.,Сүүлчийн түлээ. Дараа нь сандал. Дараа нь ширээ. Гэрт бодсоноос их мод байдаг.
+HIM_BURN_2,Nobody needs a wardrobe in this. I can break it up and we sleep warm.,Ийм үед хувцасны шүүгээ хэнд ч хэрэггүй. Задлаад дулаан унтъя.
+HIM_SOOT_1,"It draws badly. If I do not sweep the flue, we burn twice the wood for half the heat.",Таталт муу байна. Яндангаа хөөлөхгүй бол хоёр дахин их түлээгээр хагас дулаан л авна.
+HIM_COLD_HOUSE_1,"I can see my breath in here. Rags into the cracks, and both of us into one room.","Энд амьсгал минь харагдаж байна. Ан цавд даавуу чихээд, хоёулаа нэг өрөөнд орьё."
+HIM_COLD_HOUSE_2,"More wood, now. She says nothing, but her lips are blue.","Түлээ нэм, одоохон. Тэр юу ч хэлэхгүй ч уруул нь хөхөрчээ."
+HER_OUTSIDE_1,"Is there still something out there? Or is it only us, and white?","Гадаа юм байсаар байгаа болов уу? Эсвэл ганц бид хоёр, тэгээд цагаан юм уу?"
+HIM_OUTSIDE_A,"The street, the hill, the pass. And behind it people who are waiting too.","Гудамж, толгой, даваа. Цаана нь бас хүлээж байгаа хүмүүс."
+HER_OUTSIDE_A,"Then I will wave. They cannot see it, but I know.",Тэгвэл би даллана. Тэд харахгүй ч би мэдэж байгаа.
+HIM_OUTSIDE_B,"I do not know. But we are still here, and that is something.","Мэдэхгүй. Гэхдээ бид байсаар байна, энэ чинь бас нэг юм."
+HER_OUTSIDE_B,Two somethings.,Хоёр юм.
+HER_EASING_1,The wind takes a breath in between. It did not do that before.,Салхи завсраар нь амьсгаа авч байна. Урьд нь тэгдэггүй байсан.
+NIGHT_THAW,"He wakes because of something that is missing. It takes him a while to find out what. The wind. And through a crack between the boards falls a line of light, thin as a thread, and yellow.","Нэг юм дутаад тэр сэрлээ. Юу болохыг ойлгоход хэсэг хугацаа орлоо. Салхи. Тэгээд банзны завсраар утас шиг нарийн, шар гэрлийн зураас тусч байв."
+CHAPTER_7,The morning after,Дараагийн өглөө
+THAW_GOOD,"They dig from the inside, and then there is sky. Nomin stands in the gap, both hands in the snow, and counts aloud what is still there: the fence, the well, the hill, we. The house behind them is warm.","Тэд дотроосоо ухсаар тэнгэр харагдлаа. Номин завсарт хоёр гараа цасанд дүрэн зогсоод юу үлдсэнийг чангаар тоолно: хашаа, худаг, толгой, бид. Ард нь гэр дулаахан байна."
+THAW_FAIR,"They dig from the inside, slowly, because neither has much strength left. Then there is sky. Nomin squints into it and says nothing for a while. “We are thin,” she says then. “But we are.”",Тэнхээ багатай болохоор тэд дотроосоо удаан ухлаа. Тэгээд тэнгэр харагдав. Номин онийж хараад хэсэг дуугарсангүй. «Бид туранхай болжээ» гэж хэлэв. «Гэхдээ бид байна.»
+THAW_HARD,"He digs alone, and has to rest after every shovel. When there is sky he carries her to the gap, so that she can see it. She is light. She blinks. It was very close, and both of them know it, and neither of them says it.","Тэр ганцаараа ухаж, хүрз болгоны дараа амарна. Тэнгэр харагдахад түүнийг завсарт өргөж авчраад харууллаа. Хөнгөхөн юм. Номин нүдээ анивчина. Тун ойрхон байсныг хоёулаа мэдэх ч хэн нь ч хэлсэнгүй."
+THAW_LAST,"Behind the pass there is a school with light in its windows. The road is still closed. But it is the same sky over there, and it has opened this morning. Until the road does there is a stove, a door, and somebody who needs you.","Давааны цаана цонхондоо гэрэлтэй сургууль бий. Зам хаалттай хэвээр. Гэвч тэнд ч мөн ижил тэнгэр, тэр нь өнөө өглөө нээгдлээ. Зам нээгдтэл зуух, хаалга, мөн чамд найдсан нэг хүн байна."
+HER_TALK_SHUT_1,"If I hold my ear to the door, I hear the snow growing.",Хаалганд чихээ наавал цас ургаж байгаа нь сонсогддог.
+HER_TALK_SHUT_2,I have given every beam a name. The one that creaks is Uncle Bat.,Би дам нуруу бүрт нэр өгсөн. Чахардаг нь Бат ах.
+HER_TALK_SHUT_3,"When this is over, I want to run. Just so, to the well and back.","Энэ дуусвал би гүймээр байна. Зүгээр л, худаг хүртэл гүйгээд буцаад ирнэ."
+HER_TALK_SHUT_4,"You did all that, the wood and the boards. I thought you only wanted to be away.","Чи энэ түлээ, банз бүгдийг хийсэн байх нь ээ. Би чамайг зүгээр л гэрээс холдох гээд байна гэж бодсон."
+HER_TALK_AFTER_1,I am not afraid of wind any more. I know all it can say.,Би салхинаас айхаа больсон. Хэлэх юмыг нь бүгдийг мэддэг болсон.
+GOAL_WOOD_FIRST,Firewood for the first nights,Эхний шөнүүдийн түлээ
+GOAL_WOOD_FIRST_TEXT,"Without fire nothing else counts. Chop, collect, take it home and put it into the wood box.","Галгүй бол бусад нь хамаагүй. Хагал, цуглуул, гэртээ авчирч түлээний авдарт хий."
+GOAL_CLOSE,Make the house hard to get into,Гэрийг орж ирэхэд хэцүү болгох
+GOAL_CLOSE_TEXT,"Door, shutters, roof: what keeps them out keeps the wind out too.","Хаалга, хаалт, дээвэр: тэднийг тогтоосон юм салхийг ч тогтооно."
+GOAL_FELT,Felt on the walls,Хананд эсгий
+GOAL_FELT_TEXT,In the great cold the stove alone is not enough. Felt keeps what it gives.,Их жаварт ганц зуух хүрэлцэхгүй. Эсгий илчийг нь барина.
+GOAL_STORES,Half the food for the great cold,Их жаврын хоолны тал
+GOAL_STORES_TEXT,"Nobody can fetch anything later. Further away there is more: the school, the shop, the block of flats.","Дараа нь хэн ч юу ч авчирч чадахгүй. Хол газар илүү бий: сургууль, дэлгүүр, байрууд."
+GOAL_STOVE,A better stove,Илүү сайн зуух
+GOAL_STOVE_TEXT,Bricks around it hold the heat and need less wood for it.,"Тойруулсан тоосго илчийг барьж, түлээ бага зарцуулна."
+GOAL_SUPPLIES,"Medicine, tools, something to mend with","Эм, багаж, нөхөх материал"
+GOAL_SUPPLIES_TEXT,"When something breaks in there, only what is in the house can mend it.",Дотор нь юм эвдэрвэл гэрт байгаа юмаар л засна.
+GOAL_WOOD_LAST,The last of the firewood,Түлээний сүүлчийнх
+GOAL_WOOD_LAST_TEXT,From tomorrow on every way outside is a risk. Today it still is not.,Маргаашаас гадагш гарах бүр эрсдэл. Өнөөдөр арай үгүй.
+GOAL_MORE_FOOD,More food for the great cold,Их жаварт нэмж хоол
+GOAL_MORE_FOOD_TEXT,The pantry does not reach to the end of it yet.,Агуулахын хоол төгсгөл хүртэл нь хүрэхгүй байна.
+GOAL_MORE_WOOD,More firewood for the great cold,Их жаварт нэмж түлээ
+GOAL_MORE_WOOD_TEXT,The pile does not reach to the end of it yet.,Овоолсон түлээ төгсгөл хүртэл нь хүрэхгүй байна.
+GOAL_MORE_HOUSE,Strengthen the house further,Гэрийг улам бэхлэх
+GOAL_MORE_HOUSE_TEXT,"There are still places where the wind, or somebody else, gets in.","Салхи, эсвэл өөр хэн нэгэн орж ирэх газар байсаар байна."
+GOAL_MORE_WARMTH,Keep more of the warmth,Дулааныг илүү барих
+GOAL_MORE_WARMTH_TEXT,With the walls and the stove as they are it will be too cold for a child at the worst of it.,"Хана, зуух одоо байгаагаараа бол хамгийн хүйтэнд хүүхдэд хэт хүйтэн байна."
+GOAL_MORE_SUPPLIES,Complete the supplies,Нөөцөө гүйцээх
+GOAL_MORE_SUPPLIES_TEXT,"Small things, and each of them is missed when it is missing.","Жижиг юмс, гэхдээ дутвал бүр нь мэдэгдэнэ."
+GOAL_HER,Time for Nomin,Номинд цаг гаргах
+GOAL_HER_TEXT,"She has to come through it as well. Fed, warm, and sure that he comes back.","Тэр ч бас үүнийг давах ёстой. Цатгалан, дулаан, чамайг буцаж ирнэ гэдэгт итгэлтэй."
+NIGHT_FENCE,"There is nothing left to burn in here that still stands. But the fence does, five steps from the door, somewhere in the white.","Энд түлж болох юм үлдсэнгүй. Харин хаалганаас таван алхамд, цагаан дунд хаа нэгтээ хашаа зогсож байгаа."
+HER_FENCE,"I hold the rope. If you pull twice, I pull.",Би олсыг нь барина. Чи хоёр татвал би татна.
+HIM_FENCE_A,"Ten minutes. Count out loud, so that I hear you.","Арван минут. Чангаар тоол, би сонсож байя."
+NIGHT_FENCE_A,At four hundred he falls back in through the gap with an armful of boards, the nails still in them. He cannot feel his hands for hours.,Дөрвөн зуу хүрэхэд тэр хадаастай нь хуулсан тэвэр банзтай завсраар унаж орж ирлээ. Хэдэн цаг гараа мэдэрсэнгүй.
+HIM_FENCE_B,"No. All blankets on one heap, and we underneath.","Үгүй ээ. Бүх хөнжлөө нэг дор овоолоод, хоёулаа доор нь орно."
+HER_FENCE_B,Like bears. Bears do not need a stove.,Баавгай шиг. Баавгайд зуух хэрэггүй.

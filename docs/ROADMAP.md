@@ -293,7 +293,22 @@ Every upgrade grows in steps one can see, does what one expects of it, and says 
 
 Every script was read; eleven errors were shown by tests and fixed, from bodies in the wall to a crate that nobody could find twice. The list is in [DEVLOG.md](DEVLOG.md).
 
+## 0.9.0, chapter 1 as a whole, and chapter 2: done
+
+After the [plan](CHAPTER_1_0_9_0.md).
+
+- **Seven days to prepare,** with a main goal each, a countdown and six parts that tell how ready the two are.
+- **The great cold:** from day 8 on colder, windier and whiter every day, until nobody can be outside on day 10. Seen on the ground, the roof, the windows and the walls, heard in the wind and the rafters, felt by body, rooms, fire and zombies.
+- **The end of chapter 1:** he shuts the door, or the snow does. What the week has brought is counted.
+- **Chapter 2, six days inside:** rations, stove, snow for water, repairs, makeshift work and a dozen questions that depend on how well he has prepared. Then the thaw.
+- **One more step for the house:** the wood rack. **Saves** from all older versions load and get their winter.
+
 ## Known gaps
+
+- After the thaw the settlement goes on as before. There is no chapter 3 yet.
+- Deep snow lies on the ground and on the family's house, not on other roofs, cars and trees.
+- He walks through the drifts beside the house without sinking in. Snow is not cleared anywhere but at the door.
+- The seven days and the great cold were balanced with simulated players (good, modest, careless, poor). Nobody has played them by hand yet.
 
 - The logo comes from a small picture with a ground of its own. A larger one would make the icons sharper.
 
@@ -338,7 +353,7 @@ Every script was read; eleven errors were shown by tests and fixed, from bodies 
 - Clothes do not get wet.
 - The flashlight needs no batteries. Lights cast no shadows and shine through the walls between rooms.
 - The survivor cannot climb through a window. Only the windows and doors of the family house can be repaired or boarded up.
-- Cold does nothing to zombies. A fire attracts them only at the family house.
+- Ordinary cold does nothing to zombies, only the great cold makes them stiff. A fire attracts them only at the family house.
 - Quitting in the middle of a sound, such as a burning stove, writes a "resources still in use" line to the log. It has no effect.
 - Nearly the whole settlement (about 90 %) can still be searched in two days by somebody who does nothing else.
 - Nobody is seen refilling the cupboards, and the aeroplane is only heard.
@@ -352,10 +367,10 @@ Every script was read; eleven errors were shown by tests and fixed, from bodies 
 
 ## Recommended next
 
-0. **Decide what chapter 1 is:** as it stands, or seven days that end with a horde. Hordes exist now, so it is a question of the story only.
+0. **Play the ten days of 0.9.0 by hand** and say whether the week is too short or too long, and whether the days inside are tense or only long.
 1. **Play it on two or three real Android phones and a Windows PC,** with sound. Tune volumes, button sizes, fight timing, the weight of walking (`PlayerConfig`), the speed of the cold
    and the frame rate, above all in a snowstorm. Watch somebody who has never seen the game: do they find Nomin, the stove and the bench without help, and do they care?
 2. **Have the Mongolian read by a native speaker,** now that there is a story in it: how a brother and a sister really talk.
-3. **Chapter 5, "Beyond the Village":** a second map with map streaming, and a reason to be away for a night. The question it asks is already there: who stays with her?
+3. **Chapter 3, "Beyond the Village":** a second map with map streaming, and a reason to be away for a night. The question it asks is already there: who stays with her?
 4. **Wet clothes** that have to be dried at the stove.
 5. Later: Nomin in the yard, for a snowman or the swing, once it is safe enough; firearms, more zombie types.

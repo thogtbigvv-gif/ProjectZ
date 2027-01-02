@@ -5,6 +5,8 @@ extends WorldPanel
 
 ## The last text has been read.
 signal finished(line: DialogueLine)
+## He has chosen one of the answers.
+signal answered(line: DialogueLine)
 
 const WIDTH_PC := 400.0
 const WIDTH_TOUCH := 520.0
@@ -82,13 +84,24 @@ func go_on() -> void:
 
 func answer(number: int) -> void:
 	var choice := line.choices[number]
+	if not can_answer(choice):
+		Sounds.play_interface(&"ui_refuse")
+		return
+	if not choice.costs.is_empty():
+		Stores.around(_player).pay(choice.costs)
 	_has_answered = true
+	answered.emit(line)
 	_answer = choice
 	_texts = [choice.text] as Array[String] + choice.then
 	_index = 0
 	_story.run(choice.does)
 	if is_open():
 		_show_text()
+
+
+## Whether he has what it takes, and whether it is a way out at all just now.
+func can_answer(choice: DialogueLine.Choice) -> bool:
+	return Conditions.are_met(choice.when, Facts.of(self)) and (choice.costs.is_empty() or Stores.around(_player).can_pay(choice.costs))
 
 
 func _process(delta: float) -> void:
@@ -148,16 +161,32 @@ func _show_choices() -> void:
 	for button in _choices.get_children():
 		_choices.remove_child(button)
 		button.queue_free()
+	var facts := Facts.of(self)
 	for i in line.choices.size():
+		if not Conditions.are_met(line.choices[i].when, facts):
+			continue
 		var button := Button.new()
 		button.theme_type_variation = &"ListButton"
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.focus_mode = Control.FOCUS_NONE
 		button.text = "%d.  %s" % [i + 1, tr(line.choices[i].text)] if not _touch else tr(line.choices[i].text)
+		if not line.choices[i].costs.is_empty():
+			button.text += "  (%s)" % _write_costs(line.choices[i].costs)
+			button.disabled = not can_answer(line.choices[i])
 		button.pressed.connect(answer.bind(i))
 		button.pressed.connect(Sounds.play_interface.bind(&"ui_click"))
 		_choices.add_child(button)
+
+
+## "2 x Plank, 1 x Nails", and how many there are of what is missing.
+func _write_costs(costs: Dictionary[StringName, int]) -> String:
+	var stores := Stores.around(_player)
+	var parts := PackedStringArray()
+	for id in costs:
+		var there := stores.count(id)
+		parts.append("%s %d/%d" % [tr(ItemDatabase.get_item(id).name_key), there, costs[id]])
+	return ", ".join(parts)
 
 
 ## Before the survivor gets it: "E" is the next text as long as somebody speaks.

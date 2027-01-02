@@ -77,7 +77,18 @@ func look_around(seconds: float) -> void:
 			zombies_near += 1
 	if has_intruder and not had_intruder:
 		_startle(&"scared_intruder", 70.0)
+	_sister.needs.plenty = get_plenty()
 	_sister.needs.unease = get_unease()
+
+
+## A child of seven counts as well: what is on the shelves, and whether one's breath can be seen in the room.
+func get_plenty() -> float:
+	if _sister.home == null:
+		return 0.0
+	var days := Readiness.get_food_left(_sister, _sister.home.get_stores())
+	var value := 4.0 if days >= 3.0 else -8.0 if days < 0.7 else 0.0
+	var air := _sister.home.get_temperature()
+	return value + (2.0 if air > 16.0 else -6.0 if air < 5.0 else 0.0)
 
 
 ## Where her fear settles as things are now.
@@ -92,7 +103,10 @@ func get_unease() -> float:
 	if weather != null:
 		value += 14.0 * weather.wind
 	if _sister.home != null:
-		value += _sister.home.get_worry()
+		value += _sister.home.get_worry() - _sister.needs.plenty * 0.5
+	var season := Season.find(self)
+	if season != null:
+		value += 6.0 * season.get_severity()
 	if not is_with_brother:
 		value += 10.0 + minf(_sister.needs.hours_alone, 8.0) * 3.0
 	if _sister.has_comforter():

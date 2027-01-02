@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_wkbo6"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="2_8gevh"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="3_thf33"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_61j1e"]
+atlas = ExtResource("3_thf33")
+region = Rect2(299, 805, 117, 95)
+
+[node name="DriftDoor" type="StaticBody2D" unique_id=342309278]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_wkbo6")
+cover_rect = Rect2(-59, -66, 117, 95)
+
+[node name="Visual" type="Node2D" parent="." unique_id=1946015810]
+y_sort_enabled = true
+script = ExtResource("2_8gevh")
+texture = SubResource("AtlasTexture_61j1e")
+origin = Vector2(59, 66)
+slope = -0.5
+span = Vector2(-39.59795, 39.59795)

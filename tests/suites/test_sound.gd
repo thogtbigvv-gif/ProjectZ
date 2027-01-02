@@ -399,12 +399,13 @@ func test_distant_events_fit_the_moment() -> void:
 	for hour in 24:
 		for wind: float in [0.0, 0.5, 1.0]:
 			for inside: bool in [false, true]:
+				ambience.severity = float(hour % 2)
 				ambience.hour = hour
 				ambience.wind = wind
 				ambience.is_indoors = inside
 				for _i in 12:
 					var event := ambience.pick_event()
-					check(event != null and event.fits(hour, wind, inside), "nothing fits at %d h, wind %.1f, inside %s" % [hour, wind, inside])
+					check(event != null and event.fits(hour, wind, inside, ambience.severity), "nothing fits at %d h, wind %.1f, inside %s" % [hour, wind, inside])
 					seen[event.sound] = true
 	var all := Array(ResourceLoader.list_directory("res://data/ambience")).map(func(file: String) -> StringName: return (load("res://data/ambience/" + file) as AmbientEvent).sound)
 	check(all.size() >= 8 and all.all(func(sound: StringName) -> bool: return seen.has(sound)), "all of them come up: %s" % [seen.keys()])

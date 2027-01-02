@@ -9,6 +9,8 @@ const DARK_WAITING := 0.35
 ## Risk per hour from which the neighbourhood counts as restless, and as crowded.
 const SOME_RISK := 0.03
 const HIGH_RISK := 0.1
+## While nobody can go out there is not always something to do. Whatever happens ends it.
+const LONG_MINUTES := 240.0
 
 var _spot: RestSpot
 var _tween: Tween
@@ -16,6 +18,7 @@ var _tween: Tween
 @onready var _text: ConditionReport = $Safe/Panel/Box/Text
 @onready var _sleep: Button = $Safe/Panel/Box/Sleep
 @onready var _wait_hour: Button = $Safe/Panel/Box/WaitHour
+@onready var _wait_long: Button = $Safe/Panel/Box/WaitLong
 @onready var _wait_morning: Button = $Safe/Panel/Box/WaitMorning
 @onready var _hint: Label = $Safe/Hint
 @onready var _dark: ColorRect = $Dark/Colour
@@ -27,6 +30,7 @@ func _ready() -> void:
 	_dark.modulate.a = 0.0
 	_sleep.pressed.connect(func() -> void: _player.sleep.fall_asleep(_spot))
 	_wait_hour.pressed.connect(func() -> void: _player.sleep.wait(_spot, 60.0))
+	_wait_long.pressed.connect(func() -> void: _player.sleep.wait(_spot, LONG_MINUTES))
 	_wait_morning.pressed.connect(func() -> void: _player.sleep.wait(_spot, _player.sleep.get_minutes_until_morning()))
 
 
@@ -92,6 +96,9 @@ func _refresh() -> void:
 	_sleep.text = tr("REST_SLEEP") % [maxi(roundi(hours), 1), _get_time_after(hours * 60.0)] if sleep_problem.is_empty() else tr("REST_SLEEP_NOT")
 	_wait_hour.visible = problem.is_empty()
 	_wait_hour.text = tr("REST_WAIT_HOUR") % _get_time_after(60.0)
+	var season := Season.find(self)
+	_wait_long.visible = problem.is_empty() and season != null and season.is_shut_in() and not sleep.is_night()
+	_wait_long.text = tr("REST_WAIT_LONG") % _get_time_after(LONG_MINUTES)
 	_wait_morning.visible = problem.is_empty() and sleep.is_night()
 	_wait_morning.text = tr("REST_WAIT_MORNING") % _get_time_after(sleep.get_minutes_until_morning())
 	_shrink()

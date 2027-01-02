@@ -11,6 +11,10 @@ class Choice:
 	var then: Array[String] = []
 	## See Story.run().
 	var does: Array[String] = []
+	## Item ID -> number. What it takes, out of the bag and the cupboards. Nobody can say it without.
+	var costs: Dictionary[StringName, int] = {}
+	## See Conditions. Not there at all if it does not apply.
+	var when := []
 
 	## What is in her face when she has heard it, as far as it matters to her.
 	func get_face() -> StringName:
@@ -68,5 +72,8 @@ static func from_dict(data: Dictionary) -> DialogueLine:
 		choice.text = entry.say
 		choice.then.assign(entry.get("then", []))
 		choice.does.assign(entry.get("does", []))
+		choice.when = entry.get("when", [])
+		for id: String in entry.get("costs", {}):
+			choice.costs[StringName(id)] = int(entry.costs[id])
 		line.choices.append(choice)
 	return line

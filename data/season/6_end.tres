@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SeasonStage" format=3]
+
+[ext_resource type="Script" path="res://world/climate/season_stage.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+at = 2.3
+temperature = -26.0
+wind = 0.85
+snowfall = 0.85
+sight = 0.35
+noise_carry = 0.45
+bite = 2.8
+depth = 0.8
+tint = Color(0.76, 0.82, 0.93, 1)

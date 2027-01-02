@@ -7,15 +7,15 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.8.1.2.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.9.0.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, a clinic, a warehouse, gers and garages, some of them looted before you, past zombies that hear you,
 search for you and call each other. The five-storey block can be explored up to the fifth floor, and things happen in the settlement
 whether you are there or not. What you clear stays quiet for a day, not for ever, and some nights they come in a horde. You get better at whatever you do often. You bring back food and wood, cook, keep the stove burning, nail up the windows, and slowly turn an
 ordinary house into one that holds. The winter kills without a fire, and it does not only kill you.
 
-There is a story in it, told by the house, the radio and Nomin herself, up to the fourth chapter. Nothing is locked behind it: it stays a
-sandbox. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
+**You have seven days.** Then a winter comes that nobody can walk through. Chapter 1: prepare before the world freezes. Chapter 2: survive with what you have.
+The story is told by the house, the radio and Nomin herself. After the thaw it stays a sandbox. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
 
 ![Home](docs/screenshots/home.png)
 
@@ -30,6 +30,10 @@ sandbox. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
 | Cooking on the stove | The work bench, with touch controls |
 | --- | --- |
 | ![Stove](docs/screenshots/stove.png) | ![Work](docs/screenshots/work.png) |
+
+| Day 10: the end of outside | How ready the two of them are |
+| --- | --- |
+| ![The great cold](docs/screenshots/great_cold.png) | ![Ready for the winter](docs/screenshots/readiness.png) |
 
 ![Courtyard](docs/screenshots/courtyard.png)
 
@@ -132,6 +136,15 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
 - **Somebody has heard something:** a faint noise makes a zombie stop and turn its head. Keep still, and it may forget you. Another noise, and it comes.
 - **Look before you go out.** At a window from inside you see further into the street, from outside into the room, and he says what he sees.
 
+## Seven days, and then the great cold
+
+- **Day 1 to 7: prepare.** Ordinary winter. The plate under the clock counts the days and tells how ready you are. Every day has one main goal beside the three plans: wood, the house, felt on the walls, food, the stove, supplies, and at last whatever is weakest.
+- **Day 8 to 10: it closes in.** Each day is much colder than the one before, with wind and snow until you no longer see the gate. Short ways on day 8, hardly any on day 9. On day 10, at home, you are asked whether you shut the door. If you do not, the snow does it around noon.
+- **Six things are counted,** on the page *Winter* (H) the whole week and once more when the door is shut: food, firewood, the house, how warm it can be kept, supplies, and how Nomin is. Each tells what is missing. The house shows it too: a wood rack in the kitchen, boards, felt, a better stove.
+- **Six days behind a closed door.** There is only what you have brought home. Share out the food, keep the fire going, melt the snow at the door, mend what gives way, and answer what the winter asks. Every question has an answer without material, and it costs something else.
+- **Well prepared, both come through it well.** Badly prepared it is close, and furniture burns. With next to nothing nobody comes through, but never all at once.
+- **After the thaw** the door can be opened and the settlement is there again.
+
 ## Looking after Nomin
 
 - **She stays in the house** and has her own day: she sleeps, reads, draws, plays, looks out of the window, sweeps, helps at the
@@ -150,7 +163,7 @@ Rest the mouse on an item to see what it is. Click or tap it to read about it an
 - **Every morning** one line tells how things stand: how cold it is, and for how long there is food and wood.
 - When the fire is out and she is cold, she goes under her blankets. She tells you before it goes out, if you are there to hear it.
 - **The work bench** in the store room is for repairs and for building: a stronger door, shutters, felt on the walls, a better stove, warmer
-  beds, a big chest, a tool wall, a drying rack, onions in jars, nail boards, stakes, a line with bottles that rings when somebody comes, and snares for hares. It takes what is
+  beds, a big chest and a wood rack, a tool wall, a drying rack, onions in jars, nail boards, stakes, a line with bottles that rings when somebody comes, and snares for hares. It takes what is
   in your bag and in the cupboards of the house. It also tells what is damaged and whether the house can be made out from the street.
 - **Smoke, light and noise draw visitors.** What counts is how the house looks from the street: shutters, whole doors and a dark window keep most of them away.
 

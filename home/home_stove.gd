@@ -23,7 +23,7 @@ static func get_recipes() -> Array[Recipe]:
 	return Recipe.get_all([Recipe.Place.STOVE])
 
 
-func get_warmth() -> float:
+func get_warmth_when_lit() -> float:
 	return super() * (1.0 - LOST_BY_SOOT * clampf((soot - MATTERS_FROM) / (1.0 - MATTERS_FROM), 0.0, 1.0))
 
 
@@ -40,7 +40,9 @@ func get_sweeping() -> Work:
 	work.text = tr("WORK_SWEEP_FLUE_TEXT")
 	work.action_key = "ACTION_SWEEP"
 	work.deed = &"repair"
-	work.costs = {&"rag": 1}
+	var season := Season.find(self)
+	if season == null or not season.is_shut_in():        # then a branch on a rope has to do
+		work.costs = {&"rag": 1}
 	work.seconds = 5.0
 	work.sound = &"rustle"
 	work.problem = tr("STOVE_TOO_HOT") if is_burning else ""

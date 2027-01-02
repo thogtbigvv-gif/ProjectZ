@@ -101,6 +101,7 @@ func bake(plan: Dictionary, path: String) -> bool:
 		for item: Array in plan.get("on_roof", []):
 			var part := UpgradeOnRoof.new()
 			part.origin = BakeUtil.vec(BakeUtil.get_props()[item[2]].origin)
+			part.in_front = item[3] if item.size() > 3 else part.in_front
 			_add_better_roof(root, part, item)
 	elif not plan.get("is_storey", false):
 		_upper(root, plan)

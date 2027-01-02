@@ -98,6 +98,9 @@ func get_risk() -> float:
 	var clock := GameClock.find(self)
 	if home == null or clock.minutes / 60.0 < PEACE_UNTIL_HOURS:
 		return 0.0
+	var season := Season.find(self)
+	if season != null and season.is_shut_in():
+		return 0.0
 	var centre := home.get_centre()
 	var risk := 0.0
 	for zombie: Zombie in get_tree().get_nodes_in_group(&"zombies"):
@@ -110,6 +113,8 @@ func get_risk() -> float:
 	var weather := Weather.find(self)
 	if weather != null:
 		risk *= 1.0 - 0.5 * weather.wind
+	if season != null:
+		risk *= 1.0 - 0.6 * season.get_severity()
 	return minf(risk * home.get_exposure(), MOST_LIKELY)
 
 
