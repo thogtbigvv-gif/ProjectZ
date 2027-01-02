@@ -77,3 +77,7 @@ copper_pipe
 camel_bell
 lock
 bricks
+bantan
+berry_tea
+book_builder
+book_kitchen

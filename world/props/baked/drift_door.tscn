@@ -8,13 +8,13 @@
 atlas = ExtResource("3_thf33")
 region = Rect2(299, 805, 117, 95)
 
-[node name="DriftDoor" type="StaticBody2D" unique_id=342309278]
+[node name="DriftDoor" type="StaticBody2D" unique_id=1740552084]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_wkbo6")
 cover_rect = Rect2(-59, -66, 117, 95)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1946015810]
+[node name="Visual" type="Node2D" parent="." unique_id=1206784258]
 y_sort_enabled = true
 script = ExtResource("2_8gevh")
 texture = SubResource("AtlasTexture_61j1e")

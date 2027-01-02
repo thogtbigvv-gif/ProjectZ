@@ -63,6 +63,12 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"MainButton"
 
+[node name="Read" type="Button" parent="Safe/Panel/Box"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ListButton"
+alignment = 0
+
 [node name="WaitHour" type="Button" parent="Safe/Panel/Box"]
 layout_mode = 2
 focus_mode = 0

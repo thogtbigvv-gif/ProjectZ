@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 import noise
+import props_base
 import props_block
 import props_family
 import props_fine
@@ -986,6 +987,7 @@ CATALOGUE.update(props_family.CATALOGUE)
 CATALOGUE.update(props_fine.CATALOGUE)
 CATALOGUE.update(props_block.CATALOGUE)
 CATALOGUE.update(props_winter.CATALOGUE)
+CATALOGUE.update(props_base.CATALOGUE)
 
 
 def make(args):

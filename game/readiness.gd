@@ -139,7 +139,7 @@ static func get_food_value(item: ItemDefinition) -> float:
 		return maxf(warm.satiety, 0.0) if warm != null else 0.0
 	var best := 0.0
 	for recipe in HomeStove.get_recipes():
-		if recipe.costs.has(item.id) and recipe.level == 0:
+		if recipe.costs.has(item.id) and recipe.level == 0 and recipe.book.is_empty():
 			best = maxf(best, (ItemDatabase.get_item(recipe.makes).find(ConsumableProperties) as ConsumableProperties).satiety * recipe.count)
 	return best
 
@@ -179,7 +179,7 @@ static func _look_at_house(part: Part, home: Home) -> void:
 		part.missing.append(_tr("READY_WINDOWS") % (windows.size() - covered))
 	if home.get_level(&"insulation") < 1:
 		part.missing.append(_tr("UPGRADE_INSULATION"))
-	if home.get_level(&"shell") < 1:
+	if home.get_level(&"shell") < 1 and not home.is_snowed_in():
 		part.missing.append(_tr("UPGRADE_SHELL"))
 	if home.draught > 0.0 or door != null and door.is_damaged():
 		part.missing.append(_tr("WORK_REPAIRS"))
@@ -194,7 +194,7 @@ static func _reckon_warmth(part: Part, node: Node, home: Home) -> void:
 	if degrees >= WARM_ENOUGH:
 		return
 	for id: StringName in [&"stove", &"insulation", &"shell"]:
-		if home.get_level(id) < 2:
+		if home.get_level(id) < 2 and not (id == &"shell" and home.is_snowed_in()):
 			part.missing.append(_tr(Home.find_upgrade(id).get_name_key(home.get_level(id) + 1)))
 	if home.get_stove() != null and home.get_stove().needs_sweeping():
 		part.missing.append(_tr("WORK_SWEEP_FLUE"))
@@ -216,6 +216,8 @@ static func _count_supplies(part: Part, node: Node, home: Home) -> void:
 		var count := 0
 		for id: StringName in entry[1]:
 			count += stores.count(id)
+		if entry[0] == "READY_BOTTLES":
+			count += floori(home.water.water + home.water.snow)
 		sum += minf(count / float(entry[2]), 1.0)
 		if count < entry[2]:
 			part.missing.append("%s  %d/%d" % [_tr(entry[0]), count, entry[2]])

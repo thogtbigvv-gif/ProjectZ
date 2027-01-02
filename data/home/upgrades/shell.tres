@@ -13,6 +13,7 @@ seconds = 10.0
 icon = ExtResource("icon1")
 effects = Dictionary[StringName, float]({&"warmth": 0.15})
 is_outside = true
+is_outdoors = true
 
 [sub_resource type="Resource" id="step2"]
 script = ExtResource("2")
@@ -21,6 +22,7 @@ seconds = 12.0
 icon = ExtResource("icon2")
 effects = Dictionary[StringName, float]({&"warmth": 0.35})
 is_outside = true
+is_outdoors = true
 
 [sub_resource type="Resource" id="step3"]
 script = ExtResource("2")
@@ -30,6 +32,9 @@ icon = ExtResource("icon3")
 effects = Dictionary[StringName, float]({&"warmth": 0.45, &"joy": 3.0})
 book = &"book_patterns"
 is_outside = true
+chapter = 3
+craft = 2
+is_outdoors = true
 
 [resource]
 script = ExtResource("1")
@@ -37,6 +42,7 @@ id = &"shell"
 name_key = "UPGRADE_SHELL"
 text_key = "UPGRADE_SHELL_TEXT"
 works_with = Array[StringName]([&"insulation", &"stove"])
+group = &"walls"
 order = 6
 levels = 3
 steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2"), SubResource("step3")])

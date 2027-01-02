@@ -7,12 +7,12 @@
 atlas = ExtResource("2_o3hdm")
 region = Rect2(709, 1181, 53, 81)
 
-[node name="BalconyGlazedN" type="Node2D" unique_id=582249088]
+[node name="BalconyGlazedN" type="Node2D" unique_id=486376720]
 y_sort_enabled = true
 script = ExtResource("1_2b1xk")
 base_offset = Vector2(-20, -74)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1528842304]
+[node name="Visual" type="Sprite2D" parent="." unique_id=580153833]
 position = Vector2(0, 9)
 texture = SubResource("AtlasTexture_gs36u")
 centered = false

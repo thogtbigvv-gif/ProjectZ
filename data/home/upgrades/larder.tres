@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="HomeUpgrade" format=3]
+
+[ext_resource type="Script" path="res://home/home_upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://home/home_step.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/larder.png" id="icon1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/larder_2.png" id="icon2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/larder_3.png" id="icon3"]
+
+[sub_resource type="Resource" id="step1"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"firewood": 2, &"wire": 3})
+seconds = 6.0
+icon = ExtResource("icon1")
+effects = Dictionary[StringName, float]({&"portions": 0.15})
+
+[sub_resource type="Resource" id="step2"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"firewood": 4, &"rag": 3, &"nails": 1, &"wire": 1})
+seconds = 9.0
+icon = ExtResource("icon2")
+effects = Dictionary[StringName, float]({&"portions": 0.3, &"space": 20.0})
+book = &"book_kitchen"
+chapter = 1
+
+[sub_resource type="Resource" id="step3"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"bricks": 4, &"firewood": 4, &"sheet_metal": 2, &"nails": 1})
+seconds = 12.0
+icon = ExtResource("icon3")
+effects = Dictionary[StringName, float]({&"portions": 0.5, &"space": 20.0, &"warmth": 0.05})
+book = &"book_builder"
+chapter = 2
+craft = 1
+
+[resource]
+script = ExtResource("1")
+id = &"larder"
+name_key = "UPGRADE_LARDER"
+text_key = "UPGRADE_LARDER_TEXT"
+works_with = Array[StringName]([&"stove", &"chest", &"rack"])
+group = &"food"
+order = 21
+levels = 3
+steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2"), SubResource("step3")])

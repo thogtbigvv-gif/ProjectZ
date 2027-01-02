@@ -4,10 +4,10 @@ extends RefCounted
 ## state of his body in whole sentences is in Condition.
 
 ## Deed -> its text, in the order in which they are listed. "%s" is the number.
-const DEEDS: Array[StringName] = [&"walk", &"search", &"kill", &"faced", &"ambush", &"dodge", &"evade", &"horde", &"chop", &"salvage", &"crate", &"build", &"repair", &"make", &"mend", &"take_apart",
+const DEEDS: Array[StringName] = [&"walk", &"search", &"kill", &"faced", &"ambush", &"dodge", &"evade", &"horde", &"chop", &"salvage", &"crate", &"build", &"repair", &"make", &"mend", &"take_apart", &"read",
 	&"cook", &"hare", &"feed", &"moment", &"gift", &"errand", &"heal"]
 const ICONS: Dictionary[StringName, StringName] = {&"walk": &"quiet", &"run": &"run", &"sneak": &"crouch", &"storm_hours": &"warmth", &"hit": &"punch", &"open_door": &"interact", &"search": &"search", &"kill": &"weapon", &"ambush": &"eye", &"dodge": &"dodge", &"evade": &"dodge", &"faced": &"shield", &"horde": &"shield",
-	&"chop": &"material", &"salvage": &"material", &"crate": &"bag", &"build": &"tool", &"repair": &"tool", &"make": &"craft", &"mend": &"craft", &"take_apart": &"craft",
+	&"chop": &"material", &"salvage": &"material", &"crate": &"bag", &"build": &"tool", &"repair": &"tool", &"make": &"craft", &"mend": &"craft", &"take_apart": &"craft", &"read": &"book",
 	&"cook": &"food", &"hare": &"food", &"feed": &"child", &"moment": &"child", &"gift": &"toy", &"errand": &"man", &"heal": &"medical"}
 const KILOMETRE := 1000.0
 

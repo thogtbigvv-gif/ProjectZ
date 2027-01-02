@@ -4,6 +4,9 @@ extends Resource
 ## data/home/upgrades/ and a place for it in the blueprint (see UpgradePart). What it does stands
 ## in its steps, see HomeStep.
 
+## What belongs together in the list, in this order.
+const GROUPS: Array[StringName] = [&"walls", &"heat", &"food", &"craft", &"family", &"yard"]
+
 ## Written into save files, so it must never change once released.
 @export var id: StringName
 ## What it is called. Later steps have their own name and text, with "_2" behind the key.
@@ -12,6 +15,8 @@ extends Resource
 @export var text_key := ""
 ## Other upgrades that it works together with, see the texts "USE_…".
 @export var works_with: Array[StringName] = []
+## One of GROUPS.
+@export var group: StringName = &"walls"
 ## Position in the list, by urgency.
 @export var order := 0
 ## How often it can be built. More than there are steps: the last one again, e.g. a second snare.

@@ -12,6 +12,8 @@ const MEND_BELOW := 0.92
 const MEND_SECONDS := 4.0
 const APART_SECONDS := 3.0
 const TOOL_WEAR := 1.0
+## What a grindstone adds to mending, for what it spares the tools.
+const MEND_MORE := 0.4
 
 
 ## At the bench everything is there to see; elsewhere only what needs no bench.
@@ -24,15 +26,17 @@ static func get_making(player: Player, is_at_bench: bool) -> Array[Work]:
 		var item := ItemDatabase.get_item(recipe.makes)
 		var work := _begin_work(player, "make_" + recipe.id, item, recipe.tool)
 		work.title = _tr(recipe.get_name_key()) + ("  x%d" % recipe.count if recipe.count > 1 else "")
-		work.text = _tr(item.description_key) + ("\n" + _describe(item) if not item.properties.is_empty() else "")
+		work.text = _tr(item.description_key) + ("\n" + describe(item) if not item.properties.is_empty() else "")
 		work.action_key = "ACTION_MAKE"
 		work.costs = recipe.costs
 		work.seconds = recipe.seconds
 		work.done_key = "NOTICE_MADE"
 		work.deed = &"make"
-		var obstacle := recipe.get_obstacle(player)
-		if not obstacle.is_empty():
-			work.problem = obstacle
+		var lacks_tool := work.problem
+		work.problem = ""
+		recipe.demand(work, player)
+		if work.problem.is_empty():
+			work.problem = lacks_tool
 		work.finish = func() -> void:
 			for stack in recipe.make(recipe.count, get_quality(player)):
 				_hand_over(stack, player)
@@ -47,7 +51,8 @@ static func get_mending(player: Player) -> Array[Work]:
 		var work := _begin_work(player, "mend_%d" % stack.get_instance_id(), stack.item, stack.item.mending_tool)
 		work.title = "%s  %d%%" % [_tr(stack.item.name_key), ceili(stack.get_condition() * 100.0)]
 		work.short_title = _tr(stack.item.name_key)
-		var after := minf(stack.get_condition() + MEND_BY + player.skills.get_bonus(&"quality"), 1.0)
+		var better := MEND_BY + player.skills.get_bonus(&"quality") + get_upkeep(player) * MEND_MORE
+		var after := minf(stack.get_condition() + better, 1.0)
 		work.text = _tr("MEND_TEXT") % [ceili(stack.get_condition() * 100.0), roundi(after * 100.0)]
 		work.action_key = "ACTION_MEND"
 		work.costs = stack.item.mended_with
@@ -55,7 +60,7 @@ static func get_mending(player: Player) -> Array[Work]:
 		work.done_key = "NOTICE_MENDED"
 		work.deed = &"mend"
 		work.finish = func() -> void:
-			stack.durability = minf(stack.durability + stack.item.max_durability * (MEND_BY + player.skills.get_bonus(&"quality")), stack.item.max_durability)
+			stack.durability = minf(stack.durability + stack.item.max_durability * better, stack.item.max_durability)
 			player.inventory.notify_equipment(stack.item.slot)
 			player.inventory.grid.changed.emit()
 		result.append(work)
@@ -92,13 +97,24 @@ static func get_quality(player: Player) -> float:
 	return minf(FIRST_CONDITION + player.skills.get_bonus(&"quality") + (home.get_value(&"quality") if home != null else 0.0), 1.0)
 
 
+## Share of the wear that his tools are spared, 0 to 1. Only at home, where the grindstone stands.
+static func get_upkeep(player: Player) -> float:
+	var home := Home.find(player)
+	return clampf(home.get_value(&"upkeep"), 0.0, 1.0) if home != null and home.is_inside(player.global_position) else 0.0
+
+
 ## What this item goes into besides the house and the pot. Translated names.
 static func get_uses(id: StringName) -> PackedStringArray:
 	var result := PackedStringArray()
 	for recipe in Recipe.get_all([Recipe.Place.ANYWHERE, Recipe.Place.BENCH]):
-		if recipe.costs.has(id):
+		if recipe.costs.has(id) and (recipe.book.is_empty() or _knows(recipe)):
 			result.append(_tr(recipe.get_name_key()))
 	return result
+
+
+static func _knows(recipe: Recipe) -> bool:
+	var player := (Engine.get_main_loop() as SceneTree).get_first_node_in_group(&"player") as Player
+	return player != null and player.deeds.knows(recipe.book, recipe.chapter)
 
 
 static func _begin_work(player: Player, id: String, item: ItemDefinition, tool: StringName) -> Work:
@@ -107,7 +123,7 @@ static func _begin_work(player: Player, id: String, item: ItemDefinition, tool: 
 	work.icon = item.get_small_icon()
 	work.sound = &"build" if tool == &"hammer" else &"rustle"
 	work.tool = tool
-	work.tool_wear = TOOL_WEAR
+	work.tool_wear = TOOL_WEAR * (1.0 - get_upkeep(player))
 	if not tool.is_empty() and Tools.find(player, tool, Stores.around(player)) == null:
 		work.problem = _tr("NEEDS_TOOL") % Tools.get_names(tool)
 	return work
@@ -126,7 +142,8 @@ static func _get_worn_things(player: Player) -> Array[ItemStack]:
 	return result
 
 
-static func _describe(item: ItemDefinition) -> String:
+## What is in it for the one who has it.
+static func describe(item: ItemDefinition) -> String:
 	var parts := PackedStringArray()
 	for block in item.properties:
 		if block is not FuelProperties:

@@ -16,6 +16,7 @@ id = &"rack"
 name_key = "UPGRADE_RACK"
 text_key = "UPGRADE_RACK_TEXT"
 works_with = Array[StringName]([&"snares"])
+group = &"food"
 order = 16
 levels = 1
 steps = Array[ExtResource("2")]([SubResource("step1")])

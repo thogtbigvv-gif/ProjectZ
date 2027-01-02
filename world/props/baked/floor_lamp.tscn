@@ -8,35 +8,35 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k0hth"]
 atlas = ExtResource("2_yqrki")
-region = Rect2(611, 2000, 54, 14)
+region = Rect2(269, 2032, 54, 14)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fypcn"]
 atlas = ExtResource("2_yqrki")
-region = Rect2(97, 1703, 25, 47)
+region = Rect2(337, 1706, 25, 47)
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_wmorv"]
 light_mode = 1
 
-[node name="FloorLamp" type="StaticBody2D" unique_id=1330771492]
+[node name="FloorLamp" type="StaticBody2D" unique_id=2058210859]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_d1qab")
 cover_rect = Rect2(-12, -44, 25, 47)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1935365397]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1462531718]
 z_index = -10
 texture = SubResource("AtlasTexture_k0hth")
 centered = false
 offset = Vector2(-11, -11)
 
-[node name="Visual" type="Node2D" parent="." unique_id=264183947]
+[node name="Visual" type="Node2D" parent="." unique_id=904060097]
 y_sort_enabled = true
 script = ExtResource("3_ql0qu")
 texture = SubResource("AtlasTexture_fypcn")
 origin = Vector2(12, 44)
 span = Vector2(-7.467042, 7.467042)
 
-[node name="Lamp" type="PointLight2D" parent="." unique_id=1737866792]
+[node name="Lamp" type="PointLight2D" parent="." unique_id=570207016]
 color = Color(1, 0.8862745, 0.6901961, 1)
 texture = ExtResource("4_0tiqa")
 texture_scale = 1.65
@@ -47,7 +47,7 @@ radius_m = 6.6
 strength = 0.72
 flicker = 0.05
 
-[node name="Flame" type="Polygon2D" parent="Lamp" unique_id=4530003]
+[node name="Flame" type="Polygon2D" parent="Lamp" unique_id=1932899040]
 visible = false
 material = SubResource("CanvasItemMaterial_wmorv")
 position = Vector2(0, -38)

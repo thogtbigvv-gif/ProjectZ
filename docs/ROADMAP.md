@@ -303,6 +303,15 @@ After the [plan](CHAPTER_1_0_9_0.md).
 - **Chapter 2, six days inside:** rations, stove, snow for water, repairs, makeshift work and a dozen questions that depend on how well he has prepared. Then the thaw.
 - **One more step for the house:** the wood rack. **Saves** from all older versions load and get their winter.
 
+## 0.10.0, the house and what one has to know for it: done
+
+After the [audit and plan](HOUSE_0_10_0.md).
+
+- **Books in chapters** that take an hour each and open works and recipes, with a page of their own. Two new books.
+- **Four new upgrades and a third bench:** inner doors, water, kitchen, medicine, parts cabinet. Shutters, beds and electric light do more.
+- **Indoors during the great cold:** outdoor work waits for the thaw, and there is learning, making, cooking and building to do.
+- **The list of the house in groups,** with knowledge, skill and time.
+
 ## Known gaps
 
 - After the thaw the settlement goes on as before. There is no chapter 3 yet.
@@ -367,7 +376,7 @@ After the [plan](CHAPTER_1_0_9_0.md).
 
 ## Recommended next
 
-0. **Play the ten days of 0.9.0 by hand** and say whether the week is too short or too long, and whether the days inside are tense or only long.
+0. **Play the ten days of 0.9.0 and the house of 0.10.0 by hand** and say whether the week is too short or too long, and whether the days inside are tense or only long.
 1. **Play it on two or three real Android phones and a Windows PC,** with sound. Tune volumes, button sizes, fight timing, the weight of walking (`PlayerConfig`), the speed of the cold
    and the frame rate, above all in a snowstorm. Watch somebody who has never seen the game: do they find Nomin, the stove and the bench without help, and do they care?
 2. **Have the Mongolian read by a native speaker,** now that there is a story in it: how a brother and a sister really talk.

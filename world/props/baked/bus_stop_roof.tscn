@@ -6,26 +6,26 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_26iko"]
 atlas = ExtResource("2_po36u")
-region = Rect2(688, 1413, 126, 62)
+region = Rect2(824, 1414, 126, 62)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ueqtt"]
 atlas = ExtResource("2_po36u")
-region = Rect2(569, 1345, 123, 66)
+region = Rect2(740, 1345, 123, 66)
 
-[node name="BusStopRoof" type="StaticBody2D" unique_id=684742043]
+[node name="BusStopRoof" type="StaticBody2D" unique_id=1617801501]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_ou6da")
 fades = true
 cover_rect = Rect2(-44, -106, 123, 66)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1506441866]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1812241290]
 z_index = -10
 texture = SubResource("AtlasTexture_26iko")
 centered = false
 offset = Vector2(7, -54)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1436192918]
+[node name="Visual" type="Node2D" parent="." unique_id=1431036702]
 y_sort_enabled = true
 script = ExtResource("3_dar5u")
 texture = SubResource("AtlasTexture_ueqtt")

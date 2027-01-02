@@ -2,7 +2,7 @@ extends TestSuite
 ## The steps of the house (0.8.1): what they do, how they look, what the panel says about them, and
 ## that showing something changes nothing.
 
-const FULL := 47
+const FULL := 57
 
 
 func test_every_step_is_complete() -> void:
@@ -52,7 +52,7 @@ func test_each_step_is_better_than_the_last() -> void:
 			var now: float = measure[id].call()
 			check(now > last, "%s %d: %.3f, before it %.3f" % [id, level, now, last])
 			last = now
-	check_near(home.building.get_climate().insulation, 1.0 + 0.9 + 0.45 + 0.3, 0.001, "panels, walls and pipes add up")
+	check_near(home.building.get_climate().insulation, 1.0 + 0.9 + 0.45 + 0.3 + 0.3, 0.001, "panels, walls, pipes and shutters add up")
 	check(home.get_worry() >= -Home.MOST_CALM, "%.1f of fear" % home.get_worry())
 
 
@@ -181,7 +181,7 @@ func test_old_houses_open() -> void:
 	var home := main.sister.home
 	home.load_state({levels = {door = 1, windows = 1, insulation = 1, stove = 1, beds = 1, chest = 1, nails = 2, snares = 3, bench = 1}, drawings = 2})
 	check(home.get_level(&"door") == 1 and home.get_level(&"shell") == 0 and home.get_level(&"snares") == 3, "what was there is there")
-	check_near(home.building.get_climate().insulation, 1.4, 0.001, "as warm as before")
+	check_near(home.building.get_climate().insulation, 1.5, 0.001, "as warm as before, and the boards keep out some of the wind")
 	check_near(home.get_front_door().health.maximum, 300.0, 0.1, "as strong as before")
 	check(home.get_work().any(func(work: Work) -> bool: return work.id == "build_door" and not work.is_done and work.aside == "1/3"), "and there is more to do")
 
@@ -211,20 +211,22 @@ func test_the_finest_has_to_be_read_about() -> void:
 	var home := main.sister.home
 	var stores := home.get_stores()
 	var books := Home.get_books()
-	check(books.size() == 5, "%d books" % books.size())
+	teach(main, &"craft", 2)
+	check(books.size() == 8, "%d books" % books.size())
 	for upgrade in Home.get_upgrades():
 		for level in range(1, upgrade.levels + 1):
 			var step := upgrade.get_step(level)
 			if not step.book.is_empty():
 				var work := _find_work(home, upgrade)
 				check(work.is_unknown and not work.is_possible(stores) and work.problem.contains(tr(ItemDatabase.get_item(step.book).name_key)), "%s %d: not without the book" % [upgrade.id, level])
-				check(not work.hint.is_empty() and work.hint != (ItemDatabase.get_item(step.book).find(LessonProperties) as LessonProperties).where_key, "and where it might be")
+				check(not work.hint.is_empty() and work.hint != (ItemDatabase.get_item(step.book).find(LessonProperties) as LessonProperties).where_key, "%s: and where it might be" % step.book)
 				main.player.deeds.lessons.append(step.book)
 				check(not _find_work(home, upgrade).is_unknown, "%s %d: now he knows" % [upgrade.id, level])
 				main.player.deeds.lessons.erase(step.book)
 			home.build(upgrade)
 	for book in books:
-		check(home.get_opened_by(book).is_empty(), "%s: everything of it is built" % book)
+		for name in home.get_opened_by(book):
+			check(Recipe.get_everything().any(func(recipe: Recipe) -> bool: return tr(recipe.get_name_key()) == name), "%s: %s is left" % [book, name])
 
 
 func test_reading_tells_what_can_be_built() -> void:
@@ -232,12 +234,14 @@ func test_reading_tells_what_can_be_built() -> void:
 	var book := ItemDatabase.make(&"book_smith")
 	main.player.inventory.grid.add(book)
 	var opened := main.sister.home.get_opened_by(&"book_smith")
-	check(opened.size() == 7 and opened.has(tr("UPGRADE_DOOR_3")), "%s" % opened)
+	check(opened.size() == 9 and opened.has(tr("UPGRADE_DOOR_3")), "%s" % opened)
+	var first := main.sister.home.get_opened_by(&"book_smith", 1)
+	check(first.size() == 3 and not first.has(tr("UPGRADE_DOOR_3")), "the first chapter: %s" % first)
 	check(main.sister.home.get_uses(&"book_smith").has(opened[0]), "it says so in the bag")
 	check(main.player.item_use.start(book, main.player.inventory.grid), "he reads")
-	await wait_for(func() -> bool: return not main.player.item_use.is_busy(), 20.0)
-	check(main.sister.home.has_read(&"book_smith"), "he knows")
-	check(main.notices.get_toast() == tr("NOTICE_BOOK_OPENS") % ", ".join(opened.slice(0, 3)) + " +4", "and is told: " + main.notices.get_toast())
+	await wait_for(func() -> bool: return not main.player.sleep.is_active(), 20.0)
+	check(main.sister.home.has_read(&"book_smith", 1) and not main.sister.home.has_read(&"book_smith", 2), "he knows the first chapter")
+	check(main.notices.get_toast() == tr("NOTICE_BOOK_OPENS") % ", ".join(first), "and is told: " + main.notices.get_toast())
 
 
 func test_what_is_added_to_the_stove_helps_at_the_stove() -> void:
@@ -358,6 +362,9 @@ func test_every_book_can_be_found() -> void:
 		for book in Home.get_books():
 			if book in [&"book_electric", &"book_patterns"]:
 				continue                          # in the block, see below
+			if book == Home.NOTEBOOK:
+				check(main.sister.home.get_stores().count(book) == 1, "mother's lies at home")
+				continue
 			check(book in found, "%s in world %d: %s" % [book, number, found])
 		main.queue_free()
 		await get_tree().process_frame

@@ -24,7 +24,7 @@ region = Rect2(270, 693, 134, 111)
 atlas = ExtResource("2_drlbs")
 region = Rect2(675, 693, 134, 110)
 
-[node name="VanY" type="StaticBody2D" unique_id=160292639]
+[node name="VanY" type="StaticBody2D" unique_id=1399510300]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -34,13 +34,13 @@ cover_rect = Rect2(-67, -85, 134, 111)
 open_picture = SubResource("AtlasTexture_12qeo")
 open_origin = Vector2(67, 85)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=659680410]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1566633894]
 z_index = -10
 texture = SubResource("AtlasTexture_wwiuv")
 centered = false
 offset = Vector2(-55, -45)
 
-[node name="Visual" type="Node2D" parent="." unique_id=111698115]
+[node name="Visual" type="Node2D" parent="." unique_id=1126998569]
 y_sort_enabled = true
 script = ExtResource("3_jtylu")
 texture = SubResource("AtlasTexture_3wo32")
@@ -48,10 +48,10 @@ origin = Vector2(67, 85)
 slope = -0.5
 span = Vector2(-49.214592, 49.214592)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1888023416]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1289093600]
 polygon = PackedVector2Array(27.944859, -35.242203, 70.484406, -13.972429, -27.944859, 35.242203, -70.484406, 13.972429)
 
-[node name="Container" type="Area2D" parent="." unique_id=1479139355]
+[node name="Container" type="Area2D" parent="." unique_id=279112561]
 position = Vector2(23.985062, 11.992531)
 collision_layer = 8
 collision_mask = 0
@@ -59,13 +59,13 @@ monitoring = false
 script = ExtResource("4_itbe6")
 type = ExtResource("5_vjptv")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=756914790]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1942648649]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
 
-[node name="Alarm" type="Node2D" parent="." unique_id=1041628502]
+[node name="Alarm" type="Node2D" parent="." unique_id=334954216]
 script = ExtResource("6_rdlrd")
 
-[node name="Salvage" type="Area2D" parent="." unique_id=1858099876]
+[node name="Salvage" type="Area2D" parent="." unique_id=1552623620]
 position = Vector2(-51.92992, 25.96496)
 collision_layer = 8
 collision_mask = 0
@@ -78,5 +78,5 @@ gesture = &"pry"
 arm_m = 0.9
 reluctance = 0.35
 
-[node name="Shape" type="CollisionPolygon2D" parent="Salvage" unique_id=1663576723]
+[node name="Shape" type="CollisionPolygon2D" parent="Salvage" unique_id=942246422]
 polygon = PackedVector2Array(19.2, 0, 16.627687, 4.8, 9.599999, 8.313845, -8.392587e-07, 9.6, -9.600001, 8.313844, -16.627687, 4.8000007, -19.2, -8.392587e-07, -16.627687, -4.7999997, -9.599998, -8.313845, 2.2895772e-07, -9.6, 9.599998, -8.313845, 16.627687, -4.800002)

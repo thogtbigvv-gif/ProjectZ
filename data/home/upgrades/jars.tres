@@ -15,6 +15,7 @@ script = ExtResource("1")
 id = &"jars"
 name_key = "UPGRADE_JARS"
 text_key = "UPGRADE_JARS_TEXT"
+group = &"food"
 order = 17
 levels = 1
 steps = Array[ExtResource("2")]([SubResource("step1")])

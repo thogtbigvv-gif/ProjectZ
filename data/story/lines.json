@@ -540,5 +540,17 @@
 	{"id": "HER_TALK_SHUT_3", "topic": "talk", "when": ["shut_in", "held >= 2"], "rest": 30},
 	{"id": "HER_TALK_SHUT_4", "topic": "talk", "when": ["shut_in", "ready.house >= 60"], "rest": 60, "does": ["bond 4"]},
 	{"id": "HER_TALK_AFTER_1", "topic": "talk", "when": ["season == thaw"], "rest": 60, "face": "happy"},
-	{"id": "NIGHT_FENCE", "topic": "trial_fence", "say": ["NIGHT_FENCE", "HER_FENCE"], "choices": [{"say": "HIM_FENCE_A", "then": ["NIGHT_FENCE_A"], "does": ["give firewood 14", "give wooden_plank 2", "give nails 1", "his warmth -2.5", "his health -18", "his rest -30", "bond 4"]}, {"say": "HIM_FENCE_B", "then": ["HER_FENCE_B"], "does": ["her warmth 30", "joy 4", "fear -3"]}]}
+	{"id": "NIGHT_FENCE", "topic": "trial_fence", "say": ["NIGHT_FENCE", "HER_FENCE"], "choices": [{"say": "HIM_FENCE_A", "then": ["NIGHT_FENCE_A"], "does": ["give firewood 14", "give wooden_plank 2", "give nails 1", "his warmth -2.5", "his health -18", "his rest -30", "bond 4"]}, {"say": "HIM_FENCE_B", "then": ["HER_FENCE_B"], "does": ["her warmth 30", "joy 4", "fear -3"]}]},
+	{"id": "HIM_READ_1", "topic": "read_alone", "rest": 10},
+	{"id": "HIM_READ_2", "topic": "read_alone", "rest": 10},
+	{"id": "HIM_READ_3", "topic": "read_alone", "rest": 10},
+	{"id": "HER_READ_1", "topic": "read_together", "rest": 6},
+	{"id": "HER_READ_2", "topic": "read_together", "rest": 6},
+	{"id": "HER_READ_3", "topic": "read_together", "rest": 6},
+	{"id": "HER_READ_4", "topic": "read_together", "rest": 12},
+	{"id": "NIGHT_NOTEBOOK", "topic": "trial_notebook", "choices": [{"say": "HIM_NOTEBOOK_A", "then": ["HER_NOTEBOOK_A"], "does": ["joy 8", "bond 3"]}, {"say": "HIM_NOTEBOOK_B", "then": ["HER_NOTEBOOK_B"], "does": ["bond 4", "learn care 10"]}]},
+	{"id": "HER_LETTERS", "topic": "trial_letters", "choices": [{"say": "HIM_LETTERS_A", "then": ["HER_LETTERS_A"], "does": ["joy 10", "bond 4", "fear -6"]}, {"say": "HIM_LETTERS_B", "then": ["HER_LETTERS_B"], "does": ["joy 5", "learn craft 8"]}]},
+	{"id": "HER_BARREL", "topic": "trial_barrel"},
+	{"id": "HIM_BARREL_FROZEN", "topic": "trial_barrel_frozen"},
+	{"id": "HER_JARS", "topic": "trial_jars"}
 ]

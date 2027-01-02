@@ -7,39 +7,39 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ffa8l"]
 atlas = ExtResource("2_isv2c")
-region = Rect2(869, 1955, 43, 21)
+region = Rect2(327, 1990, 43, 21)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_quswi"]
 atlas = ExtResource("2_isv2c")
-region = Rect2(494, 1902, 39, 26)
+region = Rect2(942, 1909, 39, 26)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0h0xd"]
 atlas = ExtResource("2_isv2c")
-region = Rect2(358, 2000, 21, 15)
+region = Rect2(980, 2012, 21, 15)
 
-[node name="BrickPile" type="StaticBody2D" unique_id=472174752]
+[node name="BrickPile" type="StaticBody2D" unique_id=689149937]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_tin21")
 cover_rect = Rect2(-19, -17, 39, 26)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=443239789]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=739023395]
 z_index = -10
 texture = SubResource("AtlasTexture_ffa8l")
 centered = false
 offset = Vector2(-19, -11)
 
-[node name="Visual" type="Node2D" parent="." unique_id=430561667]
+[node name="Visual" type="Node2D" parent="." unique_id=529802480]
 y_sort_enabled = true
 script = ExtResource("3_8sagc")
 texture = SubResource("AtlasTexture_quswi")
 origin = Vector2(19, 17)
 span = Vector2(-12.44507, 12.44507)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1816923569]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=235071711]
 polygon = PackedVector2Array(-4.7517576, -10.0692005, 20.138401, 2.3758788, 4.7517576, 10.0692005, -20.138401, -2.3758788)
 
-[node name="Salvage" type="Area2D" parent="." unique_id=2038883183]
+[node name="Salvage" type="Area2D" parent="." unique_id=134851152]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
@@ -51,5 +51,5 @@ gesture = &"pry"
 arm_m = 0.9
 reluctance = 0.35
 
-[node name="Shape" type="CollisionPolygon2D" parent="Salvage" unique_id=287029486]
+[node name="Shape" type="CollisionPolygon2D" parent="Salvage" unique_id=1615954335]
 polygon = PackedVector2Array(19.2, 0, 16.627687, 4.8, 9.599999, 8.313845, -8.392587e-07, 9.6, -9.600001, 8.313844, -16.627687, 4.8000007, -19.2, -8.392587e-07, -16.627687, -4.7999997, -9.599998, -8.313845, 2.2895772e-07, -9.6, 9.599998, -8.313845, 16.627687, -4.800002)

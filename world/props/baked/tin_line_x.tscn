@@ -7,32 +7,32 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rls4b"]
 atlas = ExtResource("2_e5w2t")
-region = Rect2(362, 1836, 71, 32)
+region = Rect2(726, 1841, 71, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1or2b"]
 atlas = ExtResource("2_e5w2t")
-region = Rect2(371, 1703, 56, 46)
+region = Rect2(611, 1706, 56, 46)
 
-[node name="TinLineX" type="StaticBody2D" unique_id=465623039]
+[node name="TinLineX" type="StaticBody2D" unique_id=1718538154]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_hnv4x")
 cover_rect = Rect2(-28, -32, 56, 46)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1334398441]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=208633027]
 z_index = -10
 texture = SubResource("AtlasTexture_rls4b")
 centered = false
 offset = Vector2(-28, -18)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1254834403]
+[node name="Visual" type="Node2D" parent="." unique_id=1477351871]
 y_sort_enabled = true
 script = ExtResource("3_7ekgv")
 texture = SubResource("AtlasTexture_1or2b")
 origin = Vector2(28, 32)
 span = Vector2(-27.15288, 27.15288)
 
-[node name="Trap" type="Area2D" parent="." unique_id=898874809]
+[node name="Trap" type="Area2D" parent="." unique_id=1789975181]
 collision_layer = 0
 collision_mask = 132
 monitorable = false
@@ -41,5 +41,5 @@ kind = &"tins"
 damage = 0.0
 impact = 0.0
 
-[node name="Shape" type="CollisionPolygon2D" parent="Trap" unique_id=1581784908]
+[node name="Shape" type="CollisionPolygon2D" parent="Trap" unique_id=658853890]
 polygon = PackedVector2Array(-22.627419, -15.839193, 31.678387, 11.313709, 22.627419, 15.839193, -31.678387, -11.313709)

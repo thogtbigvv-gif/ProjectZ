@@ -7,12 +7,12 @@
 atlas = ExtResource("2_1aypj")
 region = Rect2(254, 1181, 126, 83)
 
-[node name="SignWarehouse" type="Node2D" unique_id=1912499670]
+[node name="SignWarehouse" type="Node2D" unique_id=1362837614]
 y_sort_enabled = true
 script = ExtResource("1_mwyvk")
 base_offset = Vector2(0, -136)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1348053964]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1734895078]
 position = Vector2(0, 57)
 texture = SubResource("AtlasTexture_b3ku7")
 centered = false

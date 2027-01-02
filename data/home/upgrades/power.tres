@@ -11,33 +11,41 @@ script = ExtResource("2")
 costs = Dictionary[StringName, int]({&"car_battery": 1, &"light_bulb": 2, &"wire": 3, &"duct_tape": 1})
 seconds = 8.0
 icon = ExtResource("icon1")
-effects = Dictionary[StringName, float]({&"joy": 3.0, &"calm": 2.0})
+effects = Dictionary[StringName, float]({&"joy": 3.0, &"calm": 2.0, &"reading": 0.25})
 book = &"book_electric"
+chapter = 1
 
 [sub_resource type="Resource" id="step2"]
 script = ExtResource("2")
 costs = Dictionary[StringName, int]({&"solar_panel": 2, &"wire": 4, &"battery": 2, &"steel_pipe": 1})
 seconds = 12.0
 icon = ExtResource("icon2")
-effects = Dictionary[StringName, float]({&"joy": 5.0, &"calm": 4.0, &"warmth": 0.1, &"current": 1.0})
+effects = Dictionary[StringName, float]({&"joy": 5.0, &"calm": 4.0, &"warmth": 0.1, &"current": 1.0, &"reading": 0.25})
 is_outside = true
 book = &"book_electric"
+chapter = 2
+craft = 1
+is_outdoors = true
 
 [sub_resource type="Resource" id="step3"]
 script = ExtResource("2")
 costs = Dictionary[StringName, int]({&"solar_panel": 2, &"car_battery": 1, &"wire": 5, &"steel_pipe": 1})
 seconds = 12.0
 icon = ExtResource("icon3")
-effects = Dictionary[StringName, float]({&"joy": 5.0, &"calm": 6.0, &"warmth": 0.1, &"current": 1.0})
+effects = Dictionary[StringName, float]({&"joy": 5.0, &"calm": 6.0, &"warmth": 0.1, &"current": 1.0, &"reading": 0.25})
 is_outside = true
 book = &"book_electric"
+chapter = 3
+craft = 2
+is_outdoors = true
 
 [resource]
 script = ExtResource("1")
 id = &"power"
 name_key = "UPGRADE_POWER"
 text_key = "UPGRADE_POWER_TEXT"
-works_with = Array[StringName]([&"stove", &"spikes"])
+works_with = Array[StringName]([&"stove", &"spikes", &"beds"])
+group = &"heat"
 order = 10
 levels = 3
 steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2"), SubResource("step3")])

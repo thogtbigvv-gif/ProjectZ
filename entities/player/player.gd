@@ -332,6 +332,28 @@ func remember_note(text_key: String) -> void:
 
 ## For SleepComponent, which also says when it is over.
 func lie_down(spot: RestSpot, is_asleep: bool) -> bool:
+	if not _come_to_rest():
+		return false
+	var lies := is_asleep and spot.is_bed()
+	_rest_posture = &"lie" if lies else &"sit"
+	motion.aim(spot.get_rest_look(global_position, lies))
+	animation.settle(spot.get_seat(global_position, lies) - global_position, spot.lift_px if lies else 0.0)
+	_enter(State.REST)
+	return true
+
+
+## On the floor, where he is.
+func sit_down() -> bool:
+	if not _come_to_rest():
+		return false
+	_rest_posture = &"sit"
+	motion.aim(motion.heading)
+	animation.settle(Vector2.ZERO, 0.0)
+	_enter(State.REST)
+	return true
+
+
+func _come_to_rest() -> bool:
 	if not is_free():
 		return false
 	stop_work()
@@ -339,11 +361,6 @@ func lie_down(spot: RestSpot, is_asleep: bool) -> bool:
 	motion.stop()
 	is_running = false
 	_guard_left = 0.0
-	var lies := is_asleep and spot.is_bed()
-	_rest_posture = &"lie" if lies else &"sit"
-	motion.aim(spot.get_rest_look(global_position, lies))
-	animation.settle(spot.get_seat(global_position, lies) - global_position, spot.lift_px if lies else 0.0)
-	_enter(State.REST)
 	return true
 
 

@@ -13,6 +13,8 @@ const FEET_M := 0.1
 @export var bedding := 7.0
 ## Blankets that somebody added.
 var extra_bedding := 0.0
+## How much better one rests in it since then, 0.2 = a fifth.
+var extra_comfort := 0.0
 @export_group("Shelter")
 ## Share of the wind that it keeps off whoever is within `shelter_m`.
 @export_range(0, 1) var shelter := 0.0
@@ -67,6 +69,11 @@ func get_handle(from: Vector2) -> Vector2:
 func get_stand(from: Vector2) -> Vector2:
 	var handle := get_handle(from)
 	return handle + Iso.to_screen((Facing.to_ground(faces) if faces >= 0 else Iso.direction(handle, from)) * 0.3)
+
+
+## What an hour in it is worth.
+func get_recovery() -> float:
+	return quality * (1.0 + extra_comfort)
 
 
 func is_bed() -> bool:

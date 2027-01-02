@@ -344,24 +344,36 @@ func _make_entry(work: Work, stores: Stores, verb_key: String) -> Entry:
 		entry.section = tr("LIST_DONE")
 		return entry
 	var missing := get_missing(work.costs, stores)
+	entry.lines.append(Condition.Line.new(tr("COST_TIME"), Condition.Level.FINE, &"", tr("TIME_MINUTES") % work.get_minutes(_player)))
+	entry.lines.append_array(_get_need_lines(work))
 	entry.lines.append_array(get_cost_lines(work.costs, stores))
 	if not work.tool.is_empty():
 		var has_tool := Tools.find(_player, work.tool, stores) != null
 		entry.lines.append(Condition.Line.new(Tools.get_names(work.tool), Condition.Level.FINE if has_tool else Condition.Level.WARN, &"check" if has_tool else &"missing", tr("COST_TOOL")))
 	if work.fuel_minutes > 0.0:
 		entry.lines.append(Condition.Line.new(tr("COST_FIRE") % roundi(work.fuel_minutes)))
-	if work.is_unknown:
-		entry.lines.insert(1, Condition.Line.new(work.problem, Condition.Level.WARN, &"book"))
-		entry.lines.insert(2, Condition.Line.new(work.hint, Condition.Level.FINE))
-	elif not work.problem.is_empty() and (work.tool.is_empty() or work.problem != tr("NEEDS_TOOL") % Tools.get_names(work.tool)):
+	if not work.is_unknown and work.needs.all(func(need: Work.Need) -> bool: return need.is_met) and not work.problem.is_empty() and (work.tool.is_empty() or work.problem != tr("NEEDS_TOOL") % Tools.get_names(work.tool)):
 		entry.lines.append(Condition.Line.new(work.problem, Condition.Level.WARN, &"missing"))
 	entry.section = tr("LIST_MISSING" if entry.is_dim else "LIST_POSSIBLE")
 	if work.is_unknown:
 		entry.section = tr("LIST_UNKNOWN")
 		missing = ""
 	entry.note = missing if not missing.is_empty() else work.problem
+	if work.is_out_of_reach:
+		entry.note = work.problem
+		missing = ""
 	entry.refusal = tr("LIST_MISSING") if not missing.is_empty() else tr("LIST_UNKNOWN") if work.is_unknown else work.problem
 	return entry
+
+
+## What he has to know, to be able to do and to have built for it, and where to look for a book he has not got.
+func _get_need_lines(work: Work) -> Array[Condition.Line]:
+	var lines: Array[Condition.Line] = []
+	for need in work.needs:
+		lines.append(Condition.Line.new(need.text, Condition.Level.FINE if need.is_met else Condition.Level.WARN, &"check" if need.is_met else &"missing", tr("NEED_" + String(need.icon).to_upper())))
+		if not need.is_met and need.icon == &"book" and not work.hint.is_empty():
+			lines.append(Condition.Line.new(work.hint))
+	return lines
 
 
 ## What is possible first, then the rest, each in the order it came in.

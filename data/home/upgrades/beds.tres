@@ -11,29 +11,32 @@ script = ExtResource("2")
 costs = Dictionary[StringName, int]({&"felt": 2, &"rag": 4})
 seconds = 6.0
 icon = ExtResource("icon1")
-effects = Dictionary[StringName, float]({&"bedding": 5.0})
+effects = Dictionary[StringName, float]({&"bedding": 5.0, &"sleep": 0.1})
 
 [sub_resource type="Resource" id="step2"]
 script = ExtResource("2")
 costs = Dictionary[StringName, int]({&"felt": 1, &"rag": 4, &"wire": 1})
 seconds = 7.0
 icon = ExtResource("icon2")
-effects = Dictionary[StringName, float]({&"bedding": 8.0, &"calm": 3.0})
+effects = Dictionary[StringName, float]({&"bedding": 8.0, &"calm": 3.0, &"sleep": 0.2})
 
 [sub_resource type="Resource" id="step3"]
 script = ExtResource("2")
 costs = Dictionary[StringName, int]({&"wooden_plank": 4, &"hare_pelt": 2, &"nails": 2})
 seconds = 12.0
 icon = ExtResource("icon3")
-effects = Dictionary[StringName, float]({&"bedding": 11.0, &"calm": 4.0, &"joy": 2.0})
+effects = Dictionary[StringName, float]({&"bedding": 11.0, &"calm": 4.0, &"joy": 2.0, &"sleep": 0.35})
 book = &"book_carpentry"
+chapter = 2
+craft = 1
 
 [resource]
 script = ExtResource("1")
 id = &"beds"
 name_key = "UPGRADE_BEDS"
 text_key = "UPGRADE_BEDS_TEXT"
-works_with = Array[StringName]([&"stove"])
+works_with = Array[StringName]([&"cosy", &"medicine"])
+group = &"family"
 order = 5
 levels = 3
 steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2"), SubResource("step3")])

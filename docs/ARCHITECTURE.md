@@ -325,6 +325,9 @@ SisterCare: what he can do for her     SisterReport: how she is, in words
 - `HomeUpgrade` files say what an upgrade costs, and which picture it has. `UpgradePart` nodes in the house show it, `Home.apply()` does what it does.
 - **Steps:** a `HomeUpgrade` has one `HomeStep` per level: costs, time, picture, effects, the book it needs. `Home.get_value(effect)` is the sum over all upgrades.
   `HomeSite` shows the chosen step as a ghost and lets it rise; it changes nothing by itself. `UpgradeTiles`, `UpgradeRoof` and `UpgradeOnRoof` are for what is no single thing.
+- **Needs:** `HomeStep` and `Recipe` name a book, a chapter and a level of a skill. Both hand them to `Work.demand_book()` and `demand_skill()`, and every
+  panel shows `Work.needs`. Steps with `is_outdoors` are `is_out_of_reach` while `Home.is_snowed_in()`.
+- **`HomeWater`** is a child of `Home` as `HomePower` is: water and snow in bottles, melting or freezing with the kitchen. `WaterBarrel` is where one uses it.
 - **Electricity:** `HomePower` (child of `Home`) counts what the batteries hold, filled by the sun, emptied by lamps (`HomeLamp.is_electric`), wire (`Trap`) and radio (`Story`).
   While there is none, `Home.get_effect()` leaves out everything the upgrade `power` gives. Its state is an optional part of that of the home.
 - **The lookout:** `LookoutPost` holds the player like `WindowView` does; for the world he stands beside the tower, `PlayerAnimation.perch()` only lifts his picture. Zombies know nothing about it.
@@ -384,6 +387,8 @@ whoever does something ─> DeedsComponent (counts, in all and today) ─> Skill
 - **`PracticeComponent` stands between the skill of fighting and the body.** The skill says what he has learned, `get_form()` how much of it is at hand (breath, cold, tiredness, wounds, how many are
   after him). Only what was learned is reduced, so a beginner is never worse than the numbers in `PlayerConfig`. It also looks around every 0.15 seconds, for whom to watch and whether an encounter is over.
 - Books (`LessonProperties`) and finished plans add the deeds `taught_<skill>`.
+- **Reading:** `SleepComponent.read()` is a third way to let time pass beside sleeping and waiting. `DeedsComponent.read()` keeps the minutes per book and
+  emits `chapter_read`; `lessons` holds what is read to the end, as in older saves. `HeroTeller` says what it was good for.
 - `HeroTeller` brings it onto the screen and lets him think aloud. `HeroReport` says what is in his face. `HeroPanel` is his page.
 - **`Recipe`** files are what can be made: on the stove, at the bench, anywhere. `Crafting` turns them, the mending of worn things and the taking apart into `Work`, like everything done with one's hands. What a thing is mended with and what is left of it stands in its `ItemDefinition`.
 

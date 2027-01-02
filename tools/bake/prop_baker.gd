@@ -18,8 +18,13 @@ const CONTAINERS := {
 	kiosk = "kiosk", shed = "shed", outhouse = "outhouse", doghouse = "doghouse", water_cart = "water_cart", coal_bin = "coal_bin",
 	pantry_shelf = "pantry", wood_box = "wood_box", big_chest = "big_chest", weapon_rack = "weapon_rack", wood_rack_y = "wood_rack", bookshelf_x = "bookshelf", bookshelf_y = "bookshelf", child_bed = "under_bed",
 	basket = "basket", mailboxes_y = "mailboxes", suitcase = "suitcase", book_pile = "book_pile", tv_stand = "tv_stand", ham_desk = "ham_desk",
+	jar_rack = "jar_rack", medicine_chest = "medicine_chest", parts_cabinet = "parts_cabinet",
 	dumpster = "dumpster", trash_bin = "trash", trash_heap = "trash",
 }
+## Containers whose front looks along x, without an "_y" in their names.
+const FACE_X := ["weapon_rack", "jar_rack", "parts_cabinet"]
+## Water that is kept: [metres from its middle to where one stands].
+const WATER := {water_barrel = 0.42, water_tank = 0.42}
 ## Things one can make a fire in: [type, flame, where its foot is (x, y and height in metres)].
 const FIRES := {
 	stove = ["iron_stove", "embers", Vector3(0.06, 0.24, 0.31)],
@@ -168,7 +173,7 @@ func _solid(prop_name: String, info: Dictionary, props_origin := Vector2.ZERO) -
 		BakeUtil.add(root, shape, "Shape")
 	var size := Vector2.ONE * float(info.circle) * 2.0 if info.has("circle") else BakeUtil.vec(info.size)
 	if CONTAINERS.has(prop_name):
-		_container(root, CONTAINERS[prop_name], prop_name.ends_with("_y") or prop_name == "weapon_rack", size)
+		_container(root, CONTAINERS[prop_name], prop_name.ends_with("_y") or prop_name in FACE_X, size)
 	if prop_name in ALARMS:
 		BakeUtil.add(root, CarAlarm.new(), "Alarm")
 	if prop_name in ["note", "letter"]:
@@ -212,6 +217,10 @@ func _solid(prop_name: String, info: Dictionary, props_origin := Vector2.ZERO) -
 		_ripener(root, prop_name, size)
 	if prop_name == "battery_bank":
 		_touchable(root, PowerBox.new(), "PowerBox", 0.6)
+	if WATER.has(prop_name):
+		var barrel := WaterBarrel.new()
+		barrel.position = Iso.tile_to_screen(Vector2(-WATER[prop_name], 0) / Iso.TILE_SIDE_M)
+		_touchable(root, barrel, "Water", 0.5)
 	if LOOKOUTS.has(prop_name):
 		var post := LookoutPost.new()
 		post.reach_m = LOOKOUTS[prop_name]

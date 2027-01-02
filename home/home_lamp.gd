@@ -40,4 +40,4 @@ func _is_wanted() -> bool:
 	if is_for_two and sister != null:
 		return false
 	var player := get_tree().get_first_node_in_group(&"player") as Player
-	return player != null and home != null and home.is_inside(player.global_position) and not player.sleep.is_active()
+	return player != null and home != null and home.is_inside(player.global_position) and (not player.sleep.is_active() or player.sleep.mode == SleepComponent.Mode.READ)

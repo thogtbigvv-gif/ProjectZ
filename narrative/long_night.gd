@@ -345,12 +345,13 @@ func _give(item: StringName, number: int) -> void:
 			_main.player.item_use.left_over.emit(stack)
 
 
-## All empty bottles at once: nobody wants to open that door more often than he has to.
+## All empty bottles at once, and a pail for the barrel: nobody wants to open that door more often than he has to.
 func _take_snow(by: Node2D) -> void:
 	if not by is Player:
 		return
 	var player := by as Player
-	if Stores.around(player).count(&"empty_bottle") <= 0:
+	var tank := Home.find(self).water
+	if Stores.around(player).count(&"empty_bottle") <= 0 and tank.get_free() < 1.0:
 		player.begin_task("ACTION_TAKE_SNOW", SNOW_SECONDS, func() -> void:
 			player.needs.hydration = minf(player.needs.hydration + SNOW_IN_MOUTH.x, NeedsComponent.MAXIMUM)
 			player.body_temperature.set_value(player.body_temperature.value + SNOW_IN_MOUTH.y)
@@ -362,6 +363,7 @@ func _take_snow(by: Node2D) -> void:
 		for _i in number:
 			stores.take(&"empty_bottle")
 		_give(&"snow_bottle", number)
+		tank.add_snow(HomeWater.PAIL)
 		var climate := Home.find(self).building.get_climate()
 		var room := climate.get_room(player.global_position)
 		if room != RoomClimate.OUTSIDE:

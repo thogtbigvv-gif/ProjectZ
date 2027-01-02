@@ -144,6 +144,7 @@ If you change a frame count of the walker or the sister, edit `sheet.json` besid
 
 ### The great cold
 
+- `tools/art/props_base.py`: barrel and tank, kitchen rail, brick cooking place, jar shelves, medicine chest and stand, parts cabinet, and the curtains and quilted leaves of the inner doors (`felt_drape_*`, `quilt_drape_*`; names with `door_` are kept for real doors).
 - `tools/art/props_winter.py`: snow for the roof (same origin as the roof; the chimney is left out with `gaps`), drifts against walls that run along x or y, the heap before the door, ferns of ice on the windows in two steps, white walls of the store room, and the wood rack.
 - `fx/snow_rise.png` tells in which order the ground disappears: dark first. Every grey has to be equally common, or the snow does not rise evenly. The snow itself is the full tile of the snow overlay.
 - Where they stand: `blueprints.gd`, `upgrades` named `winter` (1 to 3 by depth of the snow), `frost` and `hoar`.

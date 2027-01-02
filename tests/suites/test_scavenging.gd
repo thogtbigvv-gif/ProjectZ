@@ -160,7 +160,8 @@ func test_rare_finds_are_worth_it() -> void:
 				check(stack.item.rarity < ItemDefinition.Rarity.RARE or stack.item.max_durability == 0 or stack.get_condition() >= 0.69, "%s in poor condition: %.2f" % [stack.item.id, stack.get_condition()])
 	print("        finds in a world: common %.0f, uncommon %.0f, rare %.1f, exceptional %.1f" % [by_rarity[0], by_rarity[1], by_rarity[2], by_rarity[3]])
 	check(by_rarity[0] > by_rarity[1] and by_rarity[1] > by_rarity[2] * 5.0 and by_rarity[2] > by_rarity[3] * 1.5, "each step is rarer than the last")
-	check(by_rarity[2] + by_rarity[3] > 3.0 and by_rarity[2] + by_rarity[3] < 12.0, "a handful of rare things in the whole settlement")
+	# Six of them are books that lie for certain where he is told to look.
+	check(by_rarity[2] + by_rarity[3] > 3.0 and by_rarity[2] + by_rarity[3] < 14.0, "a handful of rare things in the whole settlement")
 
 
 ## The order in which somebody opens things decides nothing, nor does what is broken up meanwhile.

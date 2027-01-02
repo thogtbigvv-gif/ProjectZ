@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_80hst"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="2_5dtxr"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="3_cxx26"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nc7lr"]
+atlas = ExtResource("3_cxx26")
+region = Rect2(28, 1800, 27, 40)
+
+[node name="KitchenRail" type="StaticBody2D" unique_id=266276671]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_80hst")
+cover_rect = Rect2(-8, -58, 27, 40)
+
+[node name="Visual" type="Node2D" parent="." unique_id=646908502]
+y_sort_enabled = true
+script = ExtResource("2_5dtxr")
+texture = SubResource("AtlasTexture_nc7lr")
+origin = Vector2(8, 58)
+span = Vector2(-10.861152, 10.861152)

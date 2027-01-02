@@ -39,7 +39,7 @@ func refusal(candidate: ItemStack) -> String:
 			return "NOTICE_NOTHING_TO_REPAIR"
 		return "NOTICE_NOT_DAMAGED" if held.get_condition() >= 1.0 else ""
 	if usable is LessonProperties:
-		return "NOTICE_KNOWN" if candidate.item.id in _get_deeds().lessons else ""
+		return (_body as Player).sleep.get_reading_problem(candidate.item)
 	if usable is TransformProperties:
 		var change := usable as TransformProperties
 		return "" if change.is_possible(_body) else "NOTICE_NEEDS_" + (TransformProperties.Place.find_key(change.place) as String)
@@ -73,6 +73,8 @@ func get_posture() -> StringName:
 func start(candidate: ItemStack, grid: InventoryGrid) -> bool:
 	if is_busy() or candidate not in grid.stacks or not refusal(candidate).is_empty():
 		return false
+	if candidate.item.find(LessonProperties) != null:        # that is a matter of hours
+		return (_body as Player).sleep.read(candidate.item)
 	_seconds = (candidate.item.find(UsableProperties) as UsableProperties).use_seconds
 	stack = candidate
 	_grid = grid
@@ -99,11 +101,8 @@ func _physics_process(delta: float) -> void:
 	if progress >= 1.0:
 		var spent := stack
 		stack = null
-		if spent.item.find(LessonProperties) == null:
-			_grid.consume(spent)         # first, so that its place is free for what comes out of it
+		_grid.consume(spent)             # first, so that its place is free for what comes out of it
 		_apply(spent.item.find(UsableProperties) as UsableProperties)
-		if spent.item.find(LessonProperties) != null:
-			_get_deeds().learn(spent.item)
 		used.emit(spent.item)
 		ended.emit(true)
 
@@ -111,7 +110,7 @@ func _physics_process(delta: float) -> void:
 func _apply(usable: UsableProperties) -> void:
 	if usable is ConsumableProperties:
 		var food := usable as ConsumableProperties
-		needs.consume(food, skills.get_factor(&"healing") if skills != null else 1.0)
+		needs.consume(food, (skills.get_factor(&"healing") if skills != null else 1.0) * Home.get_care_factor(_body))
 		rest.refresh_by(food.rest)
 		body_temperature.warm_by(food.warmth)
 		if not food.leaves.is_empty():
@@ -125,10 +124,6 @@ func _apply(usable: UsableProperties) -> void:
 		var held := inventory.get_equipped(ItemDefinition.Slot.HAND)
 		held.durability = minf(held.durability + held.item.max_durability * (usable as RepairProperties).restores, held.item.max_durability)
 		inventory.notify_equipment(ItemDefinition.Slot.HAND)
-
-
-func _get_deeds() -> DeedsComponent:
-	return (_body as Player).deeds
 
 
 func _hand_over(id: StringName) -> void:

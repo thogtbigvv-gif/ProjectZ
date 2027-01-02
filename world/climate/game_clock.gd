@@ -58,6 +58,12 @@ func get_time_text() -> String:
 	return "%02d:%02d" % [total / 60, total % 60]
 
 
+## The time of day in so many game minutes, to the next ten: "14:30".
+func write_after(game_minutes: float) -> String:
+	var then := roundi((minutes + game_minutes) / 10.0) * 10 % int(MINUTES_PER_DAY)
+	return "%02d:%02d" % [then / 60, then % 60]
+
+
 func save_state() -> Dictionary:
 	return {minutes = snappedf(minutes, 0.01)}
 

@@ -6,7 +6,7 @@ extends Node
 
 ## The ghost of what is not there yet.
 const GHOST := Color(0.72, 1.0, 1.12)
-const GHOST_ALPHA := Vector2(0.38, 0.72)
+const GHOST_ALPHA := Vector2(0.62, 0.95)
 const PULSE_SECONDS := 1.5
 ## Between one piece and the next, and for all of them together.
 const PIECE_SECONDS := 0.13
@@ -23,7 +23,7 @@ const DUST_COUNT := 9
 ## While he works a few shavings fly where it will stand.
 const SHAVINGS_GAP := 0.9
 const SHAVINGS := Color("a98a62")
-const WORKS_GHOST_ALPHA := 0.85
+const WORKS_GHOST_ALPHA := 0.95
 
 ## What is shown as a ghost, or null, and which step of it.
 var upgrade: HomeUpgrade

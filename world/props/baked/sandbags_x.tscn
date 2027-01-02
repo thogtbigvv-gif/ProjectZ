@@ -6,30 +6,30 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d6o81"]
 atlas = ExtResource("2_fw6ql")
-region = Rect2(413, 1930, 55, 24)
+region = Rect2(837, 1939, 55, 24)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vb2yk"]
 atlas = ExtResource("2_fw6ql")
-region = Rect2(979, 1751, 40, 39)
+region = Rect2(303, 1800, 40, 39)
 
-[node name="SandbagsX" type="StaticBody2D" unique_id=817905469]
+[node name="SandbagsX" type="StaticBody2D" unique_id=963911906]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_uw8k1")
 cover_rect = Rect2(-20, -30, 40, 39)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=237420622]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=340613905]
 z_index = -10
 texture = SubResource("AtlasTexture_d6o81")
 centered = false
 offset = Vector2(-19, -14)
 
-[node name="Visual" type="Node2D" parent="." unique_id=991361841]
+[node name="Visual" type="Node2D" parent="." unique_id=1667802415]
 y_sort_enabled = true
 script = ExtResource("3_ugsfl")
 texture = SubResource("AtlasTexture_vb2yk")
 origin = Vector2(20, 30)
 span = Vector2(-16.97055, 16.97055)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=271306536]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1444432427]
 polygon = PackedVector2Array(-13.123903, -10.408612, 20.817225, 6.5619516, 13.123903, 10.408612, -20.817225, -6.5619516)

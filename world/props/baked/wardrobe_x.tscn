@@ -13,7 +13,7 @@ region = Rect2(168, 1265, 56, 77)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6spyj"]
 atlas = ExtResource("2_jy8c5")
-region = Rect2(0, 1836, 86, 33)
+region = Rect2(364, 1841, 86, 33)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4jalv"]
 atlas = ExtResource("2_jy8c5")
@@ -21,9 +21,9 @@ region = Rect2(125, 1265, 42, 77)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2jya0"]
 atlas = ExtResource("2_jy8c5")
-region = Rect2(91, 1979, 30, 20)
+region = Rect2(554, 1990, 30, 20)
 
-[node name="WardrobeX" type="StaticBody2D" unique_id=1495102605]
+[node name="WardrobeX" type="StaticBody2D" unique_id=283943635]
 y_sort_enabled = true
 collision_layer = 17
 collision_mask = 0
@@ -33,23 +33,23 @@ cover_rect = Rect2(-21, -67, 42, 77)
 open_picture = SubResource("AtlasTexture_apo3f")
 open_origin = Vector2(35, 67)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1839488391]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=623332609]
 z_index = -10
 texture = SubResource("AtlasTexture_6spyj")
 centered = false
 offset = Vector2(-20, -23)
 
-[node name="Visual" type="Node2D" parent="." unique_id=2075874527]
+[node name="Visual" type="Node2D" parent="." unique_id=1861559438]
 y_sort_enabled = true
 script = ExtResource("3_mt6q5")
 texture = SubResource("AtlasTexture_4jalv")
 origin = Vector2(21, 67)
 span = Vector2(-13.350165, 13.350165)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=256880283]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1562259063]
 polygon = PackedVector2Array(-7.014499, -9.842926, 19.685852, 3.5072496, 7.014499, 9.842926, -19.685852, -3.5072496)
 
-[node name="Container" type="Area2D" parent="." unique_id=133972784]
+[node name="Container" type="Area2D" parent="." unique_id=2050017470]
 position = Vector2(-9.050967, 4.5254836)
 collision_layer = 8
 collision_mask = 0
@@ -57,10 +57,10 @@ monitoring = false
 script = ExtResource("4_12a4v")
 type = ExtResource("5_na2s7")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1138430011]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1024881782]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
 
-[node name="Breakable" type="Node" parent="." unique_id=653133956]
+[node name="Breakable" type="Node" parent="." unique_id=212434625]
 script = ExtResource("6_1er3o")
 toughness = 120.0
 yields = Dictionary[StringName, int]({
@@ -69,7 +69,7 @@ yields = Dictionary[StringName, int]({
 &"wooden_plank": 2
 })
 
-[node name="Debris" type="Sprite2D" parent="." unique_id=22775192]
+[node name="Debris" type="Sprite2D" parent="." unique_id=719164348]
 visible = false
 z_index = -8
 texture = SubResource("AtlasTexture_2jya0")

@@ -166,3 +166,45 @@ ITEM_LOCK,Lock and hinges,"Цоож, нугас"
 ITEM_LOCK_DESC,A good lock is worth more than a thick door.,Сайн цоож зузаан хаалганаас илүү.
 ITEM_BRICKS,Bricks,Тоосго
 ITEM_BRICKS_DESC,Burnt clay. They take up the heat and give it back all night.,"Шатаасан шавар. Дулааныг шингээж, шөнөжин буцаана."
+ITEM_BOOK_BUILDER,“Houses That Stay Warm”,“Дулаан байшин”
+ITEM_BOOK_BUILDER_DESC,A builder’s handbook. In the margin somebody has worked out the bricks for a house he never built.,Барилгачны гарын авлага. Захад нь хэн нэгэн барьж амжаагүй байшингийнхаа тоосгыг тооцжээ.
+ITEM_BOOK_BUILDER_WHERE,The corner shop used to order books for the builders. One parcel was never fetched.,Булангийн дэлгүүр барилгачдад ном захиалж өгдөг байсан. Нэг боодлыг хэн ч аваагүй.
+ITEM_BOOK_KITCHEN,Mother’s notebook,Ээжийн дэвтэр
+ITEM_BOOK_KITCHEN_DESC,"Recipes in her round hand, with drops of fat on the good ones.",Ээжийн дугуй бичгээр бичсэн жор. Амттай хоолны хуудсууд тостой.
+ITEM_BOOK_KITCHEN_WHERE,"It lies at home, where she left it.","Гэртээ, ээжийн орхисон газарт байгаа."
+ITEM_BOOK_FIRST_AID_WHERE,The clinic had a pile of them on the counter.,Эмнэлгийн лангуун дээр овоолоотой байсан.
+ITEM_BERRY_TEA,Sea buckthorn tea,Чацарганы цай
+ITEM_BERRY_TEA_DESC,"Orange, sour and hot. It goes down to the toes.","Улбар шар, исгэлэн, халуун. Хөлийн хуруу хүртэл дулаацуулна."
+ITEM_BANTAN,Bantan,Бантан
+ITEM_BANTAN_DESC,"Flour crumbs in broth, as mother cooked it for anyone with a cold.",Шөлөнд үйрүүлсэн гурил. Ханиад хүрсэн хүнд ээж үргэлж чанаж өгдөг байсан.
+ITEM_BOOK_CARPENTRY_CH1,Splitting and planing,"Хагалах, харуулдах"
+ITEM_BOOK_CARPENTRY_CH2,Joints,Холбоос
+ITEM_BOOK_CARPENTRY_CH3,Panelling and floors,"Хавтанцар, шал"
+ITEM_BOOK_STOVES_CH1,"Bricks, clay and tiles","Тоосго, шавар, хавтан"
+ITEM_BOOK_STOVES_CH2,Copper and solder,"Зэс, гагнуур"
+ITEM_BOOK_STOVES_CH3,Boilers and pipes,"Бойлер, хоолой"
+ITEM_BOOK_SMITH_CH1,"Hinges, bolts and rivets","Нугас, түгжээ, тав"
+ITEM_BOOK_SMITH_CH2,Plates and grids,"Хуудас төмөр, тор"
+ITEM_BOOK_SMITH_CH3,Edge and temper,"Ир, хатаалт"
+ITEM_BOOK_ELECTRIC_CH1,Batteries and lamps,"Батарей, чийдэн"
+ITEM_BOOK_ELECTRIC_CH2,What the sun gives,Нарны хүч
+ITEM_BOOK_ELECTRIC_CH3,High voltage,Өндөр хүчдэл
+ITEM_BOOK_PATTERNS_CH1,Felt,Эсгий
+ITEM_BOOK_PATTERNS_CH2,Cloth and carpet,"Даавуу, хивс"
+ITEM_BOOK_PATTERNS_CH3,Wood and paint,"Мод, будаг"
+ITEM_BOOK_BUILDER_CH1,Doors and draughts,"Хаалга, жавар"
+ITEM_BOOK_BUILDER_CH2,Brick on brick,Тоосго өрөх
+ITEM_BOOK_KITCHEN_CH1,Jars and cellar,"Шилэн сав, зоорь"
+ITEM_BOOK_KITCHEN_CH2,Doughs and broths,"Гурил, шөл"
+ITEM_BOOK_KITCHEN_CH3,Feeding many,Олон хүний хоол
+ITEM_BOOK_FIRST_AID_CH1,Clean cloth,Цэвэр даавуу
+ITEM_BOOK_FIRST_AID_CH2,At the bedside,Орны дэргэд
+ITEM_BOOK_HUNTER_CH1,Tracks,Мөр
+ITEM_BOOK_HUNTER_CH2,Wind and snow,"Салхи, цас"
+ITEM_BOOK_HUNTER_CH3,Waiting,Хүлээлт
+ITEM_BOOK_MOUNTAINS_CH1,Breathing,Амьсгал
+ITEM_BOOK_MOUNTAINS_CH2,The slow step,Тайван алхаа
+ITEM_BOOK_MOUNTAINS_CH3,Dry socks,Хуурай оймс
+ITEM_BOOK_WRESTLER_CH1,Standing low,Доогуур зогсолт
+ITEM_BOOK_WRESTLER_CH2,"His weight, not yours",Түүний жин
+ITEM_BOOK_WRESTLER_CH3,Falling well,Зөв унах

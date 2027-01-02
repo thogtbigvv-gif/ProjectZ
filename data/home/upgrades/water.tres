@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="HomeUpgrade" format=3]
+
+[ext_resource type="Script" path="res://home/home_upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://home/home_step.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/water.png" id="icon1"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/water_2.png" id="icon2"]
+
+[sub_resource type="Resource" id="step1"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"firewood": 4, &"wire": 3, &"rag": 1})
+seconds = 9.0
+icon = ExtResource("icon1")
+effects = Dictionary[StringName, float]({&"barrel": 8.0})
+
+[sub_resource type="Resource" id="step2"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"copper_pipe": 2, &"bricks": 3, &"sheet_metal": 3, &"wire": 1})
+seconds = 12.0
+icon = ExtResource("icon2")
+effects = Dictionary[StringName, float]({&"barrel": 16.0})
+book = &"book_stoves"
+chapter = 2
+craft = 1
+
+[resource]
+script = ExtResource("1")
+id = &"water"
+name_key = "UPGRADE_WATER"
+text_key = "UPGRADE_WATER_TEXT"
+works_with = Array[StringName]([&"stove", &"larder"])
+group = &"heat"
+order = 20
+levels = 2
+steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2")])

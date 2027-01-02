@@ -152,7 +152,15 @@ func test_every_recipe() -> void:
 			stove.interact(main.player)
 			var locked := stove.get_cooking(main.player).filter(func(work: Work) -> bool: return work.id == "cook_" + recipe.id)[0] as Work
 			check(not locked.problem.is_empty(), "%s has to be learned" % recipe.id)
-			main.player.deeds.add(StringName("taught_" + recipe.skill), Skill.POINTS[recipe.level - 1])
+			teach(main, recipe.skill, recipe.level)
+		if not main.sister.home.has_read(recipe.book):
+			main.stove_panel.close()
+			stove.interact(main.player)
+			var closed := stove.get_cooking(main.player).filter(func(work: Work) -> bool: return work.id == "cook_" + recipe.id)[0] as Work
+			check(closed.is_unknown, "%s stands in a book" % recipe.id)
+			main.player.deeds.lessons.append(recipe.book)
+		if not recipe.upgrade.is_empty():
+			main.sister.home.levels[recipe.upgrade] = 1
 		main.player.inventory.grid.restore([])
 		for grid in main.sister.home.get_stores().grids:
 			grid.restore([])
@@ -161,15 +169,16 @@ func test_every_recipe() -> void:
 		_do(main.stove_panel, "cook_" + recipe.id)
 		check(not main.player.task.is_busy(), "%s out of nothing" % recipe.id)
 		for id in recipe.costs:
-			main.player.inventory.grid.add(ItemDatabase.make(id, recipe.costs[id]))
+			for _i in recipe.costs[id]:
+				main.player.inventory.grid.add(ItemDatabase.make(id))
 		var fuel := stove.get_minutes_left()
 		main.stove_panel.close()
 		stove.interact(main.player)
 		_do(main.stove_panel, "cook_" + recipe.id)
-		check(main.player.task.is_busy() and not main.stove_panel.is_open(), "%s: he cooks" % recipe.id)
+		check(main.player.task.is_busy() and not main.stove_panel.is_open(), "%s: he cooks (%s)" % [recipe.id, stove.get_cooking(main.player).filter(func(work: Work) -> bool: return work.id == "cook_" + recipe.id)[0].problem])
 		await seconds(recipe.seconds + 0.2)
 		var there := Stores.around(main.player)
-		check(there.count(recipe.makes) - recipe.count in [0, int(recipe.level > 0)], "%s: %d" % [recipe.id, there.count(recipe.makes)])   # one more if he is good at it
+		check(there.count(recipe.makes) - recipe.count in [0, 1], "%s: %d" % [recipe.id, there.count(recipe.makes)])   # one more if he is good at it or has the kitchen for it
 		for id in recipe.costs:
 			check(there.count(id) == 0, "%s: %s is used up" % [recipe.id, id])
 		for id in recipe.leaves:

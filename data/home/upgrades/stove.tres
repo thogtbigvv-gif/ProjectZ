@@ -34,6 +34,8 @@ icon = ExtResource("icon3")
 effects = Dictionary[StringName, float]({&"warmth": 0.2, &"kitchen": 0.3})
 stove = ExtResource("stove3")
 book = &"book_stoves"
+chapter = 1
+craft = 1
 
 [sub_resource type="Resource" id="step4"]
 script = ExtResource("2")
@@ -43,13 +45,16 @@ icon = ExtResource("icon4")
 effects = Dictionary[StringName, float]({&"warmth": 0.3, &"calm": 2.0, &"kitchen": 0.45, &"water": 1.0})
 stove = ExtResource("stove4")
 book = &"book_stoves"
+chapter = 3
+craft = 2
 
 [resource]
 script = ExtResource("1")
 id = &"stove"
 name_key = "UPGRADE_STOVE"
 text_key = "UPGRADE_STOVE_TEXT"
-works_with = Array[StringName]([&"insulation", &"shell"])
+works_with = Array[StringName]([&"power", &"water", &"larder", &"insulation"])
+group = &"heat"
 order = 4
 levels = 4
 steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2"), SubResource("step3"), SubResource("step4")])

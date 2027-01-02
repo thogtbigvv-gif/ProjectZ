@@ -5,15 +5,15 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_pr67w"]
 atlas = ExtResource("2_6nkhy")
-region = Rect2(627, 1870, 44, 29)
+region = Rect2(47, 1909, 44, 29)
 
-[node name="TableCloth" type="StaticBody2D" unique_id=437135744]
+[node name="TableCloth" type="StaticBody2D" unique_id=1642507040]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_1821k")
 cover_rect = Rect2(-22, -32, 44, 29)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=639657816]
+[node name="Visual" type="Sprite2D" parent="." unique_id=2133742817]
 texture = SubResource("AtlasTexture_pr67w")
 centered = false
 offset = Vector2(-22, -32)

@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_n8nl2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_yd1yg"]
+[ext_resource type="Script" path="res://world/props/water_barrel.gd" id="3_otfoa"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4pfu4"]
+atlas = ExtResource("2_yd1yg")
+region = Rect2(88, 2032, 37, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dqm10"]
+atlas = ExtResource("2_yd1yg")
+region = Rect2(476, 1877, 20, 31)
+
+[node name="WaterBarrel" type="StaticBody2D" unique_id=1649293489]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_n8nl2")
+cover_rect = Rect2(-10, -27, 20, 31)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=494613988]
+z_index = -10
+texture = SubResource("AtlasTexture_4pfu4")
+centered = false
+offset = Vector2(-9, -10)
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=928387531]
+texture = SubResource("AtlasTexture_dqm10")
+centered = false
+offset = Vector2(-10, -27)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1419760457]
+polygon = PackedVector2Array(0, -6.7882257, 13.576451, 0, 0, 6.7882257, -13.576451, 0)
+
+[node name="Water" type="Area2D" parent="." unique_id=914180417]
+position = Vector2(-9.503515, -4.7517576)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_otfoa")
+label_height = 40.0
+gesture = &"take"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Water" unique_id=1003334158]
+polygon = PackedVector2Array(16, 0, 13.856406, 4, 7.9999995, 6.9282036, -6.993822e-07, 8, -8.000001, 6.928203, -13.856406, 4.0000005, -16, -6.993822e-07, -13.856406, -3.9999998, -7.9999986, -6.9282036, 1.9079809e-07, -8, 7.9999986, -6.9282036, 13.856405, -4.0000014)

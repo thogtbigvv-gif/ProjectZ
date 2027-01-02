@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_aajrc"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_6p077"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_d0ps4"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_g6rs3"]
+[ext_resource type="Resource" path="res://data/containers/medicine_chest.tres" id="5_axw0i"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iv1fg"]
+atlas = ExtResource("2_6p077")
+region = Rect2(427, 1601, 30, 52)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ceyfl"]
+atlas = ExtResource("2_6p077")
+region = Rect2(68, 2012, 52, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_84ycp"]
+atlas = ExtResource("2_6p077")
+region = Rect2(408, 1601, 18, 52)
+
+[node name="MedicineChest" type="StaticBody2D" unique_id=1153740083]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_aajrc")
+cover_rect = Rect2(-9, -47, 18, 52)
+open_picture = SubResource("AtlasTexture_iv1fg")
+open_origin = Vector2(21, 47)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1454305642]
+z_index = -10
+texture = SubResource("AtlasTexture_ceyfl")
+centered = false
+offset = Vector2(-9, -14)
+
+[node name="Visual" type="Node2D" parent="." unique_id=903028010]
+y_sort_enabled = true
+script = ExtResource("3_d0ps4")
+texture = SubResource("AtlasTexture_84ycp")
+origin = Vector2(9, 47)
+span = Vector2(-5.883124, 5.883124)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1867863143]
+polygon = PackedVector2Array(-2.2627416, -4.7517576, 9.503515, 1.1313708, 2.2627416, 4.7517576, -9.503515, -1.1313708)
+
+[node name="Container" type="Area2D" parent="." unique_id=2052304155]
+position = Vector2(-6.3356767, 3.1678383)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_g6rs3")
+type = ExtResource("5_axw0i")
+
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1026021787]
+polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

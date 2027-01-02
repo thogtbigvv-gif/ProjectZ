@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_ccjqc"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="2_d84ev"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="3_rpnax"]
+[ext_resource type="Script" path="res://loot/loot_container.gd" id="4_xlrdj"]
+[ext_resource type="Resource" path="res://data/containers/parts_cabinet.tres" id="5_waoxh"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wyx1f"]
+atlas = ExtResource("2_d84ev")
+region = Rect2(75, 1800, 21, 40)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_daulv"]
+atlas = ExtResource("2_d84ev")
+region = Rect2(480, 2012, 43, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_smh28"]
+atlas = ExtResource("2_d84ev")
+region = Rect2(56, 1800, 18, 40)
+
+[node name="PartsCabinet" type="StaticBody2D" unique_id=2117944116]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_ccjqc")
+cover_rect = Rect2(-9, -35, 18, 40)
+open_picture = SubResource("AtlasTexture_wyx1f")
+open_origin = Vector2(9, 35)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1733747789]
+z_index = -10
+texture = SubResource("AtlasTexture_daulv")
+centered = false
+offset = Vector2(-9, -12)
+
+[node name="Visual" type="Node2D" parent="." unique_id=1168518740]
+y_sort_enabled = true
+script = ExtResource("3_rpnax")
+texture = SubResource("AtlasTexture_smh28")
+origin = Vector2(9, 35)
+slope = -0.5
+span = Vector2(-5.65685, 5.65685)
+
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1748745501]
+polygon = PackedVector2Array(1.8101931, -4.7517576, 9.503515, -0.90509653, -1.8101931, 4.7517576, -9.503515, 0.90509653)
+
+[node name="Container" type="Area2D" parent="." unique_id=157706784]
+position = Vector2(6.5619507, 3.2809753)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_xlrdj")
+type = ExtResource("5_waoxh")
+
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=2137146969]
+polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

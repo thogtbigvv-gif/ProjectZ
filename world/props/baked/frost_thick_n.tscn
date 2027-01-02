@@ -5,14 +5,14 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sd4ap"]
 atlas = ExtResource("2_300ei")
-region = Rect2(438, 1751, 24, 42)
+region = Rect2(714, 1755, 24, 42)
 
-[node name="FrostThickN" type="Node2D" unique_id=1493516284]
+[node name="FrostThickN" type="Node2D" unique_id=1592777969]
 y_sort_enabled = true
 script = ExtResource("1_7nf1w")
 base_offset = Vector2(3, -64)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=301630897]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1222766221]
 position = Vector2(0, 9)
 texture = SubResource("AtlasTexture_sd4ap")
 centered = false

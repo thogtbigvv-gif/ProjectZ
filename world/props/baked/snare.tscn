@@ -7,41 +7,41 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7s3mh"]
 atlas = ExtResource("2_jngs2")
-region = Rect2(995, 2000, 22, 9)
+region = Rect2(687, 2032, 22, 9)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0ux4h"]
 atlas = ExtResource("2_jngs2")
-region = Rect2(799, 1955, 17, 21)
+region = Rect2(257, 1990, 17, 21)
 
-[node name="Snare" type="StaticBody2D" unique_id=535030745]
+[node name="Snare" type="StaticBody2D" unique_id=669782596]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_rrji4")
 cover_rect = Rect2(-8, -18, 17, 21)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=631876484]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=436007763]
 z_index = -10
 texture = SubResource("AtlasTexture_7s3mh")
 centered = false
 offset = Vector2(-8, -6)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=39524767]
+[node name="Visual" type="Sprite2D" parent="." unique_id=2085988138]
 texture = SubResource("AtlasTexture_0ux4h")
 centered = false
 offset = Vector2(-8, -18)
 
-[node name="Catch" type="Sprite2D" parent="." unique_id=1600233066]
+[node name="Catch" type="Sprite2D" parent="." unique_id=933018787]
 visible = false
 texture = ExtResource("3_nd7jt")
 centered = false
 offset = Vector2(-16, -14)
 
-[node name="Snare" type="Area2D" parent="." unique_id=130416619]
+[node name="Snare" type="Area2D" parent="." unique_id=1148799624]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 script = ExtResource("4_xihpn")
 gesture = &"take"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Snare" unique_id=716960345]
+[node name="Shape" type="CollisionPolygon2D" parent="Snare" unique_id=1881620130]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

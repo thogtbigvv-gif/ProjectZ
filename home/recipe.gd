@@ -31,31 +31,42 @@ enum Place { STOVE, BENCH, ANYWHERE }
 @export_range(0, 5) var level := 0
 ## What has to be built in the house first, see HomeUpgrade.
 @export var upgrade: StringName
+## Item ID of the book it stands in, and the chapter; 0 means that he has to know all of it.
+@export var book: StringName
+@export var chapter := 0
 
 static var _all: Array[Recipe] = []
 
 
 ## All that can be made in one of these places, in their order.
 static func get_all(places: Array[Place]) -> Array[Recipe]:
+	return get_everything().filter(func(recipe: Recipe) -> bool: return recipe.place in places)
+
+
+static func get_everything() -> Array[Recipe]:
 	if _all.is_empty():
 		for file in ResourceLoader.list_directory(FOLDER):
 			_all.append(load(FOLDER + file) as Recipe)
 		_all.sort_custom(func(a: Recipe, b: Recipe) -> bool: return a.order < b.order)
-	return _all.filter(func(recipe: Recipe) -> bool: return recipe.place in places)
+	return _all
 
 
 func get_name_key() -> String:
 	return name_key if not name_key.is_empty() else ItemDatabase.get_item(makes).name_key
 
 
-## What he still lacks for it, already translated, or empty. Tools and material are not asked for.
-func get_obstacle(player: Player) -> String:
-	if player.skills.get_level(skill) < level:
-		return TranslationServer.translate("NEEDS_SKILL") % [TranslationServer.translate(Skill.find(skill).name_key), level]
+## Tells `work` what it takes besides tools and material: knowledge, skill, and what has to be built.
+func demand(work: Work, player: Player) -> void:
+	work.demand_book(book, chapter, player)
+	work.demand_skill(skill, level, player)
+	if upgrade.is_empty():
+		return
 	var home := Home.find(player)
-	if not upgrade.is_empty() and (home == null or not home.has(upgrade)):
-		return TranslationServer.translate("NEEDS_UPGRADE") % TranslationServer.translate(Home.find_upgrade(upgrade).name_key)
-	return ""
+	var is_there := home != null and home.has(upgrade)
+	var title := TranslationServer.translate(Home.find_upgrade(upgrade).name_key)
+	work.needs.append(Work.Need.new(title, is_there, &"house"))
+	if not is_there and work.problem.is_empty():
+		work.problem = TranslationServer.translate("NEEDS_UPGRADE") % title
 
 
 ## Everything that comes out of it, `count` pieces and what is left over.

@@ -42,6 +42,8 @@ const LONG_HOURS := 5.0
 var extra_bedding := 0.0
 ## How much there is about the house that a child likes to look at, see Home.get_value().
 var homely := 0.0
+## How well she can be nursed where she is, 1 = like anywhere.
+var care := 1.0
 ## What full shelves and a warm room do for her mood, or empty ones. Set by SisterSenses.
 var plenty := 0.0
 
@@ -102,7 +104,7 @@ func _feel_the_cold(real_minutes: float) -> void:
 	if warmth < 25.0:
 		illness = minf(illness + 3.0 * real_minutes, MAXIMUM)
 	elif warmth > 50.0 and satiety > 30.0:
-		illness = maxf(illness - 1.1 * real_minutes, 0.0)
+		illness = maxf(illness - 1.1 * care * real_minutes, 0.0)
 
 
 ## A child does not stay happy or sad for no reason: it slowly comes back to the middle, and

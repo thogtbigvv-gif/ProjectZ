@@ -6,30 +6,30 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_re26e"]
 atlas = ExtResource("2_hqw76")
-region = Rect2(439, 1979, 38, 19)
+region = Rect2(954, 1990, 38, 19)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_avbf6"]
 atlas = ExtResource("2_hqw76")
-region = Rect2(762, 1955, 36, 21)
+region = Rect2(220, 1990, 36, 21)
 
-[node name="NailBoard" type="StaticBody2D" unique_id=148837282]
+[node name="NailBoard" type="StaticBody2D" unique_id=548694457]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_og7iu")
 cover_rect = Rect2(-18, -12, 36, 21)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=887746327]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=104457014]
 z_index = -10
 texture = SubResource("AtlasTexture_re26e")
 centered = false
 offset = Vector2(-18, -10)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=438852274]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1795931897]
 texture = SubResource("AtlasTexture_avbf6")
 centered = false
 offset = Vector2(-18, -12)
 
-[node name="Trap" type="Area2D" parent="." unique_id=1581915986]
+[node name="Trap" type="Area2D" parent="." unique_id=1162299743]
 collision_layer = 0
 collision_mask = 132
 monitorable = false
@@ -38,5 +38,5 @@ damage = 24.0
 impact = 90.0
 uses = 6
 
-[node name="Shape" type="CollisionPolygon2D" parent="Trap" unique_id=1639504026]
+[node name="Shape" type="CollisionPolygon2D" parent="Trap" unique_id=1134092564]
 polygon = PackedVector2Array(-4.751757, -9.164104, 18.328209, 2.3758786, 4.751757, 9.164104, -18.328209, -2.3758786)

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://home/recipe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"berry_tea"
+order = 8
+costs = Dictionary[StringName, int]({&"jam_jar": 1, &"water_bottle": 1})
+makes = &"berry_tea"
+count = 3
+leaves = Dictionary[StringName, int]({&"empty_bottle": 1})
+fuel_minutes = 15.0
+seconds = 4.0
+book = &"book_kitchen"
+chapter = 1

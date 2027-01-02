@@ -427,7 +427,113 @@ def power_2():
     return [part(_slab(0.90, 0.07, 0.66), cells, _at(0, 0, 0.14), FRONT), part(union(*[limb(_at(x, -0.1, 0.0), _at(x, -0.1, -0.48), 0.030) for x in (-0.28, 0.28)]), paint("metal", 0.3, 1.2), (0, 0, 0), FRONT), part(_slab(0.96, 0.05, 0.06), paint("metal", 0.2, 2.0), np.array(_at(0, 0.03, 0.48)) @ FRONT, FRONT)]
 
 
-WORKS = {"bench": bench, "rack": rack, "jars": jars, "spikes": spikes, "flue": flue, "door": door, "windows": windows, "insulation": insulation, "stove": stove, "beds": beds, "chest": chest, "chest_2": chest_2, "nails": nails, "tins": tins, "snares": snares,
+def bench_3():
+    def front(q, n):
+        x, z = q[:, 0] / U, q[:, 2] / up(U)
+        r, b = np.full(len(q), I["jacket"]), np.full(len(q), 1.5)
+        b[(np.abs((x + 0.36) % 0.36 - 0.02) < 0.02) | (np.abs((z + 0.5) % 0.25 - 0.01) < 0.025)] = -0.6
+        label = (np.abs((x + 0.36) % 0.36 - 0.20) < 0.09) & (np.abs((z + 0.5) % 0.25 - 0.15) < 0.05)
+        r[label], b[label] = I["white"], 1.5
+        return r, b
+    stone = lambda p: np.maximum(np.hypot(p[..., 0] - 0.22 * U, (p[..., 2] - up(0.20 * U)) * 0.9) - 0.20 * U, np.abs(p[..., 1]) - 0.07)
+    return [part(_slab(0.72, 0.30, 0.94, 0.01), front, _at(-0.10, 0, 0), FRONT), part(stone, paint("concrete", 0.4, 2.1), _at(0.10, 0.34, -0.10), FRONT), part(limb(_at(0.28, 0.44, 0.08), _at(0.46, 0.46, -0.10), 0.024), paint("sash", 0.2, 1.6), (0, 0, 0), FRONT)]
+
+
+def _drape(ramp, border, xs, is_padded):
+    def cloth(q, n):
+        r, b = paint(ramp, 0.5, 1.0, 3)(q, n)
+        b += 0.7 * np.sin(q[:, 0] * 60)
+        z = q[:, 2] / up(U)
+        for at in (-0.36, 0.0):
+            line = np.abs(z - at) < 0.035
+            r[line], b[line] = I[border], 1.4
+        return r, b
+    parts = [part(limb(_at(-0.46, 0, 0.42), _at(0.46, 0, 0.42), 0.026), paint("wood", 0.4, 1.3), (0, 0, 0), FRONT), *[part(limb(_at(x, 0, 0.42), _at(x, 0, -0.46), 0.022), paint("wood", 0.4, 0.8), (0, 0, 0), FRONT) for x in (-0.44, 0.44)]]
+    parts += [part(_slab(w, 0.10, 0.84, 0.03), cloth, np.array(_at(x, 0.06, -0.02)) @ FRONT, FRONT) for x, w in xs]
+    return parts + ([part(_slab(0.94, 0.14, 0.18, 0.02), paint(ramp, 0.4, 1.7, 5, [(lambda q, n: np.abs(((q[:, 0] + 2) % 0.13) - 0.065) < 0.025, border, 1.6)]), np.array(_at(0, 0.10, 0.36)) @ FRONT, FRONT)] if is_padded else [])
+
+
+def inner():
+    return _drape("felt", "blood", [(-0.28, 0.30)], False)
+
+
+def inner_2():
+    return _drape("deel", "sash", [(-0.28, 0.32), (0.31, 0.24)], True)
+
+
+def _drop(x, z, size=1.0):
+    return part(union(moved(ellipsoid((0.11 * U * size, 0.09 * U * size, up(0.11 * U * size))), (0, 0, 0)), moved(cone(0.085 * U * size, 0.0, up(0.20 * U * size)), (0, 0, up(0.13 * U * size)))), paint("ornament", 0.2, 2.2), _at(x, 0.36, z))
+
+
+def water():
+    def staves(q, n):
+        around = np.arctan2(q[:, 1], q[:, 0])
+        r, b = paint("wood", 0.5, 1.6, 3)(q, n)
+        b[((around * 2.4) % 1) < 0.14] -= 1.6
+        for z in (-0.28, 0.20):
+            hoop = np.abs(q[:, 2] / up(U) - z) < 0.045
+            r[hoop], b[hoop] = I["metal"], 1.5
+        return r, b
+    return [part(cylinder(0.33 * U, up(0.80 * U), 0.03), staves, _at(-0.06, 0, -0.06)), part(cylinder(0.29 * U, up(0.06 * U)), paint("pack", 0.3, 1.8), _at(-0.06, 0, 0.37)), _drop(0.34, -0.14, 1.1)]
+
+
+def water_2():
+    copper = paint("orange", 0.3, 0.9, 3, [(lambda q, n: np.abs(np.abs(q[:, 2]) - 0.13) < 0.022, "sash", 1.5), (lambda q, n: np.abs(np.arctan2(q[:, 1], q[:, 0]) - 1.9) < 0.16, "orange", 2.2)])
+    bricks = paint("brick", 0.7, 1.0, 4, [(lambda q, n: (q[:, 2] + 2) % 0.09 < 0.018, "brick", -0.6)])
+    return [part(union(cylinder(0.27 * U, up(0.58 * U), 0.02), moved(ellipsoid((0.27 * U, 0.27 * U, up(0.13 * U))), (0, 0, up(0.29 * U)))), copper, _at(-0.08, 0, 0.06)), part(_slab(0.70, 0.5, 0.22, 0.01), bricks, _at(-0.08, 0, -0.36), FRONT),
+            part(union(limb(_at(0.10, 0.25, -0.12), _at(0.30, 0.25, -0.12), 0.030), limb(_at(0.30, 0.25, -0.12), _at(0.30, 0.25, -0.20), 0.028), limb(_at(0.16, 0.25, -0.02), _at(0.30, 0.25, -0.02), 0.020)), paint("sash", 0.2, 1.7), (0, 0, 0)), _drop(0.34, -0.38, 0.9)]
+
+
+def larder():
+    pan = lambda p: np.maximum(np.hypot(p[..., 0] + 0.24 * U, (p[..., 2] + up(0.16 * U)) * 0.9) - 0.16 * U, np.abs(p[..., 1]) - 0.03)
+    return [part(_slab(0.98, 0.28, 0.09, 0.01), paint("wood", 0.5, 1.4, 3), _at(0, 0, 0.18), FRONT), *[part(cylinder(0.10 * U, up(0.20 * U), 0.01), paint(r, 0.3, 1.6), np.array(_at(x, 0, 0.32)) @ FRONT, FRONT) for x, r in ((-0.32, "ornament"), (-0.08, "red"), (0.30, "ornament"))],
+            part(pan, paint("dark", 0.3, 2.4), np.array(_at(0, 0.12, 0)) @ FRONT, FRONT), part(limb(_at(-0.24, 0.12, 0.0), _at(-0.24, 0.12, 0.16), 0.022), paint("dark", 0.2, 2.0), (0, 0, 0), FRONT),
+            *[part(ellipsoid((0.085 * U, 0.085 * U, up(0.075 * U))), paint("orange", 0.3, 1.5), np.array(_at(0.26 + 0.05 * (-1) ** i, 0.14, 0.06 - 0.13 * i)) @ FRONT) for i in range(4)]]
+
+
+def larder_2():
+    parts = [part(_slab(0.98, 0.30, 0.07, 0.01), paint("wood", 0.5, 1.3, 3), _at(0, 0, z), FRONT) for z in (-0.44, 0.02)]
+    for z in (-0.25, 0.21):
+        for i, x in enumerate((-0.32, 0.0, 0.32)):
+            ramp = ("blood", "sash", "green")[(i + int(z > 0)) % 3]
+            parts += [part(cylinder(0.125 * U, up(0.26 * U), 0.02), paint(ramp, 0.3, 1.5), np.array(_at(x, 0.05, z)) @ FRONT, FRONT), part(cylinder(0.13 * U, up(0.06 * U), 0.01), paint("white", 0.2, 1.4), np.array(_at(x, 0.05, z + 0.16)) @ FRONT, FRONT)]
+    return parts
+
+
+def larder_3():
+    def bricks(q, n):
+        x, z = q[:, 0] / U, q[:, 2] / up(U)
+        row = np.floor((z + 1) / 0.15).astype(int)
+        r, b = paint("brick", 0.7, 1.1, 4)(q, n)
+        b[((z + 1) % 0.15 < 0.035) | ((x + 0.14 * (row % 2) + 2) % 0.28 < 0.03)] = -0.6
+        mouth = (np.abs(x + 0.14) < 0.22) & (z < 0.06) & (np.hypot((x + 0.14) * 1.0, np.maximum(z + 0.10, 0) * 1.4) < 0.22)
+        r[mouth], b[mouth] = I["dark"], 0.2
+        glow = mouth & (z < -0.14)
+        r[glow], b[glow] = I["orange"], 2.0
+        return r, b
+    return [part(_slab(0.92, 0.40, 0.62, 0.01), bricks, _at(0, 0, -0.16), FRONT), part(_slab(1.0, 0.48, 0.09, 0.01), paint("concrete", 0.4, 2.0), _at(0, 0, 0.19), FRONT),
+            part(cylinder(0.19 * U, up(0.20 * U), 0.02), paint("dark", 0.2, 2.4), np.array(_at(0.16, 0, 0.33)) @ FRONT), part(ellipsoid((0.15 * U, 0.10 * U, up(0.09 * U))), paint("pack", 0.3, 1.8), np.array(_at(-0.24, 0.05, 0.29)) @ FRONT)]
+
+
+def medicine():
+    def door(q, n):
+        x, z = q[:, 0] / U, q[:, 2] / up(U)
+        r, b = np.full(len(q), I["white"]), np.full(len(q), 1.2)
+        b[(np.abs(np.abs(x) - 0.27) < 0.02) | (np.abs(np.abs(z) - 0.42) < 0.02)] = -0.6
+        cross = ((np.abs(x) < 0.065) & (np.abs(z - 0.02) < 0.21)) | ((np.abs(x) < 0.21) & (np.abs(z - 0.02) < 0.065))
+        r[cross], b[cross] = I["red"], 1.6
+        return r, b
+    return [part(_slab(0.66, 0.26, 0.94, 0.02), door, _at(0, 0, 0), FRONT)]
+
+
+def medicine_2():
+    basin = cut(cylinder(0.24 * U, up(0.20 * U), 0.03), moved(cylinder(0.20 * U, up(0.20 * U)), (0, 0, up(0.08 * U))))
+    return [part(_slab(0.92, 0.36, 0.09, 0.01), paint("wood", 0.5, 1.4, 3), _at(0, 0, -0.12), FRONT), *[part(_slab(0.08, 0.10, 0.34), paint("wood", 0.4, 0.8), np.array(_at(x, 0.1, -0.33)) @ FRONT, FRONT) for x in (-0.38, 0.38)],
+            part(basin, paint("white", 0.2, 1.6), np.array(_at(-0.18, 0, 0.03)) @ FRONT), part(cylinder(0.19 * U, up(0.03 * U)), paint("ornament", 0.2, 2.0), np.array(_at(-0.18, 0, 0.06)) @ FRONT), part(_slab(0.20, 0.10, 0.30, 0.02), paint("red", 0.3, 1.5), np.array(_at(-0.36, 0.2, -0.02)) @ FRONT, FRONT),
+            part(ellipsoid((0.16 * U, 0.14 * U, up(0.14 * U))), paint("blue", 0.3, 1.8), np.array(_at(0.26, 0, 0.06)) @ FRONT), part(union(limb(_at(0.16, 0, 0.14), _at(0.26, 0, 0.32), 0.018), limb(_at(0.26, 0, 0.32), _at(0.36, 0, 0.14), 0.018)), paint("dark", 0.2, 2.0), (0, 0, 0), FRONT)]
+
+
+WORKS = {"bench_3": bench_3, "inner": inner, "inner_2": inner_2, "water": water, "water_2": water_2, "larder": larder, "larder_2": larder_2, "larder_3": larder_3, "medicine": medicine, "medicine_2": medicine_2, "bench": bench, "rack": rack, "jars": jars, "spikes": spikes, "flue": flue, "door": door, "windows": windows, "insulation": insulation, "stove": stove, "beds": beds, "chest": chest, "chest_2": chest_2, "nails": nails, "tins": tins, "snares": snares,
          "mend_door": mend_door, "mend_window": mend_window, "mend_trap": mend_trap,
          "door_2": door_2, "windows_2": windows_2, "insulation_2": insulation_2, "stove_2": stove_2, "beds_2": beds_2, "shell": shell, "shell_2": shell_2, "fence": fence, "cosy": cosy, "cosy_2": cosy_2,
          "door_3": door_3, "fence_2": fence_2, "insulation_3": insulation_3, "stove_3": stove_3, "stove_4": stove_4, "windows_3": windows_3, "fence_3": fence_3, "spikes_3": spikes_3, "watch": watch, "watch_2": watch_2, "power_3": power_3, "bench_2": bench_2, "beds_3": beds_3, "shell_3": shell_3, "cosy_3": cosy_3, "power": power, "power_2": power_2}

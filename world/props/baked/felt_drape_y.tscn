@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_5qjnr"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="2_sftfk"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="3_r7f6i"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jyefl"]
+atlas = ExtResource("3_r7f6i")
+region = Rect2(685, 1265, 32, 75)
+
+[node name="FeltDrapeY" type="StaticBody2D" unique_id=1456876879]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_5qjnr")
+cover_rect = Rect2(-14, -66, 32, 75)
+
+[node name="Visual" type="Node2D" parent="." unique_id=275644226]
+y_sort_enabled = true
+script = ExtResource("2_sftfk")
+texture = SubResource("AtlasTexture_jyefl")
+origin = Vector2(14, 66)
+slope = -0.5
+span = Vector2(-14.719989, 14.719989)

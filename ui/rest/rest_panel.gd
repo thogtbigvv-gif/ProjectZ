@@ -6,6 +6,7 @@ extends WorldPanel
 const FADE_SECONDS := 0.5
 const DARK_ASLEEP := 0.88
 const DARK_WAITING := 0.35
+const DARK_READING := 0.22
 ## Risk per hour from which the neighbourhood counts as restless, and as crowded.
 const SOME_RISK := 0.03
 const HIGH_RISK := 0.1
@@ -17,6 +18,8 @@ var _tween: Tween
 
 @onready var _text: ConditionReport = $Safe/Panel/Box/Text
 @onready var _sleep: Button = $Safe/Panel/Box/Sleep
+## A book lies in reach: goes on reading it.
+@onready var _read: Button = $Safe/Panel/Box/Read
 @onready var _wait_hour: Button = $Safe/Panel/Box/WaitHour
 @onready var _wait_long: Button = $Safe/Panel/Box/WaitLong
 @onready var _wait_morning: Button = $Safe/Panel/Box/WaitMorning
@@ -29,6 +32,7 @@ func _ready() -> void:
 	_hint.hide()
 	_dark.modulate.a = 0.0
 	_sleep.pressed.connect(func() -> void: _player.sleep.fall_asleep(_spot))
+	_read.pressed.connect(func() -> void: _player.sleep.read(_player.sleep.find_book(), _spot))
 	_wait_hour.pressed.connect(func() -> void: _player.sleep.wait(_spot, 60.0))
 	_wait_long.pressed.connect(func() -> void: _player.sleep.wait(_spot, LONG_MINUTES))
 	_wait_morning.pressed.connect(func() -> void: _player.sleep.wait(_spot, _player.sleep.get_minutes_until_morning()))
@@ -61,6 +65,8 @@ func _process(delta: float) -> void:
 	super(delta)
 	if is_open() and not _spot.enabled:      # somebody smashed the bed
 		close()
+	if _hint.visible and is_instance_valid(_player) and _player.sleep.mode == SleepComponent.Mode.READ:
+		_hint.text = _get_reading_hint()
 
 
 ## Before the pause menu and the hands get to see it.
@@ -94,6 +100,12 @@ func _refresh() -> void:
 	_sleep.visible = _spot.quality > 0.0
 	_sleep.disabled = not sleep_problem.is_empty()
 	_sleep.text = tr("REST_SLEEP") % [maxi(roundi(hours), 1), _get_time_after(hours * 60.0)] if sleep_problem.is_empty() else tr("REST_SLEEP_NOT")
+	var book := sleep.find_book()
+	_read.visible = problem.is_empty() and book != null
+	if _read.visible:
+		var reading_problem := sleep.get_reading_problem(book)
+		_read.disabled = not reading_problem.is_empty()
+		_read.text = tr(reading_problem) if _read.disabled else tr("REST_READ") % [tr(book.name_key), _player.deeds.get_chapters(book) + 1, _get_time_after(sleep.get_minutes_to_read(book))]
 	_wait_hour.visible = problem.is_empty()
 	_wait_hour.text = tr("REST_WAIT_HOUR") % _get_time_after(60.0)
 	var season := Season.find(self)
@@ -114,15 +126,24 @@ func _get_risk_line(risk: float) -> Condition.Line:
 
 ## The time of day in so many game minutes, to the next ten.
 func _get_time_after(minutes: float) -> String:
-	var then := roundi((GameClock.find(self).minutes + minutes) / 10.0) * 10 % int(GameClock.MINUTES_PER_DAY)
-	return "%02d:%02d" % [then / 60, then % 60]
+	return GameClock.find(self).write_after(minutes)
 
 
 func _on_started(is_asleep: bool) -> void:
 	close()
-	_hint.text = tr("REST_WAKE_TOUCH" if _touch else "REST_WAKE_KEYS")
+	var is_reading := _player.sleep.mode == SleepComponent.Mode.READ
+	_hint.text = _get_reading_hint() if is_reading else tr("REST_WAKE_TOUCH" if _touch else "REST_WAKE_KEYS")
 	_hint.show()
-	_fade_to(DARK_ASLEEP if is_asleep else DARK_WAITING)
+	_fade_to(DARK_ASLEEP if is_asleep else DARK_READING if is_reading else DARK_WAITING)
+
+
+## What he reads, how far he is, and how he stops.
+func _get_reading_hint() -> String:
+	var book := _player.sleep.book
+	var lesson := book.find(LessonProperties) as LessonProperties
+	var share := 1.0 - _player.deeds.get_minutes_left(book) / lesson.chapter_minutes
+	var title := LessonProperties.get_title(book, mini(_player.deeds.get_chapters(book) + 1, lesson.chapters))
+	return "%s: %s   %d %%\n%s" % [tr(book.name_key), title, floori(share * 100.0), tr("REST_WAKE_TOUCH" if _touch else "REST_WAKE_KEYS")]
 
 
 func _on_ended(_reason: String) -> void:

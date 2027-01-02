@@ -8,6 +8,7 @@ const WINTER := &"winter"
 const SKILLS := &"skills"
 const READY_ICONS: Dictionary[StringName, StringName] = {&"food": &"food", &"firewood": &"material", &"house": &"shield", &"warmth": &"warmth", &"supplies": &"medical", &"nomin": &"child"}
 const DEEDS := &"deeds"
+const BOOKS := &"books"
 
 var day_plan: DayPlan
 
@@ -77,7 +78,7 @@ func _get_pages() -> Dictionary[StringName, String]:
 	var pages: Dictionary[StringName, String] = {TODAY: tr("PAGE_TODAY")}
 	if _has_winter():
 		pages[WINTER] = tr("PAGE_WINTER")
-	return pages.merged({SKILLS: tr("PAGE_SKILLS"), DEEDS: tr("PAGE_DEEDS")})
+	return pages.merged({SKILLS: tr("PAGE_SKILLS"), BOOKS: tr("PAGE_BOOKS"), DEEDS: tr("PAGE_DEEDS")})
 
 
 ## As long as there is something to prepare for, or to get through.
@@ -89,6 +90,7 @@ func _has_winter() -> bool:
 func _get_summary() -> Array[Condition.Line]:
 	match _tab:
 		DEEDS: return [Condition.Line.new(tr("DEEDS_SUMMARY"))]
+		BOOKS: return [Condition.Line.new(tr("BOOKS_SUMMARY"))]
 		WINTER: return [Condition.Line.new(tr("WINTER_SUMMARY_SHUT" if Season.find(self).is_shut_in() else "WINTER_SUMMARY"))]
 	return Condition.get_summary(_player) if _touch else Condition.get_report(_player)
 
@@ -110,6 +112,7 @@ func _get_entries() -> Array[Entry]:
 	match _tab:
 		SKILLS: return _get_skills()
 		DEEDS: return _get_deeds()
+		BOOKS: return _get_books()
 		WINTER: return _get_winter()
 	return _get_plans()
 
@@ -176,6 +179,57 @@ func _get_skills() -> Array[Entry]:
 		entry.lines = [Condition.Line.new(tr(skill.about_key))]
 		result.append(entry)
 	return result
+
+
+## Every book there is, those first that lie in reach: what its chapters are about, what each of them
+## is good for, and where the others might be.
+func _get_books() -> Array[Entry]:
+	var here: Array[Entry] = []
+	var elsewhere: Array[Entry] = []
+	var known: Array[Entry] = []
+	var stores := Stores.around(_player)
+	for book in LessonProperties.get_all():
+		var lesson := book.find(LessonProperties) as LessonProperties
+		var read := _player.deeds.get_chapters(book)
+		var entry := Entry.new(book.id, tr(book.name_key), _read.bind(book))
+		entry.icon = book.get_small_icon()
+		entry.aside = "%d/%d" % [read, lesson.chapters]
+		entry.progress = _player.deeds.get_progress(book)
+		entry.bar_color = UiStyle.GROWTH
+		entry.lines = _get_chapters(book, lesson, read)
+		if read >= lesson.chapters:
+			entry.section = tr("BOOKS_READ")
+			known.append(entry)
+		elif stores.count(book.id) > 0:
+			var problem := _player.sleep.get_reading_problem(book)
+			entry.section = tr("BOOKS_HERE")
+			entry.action = tr("BOOK_READ_ON") % [read + 1, GameClock.find(self).write_after(_player.sleep.get_minutes_to_read(book))]
+			entry.is_dim = not problem.is_empty()
+			entry.refusal = tr(problem)
+			here.append(entry)
+		else:
+			entry.section = tr("BOOKS_ELSEWHERE")
+			entry.is_dim = true
+			entry.lines.push_front(Condition.Line.new(tr(lesson.where_key if not lesson.where_key.is_empty() else "BOOK_SOMEWHERE"), Condition.Level.FINE, &"eye"))
+			elsewhere.append(entry)
+	return here + elsewhere + known
+
+
+func _get_chapters(book: ItemDefinition, lesson: LessonProperties, read: int) -> Array[Condition.Line]:
+	var lines: Array[Condition.Line] = [Condition.Line.new(lesson.describe()[0])]
+	var home := Home.find(self)
+	for chapter in range(1, lesson.chapters + 1):
+		var is_known := chapter <= read
+		lines.append(Condition.Line.new("%d. %s" % [chapter, LessonProperties.get_title(book, chapter)], Condition.Level.FINE, &"check" if is_known else &"book", "" if is_known else tr("TIME_MINUTES") % roundi(lesson.chapter_minutes)))
+		var opens := home.get_opened_by(book.id, chapter) if home != null else PackedStringArray()
+		if not opens.is_empty():
+			lines.append(Condition.Line.new("→ " + ", ".join(opens)))
+	return lines
+
+
+func _read(book: ItemDefinition) -> void:
+	close()
+	_player.sleep.read(book)
 
 
 ## Without having chosen anything one sees what he learns most today.

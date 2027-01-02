@@ -568,6 +568,25 @@ def stew():
     return [part(bowl, paint("orange", 0.3, 0.5, 3, [(lambda q, n: np.abs(q[:, 2] + 0.02) < 0.035, "white", 0.8)]), (0, 0, -0.06)), part(cylinder(0.35, 0.04), paint("ochre", 0.4, 0.3, 4), (0, 0, -0.06)), *meat, part(steam, paint("white", 0.2, 0.6))]
 
 
+def berry_tea():
+    """A glass of something dark red, with berries in it and steam over it."""
+    cup = cut(cut(ellipsoid((0.30, 0.30, 0.40)), moved(box((2, 2, 1)), (0, 0, 0.62))), moved(ellipsoid((0.25, 0.25, 0.35)), (0, 0, 0.04)))
+    handle = lambda p: np.hypot(np.hypot(p[..., 0] - 0.30, p[..., 2] + 0.06) - 0.10, p[..., 1]) - 0.030
+    berries = union(*[moved(ellipsoid((0.055, 0.055, 0.045)), (x, y, 0.03)) for x, y in ((-0.10, 0.06), (0.06, 0.11), (0.02, -0.07))])
+    steam = union(*[limb((x, 0, 0.16), (x + 0.05, 0, 0.44), 0.024, 0.010) for x in (-0.12, 0.06)])
+    return [part(cup, paint("white", 0.2, 0.9, 3, [(lambda q, n: np.abs(q[:, 2] + 0.10) < 0.035, "blood", 0.9)]), (0, 0, -0.04)), part(handle, paint("white", 0.2, 0.6), (0, 0, -0.04)), part(cylinder(0.24, 0.04), paint("blood", 0.3, 1.2, 4), (0, 0, -0.04)),
+            part(berries, paint("red", 0.3, 1.8), (0, 0, -0.04)), part(steam, paint("white", 0.2, 0.6))]
+
+
+def bantan():
+    """Flour soup with crumbs of dough and dried meat in a dark bowl, and a spoon."""
+    bowl = cut(cut(ellipsoid((0.42, 0.42, 0.40)), moved(box((2, 2, 1)), (0, 0, 0.56))), moved(ellipsoid((0.36, 0.36, 0.34)), (0, 0, 0.04)))
+    crumbs = [part(ellipsoid((0.055, 0.050, 0.035)), paint(r, 0.4, b, i), (x, y, 0.0)) for i, (x, y, r, b) in enumerate(((-0.16, 0.05, "straw", 1.6), (0.10, 0.14, "straw", 1.6), (0.02, -0.12, "blood", 1.3), (-0.06, 0.20, "blood", 1.3), (-0.03, 0.04, "green", 1.5), (0.17, -0.02, "straw", 1.6)))]
+    spoon = limb((0.10, 0.05, 0.02), (0.40, -0.05, 0.36), 0.030)
+    steam = union(*[limb((x, 0, 0.18), (x + 0.05, 0, 0.42), 0.024, 0.010) for x in (-0.16, -0.02)])
+    return [part(bowl, paint("blue", 0.3, 0.6, 3, [(lambda q, n: np.abs(q[:, 2] + 0.02) < 0.035, "sash", 0.9)]), (0, 0, -0.06)), part(cylinder(0.35, 0.04), paint("felt", 0.4, 0.9, 4), (0, 0, -0.06)), *crumbs, part(spoon, paint("pack", 0.3, 1.0)), part(steam, paint("white", 0.2, 0.6))]
+
+
 def manual(cover, sign):
     """A worn paperback; `sign` tells which one it is."""
     m = paint(cover, 0.6, 0.6, 4, [(lambda q, n: sign(q[:, 0], q[:, 2] - 0.06) & (n[:, 1] > 0.3), "white", 1.0), (lambda q, n: (np.abs(q[:, 0]) < 0.19) & (np.abs(np.abs(q[:, 2] + 0.02) - up(0.27)) < 0.025) & (n[:, 1] > 0.3), "white", 0.6)])
@@ -583,6 +602,8 @@ SIGNS = {
     "anvil": lambda x, z: (np.abs(z - 0.05) < 0.045) & (x > -0.18) & (x < 0.15) | (np.abs(x) < 0.05) & (np.abs(z + 0.03) < 0.06) | (np.abs(x) < 0.11) & (np.abs(z + 0.11) < 0.03),
     "bolt": lambda x, z: (np.abs(x - 0.03 - z * 0.55) < 0.045) & (z > -0.01) & (z < 0.18) | (np.abs(x + 0.01 - z * 0.55) < 0.040) & (z < 0.03) & (z > -0.17) | (np.abs(z - 0.01) < 0.03) & (np.abs(x) < 0.09),
     "knot": lambda x, z: (np.abs(np.abs(x) + np.abs(z) - 0.13) < 0.026) | (np.abs(np.abs(x) - np.abs(z)) < 0.022) & (np.abs(x) + np.abs(z) < 0.13),
+    "house": lambda x, z: (np.abs(x) < 0.12) & (z < 0.03) & (z > -0.13) & ~((np.abs(x) < 0.035) & (z < -0.03)) | (z >= 0.03) & (z < 0.16 - np.abs(x) * 0.85),
+    "pot": lambda x, z: (np.abs(x) < 0.13) & (z < 0.03) & (z > -0.13) | (np.abs(x) < 0.16) & (np.abs(z - 0.055) < 0.016) | (np.abs(x) < 0.03) & (np.abs(z - 0.10) < 0.025) | (np.abs(np.abs(x) - 0.16) < 0.025) & (np.abs(z + 0.02) < 0.02),
     "peak": lambda x, z: (z < 0.13 - np.abs(x + 0.04) * 1.5) & (z > -0.13) | (z < 0.05 - np.abs(x - 0.12) * 1.3) & (z > -0.13),
 }
 
@@ -590,7 +611,8 @@ SIGNS = {
 # id: (columns, rows, model)
 CATALOGUE = {
     "nailed_club": (1, 3, nailed_club), "spear": (1, 3, spear), "hatchet": (1, 2, hatchet), "hare_pelt": (1, 1, pelt), "mittens": (1, 1, mittens), "felt_boots": (1, 1, felt_boots),
-    "plated_jacket": (2, 2, plated_jacket), "onion": (1, 1, onions), "hare_stew": (1, 1, stew),
+    "plated_jacket": (2, 2, plated_jacket), "onion": (1, 1, onions), "hare_stew": (1, 1, stew), "berry_tea": (1, 1, berry_tea), "bantan": (1, 1, bantan),
+    "book_builder": (1, 1, lambda: manual("brick", SIGNS["house"])), "book_kitchen": (1, 1, lambda: manual("straw", SIGNS["pot"])),
     "book_carpentry": (1, 1, lambda: manual("wood", SIGNS["saw"])), "book_first_aid": (1, 1, lambda: manual("green", SIGNS["cross"])), "book_hunter": (1, 1, lambda: manual("ochre", SIGNS["hare"])),
     "book_stoves": (1, 1, lambda: manual("orange", SIGNS["flame"])), "book_smith": (1, 1, lambda: manual("metal", SIGNS["anvil"])), "book_electric": (1, 1, lambda: manual("blue", SIGNS["bolt"])),
     "book_patterns": (1, 1, lambda: manual("deel", SIGNS["knot"])), "book_wrestler": (1, 1, lambda: manual("red", SIGNS["fist"])), "book_mountains": (1, 1, lambda: manual("ornament", SIGNS["peak"])),

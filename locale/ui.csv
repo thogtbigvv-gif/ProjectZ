@@ -622,8 +622,8 @@ CONTAINER_WEAPON_RACK,Weapon rack,Зэвсгийн тавиур
 USE_DOOR,Zombies beat on it for much longer before it breaks. Fewer try it at all.,Зомби эвдэх гэж хамаагүй удна. Орохыг оролдох нь ч цөөрнө.
 USE_DOOR_2,Holds even when several of them beat on it at once.,Хэд хэдээрээ зэрэг нүдсэн ч тэснэ.
 USE_DOOR_3,The strongest door there is. For the nights when a horde comes.,Хамгийн бат хаалга. Бөөнөөрөө ирэх шөнөд зориулсан.
-USE_WINDOWS,Nobody climbs in before the boards are broken. No light shows outside.,Банзыг эвдэхээс нааш хэн ч цонхоор орохгүй. Гэрэл гадагш харагдахгүй.
-USE_WINDOWS_2,The shutters take twice as many blows.,Хаалт хоёр дахин их цохилт даана.
+USE_WINDOWS,"Nobody climbs in before the boards are broken. No light shows outside, and the wind blows less through the frames.","Банзыг эвдэхээс нааш хэн ч цонхоор орохгүй. Гэрэл гадагш харагдахгүй, цонхоор салхи бага орно."
+USE_WINDOWS_2,The shutters take twice as many blows and keep twice as much warmth in.,"Хаалт хоёр дахин их цохилт даана, дулааныг ч хоёр дахин сайн барина."
 USE_WINDOWS_3,Steel takes three and a half times as many blows as boards.,Ган хаалт банзнаас гурав хагас дахин их цохилт даана.
 USE_INSULATION,The rooms stay warm for longer once the fire is out. Less wood is needed.,"Гал унтарсны дараа өрөө удаан дулаан байж, түлээ хэмнэнэ."
 USE_INSULATION_2,No cold from the floor: the warmth stays for longer still.,Шалнаас хүйт татахгүй тул дулаан бүр удаан тогтоно.
@@ -632,9 +632,9 @@ USE_STOVE,"More warmth from the same wood, and room for more of it.","Ижил �
 USE_STOVE_2,The bricks give back warmth at night. Cooking goes faster.,Тоосго шөнөжин дулаан ялгаруулна. Хоол хурдан болно.
 USE_STOVE_3,Burns for longer on the same wood. Two pots at once: cooking goes faster still.,Ижил түлээгээр удаан шатна. Хоёр тогоо зэрэг тул хоол бүр хурдан болно.
 USE_STOVE_4,"Warms every corner. Snow becomes water almost at once, without wood of its own.","Өнцөг булан бүрийг халаана. Цас бараг тэр дороо, нэмэлт түлээгүйгээр ус болно."
-USE_BEDS,Both of them lose less warmth in their sleep.,Унтахдаа хоёулаа бага даарна.
+USE_BEDS,"Both of them lose less warmth in their sleep, and wake a little more rested.","Унтахдаа хоёулаа бага даарна, арай илүү сэргэж сэрнэ."
 USE_BEDS_2,Nomin is less afraid at night and sleeps through.,"Номин шөнө бага айж, тайван унтана."
-USE_BEDS_3,"The warmest beds, for nights when the fire goes out.",Хамгийн дулаан ор. Шөнө гал унтарсан үед ч хамаагүй бага даарна.
+USE_BEDS_3,"The warmest beds, for nights when the fire goes out. A night gives a third more rest.",Хамгийн дулаан ор. Шөнө гал унтарсан ч бага даарна. Нэг шөнө гуравны нэгээр илүү амраана.
 USE_SHELL,No draught through the roof: the house keeps its warmth for longer.,Дээврээр дулаан алдахгүй тул байшин удаан дулаан байна.
 USE_SHELL_2,The walls let much less of the warmth out.,Ханаар гарах дулаан эрс багасна.
 USE_SHELL_3,The warmest shell there is. Nomin is proud of her house.,Хамгийн дулаан гадна тал. Номин гэрээрээ бахархана.
@@ -646,7 +646,7 @@ USE_WATCH_2,"You see half as far again. The bell rings at 20 m already, so there
 USE_COSY,Nomin’s mood is better every day. The curtains let less light out.,Номины сэтгэл өдөр бүр илүү сайхан байна. Хөшиг гэрлийг бага гаргана.
 USE_COSY_2,Nomin is happier and less afraid.,"Номин илүү баяртай, бага айна."
 USE_COSY_3,Nomin feels as much at home as before all this.,Номинд бүх зүйл урьдын адил гэртээ байгаа мэт санагдана.
-USE_POWER,Bright evenings for several days. Then put a new battery into the rack beside the workbench.,Хэдэн өдөр орой гэрэлтэй байна. Дуусахаар нь ажлын ширээний хажуугийн тавиурт шинэ батарей хийнэ.
+USE_POWER,"Bright evenings for several days, and he reads faster. Then put a new battery into the rack beside the workbench.","Хэдэн өдөр орой гэрэлтэй, ном хурдан уншина. Дуусахаар нь ажлын ширээний хажуугийн тавиурт шинэ батарей хийнэ."
 USE_POWER_2,"The sun fills the batteries by day. By night the lamps, the radio and the fan live on them. In a long storm they run out.","Өдөр нар батарейг цэнэглэнэ. Шөнө гэрэл, радио, сэнс түүнээс ажиллана. Удаан шуурвал дуусна."
 USE_POWER_3,"Twice as much sun, and a wire that strikes down whoever comes through the gates. It costs electricity, and does nothing without it.","Нарны хүч хоёр дахин их. Хаалгаар орсныг утас цохиж унагана. Утас цахилгаан иднэ, цахилгаангүй бол ажиллахгүй."
 USE_CHEST,A lot of room. What lies in it is at hand for building and cooking.,"Маш их зай. Доторх материал барих, хоол хийхэд шууд хэрэглэгдэнэ."
@@ -742,3 +742,83 @@ UPGRADE_CHEST_2,Wood rack,Түлээний тавиур
 UPGRADE_CHEST_TEXT_2,"A rack to the ceiling on the warm wall of the kitchen. The firewood of a week stands dry, out of the way and next to the stove.","Гал тогооны дулаан хананд тааз хүрэх тавиур. Долоо хоногийн түлээ хуурай, саадгүй, зуухны дэргэд зогсоно."
 USE_CHEST_2,"As much room again, for the wood the great cold will ask for.",Их хүйтэнд хэрэгтэй түлээний дахин тийм их зай.
 CONTAINER_WOOD_RACK,Wood rack,Түлээний тавиур
+BOOK_CHAPTER,"%s, chapter %d","%s, %d-р бүлэг"
+NEEDS_THAW,"After the thaw. It is outside, under the snow.","Гадаа, цасан дор байна. Дулаарсны дараа."
+READ_TOO_DARK,Too dark to read. Light a lamp or wait for day.,"Уншихад хэт харанхуй. Дэнлүү асаа, эсвэл өглөөг хүлээ."
+REST_READ,"Read %s, chapter %d (until %s)","Унших: %s, %d-р бүлэг (%s хүртэл)"
+NOTICE_CHAPTER,Read: %s,Уншсан: %s
+PAGE_BOOKS,Knowledge,Мэдлэг
+BOOKS_SUMMARY,"Every book teaches chapter by chapter, and each chapter takes an hour of the day. What it opens stands below it. Reading by electric light goes faster, and Nomin likes to listen.","Ном бүрийг бүлэг бүлгээр уншина. Нэг бүлэг өдрийн нэг цаг авна. Юу нээгдэхийг доор нь бичсэн. Цахилгаан гэрэлд хурдан уншина, Номин ч сонсох дуртай."
+BOOKS_HERE,At hand,Гарын дор байгаа
+BOOKS_ELSEWHERE,Not found yet,Олоогүй
+BOOKS_READ,Read,Уншсан
+BOOK_READ_ON,Read chapter %d (until %s),%d-р бүлгийг унших (%s хүртэл)
+BOOK_SOMEWHERE,Somebody in the settlement must have had it on a shelf.,Суурингийн аль нэг айлын тавиур дээр байх ёстой.
+TIME_MINUTES,%d min,%d мин
+COST_TIME,Takes,Зарцуулах хугацаа
+NEED_BOOK,knowledge,мэдлэг
+NEED_TOOL,skill,чадвар
+NEED_HOUSE,place,байр
+DEED_READ,Chapters read,Уншсан бүлэг
+GROUP_ALL,Everything,Бүгд
+GROUP_REPAIRS,Cannot wait,Хойшлуулшгүй
+GROUP_WALLS,"Walls, doors, windows","Хана, хаалга, цонх"
+GROUP_HEAT,"Warmth, water, light","Дулаан, ус, гэрэл"
+GROUP_FOOD,Kitchen and stores,"Гал тогоо, нөөц"
+GROUP_CRAFT,Workshop,Урлан
+GROUP_FAMILY,Nomin and rest,Номин ба амралт
+GROUP_YARD,Yard and watch,"Хашаа, харуул"
+HOUSE_ROOMS,Cold stays out of the room,Өрөөнд жавар орохгүй
+HOUSE_SLEEP,Sleep restores more,Нойр илүү сэргээнэ
+HOUSE_HEALING,Bandages and medicine,"Боолт, эмийн үйлчлэл"
+HOUSE_PORTIONS,Chance of an extra portion,Нэг порц илүү гарах магадлал
+HOUSE_BARREL,"Water store, bottles","Усны нөөц, сав"
+HOUSE_READING,Reading goes faster,Ном хурдан унших
+HOUSE_SPACE,Room for things,Юм хийх зай
+HOUSE_UPKEEP,Mending costs less,Засварын хэмнэлт
+ACTION_POUR_SNOW,Pour in the snow,Цасаа хийх
+ACTION_FILL_BOTTLES,Fill the bottles,Сав дүүргэх
+WATER_THERE,Water: %d of %d bottles,Ус: %d / %d сав
+WATER_MELTING,(%d melting),(%d хайлж байна)
+WATER_FROZEN,(%d frozen),(%d хөлдсөн)
+NOTICE_WATER_NO_BOTTLES,No empty bottle to fill.,Дүүргэх хоосон сав алга.
+NOTICE_WATER_EMPTY,Nothing in it. Snow from outside would do.,Дотор нь юу ч алга. Гаднаас цас авчирвал болно.
+UPGRADE_INNER,Felt curtains,Эсгий хөшиг
+UPGRADE_INNER_TEXT,"Blankets and felt on a wire across every doorway. One warms the room one is in, not the whole house.","Хаалганы нүх бүрт утсан дээр хөнжил, эсгий татна. Байшинг бүхэлд нь биш, сууж байгаа өрөөгөө халаана."
+UPGRADE_INNER_2,Quilted doors,Ширмэл хаалга
+UPGRADE_INNER_TEXT_2,Real leaves with quilted felt on both sides and a sill of tin. They fall shut by themselves.,"Хоёр талдаа ширмэл эсгийтэй, цайран босготой жинхэнэ хаалга. Өөрөө хаагдана."
+USE_INNER,The draught from the other rooms no longer comes through. The room with the stove stays warmer.,Бусад өрөөний жавар ирэхээ болино. Зуухтай өрөө илүү дулаан байна.
+USE_INNER_2,A cold room hardly robs the warm one any more. Nomin sleeps behind a door that shuts.,Хүйтэн өрөө дулаан өрөөг бараг хөргөхгүй. Номин хаагддаг хаалганы цаана унтана.
+UPGRADE_WATER,Water barrel,Усны торх
+UPGRADE_WATER_TEXT,"A barrel with hoops beside the stove. Snow goes in, water comes out, and no wood is burned for it.","Зуухны хажууд бүслүүртэй торх. Цас хийхэд ус болно, түлээ үрэхгүй."
+UPGRADE_WATER_2,Copper tank,Зэс усан сав
+UPGRADE_WATER_TEXT_2,"A riveted tank on warm bricks, with a pipe past the flue and a tap. It holds the water of a week.","Дулаан тоосгон дээрх тавласан сав, яндангийн хажуугаар хоолойтой, цорготой. Долоо хоногийн ус багтана."
+USE_WATER,"Pour in snow, draw water: 8 bottles. It melts as long as the kitchen is warm, and freezes with the house.","Цас хийж, ус авна: 8 сав. Гал тогоо дулаан бол хайлна, байшин хөлдвөл хамт хөлдөнө."
+USE_WATER_2,"16 bottles, and the snow melts twice as fast. Enough for the whole great cold.","16 сав, цас хоёр дахин хурдан хайлна. Их хүйтнийг давахад хүрнэ."
+UPGRADE_LARDER,Kitchen rail,Тогооны өлгүүр
+UPGRADE_LARDER_TEXT,"Ladles, knives and the big pot on hooks above the stove. Nothing burns any more while he looks for a spoon.","Шанага, хутга, том тогоо зуухны дээрх дэгээнд. Халбага хайж байхад хоол түлэгдэхээ болино."
+UPGRADE_LARDER_2,Jar shelves,Шилэн савны тавиур
+UPGRADE_LARDER_TEXT_2,"Shelves with a cloth in front: rendered fat, dried curd, berries in jars. Everything at hand, nothing forgotten.","Урдаа хөшигтэй тавиур: шар тос, ааруул, шилтэй жимс. Бүгд гарын дор, юу ч мартагдахгүй."
+UPGRADE_LARDER_3,Brick cooking place,Тоосгон зуухан тавцан
+UPGRADE_LARDER_TEXT_3,"A plate of iron on bricks, a board beside it, an oven below. One fire cooks for two days.","Тоосгон дээр төмөр хавтан, хажууд нь модон тавцан, доор нь шарах зуух. Нэг галаар хоёр өдрийн хоол болно."
+USE_LARDER,Now and then a pot gives one portion more.,Хааяа тогооноос нэг порц илүү гарна.
+USE_LARDER_2,"One pot in three gives a portion more, and there is a cupboard for the food stores.",Гурван тогоо тутмын нэг нь нэг порц илүү гарна. Хоолны нөөцийн тавиур нэмэгдэнэ.
+USE_LARDER_3,"Every second pot gives a portion more, and the bricks keep the kitchen warm. Whoever knows how to feed many cooks the big pot here.","Хоёр тогоо тутмын нэг нь нэг порц илүү гарна, тоосго нь гал тогоог дулаан байлгана. Олон хүний хоолны бүлгийг уншсан бол том тогоогоор хийнэ."
+UPGRADE_MEDICINE,Medicine chest,Эмийн шүүгээ
+UPGRADE_MEDICINE_TEXT,"A white cupboard with a lock in Nomin’s and his room. Bandages rolled, labels to the front.","Унтлагын өрөөнд цоожтой цагаан шүүгээ. Боолт ороогоостой, шошго нь урагшаа харсан."
+UPGRADE_MEDICINE_2,Sickbed corner,Асаргааны булан
+UPGRADE_MEDICINE_TEXT_2,"A stand with a bowl, clean cloths and a lamp that can be dimmed, beside the beds.","Орны хажууд аяга ус, цэвэр даавуу, бүдгэрүүлж болдог дэнлүүтэй тавиур."
+USE_MEDICINE,Whatever is used in the house from a tidy cupboard works a quarter better. Room for medicine.,"Гэртээ хэрэглэсэн боолт, эм дөрөвний нэгээр илүү үйлчилнэ. Эм хадгалах зайтай."
+USE_MEDICINE_2,Wounds close and fevers fall more than half again as fast.,"Шарх битүүрэх, халуун буух нь хагас дахинаас ч хурдан болно."
+UPGRADE_BENCH_3,Parts cabinet,Сэлбэгийн шүүгээ
+UPGRADE_BENCH_TEXT_3,"Forty small drawers, each with what it holds drawn on the front. No screw is ever lost again.","Дөчин жижиг нүд, юу байгааг нь урд талд нь зурсан. Нэг ч эрэг алга болохгүй."
+USE_BENCH_3,"Mending takes half the material, and everything he makes lasts the longest it can.",Засварт хагас материал орно. Хийсэн зүйл бүр хамгийн удаан эдэлгээтэй болно.
+CONTAINER_JAR_RACK,Jar shelves,Шилэн савны тавиур
+CONTAINER_MEDICINE_CHEST,Medicine chest,Эмийн шүүгээ
+CONTAINER_PARTS_CABINET,Parts cabinet,Сэлбэгийн шүүгээ
+RECIPE_BIG_POT,The big pot,Том тогоо хоол
+RECIPE_BOILED_BANDAGE,Boiled bandages,Буцалгасан боолт
+RECIPE_SPLIT_PLANKS,Split planks,Банз хагалах
+RECIPE_QUILTED_FELT,Quilted felt,Ширмэл эсгий
+RECIPE_CUT_NAILS,Cut nails,Хайчилсан хадаас
+BOOK_AT_HAND,It is at hand. He only has to sit down and read it.,Гарын дор байна. Суугаад уншихад л болно.

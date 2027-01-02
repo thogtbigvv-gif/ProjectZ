@@ -159,8 +159,8 @@ func give(item: ItemDefinition) -> bool:
 	elif food.satiety > 0.0:
 		_feed(item, food)
 	else:
-		sister.needs.illness = maxf(sister.needs.illness - 45.0, 0.0)
-		sister.needs.health = minf(sister.needs.health + food.health * 0.6 * player.skills.get_factor(&"healing"), SisterNeeds.MAXIMUM)
+		sister.needs.illness = maxf(sister.needs.illness - 45.0 * Home.get_care_factor(sister), 0.0)
+		sister.needs.health = minf(sister.needs.health + food.health * 0.6 * player.skills.get_factor(&"healing") * Home.get_care_factor(sister), SisterNeeds.MAXIMUM)
 		sister.remember_moment(&"medicine")
 		player.deeds.add(&"heal")
 		story.remark(&"medicine")

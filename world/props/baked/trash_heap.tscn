@@ -7,33 +7,33 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dk5fh"]
 atlas = ExtResource("2_h1bjd")
-region = Rect2(64, 1902, 47, 27)
+region = Rect2(491, 1909, 47, 27)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_oof2w"]
 atlas = ExtResource("2_h1bjd")
-region = Rect2(0, 1703, 45, 47)
+region = Rect2(240, 1706, 45, 47)
 
-[node name="TrashHeap" type="StaticBody2D" unique_id=1932418459]
+[node name="TrashHeap" type="StaticBody2D" unique_id=1207889774]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_jowo0")
 cover_rect = Rect2(-19, -39, 45, 47)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=71672645]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=912198814]
 z_index = -10
 texture = SubResource("AtlasTexture_dk5fh")
 centered = false
 offset = Vector2(-16, -18)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1322981554]
+[node name="Visual" type="Sprite2D" parent="." unique_id=751237823]
 texture = SubResource("AtlasTexture_oof2w")
 centered = false
 offset = Vector2(-19, -39)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=62467523]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1679614371]
 polygon = PackedVector2Array(-6.788226, -13.010765, 26.02153, 3.394113, 6.788226, 13.010765, -26.02153, -3.394113)
 
-[node name="Container" type="Area2D" parent="." unique_id=21414570]
+[node name="Container" type="Area2D" parent="." unique_id=1633643344]
 position = Vector2(-12.331943, 6.1659713)
 collision_layer = 8
 collision_mask = 0
@@ -41,5 +41,5 @@ monitoring = false
 script = ExtResource("3_wr5dn")
 type = ExtResource("4_eapu2")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1542853060]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=530800994]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

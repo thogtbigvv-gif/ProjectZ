@@ -1149,3 +1149,27 @@ HIM_FENCE_A,"Ten minutes. Count out loud, so that I hear you.","Арван ми�
 NIGHT_FENCE_A,At four hundred he falls back in through the gap with an armful of boards, the nails still in them. He cannot feel his hands for hours.,Дөрвөн зуу хүрэхэд тэр хадаастай нь хуулсан тэвэр банзтай завсраар унаж орж ирлээ. Хэдэн цаг гараа мэдэрсэнгүй.
 HIM_FENCE_B,"No. All blankets on one heap, and we underneath.","Үгүй ээ. Бүх хөнжлөө нэг дор овоолоод, хоёулаа доор нь орно."
 HER_FENCE_B,Like bears. Bears do not need a stove.,Баавгай шиг. Баавгайд зуух хэрэггүй.
+HIM_READ_1,So that is how they did it. It always looked like magic.,Тэгж хийдэг байсан юм уу. Ид шид шиг харагддаг байсан.
+HIM_READ_2,Another chapter. Father would ask me questions about it now.,Дахиад нэг бүлэг. Аав байсан бол одоо шалгаах байсан.
+HIM_READ_3,Good. Now my hands have to learn what my head knows.,За. Одоо толгой мэдсэнийг гар сурах хэрэгтэй.
+HER_READ_1,Read the part with the hard words again. You make a funny face.,Хэцүү үгтэй хэсгийг нь дахиад уншаач. Чи инээдтэй царай гаргадаг.
+HER_READ_2,"It has no dragon in it. But it is still a story, because you read it.",Дотор нь луу байхгүй. Гэхдээ чи уншсан болохоор үлгэр шүү дээ.
+HER_READ_3,"I know that one now too. If you forget it, ask me.",Үүнийг одоо би ч мэднэ. Мартвал надаас асуугаарай.
+HER_READ_4,Mother read in the evenings too. Her pages were quieter.,Ээж ч орой уншдаг байсан. Хуудас нь чимээгүй эргэдэг байсан.
+NIGHT_NOTEBOOK,"Mother’s notebook falls open at a page with a drop of fat on it. In the margin, small: “N. had two bowls.”",Ээжийн дэвтэр тостой хуудсан дээрээ нээгдэв. Захад нь жижгээр: “Н. хоёр аяга уусан.”
+HIM_NOTEBOOK_A,"That was you. You were four, and you wanted a third.",Тэр чинь чи. Дөрвөн настай байхдаа гурав дахийг нэхсэн.
+HER_NOTEBOOK_A,I still would. Read me what was in it.,Одоо ч нэхнэ. Юу орсныг нь уншаад өгөөч.
+HIM_NOTEBOOK_B,Shall we write something under it? Today’s soup.,Доор нь бид юм бичих үү? Өнөөдрийн шөл.
+HER_NOTEBOOK_B,"Write: N. had one bowl, and it was enough.","“Н. нэг аяга уусан, хангалттай байсан” гэж бич."
+HER_LETTERS,The books are all yours. I only look at the pictures. Will you show me how the words go?,Ном бүгд чинийх. Би зөвхөн зургийг нь үздэг. Үгийг яаж уншдагийг заагаад өгөөч?
+HIM_LETTERS_A,Come here. This one is N. It starts your name.,Нааш ир. Энэ бол Н. Чиний нэр үүгээр эхэлдэг.
+HER_LETTERS_A,It looks like a gate. So I am behind it.,Хаалга шиг юм. Тэгэхээр би цаана нь байгаа.
+HIM_LETTERS_B,"You read me the numbers, and I measure. That is reading too.","Чи надад тоог нь унш, би хэмжье. Тэр ч бас унших."
+HER_LETTERS_B,Forty. Four and a round one. You cut it wrong.,"Дөч. Дөрөв, нэг дугуй. Чи буруу хөрөөджээ."
+HER_BARREL,I can hear the snow in the barrel. It sighs when it turns into water.,Торхон доторх цас сонсогдоод байна. Ус болохдоо санаа алддаг юм.
+HIM_BARREL_FROZEN,"Ice on the barrel. If the kitchen stays like this, we will be thirsty beside a full barrel.",Торх хөлджээ. Гал тогоо ийм байвал усныхаа дэргэд ангана.
+HER_JARS,"We have food in rows. I counted them, and then I counted them again because it was nice.",Хоол маань эгнээтэй зогсож байна. Би тоолсон. Сайхан болохоор нь дахиад тоолсон.
+PLAN_READ,Read a chapter,Нэг бүлэг ном унших
+PLAN_READ_TEXT,Sit down with a book that lies in the house. What it teaches opens new work.,Гэрт байгаа номноос суугаад унших. Сурсан зүйл нь шинэ ажил нээнэ.
+PLAN_BARREL,Fill the barrel,Торхоо дүүргэх
+PLAN_BARREL_TEXT,"Snow from the front door, as much as the barrel takes. The stove does the rest.",Үүдний хаалганаас цас авч торхонд хийнэ. Бусдыг нь зуух хийнэ.

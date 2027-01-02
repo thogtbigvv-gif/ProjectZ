@@ -6,37 +6,37 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wsdfl"]
 atlas = ExtResource("2_nc2ty")
-region = Rect2(125, 2000, 38, 15)
+region = Rect2(747, 2012, 38, 15)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_q74p7"]
 atlas = ExtResource("2_nc2ty")
-region = Rect2(741, 1796, 18, 34)
+region = Rect2(116, 1841, 18, 34)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ro63s"]
 atlas = ExtResource("2_nc2ty")
-region = Rect2(262, 1979, 18, 19)
+region = Rect2(777, 1990, 18, 19)
 
-[node name="Barrel" type="StaticBody2D" unique_id=849925024]
+[node name="Barrel" type="StaticBody2D" unique_id=170252540]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_asn5k")
 cover_rect = Rect2(-9, -29, 18, 34)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=630530132]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1304023193]
 z_index = -10
 texture = SubResource("AtlasTexture_wsdfl")
 centered = false
 offset = Vector2(-9, -10)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1026138952]
+[node name="Visual" type="Sprite2D" parent="." unique_id=1277837838]
 texture = SubResource("AtlasTexture_q74p7")
 centered = false
 offset = Vector2(-9, -29)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1768470310]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=21693179]
 polygon = PackedVector2Array(9.92, 0, 8.590972, 2.48, 4.9599996, 4.2954865, -4.3361698e-07, 4.96, -4.9600005, 4.295486, -8.590972, 2.4800003, -9.92, -4.3361698e-07, -8.590972, -2.4799998, -4.959999, -4.2954865, 1.18294814e-07, -4.96, 4.959999, -4.2954865, 8.590971, -2.480001)
 
-[node name="Salvage" type="Area2D" parent="." unique_id=299558779]
+[node name="Salvage" type="Area2D" parent="." unique_id=2081276732]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
@@ -48,5 +48,5 @@ gesture = &"pry"
 arm_m = 0.9
 reluctance = 0.35
 
-[node name="Shape" type="CollisionPolygon2D" parent="Salvage" unique_id=520823007]
+[node name="Shape" type="CollisionPolygon2D" parent="Salvage" unique_id=919119227]
 polygon = PackedVector2Array(19.2, 0, 16.627687, 4.8, 9.599999, 8.313845, -8.392587e-07, 9.6, -9.600001, 8.313844, -16.627687, 4.8000007, -19.2, -8.392587e-07, -16.627687, -4.7999997, -9.599998, -8.313845, 2.2895772e-07, -9.6, 9.599998, -8.313845, 16.627687, -4.800002)

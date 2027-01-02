@@ -43,7 +43,7 @@ func test_every_table_is_sound() -> void:
 		var type := load("res://data/containers/" + file) as LootContainerType
 		check(String(type.id) == file.get_basename(), "%s has the ID %s" % [file, type.id])
 		check(tr(type.name_key) != type.name_key, "%s has no name" % file)
-		if type.id in [&"ground", &"branches", &"big_chest", &"wood_rack", &"weapon_rack", &"basket"]:       # empty until somebody puts something in
+		if type.id in [&"ground", &"branches", &"big_chest", &"wood_rack", &"weapon_rack", &"basket", &"jar_rack", &"medicine_chest", &"parts_cabinet"]:       # empty until somebody puts something in
 			check(type.loot == null or type.loot.rolls_max == 0, "%s has loot" % file)
 			continue
 		check(type.loot.rolls_min >= 1 and type.loot.rolls_max >= type.loot.rolls_min, "%s: rolls" % file)
@@ -141,13 +141,17 @@ func test_the_district_is_worth_a_few_days() -> void:
 				first[stack.item.id] = true
 	var food := 0.0
 	var water := 0.0
-	var cooked := 0.0
+	var gained := {}                                   # first ingredient -> what the best dish makes of one of it
 	for recipe in HomeStove.get_recipes():             # what a fire and a pot add to it
 		var raw := 0.0
 		for id in recipe.costs:
 			var eaten := ItemDatabase.get_item(id).find(ConsumableProperties) as ConsumableProperties
 			raw += eaten.satiety * recipe.costs[id] if eaten != null else 0.0
-		cooked += ((ItemDatabase.get_item(recipe.makes).find(ConsumableProperties) as ConsumableProperties).satiety * recipe.count - raw) * total.get(recipe.costs.keys()[0], 0.0)
+		if ItemDatabase.get_item(recipe.makes).find(ConsumableProperties) == null:
+			continue
+		var more: float = ((ItemDatabase.get_item(recipe.makes).find(ConsumableProperties) as ConsumableProperties).satiety * recipe.count - raw) / recipe.costs.values()[0]
+		gained[recipe.costs.keys()[0]] = maxf(gained.get(recipe.costs.keys()[0], 0.0), more)
+	var cooked: float = gained.keys().reduce(func(sum: float, id: StringName) -> float: return sum + gained[id] * total.get(id, 0.0), 0.0)
 	for id: StringName in total:
 		var item := ItemDatabase.get_item(id)
 		var eaten := item.find(ConsumableProperties) as ConsumableProperties

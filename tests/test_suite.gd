@@ -131,8 +131,15 @@ func start_game(with_story := false) -> Main:
 	return main
 
 
-## Everything that is written about houses.
+## So good at `skill` that `level` is reached.
+func teach(main: Main, skill: StringName, level: int) -> void:
+	if level > 0 and main.player.skills.get_level(skill) < level:
+		main.player.deeds.add(StringName("taught_" + skill), Skill.POINTS[level - 1])
+
+
+## Everything that is written about houses, and the skill that the finest of it asks for.
 func read_all_books(main: Main) -> void:
+	teach(main, &"craft", 2)
 	main.player.deeds.lessons.append_array(Home.get_books().filter(func(book: StringName) -> bool: return book not in main.player.deeds.lessons))
 
 

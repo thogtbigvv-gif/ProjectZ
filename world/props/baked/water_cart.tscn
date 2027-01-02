@@ -8,35 +8,35 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_e6dct"]
 atlas = ExtResource("2_otric")
-region = Rect2(721, 1870, 58, 28)
+region = Rect2(141, 1909, 58, 28)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lyqja"]
 atlas = ExtResource("2_otric")
-region = Rect2(607, 1703, 53, 45)
+region = Rect2(847, 1706, 53, 45)
 
-[node name="WaterCart" type="StaticBody2D" unique_id=1890884647]
+[node name="WaterCart" type="StaticBody2D" unique_id=834365070]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_tpnv6")
 cover_rect = Rect2(-20, -34, 53, 45)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=607497379]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=102623036]
 z_index = -10
 texture = SubResource("AtlasTexture_e6dct")
 centered = false
 offset = Vector2(-16, -14)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1294209903]
+[node name="Visual" type="Node2D" parent="." unique_id=1976506231]
 y_sort_enabled = true
 script = ExtResource("3_nx587")
 texture = SubResource("AtlasTexture_lyqja")
 origin = Vector2(20, 34)
 span = Vector2(-19.798975, 19.798975)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=979682084]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=51708189]
 polygon = PackedVector2Array(-9.050967, -15.273506, 30.547012, 4.5254836, 9.050967, 15.273506, -30.547012, -4.5254836)
 
-[node name="Container" type="Area2D" parent="." unique_id=1643958938]
+[node name="Container" type="Area2D" parent="." unique_id=682608878]
 position = Vector2(-13.463313, 6.7316566)
 collision_layer = 8
 collision_mask = 0
@@ -44,5 +44,5 @@ monitoring = false
 script = ExtResource("4_gr1r3")
 type = ExtResource("5_ssy6r")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=942940114]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1663630884]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

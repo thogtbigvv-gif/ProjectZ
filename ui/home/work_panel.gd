@@ -15,14 +15,23 @@ const HIDDEN_BELOW := 0.55
 ## Widths of the list and of what stands at the right on the page of the house, and what the picture
 ## between them gets. On a phone it takes what is left.
 const HOUSE_PC := Vector2(146, 184)
-const HOUSE_TOUCH := Vector2(196, 232)
+const HOUSE_TOUCH := Vector2(204, 232)
 const VIEW_PC := 196.0
 const VIEW_TOUCH := Vector2(130, 300)
 const BETWEEN := 58.0
+## Pictures of the groups of upgrades, see HomeUpgrade.GROUPS. The first shows everything.
+const GROUP_ICONS: Dictionary[StringName, StringName] = {&"": &"house", &"walls": &"shield", &"heat": &"warmth", &"food": &"food", &"craft": &"tool", &"family": &"child", &"yard": &"eye"}
+const CHIP_PC := 20.0
+const CHIP_TOUCH := 32.0
+## Within a group: what can be done, what lacks material, what lacks knowledge, what lies outside, what is done.
+enum Rank { POSSIBLE, MISSING, LOCKED, OUTSIDE, DONE }
 
 var _view: HouseView
 var _bars: HouseBars
 var _pips: LevelPips
+## One button for each group. With one of them pressed the list only has that.
+var _chips := HBoxContainer.new()
+var _group: StringName = &""
 ## The step of each part that one has seen here last, so that a new one lights up.
 var _seen: Dictionary[StringName, int] = {}
 
@@ -32,6 +41,23 @@ func _ready() -> void:
 	_view = HouseView.new()
 	_bars = HouseBars.new()
 	_pips = LevelPips.new()
+	_chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chips.add_theme_constant_override(&"separation", 2)
+	for group in GROUP_ICONS:
+		var chip := Button.new()
+		chip.toggle_mode = true
+		chip.focus_mode = Control.FOCUS_NONE
+		chip.theme_type_variation = &"PageButton"
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.set_meta(&"group", group)
+		chip.pressed.connect(show_group.bind(group))
+		chip.pressed.connect(Sounds.play_interface.bind(&"ui_click"))
+		var mark := Mark.create(GROUP_ICONS[group])
+		mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		chip.add_child(mark)
+		_chips.add_child(chip)
+	_left.add_child(_chips)
+	_left.move_child(_chips, _scroll.get_index())
 	var row := _left.get_parent()
 	row.add_child(_view)
 	row.move_child(_view, _left.get_index() + 1)
@@ -64,6 +90,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Only the upgrades of this group, or all of them: empty, or the same once more.
+func show_group(group: StringName) -> void:
+	_group = group if group != _group else &""
+	_chosen = ""
+	_scroll.scroll_vertical = 0
+	_refresh()
+
+
+func get_group() -> StringName:
+	return _group
+
+
 func close() -> void:
 	super()
 	_view.leave()
@@ -92,6 +130,13 @@ func _get_widths() -> Vector2:
 
 
 func _refresh() -> void:
+	_chips.visible = _tab == HOUSE and _is_at_bench()
+	for chip: Button in _chips.get_children():
+		var is_shown: bool = chip.get_meta(&"group") == _group
+		chip.custom_minimum_size.y = CHIP_TOUCH if _touch else CHIP_PC
+		chip.tooltip_text = _get_group_title(chip.get_meta(&"group"))
+		chip.set_pressed_no_signal(is_shown)
+		(chip.get_child(0) as Mark).color = Color.WHITE if is_shown else UiStyle.DIM
 	super()
 	if not is_instance_valid(_thing):
 		return
@@ -289,4 +334,44 @@ func _get_entries() -> Array[Entry]:
 			var words: Condition.Line = entry.lines.pop_front()
 			entry.lines = _get_use(work) + _get_gains(work) + entry.lines + _get_company(work.upgrade) + ([words] as Array[Condition.Line])
 		things.append(entry)
-	return _in_sections(things)
+	return _in_groups(works, things) if _tab == HOUSE else _in_sections(things)
+
+
+## Repairs first, they do not wait. Then what belongs together, each with how much of it is there.
+func _in_groups(works: Array[Work], entries: Array[Entry]) -> Array[Entry]:
+	var result: Array[Entry] = []
+	for i in works.size():
+		if works[i].upgrade == null and _group.is_empty():
+			entries[i].section = tr("GROUP_REPAIRS")
+			result.append(entries[i])
+	for group in HomeUpgrade.GROUPS:
+		if not _group.is_empty() and group != _group:
+			continue
+		for rank: Rank in Rank.values():
+			for i in works.size():
+				if works[i].upgrade != null and works[i].upgrade.group == group and _get_rank(works[i], entries[i]) == rank:
+					entries[i].section = _get_group_title(group)
+					result.append(entries[i])
+	return result
+
+
+func _get_rank(work: Work, entry: Entry) -> Rank:
+	if work.is_done:
+		return Rank.DONE
+	if work.is_out_of_reach:
+		return Rank.OUTSIDE
+	if not entry.is_dim:
+		return Rank.POSSIBLE
+	return Rank.LOCKED if work.needs.any(func(need: Work.Need) -> bool: return not need.is_met) else Rank.MISSING
+
+
+## "Warmth and water  5/9"
+func _get_group_title(group: StringName) -> String:
+	var home := Home.find(self)
+	var built := 0
+	var all := 0
+	for upgrade in Home.get_upgrades():
+		if group.is_empty() or upgrade.group == group:
+			built += home.get_level(upgrade.id) if home != null else 0
+			all += upgrade.levels
+	return "%s  %d/%d" % [tr("GROUP_" + String(group).to_upper() if not group.is_empty() else "GROUP_ALL"), built, all]

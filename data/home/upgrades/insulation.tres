@@ -27,13 +27,16 @@ seconds = 14.0
 icon = ExtResource("icon3")
 effects = Dictionary[StringName, float]({&"warmth": 0.9, &"joy": 2.0})
 book = &"book_carpentry"
+chapter = 3
+craft = 2
 
 [resource]
 script = ExtResource("1")
 id = &"insulation"
 name_key = "UPGRADE_INSULATION"
 text_key = "UPGRADE_INSULATION_TEXT"
-works_with = Array[StringName]([&"stove", &"shell"])
+works_with = Array[StringName]([&"windows", &"inner"])
+group = &"walls"
 order = 3
 levels = 3
 steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2"), SubResource("step3")])

@@ -8,33 +8,33 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hpcbc"]
 atlas = ExtResource("2_me7ha")
-region = Rect2(0, 2017, 21, 9)
+region = Rect2(710, 2032, 21, 9)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sc10q"]
 atlas = ExtResource("2_me7ha")
-region = Rect2(629, 1979, 16, 18)
+region = Rect2(204, 2012, 16, 18)
 
-[node name="Basket" type="StaticBody2D" unique_id=1897860990]
+[node name="Basket" type="StaticBody2D" unique_id=187984547]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_bqfmj")
 cover_rect = Rect2(-8, -14, 16, 18)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1936211581]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1504257467]
 z_index = -10
 texture = SubResource("AtlasTexture_hpcbc")
 centered = false
 offset = Vector2(-8, -5)
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1472059139]
+[node name="Visual" type="Sprite2D" parent="." unique_id=858253712]
 texture = SubResource("AtlasTexture_sc10q")
 centered = false
 offset = Vector2(-8, -14)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=910867926]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1630760325]
 polygon = PackedVector2Array(0, -5.43058, 10.86116, 0, 0, 5.43058, -10.86116, 0)
 
-[node name="Container" type="Area2D" parent="." unique_id=1570724052]
+[node name="Container" type="Area2D" parent="." unique_id=415973401]
 position = Vector2(-8.14587, 4.072935)
 collision_layer = 8
 collision_mask = 0
@@ -42,8 +42,8 @@ monitoring = false
 script = ExtResource("3_evk21")
 type = ExtResource("4_wt2g6")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1890776621]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1712985034]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)
 
-[node name="Neighbour" type="Node" parent="." unique_id=1090620975]
+[node name="Neighbour" type="Node" parent="." unique_id=336632956]
 script = ExtResource("5_fwmi3")

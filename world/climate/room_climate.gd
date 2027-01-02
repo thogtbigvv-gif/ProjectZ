@@ -31,6 +31,8 @@ const OUTSIDE := -1
 
 ## What people did about it: felt on the walls makes the warmth last this many times as long.
 var insulation := 1.0
+## Share of what passes through doorways that felt curtains keep back, 0 to 1.
+var separation := 0.0
 
 ## One per room, in °C.
 var temperatures := PackedFloat32Array()
@@ -231,6 +233,8 @@ func _advance(minutes: float) -> void:
 			change[i] += fire.get_warmth() * fire.type.wall_share * share
 	for opening in _openings:
 		var flow := opening.get_flow()
+		if opening.node is not WindowPane and opening.a != OUTSIDE and opening.b != OUTSIDE:
+			flow *= 1.0 - separation
 		if flow <= 0.0:
 			continue
 		var at_a := temperatures[opening.a] if opening.a != OUTSIDE else outside

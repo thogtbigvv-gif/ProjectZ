@@ -120,6 +120,10 @@ func test_every_recipe_can_be_made() -> void:
 			check(not before.problem.is_empty(), "%s: says what is missing" % recipe.id)
 			_home().levels[recipe.upgrade] = 1
 		_teach(recipe.skill, recipe.level)
+		if not recipe.book.is_empty():
+			check(_find(Crafting.get_making(_main.player, true), "make_" + recipe.id).is_unknown, "%s: stands in a book" % recipe.id)
+			if recipe.book not in _main.player.deeds.lessons:
+				_main.player.deeds.lessons.append(recipe.book)
 		if not recipe.tool.is_empty():
 			var work := _find(Crafting.get_making(_main.player, true), "make_" + recipe.id)
 			check(not work.problem.is_empty(), "%s: needs a tool" % recipe.id)
@@ -258,14 +262,22 @@ func test_a_book_teaches_once() -> void:
 	await _begin()
 	var books := ItemDatabase.get_all().values().filter(func(item: ItemDefinition) -> bool: return item.find(LessonProperties) != null)
 	check(books.size() >= 5, "%d books" % books.size())
+	_main.sister.needs.is_paused = true        # two days of books: she would call him
 	for item: ItemDefinition in books:
 		var lesson := item.find(LessonProperties) as LessonProperties
 		var book := _give(item.id)
 		var points := _main.player.skills.get_points(Skill.find(lesson.skill))
 		check(_main.player.item_use.start(book, _main.player.inventory.grid), "%s: reads" % item.id)
-		await wait_for(func() -> bool: return not _main.player.item_use.is_busy(), lesson.use_seconds + 2.0)
+		for chapter in lesson.chapters:
+			check(_main.player.sleep.is_active() or _main.player.sleep.read(book.item), "%s: chapter %d" % [item.id, chapter + 1])
+			await wait_for(func() -> bool: return not _main.player.sleep.is_active(), lesson.chapter_minutes / SleepComponent.WAIT_SPEED + 1.0)
+			check(not _main.player.sleep.is_active() and _main.player.deeds.get_chapters(item) == chapter + 1, "%s: one is enough at a time" % item.id)
+			_main.clock.minutes = 11.0 * 60.0        # always by daylight, and never cold
+			_main.player.body_temperature.set_value(BodyTemperatureComponent.NORMAL)
 		check(_main.player.skills.get_points(Skill.find(lesson.skill)) > points + 10.0, "%s teaches %s" % [item.id, lesson.skill])
 		check(_count(item.id) == 1, "%s is still there" % item.id)
+		_main.player.needs.satiety = 90.0
+		_main.player.needs.hydration = 90.0
 		check(not _main.player.item_use.start(book, _main.player.inventory.grid), "%s: nothing new" % item.id)
 		_empty()
 	var state: Dictionary = JSON.parse_string(JSON.stringify(_main.player.deeds.save_state()))

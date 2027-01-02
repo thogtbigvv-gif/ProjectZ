@@ -12,13 +12,13 @@ region = Rect2(762, 1091, 64, 89)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qoysb"]
 atlas = ExtResource("2_fur7i")
-region = Rect2(558, 1751, 80, 40)
+region = Rect2(834, 1755, 80, 40)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f66sh"]
 atlas = ExtResource("2_fur7i")
-region = Rect2(504, 1413, 66, 63)
+region = Rect2(640, 1414, 66, 63)
 
-[node name="Dumpster" type="StaticBody2D" unique_id=1276987447]
+[node name="Dumpster" type="StaticBody2D" unique_id=1026858624]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_j6wc7")
@@ -26,23 +26,23 @@ cover_rect = Rect2(-30, -46, 66, 63)
 open_picture = SubResource("AtlasTexture_ovltq")
 open_origin = Vector2(28, 72)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1457946215]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=321092680]
 z_index = -10
 texture = SubResource("AtlasTexture_qoysb")
 centered = false
 offset = Vector2(-25, -22)
 
-[node name="Visual" type="Node2D" parent="." unique_id=862306736]
+[node name="Visual" type="Node2D" parent="." unique_id=482721086]
 y_sort_enabled = true
 script = ExtResource("3_hrxlh")
 texture = SubResource("AtlasTexture_f66sh")
 origin = Vector2(30, 46)
 span = Vector2(-18.10192, 18.10192)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=1306915679]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=51862242]
 polygon = PackedVector2Array(-6.788226, -14.707821, 29.415642, 3.394113, 6.788226, 14.707821, -29.415642, -3.394113)
 
-[node name="Container" type="Area2D" parent="." unique_id=709203681]
+[node name="Container" type="Area2D" parent="." unique_id=1151233928]
 position = Vector2(-14.028999, 7.0144997)
 collision_layer = 8
 collision_mask = 0
@@ -50,5 +50,5 @@ monitoring = false
 script = ExtResource("4_y7bmn")
 type = ExtResource("5_vn5xa")
 
-[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=1162645947]
+[node name="Shape" type="CollisionPolygon2D" parent="Container" unique_id=2106786850]
 polygon = PackedVector2Array(14.4, 0, 12.470765, 3.6, 7.1999993, 6.235383, -6.29444e-07, 7.2, -7.200001, 6.2353826, -12.470765, 3.6000004, -14.4, -6.29444e-07, -12.470765, -3.5999997, -7.1999984, -6.235383, 1.7171827e-07, -7.2, 7.1999984, -6.235383, 12.470764, -3.600001)

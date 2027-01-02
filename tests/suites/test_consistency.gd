@@ -98,7 +98,9 @@ func test_making_things_costs_what_it_says() -> void:
 			for other in Recipe.get_all([Recipe.Place.STOVE, Recipe.Place.BENCH, Recipe.Place.ANYWHERE]):
 				if work.id in ["cook_" + other.id, "make_" + other.id]:
 					recipe = other
-					work.problem = other.get_obstacle(main.player)
+					var asked := Work.new()
+					other.demand(asked, main.player)
+					work.problem = asked.problem
 					check(work.problem.is_empty(), "%s: a master can" % work.id)
 			main.player.task.cancel()
 			check(work.begin(main.player, "TASK_BUILD"), "%s: begins" % work.id)

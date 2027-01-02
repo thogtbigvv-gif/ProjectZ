@@ -6,15 +6,15 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_njbd7"]
 atlas = ExtResource("3_qyxqb")
-region = Rect2(403, 1479, 93, 59)
+region = Rect2(497, 1480, 93, 59)
 
-[node name="DriftY" type="StaticBody2D" unique_id=1806621548]
+[node name="DriftY" type="StaticBody2D" unique_id=339993913]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_ak6u2")
 cover_rect = Rect2(-47, -36, 93, 59)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1467299282]
+[node name="Visual" type="Node2D" parent="." unique_id=1753429454]
 y_sort_enabled = true
 script = ExtResource("2_3sgd8")
 texture = SubResource("AtlasTexture_njbd7")

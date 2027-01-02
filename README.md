@@ -7,7 +7,7 @@ Godot 4.8, GDScript, Windows and Android.
 
 > The world has ended. But someone still needs you.
 
-**Status: version 0.9.0.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
+**Status: version 0.10.0.** You are Temuulen, sixteen. Your parents drove to the city and did not come back.
 Your sister Nomin is seven, and she is at home. She gets hungry, cold, bored and frightened, and how she is depends on what you do.
 So you go out: through flats, a shop, a clinic, a warehouse, gers and garages, some of them looted before you, past zombies that hear you,
 search for you and call each other. The five-storey block can be explored up to the fifth floor, and things happen in the settlement
@@ -15,6 +15,7 @@ whether you are there or not. What you clear stays quiet for a day, not for ever
 ordinary house into one that holds. The winter kills without a fire, and it does not only kill you.
 
 **You have seven days.** Then a winter comes that nobody can walk through. Chapter 1: prepare before the world freezes. Chapter 2: survive with what you have.
+The house is the heart of it: 57 steps in six groups, each of which can be seen and does something, and the better ones have to be read about first. A chapter of a book takes an hour, and there are six days behind a snowed-in door to read, build, cook and mend in.
 The story is told by the house, the radio and Nomin herself. After the thaw it stays a sandbox. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is done and what is not.
 
 ![Home](docs/screenshots/home.png)
@@ -30,6 +31,14 @@ The story is told by the house, the radio and Nomin herself. After the thaw it s
 | Cooking on the stove | The work bench, with touch controls |
 | --- | --- |
 | ![Stove](docs/screenshots/stove.png) | ![Work](docs/screenshots/work.png) |
+
+| Everything that can be built, built | Before it is built: what it brings, needs and costs |
+| --- | --- |
+| ![The finished house](docs/screenshots/house_full.png) | ![The list of the house](docs/screenshots/house_panel.png) |
+
+| What is in the books |
+| --- |
+| ![Knowledge](docs/screenshots/knowledge.png) |
 
 | Day 10: the end of outside | How ready the two of them are |
 | --- | --- |

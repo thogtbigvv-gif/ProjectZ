@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://home/recipe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cut_nails"
+name_key = "RECIPE_CUT_NAILS"
+order = 23
+place = 1
+costs = Dictionary[StringName, int]({&"wire": 2})
+makes = &"nails"
+seconds = 5.0
+tool = &"hammer"
+book = &"book_smith"
+chapter = 1

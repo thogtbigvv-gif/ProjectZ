@@ -10,19 +10,22 @@ script = ExtResource("2")
 costs = Dictionary[StringName, int]({&"wooden_plank": 4, &"nails": 1})
 seconds = 6.0
 icon = ExtResource("icon1")
+effects = Dictionary[StringName, float]({&"space": 48.0})
 
 [sub_resource type="Resource" id="step2"]
 script = ExtResource("2")
 costs = Dictionary[StringName, int]({&"wooden_plank": 2, &"nails": 1})
 seconds = 7.0
 icon = ExtResource("icon2")
+effects = Dictionary[StringName, float]({&"space": 96.0})
 
 [resource]
 script = ExtResource("1")
 id = &"chest"
 name_key = "UPGRADE_CHEST"
 text_key = "UPGRADE_CHEST_TEXT"
-works_with = Array[StringName]([&"bench"])
+works_with = Array[StringName]([&"bench", &"larder"])
+group = &"craft"
 order = 11
 levels = 2
 steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2")])

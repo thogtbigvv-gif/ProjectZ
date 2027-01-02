@@ -14,6 +14,7 @@ const LIVING_ROOM := 0
 ## In the story's first hours the stove still remembers the parents.
 const WARMTH_AT_START := 15.0
 const FUEL_AT_START := 70.0
+const NOTEBOOK := &"book_kitchen"
 ## Blows that are left in it. Tape makes it last longer, as with any other tool.
 const AXE_AT_START := 28.0
 const PICTURE_MEND_DOOR := preload("res://assets/prototype/ui/works/mend_door.png")
@@ -54,6 +55,7 @@ static var _upgrades: Array[HomeUpgrade] = []
 ## Shows what is being built, before, while and after.
 var site: HomeSite
 var power: HomePower
+var water: HomeWater
 
 @onready var building: Building = get_parent()
 
@@ -66,6 +68,8 @@ func _ready() -> void:
 	add_child(site)
 	power = HomePower.new()
 	add_child(power)
+	water = HomeWater.new()
+	add_child(water)
 	_show_drawings()
 
 
@@ -100,6 +104,23 @@ func begin() -> void:
 			var axe := ItemDatabase.make(&"axe")
 			axe.durability = AXE_AT_START
 			container.get_grid().add(axe)
+	_lay_out_notebook()
+
+
+## Mother's kitchen notebook lies where it has always been. Nobody needs to go out to begin to learn.
+func _lay_out_notebook() -> void:
+	var book := ItemDatabase.make(NOTEBOOK)
+	for container: LootContainer in building.find_children("*", "LootContainer", true, false):
+		if container.type.id == &"kitchen_cabinet" and container.get_grid().add(book):
+			return
+	if not get_stores().put(book):
+		push_warning("No room for mother's notebook")
+
+
+## How much better medicine does where `who` is: in their house there is a place for the sick.
+static func get_care_factor(who: Node2D) -> float:
+	var home := find(who)
+	return 1.0 + home.get_value(&"healing") if home != null and home.is_inside(who.global_position) else 1.0
 
 
 # --- what is there ----------------------------------------------------------------------------
@@ -277,6 +298,14 @@ func build(upgrade: HomeUpgrade) -> void:
 ##   current          more than 0: the radio runs on the batteries of the house, see HomePower
 ##   water            more than 0: the boiler melts snow at once, without wood of its own
 ##   quality          condition of what he makes, see Crafting
+##   upkeep           share of the wear that his tools are spared at work, and a little more when he mends, see Crafting
+##   rooms            share of the warmth that no longer gets from room to room through doorways
+##   sleep            how much sooner one is rested in the beds, 0.2 = a fifth
+##   healing          how much more medicine does at home, and how much sooner Nomin gets over a cold
+##   portions         chance of one portion more out of every pot
+##   barrel           how many bottles of water there is room for, see WaterBarrel
+##   reading          how much faster one reads at home, 0.25 = a quarter
+##   space            pockets in chests and cupboards. Only to be told: the things themselves have them
 func get_value(effect: StringName) -> float:
 	var sum := 0.0
 	for upgrade in get_upgrades():
@@ -298,6 +327,7 @@ func refresh_power() -> void:
 ## Everything that keeps the warmth in, and what lets it out.
 func update_climate() -> void:
 	building.get_climate().insulation = maxf((1.0 + get_value(&"warmth") + makeshift.reduce(func(sum: float, id: StringName) -> float: return sum + MAKESHIFT_WARMTH.get(id, 0.0), 0.0)) * (1.0 - draught), LEAST_INSULATION)
+	building.get_climate().separation = clampf(get_value(&"rooms"), 0.0, 0.95)
 
 
 func set_draught(share: float) -> void:
@@ -347,20 +377,27 @@ func apply(id: StringName) -> void:
 		&"beds":
 			for spot: RestSpot in building.find_children("*", "RestSpot", true, false):
 				spot.extra_bedding = get_value(&"bedding")
+				spot.extra_comfort = get_value(&"sleep")
+
+
+## Whether there is another step of it to build where one can get to now.
+func can_reach(upgrade: HomeUpgrade) -> bool:
+	var level := get_level(upgrade.id)
+	return level < upgrade.levels and not (is_snowed_in() and upgrade.get_step(level + 1).is_outdoors)
 
 
 ## Everything that can be done at the toolbox now: repairs first, then what is new.
 func get_work() -> Array[Work]:
 	var result: Array[Work] = []
 	for door in get_doors():
-		if door.is_damaged():
+		if door.is_damaged() and not (_is_gate(door) and is_snowed_in()):
 			result.append(_repair_door(door))
 	var windows := get_windows().filter(func(window: WindowPane) -> bool: return window.is_broken or (window.is_boarded and window.can_be_boarded()))
 	if not windows.is_empty():
 		result.append(_repair_window(windows[0], windows.size()))
 	var worn: Array[Trap] = []
 	worn.assign(get_tree().get_nodes_in_group(&"traps").filter(func(trap: Trap) -> bool: return trap.is_worn_out()))
-	if not worn.is_empty():
+	if not worn.is_empty() and not is_snowed_in():
 		result.append(_mend_trap(worn[0]))
 	if get_stove().needs_sweeping():
 		result.append(get_stove().get_sweeping())
@@ -372,6 +409,7 @@ func get_work() -> Array[Work]:
 			if entry[0] not in makeshift:
 				result.append(_make_do(entry))
 	var finished: Array[Work] = []
+	var player := get_tree().get_first_node_in_group(&"player") as Player
 	for upgrade in get_upgrades():
 		var work := Work.new()
 		var level := get_level(upgrade.id)
@@ -387,10 +425,13 @@ func get_work() -> Array[Work]:
 		work.seconds = step.seconds
 		work.sound = upgrade.sound
 		work.is_done = level >= upgrade.levels
-		if not work.is_done and not has_read(step.book):
-			work.is_unknown = true
-			work.problem = tr("NEEDS_BOOK") % tr(ItemDatabase.get_item(step.book).name_key)
-			work.hint = tr((ItemDatabase.get_item(step.book).find(LessonProperties) as LessonProperties).where_key)
+		if not work.is_done:
+			work.demand_book(step.book, step.chapter, player)
+			work.demand_skill(&"craft", step.craft, player)
+			if not can_reach(upgrade):
+				work.is_out_of_reach = true
+				work.is_unknown = false
+				work.problem = tr("NEEDS_THAW")
 		work.finish = build.bind(upgrade)
 		if upgrade.id == &"rack" or upgrade.id == &"jars":
 			work.deed = &"make"
@@ -398,29 +439,46 @@ func get_work() -> Array[Work]:
 	return result + finished
 
 
-## Whether he knows what stands in `book`. Of no book everybody does.
-func has_read(book: StringName) -> bool:
+## The great cold lies before the door: nothing outside can be reached until the thaw.
+func is_snowed_in() -> bool:
+	var season := Season.find(self)
+	return season != null and season.is_shut_in()
+
+
+## Whether he knows what stands in `chapter` of `book`, or in all of it. Of no book everybody does.
+func has_read(book: StringName, chapter := 0) -> bool:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
-	return book.is_empty() or player != null and book in player.deeds.lessons
+	return book.is_empty() or player != null and player.deeds.knows(book, chapter)
 
 
-## Every book that something of the house needs, in the order of the list.
+## Every book that something of the house or a recipe needs, in the order of the list.
 static func get_books() -> Array[StringName]:
 	var result: Array[StringName] = []
 	for upgrade in get_upgrades():
 		for step in upgrade.steps:
 			if not step.book.is_empty() and step.book not in result:
 				result.append(step.book)
+	for recipe in Recipe.get_everything():
+		if not recipe.book.is_empty() and recipe.book not in result:
+			result.append(recipe.book)
 	return result
 
 
-## Names of what one can build after reading it and has not built yet.
-func get_opened_by(book: StringName) -> PackedStringArray:
+## Names of what one can build after reading it and has not built yet, and of what one can make.
+## `chapter` counts from 1; 0 means the whole book.
+func get_opened_by(book: StringName, chapter := 0) -> PackedStringArray:
 	var result := PackedStringArray()
+	var last := 0
+	if not book.is_empty() and ItemDatabase.get_item(book).find(LessonProperties) != null:
+		last = (ItemDatabase.get_item(book).find(LessonProperties) as LessonProperties).chapters
 	for upgrade in get_upgrades():
 		for level in range(get_level(upgrade.id) + 1, upgrade.levels + 1):
-			if upgrade.get_step(level).book == book:
+			var step := upgrade.get_step(level)
+			if step.book == book and (chapter == 0 or (step.chapter if step.chapter > 0 else last) == chapter):
 				result.append(tr(upgrade.get_name_key(level)))
+	for recipe in Recipe.get_everything():
+		if recipe.book == book and (chapter == 0 or (recipe.chapter if recipe.chapter > 0 else last) == chapter):
+			result.append(tr(recipe.get_name_key()))
 	return result
 
 
@@ -433,7 +491,7 @@ func get_uses(id: StringName) -> PackedStringArray:
 				result.append(tr(upgrade.get_name_key(level)))
 				break                                 # the next one that needs it is enough to know
 	for recipe in HomeStove.get_recipes():
-		if recipe.costs.has(id):
+		if recipe.costs.has(id) and has_read(recipe.book, recipe.chapter):
 			result.append(tr(recipe.get_name_key()))
 	result.append_array(Crafting.get_uses(id))
 	if id in REPAIR_WITH:
@@ -548,9 +606,11 @@ func _show_drawings() -> void:
 
 
 func save_state() -> Dictionary:
-	var state := {levels = levels.duplicate(), drawings = drawings}
+	var state := {levels = levels.duplicate(), drawings = drawings, notebook = true}
 	if has(HomePower.ID):
 		state.power = power.save_state()
+	if has(HomeWater.ID):
+		state.water = water.save_state()
 	if draught > 0.0:
 		state.draught = snappedf(draught, 0.001)
 	if not makeshift.is_empty():
@@ -570,5 +630,8 @@ func load_state(state: Dictionary) -> void:
 			levels[upgrade.id] = clampi(int(saved[String(upgrade.id)]), 0, upgrade.levels)
 		apply(upgrade.id)
 	power.load_state(state.get("power", {}))
+	water.load_state(state.get("water", {}))
+	if not state.has("notebook"):                 # from before 0.10.0: it was overlooked, and lies there after all
+		_lay_out_notebook.call_deferred()
 	drawings = maxi(int(state.get("drawings", 0)), 0)
 	_show_drawings()

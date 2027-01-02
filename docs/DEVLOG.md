@@ -1,5 +1,40 @@
 # Development log
 
+## 2027-01-02 · The house, and what one has to know for it
+
+Version 0.10.0. The task: turn the family's house into a base for the long run, and tie its development to books. Audit, plan, and what was built: [HOUSE_0_10_0.md](HOUSE_0_10_0.md).
+
+### What is new
+
+| | |
+| --- | --- |
+| **Books in chapters** | A chapter takes an hour of the day, by daylight, a lamp or a fire. Each one opens something. Whoever is disturbed goes on where he stopped. Nomin listens |
+| **Knowledge** | A page that says what every chapter opens, and where to look for the books he has not got |
+| **Two books** | "Houses That Stay Warm" in the corner shop, and mother's kitchen notebook, which lies at home from the first day |
+| **Inner doors, water, kitchen, medicine** | Four new upgrades in nine steps, and a third workbench |
+| **Shutters, beds, electric light** | Keep warmth, give more rest, make reading faster |
+| **Seven recipes** | Three dishes; planks, felt, nails and bandages out of what lies in heaps, always at a loss |
+| **Behind the snowed-in door** | Work outside waits for the thaw. Two scenes and three remarks are new, and plans to read and to fill the barrel |
+| **The list of the house** | Six groups with what is built of each. Every entry says what it does, how long it takes, which book and skill it needs, and what is missing |
+
+### Decisions
+
+- **Knowledge alone builds nothing.** It is one of up to four things: book, skill, material, time.
+- **What somebody has stays.** Old houses keep their steps, and a book that was read counts as read to the end.
+- **Nothing is invented twice.** Reading is the third way to let time pass, beside sleeping and waiting. Water is counted in the bottles that there are already.
+- **Everything new is indoors**, so that none of it can be out of reach in chapter 2.
+
+### Problems worth remembering
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Fences and roofs were built through a snowed-in door | No step knew where it lies | `HomeStep.is_outdoors` |
+| One could hardly see what was about to be built | The ghost breathed down to a third of its strength | It never goes below 62 % |
+| The kitchen promised 30 % more food | It is the chance of one more portion | The panel says so |
+| A book nobody could pick up | It lay behind a mattress | It lies behind the counter |
+
+**Tested:** all 50 suites on Godot 4.8 and 4.7.2, about 145,000 checks each. In the last full run one test stopped, because its list of cupboards that begin empty lacked the three new ones. The list and one number in the panel ("0 %" instead of "+0 %") were corrected, and the suites for loot, house, functions and knowledge passed on both versions. New: `test_knowledge.gd`. The winters of four players and the weeks of looting hold with the new costs, older saves load, and the new screens were looked at on a PC and a phone size. Not on a real phone or a real Windows PC, and nobody has played it through by hand.
+
 ## 2027-01-02 · Prepare before the world freezes
 
 Version 0.9.0. The task: make a whole game of chapter 1, with the systems that are there. Seven days to prepare the family's house, then a winter in which nobody can be outside, then chapter 2 inside the house, which depends on how well they have prepared. What was read, found and planned: [CHAPTER_1_0_9_0.md](CHAPTER_1_0_9_0.md).

@@ -9,6 +9,7 @@ script = ExtResource("2")
 costs = Dictionary[StringName, int]({&"wooden_plank": 1, &"nails": 2})
 seconds = 5.0
 icon = ExtResource("icon1")
+is_outdoors = true
 
 [resource]
 script = ExtResource("1")
@@ -16,6 +17,7 @@ id = &"nails"
 name_key = "UPGRADE_NAILS"
 text_key = "UPGRADE_NAILS_TEXT"
 works_with = Array[StringName]([&"tins", &"spikes"])
+group = &"yard"
 order = 12
 levels = 2
 steps = Array[ExtResource("2")]([SubResource("step1")])

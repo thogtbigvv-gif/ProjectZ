@@ -6,26 +6,26 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ygxcd"]
 atlas = ExtResource("2_spcr1")
-region = Rect2(209, 1870, 80, 30)
+region = Rect2(642, 1877, 80, 30)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_l8h81"]
 atlas = ExtResource("2_spcr1")
-region = Rect2(631, 1413, 56, 63)
+region = Rect2(767, 1414, 56, 63)
 
-[node name="BedCanopy" type="StaticBody2D" unique_id=1548961742]
+[node name="BedCanopy" type="StaticBody2D" unique_id=1463200641]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_6mqgt")
 fades = true
 cover_rect = Rect2(-27, -60, 56, 63)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1163715642]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=318132078]
 z_index = -10
 texture = SubResource("AtlasTexture_ygxcd")
 centered = false
 offset = Vector2(-14, -25)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1291218905]
+[node name="Visual" type="Node2D" parent="." unique_id=1273909663]
 y_sort_enabled = true
 script = ExtResource("3_6pjto")
 texture = SubResource("AtlasTexture_l8h81")

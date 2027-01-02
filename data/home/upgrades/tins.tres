@@ -10,6 +10,7 @@ costs = Dictionary[StringName, int]({&"empty_bottle": 3, &"rag": 1})
 seconds = 4.0
 icon = ExtResource("icon1")
 effects = Dictionary[StringName, float]({&"calm": 2.0})
+is_outdoors = true
 
 [resource]
 script = ExtResource("1")
@@ -17,6 +18,7 @@ id = &"tins"
 name_key = "UPGRADE_TINS"
 text_key = "UPGRADE_TINS_TEXT"
 works_with = Array[StringName]([&"watch", &"nails"])
+group = &"yard"
 order = 13
 levels = 1
 steps = Array[ExtResource("2")]([SubResource("step1")])

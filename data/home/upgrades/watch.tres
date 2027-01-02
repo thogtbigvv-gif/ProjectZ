@@ -11,6 +11,7 @@ costs = Dictionary[StringName, int]({&"wooden_plank": 8, &"nails": 3, &"camel_be
 seconds = 14.0
 icon = ExtResource("icon1")
 effects = Dictionary[StringName, float]({&"calm": 3.0, &"watch": 10.0})
+is_outdoors = true
 
 [sub_resource type="Resource" id="step2"]
 script = ExtResource("2")
@@ -19,6 +20,9 @@ seconds = 14.0
 icon = ExtResource("icon2")
 effects = Dictionary[StringName, float]({&"calm": 5.0, &"watch": 20.0})
 book = &"book_smith"
+chapter = 2
+craft = 1
+is_outdoors = true
 
 [resource]
 script = ExtResource("1")
@@ -26,6 +30,7 @@ id = &"watch"
 name_key = "UPGRADE_WATCH"
 text_key = "UPGRADE_WATCH_TEXT"
 works_with = Array[StringName]([&"fence", &"tins"])
+group = &"yard"
 order = 8
 levels = 2
 steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2")])

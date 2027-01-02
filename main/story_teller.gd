@@ -114,7 +114,7 @@ func _on_ticked() -> void:
 func _on_fire(is_only_low: bool) -> void:
 	if not _home.is_inside(_main.player.global_position):
 		return
-	if _main.player.sleep.mode == SleepComponent.Mode.WAIT and _main.season.is_great_cold():      # nobody watches the last log burn in this
+	if _main.player.sleep.mode in [SleepComponent.Mode.WAIT, SleepComponent.Mode.READ] and _main.season.is_great_cold():      # nobody watches the last log burn in this
 		_main.player.sleep.wake("WOKE_FIRE")
 	if _main.player.sleep.is_active():
 		return

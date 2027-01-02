@@ -7,25 +7,25 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gtds4"]
 atlas = ExtResource("2_g2872")
-region = Rect2(708, 1955, 53, 21)
+region = Rect2(166, 1990, 53, 21)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_uipne"]
 atlas = ExtResource("2_g2872")
-region = Rect2(937, 1541, 26, 54)
+region = Rect2(132, 1601, 26, 54)
 
-[node name="RadioTableY" type="StaticBody2D" unique_id=1767187778 groups=["radios"]]
+[node name="RadioTableY" type="StaticBody2D" unique_id=148299733 groups=["radios"]]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_j1200")
 cover_rect = Rect2(-13, -48, 26, 54)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1976453969]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=990822267]
 z_index = -10
 texture = SubResource("AtlasTexture_gtds4")
 centered = false
 offset = Vector2(-12, -15)
 
-[node name="Visual" type="Node2D" parent="." unique_id=399729050]
+[node name="Visual" type="Node2D" parent="." unique_id=1875502303]
 y_sort_enabled = true
 script = ExtResource("3_phlc2")
 texture = SubResource("AtlasTexture_uipne")
@@ -33,10 +33,10 @@ origin = Vector2(13, 48)
 slope = -0.5
 span = Vector2(-7.9195895, 7.9195895)
 
-[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=235599211]
+[node name="Shape" type="CollisionPolygon2D" parent="." unique_id=347752002]
 polygon = PackedVector2Array(2.7152896, -6.5619507, 13.123901, -1.3576448, -2.7152896, 6.5619507, -13.123901, 1.3576448)
 
-[node name="Memento" type="Area2D" parent="." unique_id=491293056]
+[node name="Memento" type="Area2D" parent="." unique_id=1777024130]
 position = Vector2(7.467048, 3.733524)
 collision_layer = 8
 collision_mask = 0
@@ -47,5 +47,5 @@ name_key = "MEMENTO_RADIO"
 prompt_key = "ACTION_LOOK_AT"
 gesture = &"look"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=1812783564]
+[node name="Shape" type="CollisionPolygon2D" parent="Memento" unique_id=2059162244]
 polygon = PackedVector2Array(12.8, 0, 11.085125, 3.2, 6.3999996, 5.542563, -5.595058e-07, 6.4, -6.400001, 5.5425625, -11.085125, 3.2000005, -12.8, -5.595058e-07, -11.085125, -3.1999998, -6.399999, -5.542563, 1.5263848e-07, -6.4, 6.399999, -5.542563, 11.085124, -3.2000012)

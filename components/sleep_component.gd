@@ -1,6 +1,6 @@
 class_name SleepComponent
 extends Node
-## Sleeping and waiting. The clock runs fast, and everything goes on meanwhile: fires burn
+## Sleeping, waiting and reading. The clock runs fast, and everything goes on meanwhile: fires burn
 ## down, rooms cool, the body needs food, water and warmth. Danger is not skipped either:
 ## see Shelter.get_risk(). A sleeper wakes up when something is wrong.
 
@@ -8,11 +8,14 @@ signal started(is_asleep: bool)
 ## `reason` is a translation key, or empty if the survivor got up by choice.
 signal ended(reason: String)
 
-enum Mode { NONE, SLEEP, WAIT }
+enum Mode { NONE, SLEEP, WAIT, READ }
 
 ## Game minutes per second.
 const SLEEP_SPEED := 40.0
 const WAIT_SPEED := 20.0
+## Nobody reads by less than daylight, unless a lamp or a fire is this near, in metres.
+const LAMP_REACHES_M := 6.5
+const FIRE_REACHES_M := 3.5
 const LONGEST_HOURS := 10.0
 ## Food and water needed, compared to running around.
 const NEEDS_ASLEEP := 0.5
@@ -28,6 +31,8 @@ const EVENING_HOUR := 17.0
 
 var mode := Mode.NONE
 var spot: RestSpot
+## What he reads, in mode READ.
+var book: ItemDefinition
 var rng := RandomNumberGenerator.new()
 
 var _minutes_left := 0.0
@@ -52,7 +57,10 @@ func _physics_process(delta: float) -> void:
 	_player.needs.advance(seconds * (NEEDS_ASLEEP if is_asleep else NEEDS_WAITING))
 	_player.body_temperature.advance(seconds)
 	if is_asleep:
-		_player.rest.sleep(minutes, spot.quality)
+		_player.rest.sleep(minutes, spot.get_recovery())
+	if mode == Mode.READ and _player.deeds.read(book, minutes * get_reading_pace()) > 0:
+		wake()                                   # a chapter is enough to think about
+		return
 	_until_look -= minutes
 	if _until_look <= 0.0 and mode != Mode.NONE:
 		_until_look += 10.0
@@ -67,7 +75,7 @@ func is_active() -> bool:
 
 ## Hours of sleep in `at` until fully rested.
 func get_hours(at: RestSpot) -> float:
-	return minf((RestComponent.MAXIMUM - _player.rest.value) / RestComponent.MAXIMUM * _player.rest.hours_asleep / maxf(at.quality, 0.01), LONGEST_HOURS)
+	return minf((RestComponent.MAXIMUM - _player.rest.value) / RestComponent.MAXIMUM * _player.rest.hours_asleep / maxf(at.get_recovery(), 0.01), LONGEST_HOURS)
 
 
 func is_night() -> bool:
@@ -137,6 +145,64 @@ func wait(at: RestSpot, minutes: float) -> bool:
 	return _start(Mode.WAIT, at, minutes)
 
 
+## Goes on with `what` until the chapter is finished. Without a place to sit he sits down where he is.
+func read(what: ItemDefinition, at: RestSpot = null) -> bool:
+	if not get_reading_problem(what).is_empty():
+		return false
+	var before := book
+	book = what                                  # whoever hears that it begins wants to know what
+	if not _start(Mode.READ, at, INF):
+		book = before
+		return false
+	Sounds.play(&"paper", _player.global_position, _player)
+	return true
+
+
+## The book in reach that he would go on with: the one he has begun last, or else any that he does not
+## know yet. Null if there is none.
+func find_book() -> ItemDefinition:
+	var stores := Stores.around(_player)
+	var found: ItemDefinition = null
+	for one in LessonProperties.get_all():
+		if one.id in _player.deeds.lessons or stores.count(one.id) <= 0:
+			continue
+		if one == book:
+			return one
+		if found == null or _player.deeds.get_progress(one) > _player.deeds.get_progress(found):
+			found = one
+	return found
+
+
+## Translation key of what speaks against reading `what` here and now, or empty.
+func get_reading_problem(what: ItemDefinition) -> String:
+	if what.id in _player.deeds.lessons:
+		return "NOTICE_KNOWN"
+	var problem := get_problem(Shelter.around(_player))
+	if problem.is_empty() and not _has_light():
+		return "READ_TOO_DARK"
+	return problem
+
+
+## Minutes of a book in a minute of the day. One reads faster by a good lamp.
+func get_reading_pace() -> float:
+	var home := Home.find(self)
+	return 1.0 + (home.get_value(&"reading") if home != null and home.is_inside(_player.global_position) else 0.0)
+
+
+## Minutes of the day until the chapter of `what` that he is in is finished.
+func get_minutes_to_read(what: ItemDefinition) -> float:
+	return _player.deeds.get_minutes_left(what) / get_reading_pace()
+
+
+func _has_light() -> bool:
+	if Daylight.brightness_at(_player) >= HomeLamp.DARK_BELOW or (_player.get_node(^"HeldLight") as HeldLight).is_lit:
+		return true
+	for lamp: HomeLamp in get_tree().get_nodes_in_group(&"home_lamps"):
+		if lamp.is_lit and Iso.distance(lamp.global_position, _player.global_position) < LAMP_REACHES_M:
+			return true
+	return HeatSource.find_burning(_player, FIRE_REACHES_M) != null
+
+
 func wake(reason := "") -> void:
 	if mode == Mode.NONE:
 		return
@@ -150,7 +216,7 @@ func wake(reason := "") -> void:
 
 
 func _start(new_mode: Mode, at: RestSpot, minutes: float) -> bool:
-	if mode != Mode.NONE or GameClock.find(self) == null or not _player.lie_down(at, new_mode == Mode.SLEEP):
+	if mode != Mode.NONE or GameClock.find(self) == null or not (_player.lie_down(at, new_mode == Mode.SLEEP) if at != null else _player.sit_down()):
 		return false
 	mode = new_mode
 	spot = at
@@ -160,7 +226,7 @@ func _start(new_mode: Mode, at: RestSpot, minutes: float) -> bool:
 	_stage_before = _player.body_temperature.stage
 	_needs_before = Vector2(_player.needs.satiety, _player.needs.hydration)
 	_player.rest.is_asleep = mode == Mode.SLEEP
-	_player.body_temperature.bedding = at.bedding + at.extra_bedding
+	_player.body_temperature.bedding = at.bedding + at.extra_bedding if at != null else 0.0
 	started.emit(mode == Mode.SLEEP)
 	return true
 

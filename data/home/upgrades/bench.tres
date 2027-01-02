@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://home/home_step.gd" id="2"]
 [ext_resource type="Texture2D" path="res://assets/prototype/ui/works/bench.png" id="icon1"]
 [ext_resource type="Texture2D" path="res://assets/prototype/ui/works/bench_2.png" id="icon2"]
+[ext_resource type="Texture2D" path="res://assets/prototype/ui/works/bench_3.png" id="icon3"]
 
 [sub_resource type="Resource" id="step1"]
 script = ExtResource("2")
@@ -17,8 +18,20 @@ script = ExtResource("2")
 costs = Dictionary[StringName, int]({&"light_bulb": 1, &"steel_pipe": 1, &"sheet_metal": 2, &"nails": 2})
 seconds = 10.0
 icon = ExtResource("icon2")
-effects = Dictionary[StringName, float]({&"quality": 0.2})
+effects = Dictionary[StringName, float]({&"quality": 0.2, &"space": 28.0})
 book = &"book_smith"
+chapter = 1
+craft = 1
+
+[sub_resource type="Resource" id="step3"]
+script = ExtResource("2")
+costs = Dictionary[StringName, int]({&"sheet_metal": 2, &"bricks": 2, &"wire": 3, &"firewood": 3, &"nails": 1})
+seconds = 11.0
+icon = ExtResource("icon3")
+effects = Dictionary[StringName, float]({&"quality": 0.25, &"upkeep": 0.5, &"space": 43.0})
+book = &"book_smith"
+chapter = 3
+craft = 2
 
 [resource]
 script = ExtResource("1")
@@ -26,6 +39,7 @@ id = &"bench"
 name_key = "UPGRADE_BENCH"
 text_key = "UPGRADE_BENCH_TEXT"
 works_with = Array[StringName]([&"chest"])
+group = &"craft"
 order = 15
-levels = 2
-steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2")])
+levels = 3
+steps = Array[ExtResource("2")]([SubResource("step1"), SubResource("step2"), SubResource("step3")])

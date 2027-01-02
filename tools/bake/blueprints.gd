@@ -95,7 +95,7 @@ static func corner_shop() -> Dictionary:
 			# The sales floor was plundered in the first days, the rooms behind it less so.
 			["shelf_x", 0.9, 2.3, "", 0.6], ["shelf_x", 4.6, 2.3, "shop_drinks", 0.6], ["shelf_x", 5.7, 2.3, "shop_household", 0.7], ["shelf_y", 0.45, 3.6, "", 0.5], ["shelf_y", 2.0, 3.75, "shop_drinks", 0.5],
 			["counter_y", 5.4, 4.02], ["crates", 0.6, 0.6, "shop_stock"], ["crates", 3.2, 0.7, "shop_stock"], ["shelf_x", 2.0, 0.3, "shop_household"], ["washstand", 6.6, 0.24, "", 0.6], ["medical_cabinet_x", 4.42, 0.26, "medical_shop", 0.6], ["fireplace", 3.58, 2.33],
-			["note", 4.75, 3.35, "NOTE_SHOP"], ["mattress", 5.86, 1.55],
+			["note", 4.75, 3.35, "NOTE_SHOP"], ["mattress", 5.86, 1.55], ["book_pile", 6.4, 4.5, "books_builder"],
 		],
 	}
 
@@ -136,7 +136,7 @@ static func clinic() -> Dictionary:
 		places = [["clinic", "clinic", []]],
 		furniture = [
 			["desk_x", 0.6, 0.27, "clinic_desk"], ["washstand", 1.62, 0.24, "", 0.6], ["chair_y", 0.24, 1.4], ["chair_y", 0.24, 1.9], ["chair_y", 0.24, 2.4],
-			["medical_cabinet_x", 2.42, 0.26, "clinic_cabinet"], ["medical_cabinet_x", 3.2, 0.26, "clinic_cabinet"], ["crates", 3.55, 1.5, "clinic_stock"], ["bed_x", 3.2, 2.62],
+			["medical_cabinet_x", 2.42, 0.26, "clinic_cabinet"], ["medical_cabinet_x", 3.2, 0.26, "clinic_cabinet"], ["crates", 3.55, 1.5, "clinic_stock"], ["bed_x", 3.2, 2.62], ["book_pile", 1.78, 2.25, "books_first_aid"],
 		],
 	}
 
@@ -208,6 +208,9 @@ static func family_house() -> Dictionary:
 			["stove", 1, "fire_tools", 2.5, 3.5], ["stove", 2, "pan_rack", 3.02, 3.12], ["stove", 3, "stove_tiles", 3.06, 3.33],
 			["stove", 4, "boiler", 3.72, 3.26], ["stove", 4, "radiator_n", 1, 0], ["stove", 4, "radiator_n", 4, 0], ["stove", 4, "radiator_w", 0, 4],
 			["bench", 2, "master_bench", 7.39, 0.32], ["bench", 2, "weapon_rack", 6.17, 5.36], ["chest", 2, "wood_rack_y", 3.3, 1.45], ["power", 1, "battery_bank", 7.72, 1.3], ["beds", 3, "bed_fine_x", 1.06, 5.60], ["beds", 3, "bed_fine_y", 0.43, 2.24], ["beds", 3, "child_bed_fine", 0.75, 0.40],
+			["inner", 1, "felt_drape_x", 4.5, 3.0, 2], ["inner", 1, "felt_drape_y", 6.0, 4.5, 2], ["inner", 2, "quilt_drape_x", 4.5, 3.0], ["inner", 2, "quilt_drape_y", 6.0, 4.5], ["inner", 2, "quilt_drape_x", 1.5, 3.0], ["inner", 2, "quilt_drape_y", 6.0, 1.5],
+			["water", 1, "water_barrel", 5.66, 2.3, 2], ["water", 2, "water_tank", 5.66, 2.3], ["larder", 1, "kitchen_rail", 3.5, 2.63], ["larder", 2, "jar_rack", 6.14, 2.14], ["larder", 3, "cook_block", 3.5, 2.64],
+			["medicine", 1, "medicine_chest", 0.76, 3.14], ["medicine", 2, "care_stand", 1.54, 0.27], ["bench", 3, "parts_cabinet", 6.14, 0.74],
 			["cosy", 3, "khuur_stand", 2.3, 5.72], ["cosy", 3, "flower_stand", 3.9, 5.74],
 			["power", 1, "floor_lamp", 5.72, 5.14], ["power", 2, "bulbs_w", 0, 3], ["power", 2, "bulbs_w", 0, 5], ["power", 2, "bulbs_n", 2, 0], ["power", 2, "bulbs_n", 5, 0],
 		],

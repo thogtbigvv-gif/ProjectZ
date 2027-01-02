@@ -7,6 +7,7 @@ extends RefCounted
 const KINDS: Dictionary[StringName, Array] = {
 	&"pry": [&"crowbar", &"hammer"],
 	&"hammer": [&"hammer"],
+	&"split": [&"hatchet", &"axe"],
 	&"cut": [&"kitchen_knife", &"hatchet", &"axe"],
 }
 

@@ -8,6 +8,8 @@
 
 [sub_resource type="Resource" id="lesson_"]
 script = ExtResource("lesson")
+chapters = 2
+where_key = "ITEM_BOOK_FIRST_AID_WHERE"
 skill = &"care"
 
 [sub_resource type="Resource" id="fuel_"]

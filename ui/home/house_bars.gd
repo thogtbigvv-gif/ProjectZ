@@ -71,9 +71,14 @@ func show_home(home: Home, width: float) -> void:
 		built += home.get_level(upgrade.id)
 		all += upgrade.levels
 	_show(&"built", built / float(all), "%d/%d" % [built, all], width)
-	var books := Home.get_books()
-	var read := books.filter(home.has_read).size()
-	_show(&"books", read / float(books.size()), "%d/%d" % [read, books.size()], width)
+	var deeds := (home.get_tree().get_first_node_in_group(&"player") as Player).deeds
+	var read := 0
+	var chapters := 0
+	for id in Home.get_books():
+		var book := ItemDatabase.get_item(id)
+		read += deeds.get_chapters(book)
+		chapters += (book.find(LessonProperties) as LessonProperties).chapters
+	_show(&"books", read / float(chapters), "%d/%d" % [read, chapters], width)
 
 
 ## How long the rooms keep two thirds of their warmth without a fire. `more` is added to what the
@@ -87,7 +92,7 @@ static func get_warm_hours(home: Home, more := 0.0) -> float:
 static func write(effect: StringName, value: float) -> String:
 	match effect:
 		&"warmth":
-			return TranslationServer.translate("HOUSE_HOURS") % value
+			return TranslationServer.translate("HOUSE_HOURS") % (value + 0.001)   # 4.25 is 4.3, however it was added up
 		&"door", &"boards":
 			return "×%.1f" % (1.0 + value)
 		&"watch":
@@ -96,12 +101,14 @@ static func write(effect: StringName, value: float) -> String:
 			return "%+d %%" % roundi(100.0 / (1.0 - value) - 100.0) if value > 0.0 else "0 %"
 		&"current", &"water":
 			return TranslationServer.translate("HOUSE_YES" if value > 0.0 else "HOUSE_NO")
-		&"hidden", &"share":
+		&"barrel", &"space":
+			return str(roundi(value))
+		&"hidden", &"share", &"rooms", &"portions":
 			return "%d %%" % roundi(value * 100.0)
 		&"bedding":
 			return "+%d°" % roundi(value)
-		&"quality":
-			return "+%d %%" % roundi(value * 100.0)
+		&"quality", &"sleep", &"healing", &"reading", &"upkeep":
+			return "+%d %%" % roundi(value * 100.0) if value > 0.0 else "0 %"
 	return "%+d" % roundi(value) if value != 0.0 else "0"
 
 

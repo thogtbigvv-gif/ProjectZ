@@ -6,25 +6,25 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ag2xo"]
 atlas = ExtResource("2_vyxr8")
-region = Rect2(972, 2000, 22, 11)
+region = Rect2(664, 2032, 22, 11)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gqq4m"]
 atlas = ExtResource("2_vyxr8")
-region = Rect2(534, 1902, 13, 26)
+region = Rect2(982, 1909, 13, 26)
 
-[node name="FireTools" type="StaticBody2D" unique_id=1320442824]
+[node name="FireTools" type="StaticBody2D" unique_id=657457085]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_xm35g")
 cover_rect = Rect2(-6, -23, 13, 26)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=981744907]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=937861786]
 z_index = -10
 texture = SubResource("AtlasTexture_ag2xo")
 centered = false
 offset = Vector2(-6, -7)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1727627127]
+[node name="Visual" type="Node2D" parent="." unique_id=560168142]
 y_sort_enabled = true
 script = ExtResource("3_x6aok")
 texture = SubResource("AtlasTexture_gqq4m")

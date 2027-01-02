@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/prop.gd" id="1_7cmao"]
+[ext_resource type="Script" path="res://components/depth_sliced_sprite.gd" id="2_xha68"]
+[ext_resource type="Texture2D" path="res://assets/prototype/world.png" id="3_u3cou"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ww6k4"]
+atlas = ExtResource("3_u3cou")
+region = Rect2(718, 1265, 32, 75)
+
+[node name="QuiltDrapeX" type="StaticBody2D" unique_id=16350565]
+y_sort_enabled = true
+collision_mask = 0
+script = ExtResource("1_7cmao")
+cover_rect = Rect2(-18, -66, 32, 75)
+
+[node name="Visual" type="Node2D" parent="." unique_id=63999476]
+y_sort_enabled = true
+script = ExtResource("2_xha68")
+texture = SubResource("AtlasTexture_ww6k4")
+origin = Vector2(18, 66)
+span = Vector2(-14.719989, 14.719989)

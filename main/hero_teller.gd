@@ -6,6 +6,8 @@ extends RefCounted
 
 ## So many of the works that a book opens are named when he has read it.
 const TOLD_OF_A_BOOK := 3
+## What a chapter read aloud gives Nomin: trust, joy, and what it takes from her fear.
+const READ_TO_HER := Vector3(0.5, 3.0, 3.0)
 ## So many minutes of the game after his last word he thinks aloud again.
 const THINKS_EVERY := 75.0
 ## A fight is over when it has been quiet for so many real seconds, and counts from so many on.
@@ -33,7 +35,7 @@ func _init(main: Main) -> void:
 func follow(player: Player) -> void:
 	player.set_meta(&"hero_teller", self)        # lives as long as he does
 	player.skills.learned.connect(_on_learned)
-	player.item_use.used.connect(_on_read)
+	player.deeds.chapter_read.connect(_on_chapter_read)
 	_connect(_main.day_plan.planned, _on_planned)
 	_connect(_main.day_plan.finished, func(entry: DayPlan.Entry) -> void:
 		_main.notices.show_toast(_main.tr("NOTICE_PLAN_DONE") % entry.text))
@@ -117,11 +119,23 @@ func _on_planned(entries: Array[DayPlan.Entry]) -> void:
 	_main.notices.show_toast(_main.tr("NOTICE_PLANS") % ", ".join(PackedStringArray(entries.map(func(entry: DayPlan.Entry) -> String: return entry.text))))
 
 
-## What a book is good for, as long as there is something of it to be built.
-func _on_read(item: ItemDefinition) -> void:
+## What he has just understood, and what it is good for, as long as there is something of it to be done.
+## Nomin listens if she sits with him.
+func _on_chapter_read(book: ItemDefinition, chapter: int) -> void:
 	var home := Home.find(_main)
-	var opened := home.get_opened_by(item.id) if home != null and item.find(LessonProperties) != null else PackedStringArray()
-	if not opened.is_empty():
+	var title := LessonProperties.get_title(book, chapter)
+	var opened := home.get_opened_by(book.id, chapter) if home != null else PackedStringArray()
+	var sister := _main.sister
+	if sister != null and home != null and not sister.needs.is_paused and not sister.needs.is_asleep and sister.senses.is_with_brother and home.is_inside(_main.player.global_position):
+		sister.needs.trust(READ_TO_HER.x)
+		sister.needs.cheer(READ_TO_HER.y)
+		sister.needs.fear = maxf(sister.needs.fear - READ_TO_HER.z, 0.0)
+		_think(&"read_together")
+	else:
+		_think(&"read_alone")
+	if opened.is_empty():
+		_main.notices.show_toast(_main.tr("NOTICE_CHAPTER") % title)
+	else:
 		var more := opened.size() - TOLD_OF_A_BOOK
 		_main.notices.show_toast(_main.tr("NOTICE_BOOK_OPENS") % ", ".join(opened.slice(0, TOLD_OF_A_BOOK)) + (" +%d" % more if more > 0 else ""))
 

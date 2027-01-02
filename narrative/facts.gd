@@ -13,8 +13,10 @@ extends RefCounted
 ##   his_food, his_water, his_health, his_rest
 ##   he_stays (seconds in the same place at home), he_rests, he_does (work, stove, eat, search, treat, rest or nothing)
 ##   crate, errand (one lies out there that he has not opened yet; the neighbour waits for something)
+##   barrel, barrel_ice (bottles of water, and of snow and ice, that stand in the kitchen)
 ##   food_days, firewood, drawings, broken_windows
-##   repairs, unbuilt, worn (what there is to mend, to build, and tools and weapons that need mending)
+##   books_unread (in reach of his hands at home, and not read to the end)
+##   repairs, unbuilt, worn (what there is to mend, to build where he can get to now, and tools and weapons that need mending)
 ##   winter_in (whole days until the great cold, today included), winter (days since it began, negative before), season (prepare, freeze, shut_in, thaw)
 ##   shut_in (nobody can go out), held (days since the door was shut), thaw_in (days until it eases off)
 ##   awake (he is not asleep), bare_windows, draught, soot, portions (the smaller of the two), ready.<part>, ready.all  see Readiness, 0 to 100
@@ -111,6 +113,8 @@ func get_value(name: String) -> Variant:
 			"fire_hours": return home.get_stove().get_minutes_left() / 60.0 if home.get_stove() != null else 0.0
 			"drawings": return home.drawings
 			"broken_windows": return home.get_windows().filter(func(window: WindowPane) -> bool: return window.is_broken).size()
+			"barrel": return home.water.water
+			"barrel_ice": return home.water.snow
 			"firewood": return _count(&"firewood")
 			"bare_windows": return home.get_windows().filter(func(window: WindowPane) -> bool: return not window.is_boarded).size()
 			"draught": return home.draught
@@ -118,7 +122,8 @@ func get_value(name: String) -> Variant:
 			"repairs": return home.get_work().filter(func(work: Work) -> bool: return work.deed == &"repair").size()
 			"her_meals": return _count_meals(home)
 			"zombies_around": return Population.count_near(_node, home.get_centre(), AROUND_M)
-			"unbuilt": return Home.get_upgrades().filter(func(upgrade: HomeUpgrade) -> bool: return home.get_level(upgrade.id) < upgrade.levels).size()
+			"unbuilt": return Home.get_upgrades().filter(func(upgrade: HomeUpgrade) -> bool: return home.can_reach(upgrade)).size()
+			"books_unread": return LessonProperties.get_all().filter(func(book: ItemDefinition) -> bool: return player != null and book.id not in player.deeds.lessons and _count(book.id) > 0).size()
 			"worn": return Crafting.get_mending(player).size() if player != null else 0
 			"food_days": return _get_food_days(home, player)
 	if sister != null:
@@ -146,8 +151,8 @@ func get_value(name: String) -> Variant:
 static func is_known(name: String) -> bool:
 	const NAMES: Array[String] = ["hour", "day", "part", "chapter", "storm", "outside", "weather", "dark", "outdoors", "storey", "horde", "horde_hours", "crate", "errand", "home", "away", "alone_hours", "house", "fire", "fire_hours", "zombies_near",
 		"her_food", "her_warmth", "her_health", "her_joy", "her_fear", "her_energy", "her_illness", "bond", "doing", "asleep",
-		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings", "broken_windows", "repairs", "unbuilt", "worn", "her_happy", "her_meals", "zombies_around", "he_stays", "he_rests", "he_does",
-		"winter_in", "winter", "season", "shut_in", "held", "thaw_in", "awake", "portions", "bare_windows", "draught", "soot"]
+		"his_food", "his_water", "his_health", "his_rest", "food_days", "firewood", "drawings", "broken_windows", "repairs", "unbuilt", "books_unread", "worn", "her_happy", "her_meals", "zombies_around", "he_stays", "he_rests", "he_does",
+		"winter_in", "winter", "season", "shut_in", "held", "thaw_in", "awake", "portions", "barrel", "barrel_ice", "bare_windows", "draught", "soot"]
 	const LISTS: Array[String] = ["flag", "count", "has", "built", "door", "gift", "moment", "since", "note", "days", "deed", "today", "skill", "ready"]
 	return name in NAMES or name.get_slice(".", 0) in LISTS and name.contains(".")
 

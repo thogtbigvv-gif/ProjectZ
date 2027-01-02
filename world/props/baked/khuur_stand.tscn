@@ -6,25 +6,25 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lac3n"]
 atlas = ExtResource("2_mgsbl")
-region = Rect2(46, 2000, 46, 16)
+region = Rect2(668, 2012, 46, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_smnsv"]
 atlas = ExtResource("2_mgsbl")
-region = Rect2(814, 1653, 24, 48)
+region = Rect2(42, 1706, 24, 48)
 
-[node name="KhuurStand" type="StaticBody2D" unique_id=1459353656]
+[node name="KhuurStand" type="StaticBody2D" unique_id=559279906]
 y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("1_uxi2j")
 cover_rect = Rect2(-12, -43, 24, 48)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=619984163]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1452597701]
 z_index = -10
 texture = SubResource("AtlasTexture_lac3n")
 centered = false
 offset = Vector2(-10, -11)
 
-[node name="Visual" type="Node2D" parent="." unique_id=1506910056]
+[node name="Visual" type="Node2D" parent="." unique_id=1835922885]
 y_sort_enabled = true
 script = ExtResource("3_8x5u2")
 texture = SubResource("AtlasTexture_smnsv")

@@ -133,7 +133,7 @@ func get_cooking(player: Player) -> Array[Work]:
 		var dish := ItemDatabase.get_item(recipe.makes)
 		work.id = "cook_" + recipe.id
 		work.title = tr(recipe.get_name_key()) + ("  x%d" % recipe.count if recipe.count > 1 else "")
-		work.text = (tr("RECIPE_PORTIONS") % recipe.count + "\n" if recipe.count > 1 else "") + "  ".join(dish.find(ConsumableProperties).describe())
+		work.text = (tr("RECIPE_PORTIONS") % recipe.count + "\n" if recipe.count > 1 else "") + Crafting.describe(dish)
 		work.fuel_minutes = recipe.fuel_minutes
 		work.icon = dish.get_small_icon()
 		work.action_key = "ACTION_COOK"
@@ -143,7 +143,9 @@ func get_cooking(player: Player) -> Array[Work]:
 		work.sound = &"cook"
 		work.posture = &"search"
 		work.done_key = "NOTICE_COOKED"
-		work.problem = recipe.get_obstacle(player) if is_burning else tr("STOVE_NEEDS_FIRE")
+		recipe.demand(work, player)
+		if work.problem.is_empty() and not is_burning:
+			work.problem = tr("STOVE_NEEDS_FIRE")
 		work.finish = _finish_cooking.bind(recipe, player)
 		result.append(work)
 	return result
@@ -152,10 +154,16 @@ func get_cooking(player: Player) -> Array[Work]:
 func _finish_cooking(recipe: Recipe, player: Player) -> void:
 	draw_heat(recipe.fuel_minutes)
 	var stores := Stores.around(player)
-	var pieces := recipe.count + int(recipe.count > 1 and randf() < player.skills.get_bonus(&"extra_portion"))
+	var pieces := recipe.count + int(recipe.count > 1 and randf() < player.skills.get_bonus(&"extra_portion") + _get_portions())
 	for stack in recipe.make(pieces, 1.0):
 		if not stores.put(stack):
 			player.item_use.left_over.emit(stack)
+
+
+## Chance of one portion more, for somebody with a proper kitchen.
+func _get_portions() -> float:
+	var home := Home.find(self)
+	return home.get_value(&"portions") if home != null else 0.0
 
 
 ## What only has to be put on the stove: snow, and what is frozen. The same as from the bag.
